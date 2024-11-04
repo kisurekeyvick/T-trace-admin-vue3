@@ -1,0 +1,9 @@
+::v-deep {
+  .el-form-item__label {
+      width: 120px;
+  }
+
+  .el-select__input-wrapper {
+      min-width: 100%;
+  }
+}
