@@ -38,10 +38,33 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="企业名称" prop="companyName" />
-      <el-table-column align="left" width="100" label="来源" prop="source" >
+      <el-table-column align="left" fixed width="150" label="唯一识别码" prop="companyName" />
+      <el-table-column align="left" fixed width="150" label="项目性质" prop="companyName" />
+      <el-table-column align="left" fixed width="150" label="被测单位" prop="companyName" />
+      <el-table-column align="left" fixed width="150" label="采样地点" prop="companyName" />
+      <el-table-column align="left" fixed width="150" label="采样仪器名称" prop="companyName" />
+      <el-table-column align="left" fixed width="150" label="采样仪器编号" prop="companyName" />
+      <el-table-column align="left" fixed width="150" label="采样和分析方法及来源" prop="companyName" />
+      <el-table-column align="left" fixed width="150" label="采样内容模板唯一识别码" prop="companyName" />
+      <el-table-column align="left" fixed width="150" label="任务发布者" prop="companyName" />
+      <el-table-column align="left" fixed width="150" label="任务执行者（采样员）" prop="companyName" />
+      <el-table-column align="left" fixed width="150" label="校核者" prop="companyName" />
+      <el-table-column align="left" fixed width="150" label="审核者" prop="companyName" />
+      <el-table-column align="left" fixed width="150" label="采样日期" prop="companyName" />
+      <el-table-column 
+        fixed="right" 
+        label="操作" 
+        align="center" 
+        prop="type"
+        width="150"
+      >
         <template #default="scope">
-          <el-tag type="primary">{{ scope.row.source }}</el-tag>
+          <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
+            编辑
+          </el-button>
+          <el-button link type="primary" size="small" @click="handleDelete(scope.row)">
+            删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -102,6 +125,14 @@ const handleQuery = () => {
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
+}
+
+/**
+ * @function
+ * @desc 编辑
+ */
+const handleEdit = (record) => {
+  
 }
 
 /**
