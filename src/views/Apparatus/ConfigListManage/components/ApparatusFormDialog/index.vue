@@ -11,58 +11,37 @@
       :rules="formRule"
       v-loading="formProps.loading"
     >
-      <template v-if="action === 'edit'">
-        <el-form-item label="工号:" prop="userCode">
-          <el-input 
-            v-model="formData.userCode"
-            :disabled="true"
-            maxlength="100"
-            show-word-limit
-          />
-        </el-form-item>
-      </template>
-      <el-form-item label="姓名:" prop="userName">
+      <el-form-item label="仪器名称:" prop="apparatusName">
         <el-input 
-          v-model="formData.userName"
+          v-model="formData.userCode"
           maxlength="100"
           show-word-limit
         />
       </el-form-item>
-      <el-form-item label="头像:" prop="avatar">
-        <el-upload
-          class="avatar-uploader"
-          ref="uploadRef"
-          :action="importUrl"
-          :show-file-list="false"
-          :auto-upload="false"
-          :disabled="fileUploading"
-          :headers="uploadHeaders"
-          :on-error="submitFormError"
-          :on-exceed="handleExceed"
-          :on-success="submitFormSuccess"
-          :limit="1"
-          :before-upload="beforeAvatarUpload"
-          accept=".png, .jpg, .jpeg"
-        >
-          <img v-if="imageUrl" :src="imageUrl" class="avatar" />
-          <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
-
-          <template #tip>
-            <div class="el-upload__tip download-tips">
-              <span>仅允许 png、jpg、jpeg 格式文件。</span>
-            </div>
-          </template>
-        </el-upload>
+      <el-form-item label="仪器类型" prop="apparatusType">
+        <el-select v-model="formData.apparatusType" clearable placeholder="请选择">
+          <el-option
+            v-for="dict in typeOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
-      <el-form-item label="角色:" prop="role">
+      <el-form-item label="型号" prop="apparatusModel">
+        <el-input 
+          v-model="formData.apparatusModel"
+        />
+      </el-form-item>
+      <el-form-item label="项目性质:" prop="project">
         <el-select
-            v-model="formData.role"
+            v-model="formData.project"
             clearable
+            multiple
             placeholder="请选择"
-            @change="handleSourceChange"
           >
             <el-option
-              v-for="item in sourceOptions"
+              v-for="item in projectOptions"
               :key="item.value"
               :label="item.label"
               :value="item.value"
@@ -100,7 +79,8 @@ const props = defineProps<{
   record: IFormData
   action: 'add' | 'edit'
   title: string
-  sourceOptions: any[]
+  typeOptions: any[]
+  projectOptions: any[]
 }>();
 
 const dialogVisible = ref(true);
@@ -122,8 +102,10 @@ const emit = defineEmits(['close', 'complete']);
 const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  userName: [{  required: true, message: '请输入', trigger: 'blur' }],
-  role: [{  required: true, message: '请输入', trigger: 'blur' }],
+  apparatusName: [{  required: true, message: '请输入', trigger: 'blur' }],
+  apparatusType: [{  required: true, message: '请选择', trigger: 'blur' }],
+  apparatusModel: [{  required: true, message: '请输入', trigger: 'blur' }],
+  project: [{  required: true, message: '请选择', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean

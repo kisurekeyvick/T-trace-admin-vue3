@@ -91,7 +91,7 @@
     >
       <el-table-column align="left" fixed width="150" label="仪器名称" prop="apparatusName" />
       <el-table-column align="left" label="仪器类型" prop="apparatusTypeFormat" />
-      <el-table-column align="left" label="型号" prop="apparatusTypeFormat" />
+      <el-table-column align="left" label="型号" prop="apparatusModel" />
       <el-table-column align="left" label="管理号" prop="manageCode" />
       <el-table-column align="left" label="硬件编号" prop="hardwareCode" />
       <el-table-column align="left" label="校准状态" prop="apparatusStatusFormat" />
@@ -128,6 +128,8 @@
         <ApparatusFormDialog 
           :record="apparatusFormProps.record"
           :title="apparatusFormProps.title"
+          :typeOptions="typeOptions"
+          :projectOptions="projectOptions"
           @close="handleCancelApparatusForm"
           @complete="handleCompleteApparatusForm"
         />
@@ -149,7 +151,9 @@ import ApparatusFormDialog from '@/views/Apparatus/ConfigListManage/components/A
 import ApparatusImportDialog from '@/views/Apparatus/ConfigListManage/components/ApparatusImportDialog/index.vue';
 import { cloneDeep, pick } from 'lodash-es';
 import type { IListItem, IOptions } from './config';
-import { getApparatusTypeList, getOnlineList, getApparatusStatusList } from './config';
+import { getApparatusTypeList, getOnlineList, getApparatusStatusList,
+  getProjectOptionsList
+} from './config';
 
 const message = useMessage();
 
@@ -167,6 +171,7 @@ const queryParams = reactive<any>({
 const typeOptions = ref<IOptions>(getApparatusTypeList());
 const onlineOptions = ref<IOptions>(getOnlineList());
 const statusOptions = ref<IOptions>(getApparatusStatusList());
+const projectOptions = ref<IOptions>(getProjectOptionsList());
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 

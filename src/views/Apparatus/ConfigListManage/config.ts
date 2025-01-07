@@ -20,4 +20,10 @@ export const getApparatusStatusList = () => ([
   { label: '状态3', value: '3' },
 ])
 
+export const getProjectOptionsList = () => ([
+  { label: '项目性质1', value: '1' },
+  { label: '项目性质2', value: '2' },
+  { label: '项目性质3', value: '3' },
+])
+
 export type IOptions = Array<{ label: string; value: any }>

@@ -1,9 +1,8 @@
 export interface IFormData {
-  userCode: string
-  userName: string
-  role: string
-  code?: string
-  avatar?: any
+  apparatusName: string
+  apparatusType: string
+  apparatusModel: string
+  project?: string[]
   [key:string]: any
 }
 
@@ -13,9 +12,9 @@ export interface IFormData {
  */
 export const getInitFormData = (): IFormData => {
   return {
-    userCode: '',
-    userName: '',
-    role: '',
-    code: '',
+    apparatusName: '',
+    apparatusType: '',
+    apparatusModel: '',
+    project: [],
   }
 }
