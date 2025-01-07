@@ -150,7 +150,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
 
       {
         path: 'record',
-        component: () => import('@/views/Home/Index.vue'),
+        component: () => import('@/views/Error/developing.vue'),
         name: 'record',
         meta: {
           title: '入库管理',
@@ -161,7 +161,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'record',
-        component: () => import('@/views/Home/Index.vue'),
+        component: () => import('@/views/Error/developing.vue'),
         name: 'record',
         meta: {
           title: '校准管理',
@@ -172,7 +172,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'record',
-        component: () => import('@/views/Home/Index.vue'),
+        component: () => import('@/views/Error/developing.vue'),
         name: 'record',
         meta: {
           title: '入网管理',
@@ -206,7 +206,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'tenementList',
-        component: () => import('@/views/Home/Index.vue'),
+        component: () => import('@/views/Error/developing.vue'),
         name: 'tenementList',
         meta: {
           title: '租户管理',
