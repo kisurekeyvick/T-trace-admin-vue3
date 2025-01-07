@@ -87,7 +87,7 @@
           <el-button link type="primary" size="small" @click="handleView(scope.row)">
             查看详情
           </el-button>
-          <el-button link type="primary" size="small" @click="handleDelete(scope.row)">
+          <el-button link type="primary" size="danger" @click="handleDelete(scope.row)">
             删除
           </el-button>
         </template>
@@ -125,6 +125,9 @@ const queryParams = reactive<any>({
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
+
+/** 记录类型 */
+const recordTypeOptions = ref<Array<{ label: string; value: string }>>(getRecordTypeOptions());
 
 /** 查询列表 */
 const getList = async () => {
@@ -179,7 +182,7 @@ const handleView = (record) => {
  const handleDelete = async (record) => {
   try {
     // 删除的二次确认
-    await message.confirm(`是否确认删除 "${record.companyName}" ?`, '提示');
+    await message.confirm(`是否确认删除当前记录?`, '提示');
     
     recordApis.deleteRecord(record.id).then(() => {
       message.success('删除成功');
