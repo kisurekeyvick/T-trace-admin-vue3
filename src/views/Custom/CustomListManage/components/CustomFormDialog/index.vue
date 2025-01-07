@@ -11,15 +11,42 @@
       :rules="formRule"
       v-loading="formProps.loading"
     >
-      <el-form-item label="仪器名称:" prop="apparatusName">
+      <el-form-item label="企业名称:" prop="companyName">
         <el-input 
-          v-model="formData.userCode"
-          maxlength="100"
+          v-model="formData.companyName"
+          maxlength="150"
           show-word-limit
         />
       </el-form-item>
-      <el-form-item label="仪器类型" prop="apparatusType">
-        <el-select v-model="formData.apparatusType" clearable placeholder="请选择">
+      <el-form-item label="联系人" prop="contact">
+        <el-input 
+          v-model="formData.contact"
+        />
+      </el-form-item>
+      <el-form-item label="联系电话" prop="phone">
+        <el-input 
+          v-model="formData.phone"
+        />
+      </el-form-item>
+      <el-form-item label="地址" prop="address">
+        <el-input 
+          :rows="3"
+          type="textarea"
+          v-model="formData.address"
+        />
+      </el-form-item>
+      <el-form-item label="采样点位" prop="samplePoint">
+        <el-select v-model="formData.samplePoint" clearable placeholder="请选择">
+          <el-option
+            v-for="dict in samplePointOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="类型" prop="type">
+        <el-select v-model="formData.type" clearable placeholder="请选择">
           <el-option
             v-for="dict in typeOptions"
             :key="dict.value"
@@ -28,25 +55,12 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="型号" prop="apparatusModel">
+      <el-form-item label="位置" prop="location">
         <el-input 
-          v-model="formData.apparatusModel"
+          :rows="3"
+          type="textarea"
+          v-model="formData.location"
         />
-      </el-form-item>
-      <el-form-item label="项目性质:" prop="project">
-        <el-select
-            v-model="formData.project"
-            clearable
-            multiple
-            placeholder="请选择"
-          >
-            <el-option
-              v-for="item in projectOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
       </el-form-item>
     </el-form>
 
@@ -79,8 +93,8 @@ const props = defineProps<{
   record: IFormData
   action: 'add' | 'edit'
   title: string
+  samplePointOptions: any[]
   typeOptions: any[]
-  projectOptions: any[]
 }>();
 
 const dialogVisible = ref(true);
@@ -102,10 +116,13 @@ const emit = defineEmits(['close', 'complete']);
 const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  apparatusName: [{  required: true, message: '请输入', trigger: 'blur' }],
-  apparatusType: [{  required: true, message: '请选择', trigger: 'blur' }],
-  apparatusModel: [{  required: true, message: '请输入', trigger: 'blur' }],
-  project: [{  required: true, message: '请选择', trigger: 'blur' }],
+  companyName: [{  required: true, message: '请输入', trigger: 'blur' }],
+  contact: [{  required: true, message: '请输入', trigger: 'blur' }],
+  phone: [{  required: true, message: '请输入', trigger: 'blur' }],
+  address: [{  required: true, message: '请输入', trigger: 'blur' }],
+  samplePoint: [{  required: true, message: '请选择', trigger: 'blur' }],
+  type: [{  required: true, message: '请输入', trigger: 'blur' }],
+  location: [{  required: true, message: '请输入', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean

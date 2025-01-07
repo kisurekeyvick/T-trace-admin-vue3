@@ -127,6 +127,7 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/metric/entity/index';
+import * as staffApis from '@/api/organization/staff/index';
 import dayjs from 'dayjs';
 import defaultUserAvatar from '@/assets/imgs/defaultUserAvatar.png';
 import StaffImportDialog from '@/views/Organization/StaffManage/components/StaffImportDialog/index.vue';
@@ -267,7 +268,7 @@ const handleCompleteImport = () => {
     // 删除的二次确认
     await message.confirm(`是否确认删除 ${record.userName ? record.userName : '当前员工'} ?`, '提示');
     
-    apis.deleteEntity(record.id).then(() => {
+    staffApis.deleteStaff(record.id).then(() => {
       message.success('删除成功');
       getList();
     });

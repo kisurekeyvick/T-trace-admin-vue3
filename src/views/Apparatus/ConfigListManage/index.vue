@@ -77,7 +77,7 @@
       </el-form-item>
     </el-form>
   </ContentWrap>
-  
+
   <!-- 列表 -->
   <ContentWrap>
     <el-table 
@@ -287,7 +287,7 @@ const handleCompleteImport = () => {
     // 删除的二次确认
     await message.confirm(`是否确认删除 "${record.companyName}" ?`, '提示');
     
-    apis.configApis(record.id).then(() => {
+    configApis.deleteApparatus(record.id).then(() => {
       message.success('删除成功');
       getList();
     });

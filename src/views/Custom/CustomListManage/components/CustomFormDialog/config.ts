@@ -1,8 +1,11 @@
 export interface IFormData {
-  apparatusName: string
-  apparatusType: string
-  apparatusModel: string
-  project?: string[]
+  companyName: string
+  contact: string
+  phone: string
+  address: string
+  samplePoint: string
+  type: string
+  location: string
   [key:string]: any
 }
 
@@ -12,9 +15,12 @@ export interface IFormData {
  */
 export const getInitFormData = (): IFormData => {
   return {
-    apparatusName: '',
-    apparatusType: '',
-    apparatusModel: '',
-    project: [],
+    companyName: '',
+    contact: '',
+    phone: '',
+    address: '',
+    samplePoint: '',
+    type: '',
+    location: '',
   }
 }
