@@ -142,7 +142,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         name: 'record',
         meta: {
           title: '仪器记录',
-          icon: 'fa:database',
+          icon: 'fa:clock-o',
           noCache: false,
           affix: true
         }
@@ -164,7 +164,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         component: () => import('@/views/Custom/CustomListManage/index.vue'),
         name: 'customList',
         meta: {
-          title: '客户',
+          title: '客户管理',
           icon: 'fa-solid:id-card',
           noCache: false,
           affix: true
