@@ -13,7 +13,7 @@
         唯一识别码、企业名称、地址、联系人、联系电话、
         采样点位【组织属性（有组织/无组织）、类型属性（废水/噪声/土壤）、位置】
        -->
-       <el-form-item label="企业名称" prop="companyName">
+      <el-form-item label="企业名称" prop="companyName">
         <el-input
           v-model="queryParams.companyName"
           class="!w-240px"

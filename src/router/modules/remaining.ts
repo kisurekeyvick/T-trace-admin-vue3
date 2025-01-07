@@ -173,22 +173,33 @@ const remainingRouter: AppRouteRecordRaw[] = [
     ]
   },
   {
-    path: '/template',
+    path: '/sampleManage',
     component: Layout,
-    name: 'template',
+    name: 'sampleManage',
     meta: {
-      title: '模版管理',
+      title: '采样管理',
       icon: 'fa-solid:id-card-alt',
       noCache: false,
     },
     children: [
       {
-        path: 'templateList',
-        component: () => import('@/views/Template/SampleListManage/index.vue'),
-        name: 'templateList',
+        path: 'sampleFormConfiglist',
+        component: () => import('@/views/Sample/SampleFormConfigList/index.vue'),
+        name: 'sampleFormConfiglist',
         meta: {
-          title: '模版',
-          icon: 'fa:th-list',
+          title: '采样模版配置',
+          icon: 'ep:setting',
+          noCache: false,
+          affix: true
+        }
+      },
+      {
+        path: 'sampleRecordlist',
+        component: () => import('@/views/Sample/SampleRecordList/index.vue'),
+        name: 'sampleRecordlist',
+        meta: {
+          title: '采样记录',
+          icon: 'fa:clock-o',
           noCache: false,
           affix: true
         }

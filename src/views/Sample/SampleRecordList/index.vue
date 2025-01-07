@@ -8,15 +8,44 @@
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="来源" prop="source">
-        <el-select v-model="queryParams.source" class="!w-240px" placeholder="请选择状态">
-          <el-option
-            v-for="dict in sourceOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
+      <el-form-item label="模版名称" prop="templateName">
+        <el-input
+          v-model="queryParams.companyName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="检测因子" prop="detectionFactor">
+        <el-input
+          v-model="queryParams.detectionFactor"
+          class="!w-240px"
+          clearable
+          placeholder="请输入"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      
+      <el-form-item label="测点" prop="detectionPoint">
+        <el-input
+          v-model="queryParams.detectionPoint"
+          class="!w-240px"
+          clearable
+          placeholder="请输入"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      
+      <el-form-item label="采样时间" prop="detectionTime">
+        <el-date-picker
+          v-model="queryParams.detectionTime"
+          type="datetimerange"
+          class="!w-350px"
+          start-placeholder="实际开始时间"
+          end-placeholder="实际结束时间"
+          format="YYYY-MM-DD HH:mm:ss"
+        />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
@@ -38,31 +67,29 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="唯一识别码" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="项目性质" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="被测单位" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="采样地点" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="采样仪器名称" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="采样仪器编号" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="采样和分析方法及来源" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="采样内容模板唯一识别码" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="任务发布者" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="任务执行者（采样员）" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="校核者" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="审核者" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="采样日期" prop="companyName" />
+      <el-table-column align="left" fixed width="180" label="模版名称" prop="templateName" />
+      <el-table-column align="left" label="样品编号" prop="sampleNo" />
+      <el-table-column align="left" label="检测因子" prop="detectionFactor" />
+      <el-table-column align="left" label="测点" prop="detectionPoint" />
+      <el-table-column align="left" label="频次" prop="frequency" />
+      <el-table-column align="left" width="180" label="计划采样时间" prop="plannedSamplingTimeFormat" />
+      <el-table-column align="left" width="180" label="实际采样时间" prop="actualSamplingTimeFormat" />
+      <el-table-column align="left" label="测试结果" prop="result" />
+      <el-table-column align="left" width="250" label="测试期间气象条件" prop="conditions" />
       <el-table-column 
-        fixed="right" 
         label="操作" 
         align="center" 
         prop="type"
-        width="150"
+        width="180"
       >
         <template #default="scope">
-          <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
-            编辑
+          <el-button link type="primary" size="small" @click="handleView(scope.row)">
+            查看详情
           </el-button>
-          <el-button link type="primary" size="small" @click="handleDelete(scope.row)">
+          <el-button link type="primary" size="small" @click="handlePrint(scope.row)">
+            打印
+          </el-button>
+          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
             删除
           </el-button>
         </template>
@@ -127,12 +154,21 @@ const resetQuery = () => {
   handleQuery()
 }
 
+
 /**
  * @function
- * @desc 编辑
+ * @desc 查看表单
  */
-const handleEdit = (record) => {
-  
+const handleView = (record) => {
+
+}
+
+/**
+ * @function
+ * @desc 打印表单
+ */
+const handlePrint = (record) => {
+
 }
 
 /**
