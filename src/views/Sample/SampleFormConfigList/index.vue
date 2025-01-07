@@ -8,15 +8,14 @@
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="来源" prop="source">
-        <el-select v-model="queryParams.source" class="!w-240px" placeholder="请选择状态">
-          <el-option
-            v-for="dict in sourceOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
+      <el-form-item label="模版名称" prop="templateName">
+        <el-input
+          v-model="queryParams.templateName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入"
+          @keyup.enter="handleQuery"
+        />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
@@ -39,19 +38,11 @@
       :width="1400"
     >
       <el-table-column align="left" fixed  label="模版名称" prop="templateName" />
-      <el-table-column align="left" label="样品编号" prop="companyName" />
-      <el-table-column align="left" label="检测因子" prop="companyName" />
-      <el-table-column align="left" label="测点" prop="companyName" />
-      <el-table-column align="left" label="频次" prop="companyName" />
-      <el-table-column align="left" label="计划采样时间" prop="companyName" />
-      <el-table-column align="left" label="实际采样时间" prop="companyName" />
-      <el-table-column align="left" label="测试结果" prop="companyName" />
-      <el-table-column align="left" label="测试期间气象条件" prop="companyName" />
       <el-table-column 
         label="操作" 
         align="center" 
         prop="type"
-        width="150"
+        width="250"
       >
         <template #default="scope">
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
@@ -60,7 +51,7 @@
           <el-button link type="primary" size="small" @click="handleEditForm(scope.row)">
             表单配置
           </el-button>
-          <el-button link type="primary" size="small" @click="handleDelete(scope.row)">
+          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
             删除
           </el-button>
         </template>
@@ -78,8 +69,8 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/metric/entity/index';
+import * as sampleConfigApis from '@/api/sample/config/index';
 import dayjs from 'dayjs';
-import { cloneDeep, pick } from 'lodash-es';
 import type { IListItem } from './config';
 const message = useMessage();
 
@@ -89,7 +80,7 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  source: 'COMET',
+  templateName: '',
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
@@ -98,10 +89,8 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const { source } = queryParams;
     const payload = {
-      ...pick(queryParams, ['pageNo', 'pageSize']),
-      ...source && { source }
+      ...queryParams
     };
     const data: IListItem[] = await apis.getEntityList(payload);
     list.value = data.map(item => ({
@@ -148,9 +137,9 @@ const handleEditForm = (record) => {
  const handleDelete = async (record) => {
   try {
     // 删除的二次确认
-    await message.confirm(`是否确认删除 "${record.companyName}" ?`, '提示');
+    await message.confirm(`是否确认删除当前模版?`, '提示');
     
-    apis.deleteEntity(record.id).then(() => {
+    sampleConfigApis.deleteSampleTemplate(record.id).then(() => {
       message.success('删除成功');
       getList();
     });

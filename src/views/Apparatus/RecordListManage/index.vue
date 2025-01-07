@@ -105,6 +105,7 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/metric/entity/index';
+import * as sampleApis from '@/api/sample/record/index';
 import * as recordApis from '@/api/apparatus/record/index';
 import dayjs from 'dayjs';
 import { cloneDeep, omit, pick } from 'lodash-es';
@@ -184,7 +185,7 @@ const handleView = (record) => {
     // 删除的二次确认
     await message.confirm(`是否确认删除当前记录?`, '提示');
     
-    recordApis.deleteRecord(record.id).then(() => {
+    sampleApis.deleteSample(record.id).then(() => {
       message.success('删除成功');
       getList();
     });

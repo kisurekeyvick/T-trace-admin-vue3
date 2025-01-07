@@ -115,10 +115,13 @@ const message = useMessage();
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const list = ref<IListItem[]>([]) // 列表的数据
-const queryParams = reactive({
+const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  source: 'COMET',
+  templateName: '',
+  detectionFactor: '',
+  detectionPoint: '',
+  detectionTime: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
@@ -127,15 +130,22 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const { source } = queryParams;
+    const otherPayload = {};
+    const { detectionTime } = queryParams;
+    if (Array.isArray(detectionTime) && detectionTime.length > 0) {
+      const [start, end] = detectionTime;
+      Object.assign(otherPayload, {
+        startTime: dayjs(start).format('YYYY-MM-DD HH:mm:ss'),
+        endTime: dayjs(end).format('YYYY-MM-DD HH:mm:ss'),
+      });
+    }
     const payload = {
-      ...pick(queryParams, ['pageNo', 'pageSize']),
-      ...source && { source }
+      ...pick(queryParams, ['detectionTime']),
+      ...otherPayload,
     };
     const data: IListItem[] = await apis.getEntityList(payload);
     list.value = data.map(item => ({
       ...item,
-      updateTimeFormat: item.updateTime ? dayjs(item.updateTime).format('YYYY-MM-DD HH:mm') : '-'
     }));
     total.value = data.length;
   } finally {
