@@ -126,9 +126,9 @@ const remainingRouter: AppRouteRecordRaw[] = [
     },
     children: [
       {
-        path: 'apparatusList',
-        component: () => import('@/views/Apparatus/ApparatusListManage/index.vue'),
-        name: 'apparatusList',
+        path: 'configList',
+        component: () => import('@/views/Apparatus/ConfigListManage/index.vue'),
+        name: 'configList',
         meta: {
           title: '仪器配置',
           icon: 'ep:setting',

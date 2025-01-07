@@ -60,7 +60,7 @@
 <script lang="ts" setup>
 import { h, ref } from 'vue';
 import download from '@/utils/download';
-import * as apis from '@/api/metric/indicator/index';
+import * as apis from '@/api/organization/staff/index';
 import { ElMessageBox, ElSwitch } from 'element-plus';
 // import * as MetricApi from '@/api/metric/index';
 import { getAccessToken, getTenantId } from '@/utils/auth';
@@ -123,7 +123,7 @@ const getFileName = (info: any, defaultName: string) => {
 
 /**【下载模板】获得人员导入模板 */
 const loadIndicatorLayerTemplate = async () => {
-  const { data, info } = await apis.getIndicatorImportTemplate();
+  const { data, info } = await apis.getStaffImportTemplate();
   const fileName = getFileName(info, '人员模板.xlsx');
   download.excel(data, fileName);
 };

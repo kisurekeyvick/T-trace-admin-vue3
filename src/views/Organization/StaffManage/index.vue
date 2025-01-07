@@ -149,7 +149,7 @@ const exportLoading = ref(false) // 导出的加载中
 /** 角色选项 */
 const roleOptions = ref<Array<{ label: string; value: string }>>([]);
 
-/** 指标上传 */
+/** 人员表单上传 */
 const importProps = ref<{
   show: boolean
 }>({ show: false });
