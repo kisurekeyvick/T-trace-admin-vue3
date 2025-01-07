@@ -142,7 +142,41 @@ const remainingRouter: AppRouteRecordRaw[] = [
         name: 'record',
         meta: {
           title: '仪器记录',
-          icon: 'fa:clock-o',
+          icon: 'fa:history',
+          noCache: false,
+          affix: true
+        }
+      },
+
+      {
+        path: 'record',
+        component: () => import('@/views/Home/Index.vue'),
+        name: 'record',
+        meta: {
+          title: '入库管理',
+          icon: 'fa:list-alt',
+          noCache: false,
+          affix: true
+        }
+      },
+      {
+        path: 'record',
+        component: () => import('@/views/Home/Index.vue'),
+        name: 'record',
+        meta: {
+          title: '校准管理',
+          icon: 'fa:refresh',
+          noCache: false,
+          affix: true
+        }
+      },
+      {
+        path: 'record',
+        component: () => import('@/views/Home/Index.vue'),
+        name: 'record',
+        meta: {
+          title: '入网管理',
+          icon: 'fa:internet-explorer',
           noCache: false,
           affix: true
         }
@@ -154,7 +188,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
     component: Layout,
     name: 'custom',
     meta: {
-      title: '客户管理',
+      title: '用户管理',
       icon: 'fa-solid:city',
       noCache: false,
     },
@@ -165,6 +199,17 @@ const remainingRouter: AppRouteRecordRaw[] = [
         name: 'customList',
         meta: {
           title: '客户管理',
+          icon: 'fa-solid:id-card',
+          noCache: false,
+          affix: true
+        }
+      },
+      {
+        path: 'tenementList',
+        component: () => import('@/views/Home/Index.vue'),
+        name: 'tenementList',
+        meta: {
+          title: '租户管理',
           icon: 'fa-solid:id-card',
           noCache: false,
           affix: true
@@ -199,7 +244,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         name: 'sampleRecordlist',
         meta: {
           title: '采样记录',
-          icon: 'fa:clock-o',
+          icon: 'fa:history',
           noCache: false,
           affix: true
         }
