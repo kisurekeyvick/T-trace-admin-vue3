@@ -1,23 +1,53 @@
 <template>
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
-    >
-      <el-form-item label="来源" prop="source">
-        <el-select v-model="queryParams.source" class="!w-240px" placeholder="请选择状态">
+    > 
+      <el-form-item label="仪器名称" prop="apparatusName">
+        <el-input
+          v-model="queryParams.apparatusName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="操作人" prop="operator">
+        <el-input
+          v-model="queryParams.operator"
+          class="!w-240px"
+          clearable
+          placeholder="请输入"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="记录类型" prop="recordType">
+        <el-select 
+          v-model="queryParams.recordType" 
+          class="!w-240px" clearable placeholder="请选择">
           <el-option
-            v-for="dict in sourceOptions"
+            v-for="dict in recordTypeOptions"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="操作时间" prop="operationTime">
+        <el-date-picker
+          v-model="queryParams.operationTime"
+          type="datetimerange"
+          class="!w-350px"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          format="YYYY-MM-DD HH:mm:ss"
+        />
+      </el-form-item>
+      
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
@@ -38,10 +68,28 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="企业名称" prop="companyName" />
-      <el-table-column align="left" width="100" label="来源" prop="source" >
+      <el-table-column align="left" fixed width="150" label="仪器名称" prop="apparatusName" />
+      <el-table-column align="left" label="硬件编号" prop="hardwareCode" />
+      <el-table-column align="left" label="记录类型" prop="recordTypeFormat" />
+      <el-table-column align="left" label="操作人" prop="operator" />
+      <el-table-column align="left" label="操作项目名称" prop="operationProject" />
+      <el-table-column align="left" label="操作值" prop="operationValue" />
+      <el-table-column align="left" label="操作时间" prop="operationTimeFormat" />
+      <el-table-column align="left" label="操作结果" prop="operationResult" />
+      <el-table-column 
+        fixed="right" 
+        label="操作" 
+        align="center" 
+        prop="type"
+        width="150"
+      >
         <template #default="scope">
-          <el-tag type="primary">{{ scope.row.source }}</el-tag>
+          <el-button link type="primary" size="small" @click="handleView(scope.row)">
+            查看详情
+          </el-button>
+          <el-button link type="primary" size="small" @click="handleDelete(scope.row)">
+            删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -57,18 +105,23 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/metric/entity/index';
+import * as recordApis from '@/api/apparatus/record/index';
 import dayjs from 'dayjs';
-import { cloneDeep, pick } from 'lodash-es';
+import { cloneDeep, omit, pick } from 'lodash-es';
 import type { IListItem } from './config';
+import { getRecordTypeOptions } from './config';
 const message = useMessage();
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const list = ref<IListItem[]>([]) // 列表的数据
-const queryParams = reactive({
+const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  source: 'COMET',
+  apparatusName: '',
+  operator: '',
+  recordType: '',
+  operationTime: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
@@ -77,15 +130,22 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const { source } = queryParams;
+    const otherPayload = {};
+    const { operationTime } = queryParams;
+    if (Array.isArray(operationTime) && operationTime.length > 0) {
+      const [start, end] = operationTime;
+      Object.assign(otherPayload, {
+        startTime: dayjs(start).format('YYYY-MM-DD HH:mm:ss'),
+        endTime: dayjs(end).format('YYYY-MM-DD HH:mm:ss'),
+      });
+    }
     const payload = {
-      ...pick(queryParams, ['pageNo', 'pageSize']),
-      ...source && { source }
+      ...omit(queryParams, ['operationTime']),
+      ...otherPayload
     };
     const data: IListItem[] = await apis.getEntityList(payload);
     list.value = data.map(item => ({
       ...item,
-      updateTimeFormat: item.updateTime ? dayjs(item.updateTime).format('YYYY-MM-DD HH:mm') : '-'
     }));
     total.value = data.length;
   } finally {
@@ -106,6 +166,14 @@ const resetQuery = () => {
 
 /**
  * @function
+ * @desc 查看详情
+ */
+const handleView = (record) => {
+
+}
+
+/**
+ * @function
  * @desc 删除
  */
  const handleDelete = async (record) => {
@@ -113,7 +181,7 @@ const resetQuery = () => {
     // 删除的二次确认
     await message.confirm(`是否确认删除 "${record.companyName}" ?`, '提示');
     
-    apis.deleteEntity(record.id).then(() => {
+    recordApis.deleteRecord(record.id).then(() => {
       message.success('删除成功');
       getList();
     });

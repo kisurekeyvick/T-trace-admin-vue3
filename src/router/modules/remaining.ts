@@ -126,11 +126,22 @@ const remainingRouter: AppRouteRecordRaw[] = [
     },
     children: [
       {
+        path: 'apparatusList',
+        component: () => import('@/views/Apparatus/ApparatusListManage/index.vue'),
+        name: 'apparatusList',
+        meta: {
+          title: '仪器配置',
+          icon: 'ep:setting',
+          noCache: false,
+          affix: true
+        }
+      },
+      {
         path: 'record',
         component: () => import('@/views/Apparatus/RecordListManage/index.vue'),
         name: 'record',
         meta: {
-          title: '使用记录',
+          title: '仪器记录',
           icon: 'fa:database',
           noCache: false,
           affix: true

@@ -38,30 +38,10 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="唯一识别码" prop="companyName" />
       <el-table-column align="left" fixed width="150" label="企业名称" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="地址" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="联系人" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="联系电话" prop="companyName" />
-      <!-- 组织属性（有组织/无组织 -->
-      <el-table-column align="left" fixed width="150" label="采样点位" prop="companyName" />
-      <!-- 废水/噪声/土壤 -->
-      <el-table-column align="left" fixed width="150" label="类型属性" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="位置" prop="companyName" />
-      <el-table-column 
-        fixed="right" 
-        label="操作" 
-        align="center" 
-        prop="type"
-        width="150"
-      >
+      <el-table-column align="left" width="100" label="来源" prop="source" >
         <template #default="scope">
-          <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
-            编辑
-          </el-button>
-          <el-button link type="primary" size="small" @click="handleDelete(scope.row)">
-            删除
-          </el-button>
+          <el-tag type="primary">{{ scope.row.source }}</el-tag>
         </template>
       </el-table-column>
     </el-table>
@@ -122,14 +102,6 @@ const handleQuery = () => {
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
-}
-
-/**
- * @function
- * @desc 编辑
- */
-const handleEdit = (record) => {
-  
 }
 
 /**
