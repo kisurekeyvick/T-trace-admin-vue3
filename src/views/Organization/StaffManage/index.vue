@@ -8,10 +8,30 @@
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="来源" prop="source">
-        <el-select v-model="queryParams.source" class="!w-240px" placeholder="请选择状态">
+      <el-form-item label="工号" prop="userCode">
+        <el-input
+          v-model="queryParams.userCode"
+          class="!w-240px"
+          clearable
+          placeholder="请输入"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="姓名" prop="userName">
+        <el-input
+          v-model="queryParams.userName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="角色" prop="role">
+        <el-select 
+          v-model="queryParams.role" 
+          class="!w-240px" clearable placeholder="请选择">
           <el-option
-            v-for="dict in sourceOptions"
+            v-for="dict in roleOptions"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -27,6 +47,14 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
+        <el-button @click="handleAdd">
+          <Icon class="mr-5px" icon="ep:plus" />
+          新增人员
+        </el-button>
+        <el-button @click="toggleShowImportDialog(true)">
+          <Icon class="mr-5px" icon="ep:upload" />
+          导入人员
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -38,15 +66,22 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="姓名" prop="companyName" >
+      <el-table-column align="left" fixed width="250" label="姓名" prop="userName" >
         <template #default="scope">
-          <img alt="头像" :src="scope.row.imgUrl" />
-          <span>{{ scope.row.nickName }}</span>
+          <span class="user-avatar">
+            <template v-if="scope.row.avatar">
+              <img alt="头像" :src="scope.row.avatar" />
+            </template>
+            <template v-else>
+              <img alt="头像" :src="defaultUserAvatar" />
+            </template>
+          </span>
+          <span>{{ scope.row.userName }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="left" fixed width="150" label="工号" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="角色" prop="companyName" />
-      <el-table-column align="left" fixed width="150" label="唯一识别码" prop="companyName" />
+      <el-table-column align="left" fixed label="工号" prop="userCode" />
+      <el-table-column align="left" fixed label="角色" prop="role" />
+      <el-table-column align="left" fixed label="唯一识别码" prop="code" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -72,11 +107,30 @@
       :total="total"
       @pagination="getList"
     />
+
+    <template v-if="staffFormProps.show">
+        <StaffFormDialog 
+          :record="staffFormProps.record"
+          :title="staffFormProps.title"
+          @close="handleCancelStaffForm"
+          @complete="handleCompleteStaffForm"
+        />
+    </template>
+
+    <template v-if="importProps.show">
+      <StaffImportDialog 
+        @close="toggleShowImportDialog(false)"
+        @complete="handleCompleteImport"
+      />
+    </template>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/metric/entity/index';
 import dayjs from 'dayjs';
+import defaultUserAvatar from '@/assets/imgs/defaultUserAvatar.png';
+import StaffImportDialog from '@/views/Organization/StaffManage/components/StaffImportDialog/index.vue';
+import StaffFormDialog from '@/views/Organization/StaffManage/components/StaffFormDialog/index.vue';
 import { cloneDeep, pick } from 'lodash-es';
 import type { IListItem } from './config';
 const message = useMessage();
@@ -91,6 +145,27 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
+
+/** 角色选项 */
+const roleOptions = ref<Array<{ label: string; value: string }>>([]);
+
+/** 指标上传 */
+const importProps = ref<{
+  show: boolean
+}>({ show: false });
+
+/** 员工表单弹窗 */
+const staffFormProps = ref<{
+  show: boolean
+  record: any
+  title: string
+  action: 'add' | 'edit'
+}>({
+  show: false,
+  record: null,
+  title: '',
+  action: 'add'
+});
 
 /** 查询列表 */
 const getList = async () => {
@@ -125,10 +200,62 @@ const resetQuery = () => {
 
 /**
  * @function
- * @desc 编辑
+ * @desc 添加人员
+ */
+const handleAdd = () => {
+  staffFormProps.value = {
+    show: true,
+    record: null,
+    title: '新增人员',
+    action: 'add'
+  };
+}
+
+/**
+ * @function
+ * @desc 编辑人员
  */
 const handleEdit = (record) => {
-  
+  staffFormProps.value = {
+    show: true,
+    record: cloneDeep(record),
+    title: '编辑人员',
+    action: 'edit'
+  };
+}
+
+/**
+ * @function
+ * @desc 取消表单编辑
+ */
+const handleCancelStaffForm = () => {
+  staffFormProps.value.show = false;
+}
+
+/**
+ * @function
+ * @desc 完成人员表单编辑
+ */
+const handleCompleteStaffForm = () => {
+  handleCancelStaffForm();
+  getList();
+}
+
+/**
+ * @function
+ * @desc 导入人员
+ */
+const toggleShowImportDialog = (bool: boolean) => {
+  importProps.value.show = bool;
+}
+
+/**
+ * @function
+ * @desc 完成导入
+ */
+const handleCompleteImport = () => {
+  toggleShowImportDialog(false);
+  getList();
 }
 
 /**
@@ -138,7 +265,7 @@ const handleEdit = (record) => {
  const handleDelete = async (record) => {
   try {
     // 删除的二次确认
-    await message.confirm(`是否确认删除 "${record.companyName}" ?`, '提示');
+    await message.confirm(`是否确认删除 ${record.userName ? record.userName : '当前员工'} ?`, '提示');
     
     apis.deleteEntity(record.id).then(() => {
       message.success('删除成功');
@@ -152,3 +279,6 @@ onMounted(() => {
   getList()
 })
 </script>
+<style lang="scss" scoped>
+@import './index.scss';
+</style>
