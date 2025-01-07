@@ -71,6 +71,143 @@ const remainingRouter: AppRouteRecordRaw[] = [
     ]
   },
   {
+    path: '/organization',
+    component: Layout,
+    name: 'organization',
+    meta: {
+      title: '组织管理',
+      icon: 'fa:sitemap',
+      noCache: false,
+    },
+    children: [
+      {
+        path: 'department',
+        component: () => import('@/views/Organization/DepartmentManage/index.vue'),
+        name: 'department',
+        meta: {
+          title: '部门管理',
+          icon: 'fa-solid:chalkboard-teacher',
+          noCache: false,
+          affix: true
+        }
+      },
+      {
+        path: 'role',
+        component: () => import('@/views/Organization/RoleManage/index.vue'),
+        name: 'role',
+        meta: {
+          title: '角色管理',
+          icon: 'fa:address-book',
+          noCache: false,
+          affix: true
+        }
+      },
+      {
+        path: 'staff',
+        component: () => import('@/views/Organization/StaffManage/index.vue'),
+        name: 'staff',
+        meta: {
+          title: '人员管理',
+          icon: 'ep:avatar',
+          noCache: false,
+          affix: true
+        }
+      },
+    ]
+  },
+  {
+    path: '/apparatus',
+    component: Layout,
+    name: 'apparatus',
+    meta: {
+      title: '仪器管理',
+      icon: 'fa-solid:tools',
+      noCache: false,
+    },
+    children: [
+      {
+        path: 'record',
+        component: () => import('@/views/Apparatus/RecordListManage/index.vue'),
+        name: 'record',
+        meta: {
+          title: '使用记录',
+          icon: 'fa:database',
+          noCache: false,
+          affix: true
+        }
+      },
+    ]
+  },
+  {
+    path: '/custom',
+    component: Layout,
+    name: 'custom',
+    meta: {
+      title: '客户管理',
+      icon: 'fa-solid:city',
+      noCache: false,
+    },
+    children: [
+      {
+        path: 'customList',
+        component: () => import('@/views/Custom/CustomListManage/index.vue'),
+        name: 'customList',
+        meta: {
+          title: '客户',
+          icon: 'fa-solid:id-card',
+          noCache: false,
+          affix: true
+        }
+      },
+    ]
+  },
+  {
+    path: '/template',
+    component: Layout,
+    name: 'template',
+    meta: {
+      title: '模版管理',
+      icon: 'fa-solid:id-card-alt',
+      noCache: false,
+    },
+    children: [
+      {
+        path: 'templateList',
+        component: () => import('@/views/Template/SampleListManage/index.vue'),
+        name: 'templateList',
+        meta: {
+          title: '模版',
+          icon: 'fa:th-list',
+          noCache: false,
+          affix: true
+        }
+      },
+    ]
+  },
+  {
+    path: '/task',
+    component: Layout,
+    name: 'task',
+    meta: {
+      title: '任务管理',
+      icon: 'fa:tasks',
+      noCache: false,
+    },
+    children: [
+      {
+        path: 'taskList',
+        component: () => import('@/views/Home/Index.vue'),
+        name: 'taskList',
+        meta: {
+          title: '任务',
+          icon: 'fa-solid:tasks',
+          noCache: false,
+          affix: true
+        }
+      },
+    ]
+  },
+  {
     path: '/user',
     component: Layout,
     name: 'UserInfo',

@@ -38,7 +38,13 @@ export const usePermissionStore = defineStore('permission', {
         if (wsCache.get(CACHE_KEY.ROLE_ROUTERS)) {
           res = wsCache.get(CACHE_KEY.ROLE_ROUTERS) as AppCustomRouteRecordRaw[]
         }
-        const routerMap: AppRouteRecordRaw[] = generateRoute(res)
+        let routerMap: AppRouteRecordRaw[] = generateRoute(res)
+
+        /**
+         * TODO: 临时写法，但是后面一定要删除！！！
+         */
+        routerMap = routerMap.filter(i => !i.name.includes('Metric'))
+
         console.log('后端生成的路由：', routerMap)
         // 动态路由，404一定要放到最后面
         // preschooler：vue-router@4以后已支持静态404路由，此处可不再追加
