@@ -34,19 +34,9 @@
         />
       </el-form-item>
       <el-form-item label="项目性质:" prop="project">
-        <el-select
-            v-model="formData.project"
-            clearable
-            multiple
-            placeholder="请选择"
-          >
-            <el-option
-              v-for="item in projectOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
+        <el-input 
+          v-model="formData.project"
+        />
       </el-form-item>
     </el-form>
 

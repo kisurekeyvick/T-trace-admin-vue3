@@ -218,7 +218,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
     children: [
       {
         path: 'taskList',
-        component: () => import('@/views/Home/Index.vue'),
+        component: () => import('@/views/Task/TaskList/index.vue'),
         name: 'taskList',
         meta: {
           title: '任务',

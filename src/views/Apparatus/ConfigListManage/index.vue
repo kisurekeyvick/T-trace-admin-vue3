@@ -145,7 +145,7 @@ import * as configApis from '@/api/apparatus/config/index';
 import dayjs from 'dayjs';
 import ApparatusFormDialog from '@/views/Apparatus/ConfigListManage/components/ApparatusFormDialog/index.vue';
 import ApparatusImportDialog from '@/views/Apparatus/ConfigListManage/components/ApparatusImportDialog/index.vue';
-import { cloneDeep, pick } from 'lodash-es';
+import { cloneDeep, pick, omit } from 'lodash-es';
 import type { IListItem, IOptions } from './config';
 import { getApparatusTypeList, getOnlineList, getApparatusStatusList,
   getProjectOptionsList
@@ -193,8 +193,19 @@ const importProps = ref<{
 const getList = async () => {
   loading.value = true
   try {
+    const otherPayload = {};
+    const { updateTime } = queryParams;
+    if (Array.isArray(updateTime) && updateTime.length > 0) {
+      const [start, end] = updateTime;
+      Object.assign(otherPayload, {
+        startTime: dayjs(start).format('YYYY-MM-DD HH:mm:ss'),
+        endTime: dayjs(end).format('YYYY-MM-DD HH:mm:ss'),
+      });
+    }
+
     const payload = {
-      ...pick(queryParams, ['pageNo', 'pageSize']),
+      ...omit(queryParams, ['updateTime']),
+      ...otherPayload
     };
     const data: IListItem[] = await apis.getEntityList(payload);
     list.value = data.map(item => ({
