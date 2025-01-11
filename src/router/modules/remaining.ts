@@ -335,7 +335,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
     component: Layout,
     name: 'task',
     meta: {
-      title: '任务管理',
+      title: '项目管理',
       icon: 'fa:tasks',
       noCache: false,
     },
