@@ -8,7 +8,7 @@
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="采样仪器" prop="apparatusName">
+      <el-form-item label="任务名称" prop="apparatusName">
         <el-input
           v-model="queryParams.apparatusName"
           class="!w-240px"
@@ -17,6 +17,17 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="任务状态" prop="status">
+        <el-select v-model="queryParams.status" class="!w-240px" placeholder="请选择状态">
+          <el-option
+            v-for="dict in statusOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      
       <el-form-item label="采样地点" prop="address">
         <el-input
           v-model="queryParams.address"
@@ -35,16 +46,7 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="任务状态" prop="status">
-        <el-select v-model="queryParams.status" class="!w-240px" placeholder="请选择状态">
-          <el-option
-            v-for="dict in statusOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
+      
       <el-form-item label="采样日期" prop="updateTime">
         <el-date-picker
           v-model="queryParams.updateTime"

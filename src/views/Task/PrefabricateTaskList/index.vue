@@ -8,9 +8,18 @@
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="采样仪器" prop="apparatusName">
+      <el-form-item label="任务名称" prop="apparatusName">
         <el-input
           v-model="queryParams.apparatusName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="项目性质" prop="project">
+        <el-input
+          v-model="queryParams.project"
           class="!w-240px"
           clearable
           placeholder="请输入"
@@ -35,26 +44,6 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="任务状态" prop="status">
-        <el-select v-model="queryParams.status" class="!w-240px" placeholder="请选择状态">
-          <el-option
-            v-for="dict in statusOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="采样日期" prop="updateTime">
-        <el-date-picker
-          v-model="queryParams.updateTime"
-          type="datetimerange"
-          class="!w-350px"
-          start-placeholder="开始时间"
-          end-placeholder="结束时间"
-          format="YYYY-MM-DD HH:mm:ss"
-        />
-      </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
@@ -64,9 +53,9 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button @click="launchTask">
+        <el-button @click="configTask">
           <Icon class="mr-5px" icon="ep:plus" />
-          发起任务
+          配置任务
         </el-button>
       </el-form-item>
     </el-form>
@@ -86,11 +75,6 @@
       <el-table-column align="left" label="采样地点" prop="address" />
       <el-table-column align="left" label="采样仪器" prop="project" />
       <el-table-column align="left" label="采样仪器编号" prop="project" />
-      <el-table-column align="left" label="任务发布者" prop="project" />
-      <el-table-column align="left" label="采样员" prop="project" />
-      <el-table-column align="left" label="校核者" prop="project" />
-      <el-table-column align="left" label="审核者" prop="project" />
-      <el-table-column align="left" label="采样日期" prop="project" />
       <el-table-column 
         label="操作" 
         align="center" 
@@ -121,6 +105,7 @@
 import * as apis from '@/api/metric/entity/index';
 import * as taskApis from '@/api/task/taskList/index';
 import dayjs from 'dayjs';
+import { useRouter } from 'vue-router'
 import { cloneDeep, pick, omit } from 'lodash-es';
 import { getTaskStatusList } from './config';
 import type { IListItem, IOptions } from './config';
@@ -133,11 +118,13 @@ const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
   apparatusName: '',
+  project: '',
   address: '',
   company: '',
   status: '',
   updateTime: undefined
 })
+const router = useRouter() 
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 
@@ -169,23 +156,27 @@ const getList = async () => {
     }));
     total.value = data.length;
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
-  getList()
+  getList();
 }
 
 /** 重置按钮操作 */
 const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
+  queryFormRef.value.resetFields();
+  handleQuery();
 }
 
-const launchTask = () => {
-
+/**
+ * @function
+ * @desc 配置任务
+ */
+const configTask = () => {
+  router.push('/task/prefabricateTaskForm');
 }
 
 /**

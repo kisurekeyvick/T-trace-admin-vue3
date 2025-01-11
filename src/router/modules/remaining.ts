@@ -363,6 +363,18 @@ const remainingRouter: AppRouteRecordRaw[] = [
         }
       },
       {
+        path: 'prefabricateTaskForm',
+        component: () => import('@/views/Task/PrefabricateTaskList/PrefabricateFormPage/index.vue'),
+        name: 'prefabricateTaskForm',
+        meta: {
+          title: '配置任务',
+          icon: 'fa:cog',
+          noCache: false,
+          affix: true,
+          hidden: true
+        }
+      },
+      {
         path: 'taskList',
         component: () => import('@/views/Task/TaskList/index.vue'),
         name: 'taskList',
