@@ -5,13 +5,20 @@
         content="发起任务"
         placement="left-start"
       >
-      <div class="launch-task">
+      <div class="launch-task" @click="launchTask">
         <el-icon><Promotion /></el-icon>
       </div>
     </el-tooltip>
 </template>
 <script lang="ts" setup>
 import { Promotion } from '@element-plus/icons-vue';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
+
+const launchTask = () => {
+  router.push('/task/launchTask')
+}
 </script>
 <style lang="scss" scoped>
 .launch-task {

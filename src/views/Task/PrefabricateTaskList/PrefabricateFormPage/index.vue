@@ -92,17 +92,10 @@ const sampleTypeOptions = ref<IOptions>([]);
 /** 表单数据 */
 const formRef = ref<FormInstance>();
 const formData = reactive<any>({
-  detectionFactor: '',
-  apparatusType: '',
-  certification: '',
-  location: '',
-  sample: '',
+  customer: '',
 });
 const formRule = reactive<FormRules<any>>({
-  detectionFactor: [{  required: true, message: '请选择', trigger: 'blur' }],
-  apparatusType: [{  required: true, message: '请选择', trigger: 'blur' }],
-  certification: [{  required: true, message: '请选择', trigger: 'blur' }],
-  sample: [{  required: true, message: '请选择', trigger: 'blur' }],
+  customer: [{  required: true, message: '请选择', trigger: 'blur' }],
 });
 const loading = ref(false);
 

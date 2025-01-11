@@ -1,12 +1,27 @@
+import { generateUUID } from '@/utils'
+
 export interface IListItem {
   [key: string]: any
 }
 
-export const getTaskStatusList = () => ([
-  { label: '未开始', value: '1' },
-  { label: '进行中', value: '2' },
-  { label: '已终止', value: '3' },
-  { label: '已完成', value: '4' },
+export const getTaskList = () => ([
+  { label: '任务1', value: '1' },
+  { label: '任务2', value: '2' },
+  { label: '任务3', value: '3' },
+  { label: '任务4', value: '4' },
 ])
 
 export type IOptions = Array<{ label: string; value: any }>
+
+/**
+ * @function
+ * @desc 新增一个资质
+ * @returns 
+ */
+export const builTaskItem = () => {
+  return {
+    key: generateUUID(),
+    time: undefined,
+    task: undefined
+  }
+}

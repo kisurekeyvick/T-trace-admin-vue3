@@ -66,10 +66,6 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button @click="launchTask">
-          <Icon class="mr-5px" icon="ep:plus" />
-          发起任务
-        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -184,10 +180,6 @@ const handleQuery = () => {
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
-}
-
-const launchTask = () => {
-
 }
 
 /**
