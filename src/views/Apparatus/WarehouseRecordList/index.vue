@@ -16,7 +16,7 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="操作人" prop="operator">
+      <el-form-item label="使用人" prop="operator">
         <el-input
           v-model="queryParams.operator"
           class="!w-240px"
@@ -25,21 +25,43 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="记录类型" prop="recordType">
+      <el-form-item label="入库状态" prop="enterWarehouse">
         <el-select 
-          v-model="queryParams.recordType" 
+          v-model="queryParams.enterWarehouse" 
           class="!w-240px" clearable placeholder="请选择">
           <el-option
-            v-for="dict in recordTypeOptions"
+            v-for="dict in statusOptions"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="操作时间" prop="operationTime">
+      <el-form-item label="入库时间" prop="enterTime">
         <el-date-picker
-          v-model="queryParams.operationTime"
+          v-model="queryParams.enterTime"
+          type="datetimerange"
+          class="!w-350px"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          format="YYYY-MM-DD HH:mm:ss"
+        />
+      </el-form-item>
+      <el-form-item label="出库状态" prop="outWarehouse">
+        <el-select 
+          v-model="queryParams.outWarehouse" 
+          class="!w-240px" clearable placeholder="请选择">
+          <el-option
+            v-for="dict in statusOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="出时间" prop="outTime">
+        <el-date-picker
+          v-model="queryParams.outTime"
           type="datetimerange"
           class="!w-350px"
           start-placeholder="开始时间"
@@ -70,12 +92,13 @@
     >
       <el-table-column align="left" fixed width="150" label="仪器名称" prop="apparatusName" />
       <el-table-column align="left" label="硬件编号" prop="hardwareCode" />
-      <el-table-column align="left" label="记录类型" prop="recordTypeFormat" />
-      <el-table-column align="left" label="操作人" prop="operator" />
-      <el-table-column align="left" label="操作项目名称" prop="operationProject" />
-      <el-table-column align="left" label="操作值" prop="operationValue" />
-      <el-table-column align="left" label="操作时间" prop="operationTimeFormat" />
-      <el-table-column align="left" label="操作结果" prop="operationResult" />
+      <!-- <el-table-column align="left" label="记录类型" prop="recordTypeFormat" /> -->
+      <el-table-column align="left" label="使用人" prop="operator" />
+      <!-- <el-table-column align="left" label="操作项目名称" prop="operationProject" /> -->
+      <el-table-column align="left" label="出库时间" prop="operationValue" />
+      <el-table-column align="left" label="出库状态" prop="operationValue" />
+      <el-table-column align="left" label="入库时间" prop="operationValue" />
+      <el-table-column align="left" label="入库状态" prop="operationValue" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -110,7 +133,7 @@ import * as recordApis from '@/api/apparatus/record/index';
 import dayjs from 'dayjs';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import type { IListItem } from './config';
-import { getRecordTypeOptions } from './config';
+import { getStatusOptions } from './config';
 const message = useMessage();
 
 const loading = ref(true) // 列表的加载中
@@ -121,14 +144,16 @@ const queryParams = reactive<any>({
   pageSize: 10,
   apparatusName: '',
   operator: '',
-  recordType: '',
-  operationTime: undefined
+  enterWarehouse: '',
+  enterTime: undefined,
+  outWarehouse: '',
+  outTime: '',
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 
-/** 记录类型 */
-const recordTypeOptions = ref<Array<{ label: string; value: string }>>(getRecordTypeOptions());
+/** 出库/入库状态 */
+const statusOptions = ref<Array<{ label: string; value: string }>>(getStatusOptions());
 
 /** 查询列表 */
 const getList = async () => {

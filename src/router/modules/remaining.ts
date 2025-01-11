@@ -160,7 +160,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         children: [
           {
             path: 'useRecordList',
-            component: () => import('@/views/Apparatus/RecordListManage/index.vue'),
+            component: () => import('@/views/Apparatus/UseRecordListManage/index.vue'),
             name: 'recordList',
             meta: {
               title: '使用记录',
@@ -171,7 +171,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
           },
           {
             path: 'calibrateRecordList',
-            component: () => import('@/views/Apparatus/RecordListManage/index.vue'),
+            component: () => import('@/views/Apparatus/CalibrateRecordListManage/index.vue'),
             name: 'calibrateRecordList',
             meta: {
               title: '校准记录',
@@ -182,7 +182,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
           },
           {
             path: 'warehouseRecordList',
-            component: () => import('@/views/Apparatus/RecordListManage/index.vue'),
+            component: () => import('@/views/Apparatus/WarehouseRecordList/index.vue'),
             name: 'warehouseRecordList',
             meta: {
               title: '进出库记录',

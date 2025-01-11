@@ -27,7 +27,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="仪器类型" prop="type">
+      <el-form-item label="仪器型号" prop="type">
         <el-select v-model="queryParams.source" clearable class="!w-240px" placeholder="请选择">
           <el-option
             v-for="dict in typeOptions"
@@ -86,9 +86,10 @@
       :width="1400"
     >
       <el-table-column align="left" fixed width="150" label="仪器名称" prop="apparatusName" />
-      <el-table-column align="left" label="仪器类型" prop="apparatusTypeFormat" />
+      <el-table-column align="left" label="仪器型号" prop="apparatusTypeFormat" />
       <el-table-column align="left" label="型号" prop="apparatusModel" />
-      <el-table-column align="left" label="管理号" prop="manageCode" />
+      <el-table-column align="left" label="仪器管理号" prop="manageCode" />
+      <el-table-column align="left" label="仪器硬件编号" prop="manageCode" />
       <el-table-column align="left" label="状态" prop="apparatusStatusFormat" />
       <el-table-column align="left" width="180" label="校准有效日期" prop="updateTimeFormat" />
       <el-table-column align="left" width="180" label="校准日期" prop="updateTimeFormat" />
