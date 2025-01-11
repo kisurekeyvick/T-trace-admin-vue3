@@ -164,7 +164,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
             name: 'recordList',
             meta: {
               title: '使用记录',
-              icon: 'fa:history',
+              icon: 'fa-solid:receipt',
               noCache: false,
               affix: true
             },
@@ -196,6 +196,73 @@ const remainingRouter: AppRouteRecordRaw[] = [
     ]
   },
   {
+    path: '/data',
+    component: Layout,
+    name: 'data',
+    meta: {
+      title: '数据管理',
+      icon: 'fa:database',
+      noCache: false,
+    }, 
+    children: [
+      {
+        path: 'dataStandardList',
+        component: () => import('@/views/DataManage/DataStandardListManage/index.vue'),
+        name: 'dataStandardList',
+        meta: {
+          title: '标准管理',
+          icon: 'fa:server',
+          noCache: false,
+          affix: true
+        }
+      },
+      {
+        path: 'detectionFactorList',
+        component: () => import('@/views/DataManage/DetectionFactorListManage/index.vue'),
+        name: 'detectionFactorList',
+        meta: {
+          title: '检测因子管理',
+          icon: 'fa:cubes',
+          noCache: false,
+          affix: true
+        }
+      },
+      {
+        path: 'sampleFactorList',
+        component: () => import('@/views/DataManage/DataSampleFactorListManage/index.vue'),
+        name: 'sampleFactorList',
+        meta: {
+          title: '采样介质管理',
+          icon: 'fa:tags',
+          noCache: false,
+          affix: true
+        }
+      },
+      {
+        path: 'dataFormList',
+        component: () => import('@/views/DataManage/DataFormListManage/index.vue'),
+        name: 'dataFormList',
+        meta: {
+          title: '表单模版管理',
+          icon: 'fa:wpforms',
+          noCache: false,
+          affix: true
+        }
+      },
+      {
+        path: 'dataMessageList',
+        component: () => import('@/views/DataManage/DataMessageListManage/index.vue'),
+        name: 'dataMessageList',
+        meta: {
+          title: '消息管理',
+          icon: 'fa-solid:bell',
+          noCache: false,
+          affix: true
+        }
+      },
+    ],
+  },
+  {
     path: '/custom',
     component: Layout,
     name: 'custom',
@@ -216,17 +283,17 @@ const remainingRouter: AppRouteRecordRaw[] = [
           affix: true
         }
       },
-      {
-        path: 'tenementList',
-        component: () => import('@/views/Error/developing.vue'),
-        name: 'tenementList',
-        meta: {
-          title: '租户管理',
-          icon: 'fa-solid:id-card',
-          noCache: false,
-          affix: true
-        }
-      },
+      // {
+      //   path: 'tenementList',
+      //   component: () => import('@/views/Error/developing.vue'),
+      //   name: 'tenementList',
+      //   meta: {
+      //     title: '租户管理',
+      //     icon: 'fa-solid:id-card',
+      //     noCache: false,
+      //     affix: true
+      //   }
+      // },
     ]
   },
   {
@@ -274,12 +341,34 @@ const remainingRouter: AppRouteRecordRaw[] = [
     },
     children: [
       {
+        path: 'launchTask',
+        component: () => import('@/views/Task/LaunchTask/index.vue'),
+        name: 'launchTask',
+        meta: {
+          title: '发起任务',
+          icon: 'fa:location-arrow',
+          noCache: false,
+          affix: true
+        }
+      },
+      {
+        path: 'prefabricateTaskList',
+        component: () => import('@/views/Task/PrefabricateTaskList/index.vue'),
+        name: 'prefabricateTaskList',
+        meta: {
+          title: '预制任务',
+          icon: 'fa:cog',
+          noCache: false,
+          affix: true
+        }
+      },
+      {
         path: 'taskList',
         component: () => import('@/views/Task/TaskList/index.vue'),
         name: 'taskList',
         meta: {
-          title: '任务',
-          icon: 'fa-solid:tasks',
+          title: '任务监控',
+          icon: 'fa:desktop',
           noCache: false,
           affix: true
         }
