@@ -68,11 +68,11 @@
         </el-button>
         <el-button @click="handleAdd">
           <Icon class="mr-5px" icon="ep:plus" />
-          新增仪器
+          新增采样仪
         </el-button>
         <el-button @click="toggleShowImportDialog(true)">
           <Icon class="mr-5px" icon="ep:upload" />
-          导入仪器
+          导入采样仪
         </el-button>
       </el-form-item>
     </el-form>
@@ -237,7 +237,7 @@ const handleAdd = () => {
   apparatusFormProps.value = {
     show: true,
     record: null,
-    title: '新增仪器',
+    title: '新增采样仪',
     action: 'add'
   };
 }
@@ -250,7 +250,7 @@ const handleEdit = (record) => {
   apparatusFormProps.value = {
     show: true,
     record: cloneDeep(record),
-    title: '编辑仪器',
+    title: '编辑采样仪',
     action: 'edit'
   };
 }

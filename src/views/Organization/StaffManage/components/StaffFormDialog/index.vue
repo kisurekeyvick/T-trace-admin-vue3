@@ -2,7 +2,7 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="600"
+    width="700"
     @close="cancel()"
   >
     <el-form
@@ -26,6 +26,7 @@
           v-model="formData.userName"
           maxlength="100"
           show-word-limit
+          clearable
         />
       </el-form-item>
       <el-form-item label="头像:" prop="avatar">
@@ -53,6 +54,61 @@
             </div>
           </template>
         </el-upload>
+      </el-form-item>
+      <el-form-item label="人员资质:" prop="certification">
+        <div class="certification-list">
+          <div class="certification-add">
+              <el-button @click="handleAddCertification">
+                <Icon class="mr-5px" icon="ep:plus" />
+                新增人员资质
+              </el-button>
+          </div>
+
+          <template v-for="(certificationItem, index) in formData.certification" :key="certificationItem.key">
+            <div class="certification-item">
+              <div class="certification-item_infoItem">
+                <span>资质：</span>
+                <el-select 
+                  v-model="certificationItem.name" 
+                  class="!w-240px" clearable placeholder="请选择资质">
+                  <el-option
+                    v-for="dict in roleOptions"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
+                </el-select>
+              </div>
+              <div class="certification-item_infoItem">
+                <span>资质证明：</span>
+                <el-upload
+                  class="certification-item_uploader avatar-uploader"
+                  ref="uploadRef"
+                  :action="importUrl"
+                  v-model:file-list="certificationItem.fileList"
+                  list-type="picture-card"
+                  :headers="uploadHeaders"
+                  :on-error="submitFormError"
+                  :on-exceed="handleExceed"
+                  :on-success="submitFormSuccess"
+                  :before-upload="beforeAvatarUpload"
+                  accept=".png, .jpg, .jpeg"
+                >
+                  <el-icon class="avatar-uploader-icon"><Plus /></el-icon>
+
+                  <template #tip>
+                    <div class="el-upload__tip download-tips">
+                      <span>仅允许 png、jpg、jpeg 格式文件。</span>
+                    </div>
+                  </template>
+                </el-upload>
+              </div>
+              <span class="certification-item_delete" @click="handleDeleteCertification(index)">
+                <Icon class="mr-5px" icon="ep:delete" />
+              </span>
+            </div>
+          </template>
+        </div>
       </el-form-item>
       <el-form-item label="角色:" prop="role">
         <el-select
@@ -92,6 +148,7 @@ import { ElMessage } from 'element-plus';
 import { Plus } from '@element-plus/icons-vue';
 import { getAccessToken, getTenantId } from '@/utils/auth';
 import type { UploadProps } from 'element-plus';
+import { ICertificationItem, buildCertificationItem } from './config';
 
 const message = useMessage();
 
@@ -154,10 +211,25 @@ const cancel = () => {
 
 /**
  * @function
+ * @desc 添加资质
+ */
+const handleAddCertification = () => {
+  formData.value.certification.unshift(buildCertificationItem());
+}
+
+/**
+ * @function
+ * @desc 删除资质
+ */
+const handleDeleteCertification = (index: number) => {
+  formData.value.certification.splice(index, 1);
+}
+
+/**
+ * @function
  * @desc 上传之前校验
  */
 const beforeAvatarUpload: UploadProps['beforeUpload'] = (rawFile) => {
-  debugger
   if (fileUploading.value) {
     ElMessage.error('文件正在上传中')
     return false;

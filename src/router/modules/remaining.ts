@@ -75,33 +75,33 @@ const remainingRouter: AppRouteRecordRaw[] = [
     component: Layout,
     name: 'organization',
     meta: {
-      title: '组织管理',
+      title: '人员管理',
       icon: 'fa:sitemap',
       noCache: false,
     },
     children: [
-      {
-        path: 'department',
-        component: () => import('@/views/Organization/DepartmentManage/index.vue'),
-        name: 'department',
-        meta: {
-          title: '部门管理',
-          icon: 'fa-solid:chalkboard-teacher',
-          noCache: false,
-          affix: true
-        }
-      },
-      {
-        path: 'role',
-        component: () => import('@/views/Organization/RoleManage/index.vue'),
-        name: 'role',
-        meta: {
-          title: '角色管理',
-          icon: 'fa:address-book',
-          noCache: false,
-          affix: true
-        }
-      },
+      // {
+      //   path: 'department',
+      //   component: () => import('@/views/Organization/DepartmentManage/index.vue'),
+      //   name: 'department',
+      //   meta: {
+      //     title: '部门管理',
+      //     icon: 'fa-solid:chalkboard-teacher',
+      //     noCache: false,
+      //     affix: true
+      //   }
+      // },
+      // {
+      //   path: 'role',
+      //   component: () => import('@/views/Organization/RoleManage/index.vue'),
+      //   name: 'role',
+      //   meta: {
+      //     title: '角色管理',
+      //     icon: 'fa:address-book',
+      //     noCache: false,
+      //     affix: true
+      //   }
+      // },
       {
         path: 'staff',
         component: () => import('@/views/Organization/StaffManage/index.vue'),
@@ -126,60 +126,72 @@ const remainingRouter: AppRouteRecordRaw[] = [
     },
     children: [
       {
-        path: 'configList',
-        component: () => import('@/views/Apparatus/ConfigListManage/index.vue'),
-        name: 'configList',
+        path: 'calibratorList',
+        component: () => import('@/views/Apparatus/CalibratorListManage/index.vue'),
+        name: 'calibrator',
         meta: {
-          title: '仪器配置',
-          icon: 'ep:setting',
-          noCache: false,
-          affix: true
-        }
-      },
-      {
-        path: 'record',
-        component: () => import('@/views/Apparatus/RecordListManage/index.vue'),
-        name: 'record',
-        meta: {
-          title: '仪器记录',
-          icon: 'fa:history',
-          noCache: false,
-          affix: true
-        }
-      },
-
-      {
-        path: 'record',
-        component: () => import('@/views/Error/developing.vue'),
-        name: 'record',
-        meta: {
-          title: '入库管理',
-          icon: 'fa:list-alt',
-          noCache: false,
-          affix: true
-        }
-      },
-      {
-        path: 'record',
-        component: () => import('@/views/Error/developing.vue'),
-        name: 'record',
-        meta: {
-          title: '校准管理',
+          title: '校准仪管理',
           icon: 'fa:refresh',
           noCache: false,
           affix: true
         }
       },
       {
-        path: 'record',
-        component: () => import('@/views/Error/developing.vue'),
-        name: 'record',
+        path: 'configList',
+        component: () => import('@/views/Apparatus/ConfigListManage/index.vue'),
+        name: 'configList',
         meta: {
-          title: '入网管理',
-          icon: 'fa:internet-explorer',
+          title: '采样仪管理',
+          icon: 'ep:setting',
           noCache: false,
           affix: true
         }
+      },
+      {
+        path: 'recordList',
+        // component: () => import('@/views/Apparatus/RecordListManage/index.vue'),
+        name: 'recordList',
+        meta: {
+          title: '仪器记录管理',
+          icon: 'fa:history',
+          noCache: false,
+          affix: true
+        },
+        children: [
+          {
+            path: 'useRecordList',
+            component: () => import('@/views/Apparatus/RecordListManage/index.vue'),
+            name: 'recordList',
+            meta: {
+              title: '使用记录',
+              icon: 'fa:history',
+              noCache: false,
+              affix: true
+            },
+          },
+          {
+            path: 'calibrateRecordList',
+            component: () => import('@/views/Apparatus/RecordListManage/index.vue'),
+            name: 'calibrateRecordList',
+            meta: {
+              title: '校准记录',
+              icon: 'fa:history',
+              noCache: false,
+              affix: true
+            },
+          },
+          {
+            path: 'warehouseRecordList',
+            component: () => import('@/views/Apparatus/RecordListManage/index.vue'),
+            name: 'warehouseRecordList',
+            meta: {
+              title: '进出库记录',
+              icon: 'fa:list-alt',
+              noCache: false,
+              affix: true
+            },
+          },
+        ]
       },
     ]
   },

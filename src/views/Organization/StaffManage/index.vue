@@ -79,9 +79,10 @@
           <span>{{ scope.row.userName }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="left" fixed label="工号" prop="userCode" />
-      <el-table-column align="left" fixed label="角色" prop="role" />
-      <el-table-column align="left" fixed label="唯一识别码" prop="code" />
+      <el-table-column align="left" label="工号" prop="userCode" />
+      <el-table-column align="left" label="角色" prop="role" />
+      <el-table-column align="left" label="上岗项目" prop="project" />
+      <el-table-column align="left" label="资质" prop="certification" />
       <el-table-column 
         fixed="right" 
         label="操作" 
