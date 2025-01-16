@@ -43,7 +43,11 @@
             </el-select>
           </el-form-item>
           <el-form-item label="地点:" prop="location">
-            地图选择
+            <AMapSelect 
+              :canTool="true"
+              width="100%"
+              height="500px"
+            />
           </el-form-item>
           <el-form-item label="样品类型:" prop="sample">
             <el-select 
@@ -79,6 +83,7 @@ import dayjs from 'dayjs';
 import type { FormInstance, FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import AMapSelect from '@/components/AMap/index.vue';
 import { IOptions } from './config';
 
 const message = useMessage();

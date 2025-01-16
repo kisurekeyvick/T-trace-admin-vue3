@@ -77,6 +77,7 @@
     "xml-js": "^1.6.11"
   },
   "devDependencies": {
+    "@amap/amap-jsapi-types": "^0.0.15",
     "@commitlint/cli": "^19.0.1",
     "@commitlint/config-conventional": "^19.0.0",
     "@iconify/json": "^2.2.187",
