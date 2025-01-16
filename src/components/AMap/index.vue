@@ -13,7 +13,10 @@
         :label-width="100"
         :inline="true"
       >
-        <el-form-item label="地理位置查询:" prop="location">
+        <el-form-item label="查询方式">
+          <el-select></el-select>
+        </el-form-item>
+        <el-form-item label="区域查询:" prop="location">
           <el-select
             v-model="formData.location"
             :prefix-icon="Search"
@@ -33,6 +36,20 @@
               :value="item.value"
             />
           </el-select>
+        </el-form-item>
+        <el-form-item label="经度:" prop="lng">
+          <el-input-number
+            v-model="formData.lng"
+            :min="1"
+            controls-position="right"
+          />
+        </el-form-item>
+        <el-form-item label="纬度:" prop="lat">
+          <el-input-number
+            v-model="formData.lat"
+            :min="1"
+            controls-position="right"
+          />
         </el-form-item>
       </el-form>
     </div>
@@ -112,8 +129,13 @@ const markContentDialogProps = ref<{
 /** 表单变量 */
 const formRef = ref<FormInstance>();
 const formData = ref<{
+  searchType: string
   location: any
-}>({ location: undefined });
+}>({ 
+  searchType: '',
+  location: undefined 
+});
+const 
 const locationOptions = ref<Array<{
   label: string
   value: string
@@ -131,7 +153,7 @@ const handleSearchLocation = debounce(async (keywords: string) => {
     const list = res.tips.filter(item => item.location).map(item => {
       const { location } = item;
       return {
-        label: item.district,
+        label: item.name,
         value: item.id,
         location: {
           lat: location['lat'],

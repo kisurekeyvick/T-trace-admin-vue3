@@ -82,6 +82,7 @@ export class AMapService {
         //@ts-ignore
         this.AMapAutoComplete = new AMap.AutoComplete({
           city: "全国",
+          pageSize: 20
         });
 
         this.searchLocation('上海')
@@ -89,45 +90,7 @@ export class AMapService {
         this.AMap.on('click', (e) => {
           listener?.onClick && listener.onClick(e);
         });
-      })
-
-      // const timer = setInterval(() => {
-      //   if (window.AMap && window.AMap.Map && !sdkLoaded) {
-      //     sdkLoaded = true;
-      //     this.AMap = new AMap.Map(mapId, {
-      //       // viewMode: '3D',
-      //       zoom: zoom || defaultZoom ,
-      //       center: Array.isArray(center) && center.length > 0 ? center : defaultMapCenter,
-      //     });
-
-      //     /** 插件部分 */
-      //     AMap.plugin([
-      //       "AMap.ControlBar", 'AMap.MoveAnimation',"AMap.Scale", "AMap.DistrictSearch", 
-      //       "AMap.Geolocation", "AMap.AutoComplete"], (res) => {
-      //       console.log('插件加载完成', res)
-
-      //       //@ts-ignore
-      //       const bar = new AMap.ControlBar();
-      //       this.AMap!.addControl(bar);
-
-      //       //@ts-ignore
-      //       this.AMapAutoComplete = new AMap.AutoComplete({
-      //         city: "全国",
-      //       });
-            
-      //       this.searchLocation('上海')
-
-      //       console.log('this.AMapAutoComplete', this.AMapAutoComplete)
-      //     });
-      //     /** 插件部分 */
-          
-      //     this.AMap.on('click', (e) => {
-      //       listener?.onClick && listener.onClick(e);
-      //     });
-
-      //     clearInterval(timer);
-      //   }
-      // }, 500);
+      });
     }
 
     /**
@@ -266,6 +229,8 @@ export class AMapService {
      */
     searchLocation(keywords: string): Promise<any> {
       return new Promise((resolve, reject) => {
+        console.log('this.AMapAutoComplete.search', this.AMapAutoComplete.search)
+
         this.AMapAutoComplete.search(keywords, (status, result) => {
           if (status === "complete" && result.info === "OK") {
             // 搜索成功时，result即是对应的匹配数据
