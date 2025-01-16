@@ -142,7 +142,7 @@
 import * as apis from '@/api/metric/entity/index';
 import * as configApis from '@/api/apparatus/config/index';
 import dayjs from 'dayjs';
-import ApparatusFormDialog from '@/views/Apparatus/ConfigListManage/components/ApparatusFormDialog/index.vue';
+import ApparatusFormDialog from '@/views/Apparatus/CalibratorListManage/components/ApparatusFormDialog/index.vue';
 import ApparatusImportDialog from '@/views/Apparatus/ConfigListManage/components/ApparatusImportDialog/index.vue';
 import { cloneDeep, pick, omit } from 'lodash-es';
 import type { IListItem, IOptions } from './config';

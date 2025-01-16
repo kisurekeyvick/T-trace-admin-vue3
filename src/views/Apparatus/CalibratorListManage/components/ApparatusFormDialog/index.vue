@@ -38,6 +38,15 @@
           v-model="formData.project"
         />
       </el-form-item>
+      <el-form-item label="出库前校准:" prop="adjusting">
+        <el-switch 
+          size="large"
+          v-model="formData.adjusting" 
+          inline-prompt
+          active-text="需要校准"
+          inactive-text="不需要校准"  
+        />
+      </el-form-item>
     </el-form>
 
     <template #footer>
