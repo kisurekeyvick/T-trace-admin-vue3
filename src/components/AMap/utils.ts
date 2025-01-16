@@ -9,6 +9,7 @@ interface InitMapParams {
   zoom?: number
   listener?: {
     onClick: Function
+    onMarkClick: Function
   }
   [key: string]: any
 }
@@ -21,15 +22,22 @@ export class AMapService {
       uuid: string
       content: string
     }> = [];
+    listener: InitMapParams['listener']
     
     constructor({
       mapId, center, zoom, listener
     }: InitMapParams) {
+      this.listener = listener;
       this.initMapRender({
         mapId, center, zoom, listener
       });
     }
 
+    /**
+     * @function
+     * @desc 获取实例
+     * @returns 
+     */
     getInstance = () => {
       return this.AMap;
     }
@@ -68,21 +76,41 @@ export class AMapService {
       position
     }: {
       position: [number, number]
-    }) {
+    }, callBack?: Function) {
+      const uuid = generateUUID();
       const marker = new AMap.Marker({
         icon: "//a.amap.com/jsapi_demos/static/demo-center/icons/poi-marker-default.png",
         position,
-        offset: new AMap.Pixel(-13, -30)
+        offset: new AMap.Pixel(-13, -30),
       });
 
       marker.setMap(this.AMap);
+      marker.on('click', (event) => {
+        console.log('uuid', uuid);
+        // const { lnglat } = event;
+        // const { lng, lat } = lnglat;
+        // const targetMark = this.AMarkerList.find(item => {
+        //   const [lngV, latV] = item.position;
+        //   return lng === lngV && lat === latV;
+        // });
+        const targetMark = this.AMarkerList.find(item => item.uuid === uuid);
+        this.listener?.onMarkClick && this.listener.onMarkClick({
+          ...targetMark
+        });
+      });
 
       /** 添加对应的uuid */
       this.AMarkerList.push({
         marker: marker,
         position,
-        uuid: generateUUID(),
+        uuid,
         content: '',
+      });
+
+      callBack && callBack({
+        uuid,
+        marker,
+        content: ''
       });
 
       return this;
@@ -97,22 +125,34 @@ export class AMapService {
     }: {
       uuid: string
       content: string
-    }) {
+    }, callBack?: Function) {
       const targetMarker = this.AMarkerList.find(item => item.uuid === uuid);
-      if (targetMarker && content) {
+      if (!targetMarker) {
         return this;
       }
 
       /** 更新marker的内容 */
       targetMarker!.content = content;
 
-      /** 如果找到了对应的标记点 */
-      const markerContentEle = document.createElement("div");
-      const markerSpanEle = document.createElement("span");
-      markerSpanEle.innerHTML = content;
-      markerContentEle.appendChild(markerSpanEle);
-
-      targetMarker!.marker!.setContent(markerContentEle);
+      if (content) {
+        targetMarker.marker?.setLabel({
+          direction:'right',
+          offset: new AMap.Pixel(0, -50),
+          content: `
+            <div class="custom-content-marker">
+              <span>${content}</span>
+            </div>
+          `
+        });
+      } else {
+        targetMarker.marker?.setLabel({
+          direction:'right',
+          offset: new AMap.Pixel(0, -50),
+          content: ''
+        });
+      }
+      
+      callBack && callBack();
     }
 
     /**

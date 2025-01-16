@@ -17,11 +17,28 @@
         <span class="latitude">经度：{{ curMousePosition?.lat || '-' }}</span>
         <el-divider direction="vertical" />
         <span class="longitude">纬度：{{ curMousePosition?.lat || '-' }}</span>
-        <el-divider direction="vertical" />
-        <span class="btn" :class="[curMousePosition ? '' : 'disable']" @click="handleMapMark">标记位置</span>
+        
+        <template v-if="curMarkInfo">
+          <el-divider direction="vertical" />
+          <span class="btn" @click="handleMapMarkContent">标记内容</span>
+          <el-divider direction="vertical" />
+          <span class="btn danger" :class="[curMarkInfo ? '' : 'disable']" @click="handleDeleteMapMark">删除</span>
+        </template>
+        <template v-else>
+          <el-divider direction="vertical" />
+          <span class="btn" :class="[curMousePosition ? '' : 'disable']" @click="handleAddMapMark">标记位置</span>
+        </template>
       </div>
     </div>
     <div id="AMapControl"></div> 
+
+    <template v-if="markContentDialogProps.show">
+      <MarkContentDialog 
+        :content="markContentDialogProps.content"
+        @close="handleCloseMarkContentDialog"
+        @complete="handleCompleteMarkContentDialog"
+      />
+    </template>
   </div>
 </template>
 <script lang="ts" setup>
@@ -29,6 +46,8 @@ import { ElMessage } from 'element-plus';
 import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
+import { cloneDeep } from 'lodash-es';
+import MarkContentDialog from './MarkContentDialog/index.vue';
 import { AMapService } from './utils';
 
 // 定义属性
@@ -43,26 +62,27 @@ const aMapService = ref<AMapService | null>(null);
 
 /** 当前鼠标坐标信息 */
 const curMousePosition = ref<{ lng: number; lat: number } | null>(null);
+/** 当前选中的标记信息 */
+const curMarkInfo = ref<{ 
+  uuid: string;
+  content: string
+  [key: string]: any
+} | null>(null);
 
-/**
- * @function
- * @desc 地图点击
- */
-const handleMapClick = (event) => {
-  const { lnglat } = event;
-  const { lat, lng } = lnglat;
-  // const position = [lng, lat] as [number, number];
-  curMousePosition.value = {
-    lng, lat
-  };
-  // aMapService.value?.addMarker({ position });
-}
+/** 标注弹窗信息 */
+const markContentDialogProps = ref<{
+  show: boolean
+  content: string
+}>({
+  show: false,
+  content: '',
+});
 
 /**
  * @function
  * @desc 地图标记
  */
-const handleMapMark = () => {
+const handleAddMapMark = () => {
   if (!curMousePosition.value) {
     return;
   }
@@ -70,19 +90,97 @@ const handleMapMark = () => {
   const { lng, lat } = curMousePosition.value!;
   aMapService.value?.addMarker({ 
     position: [lng, lat]
+  }, (res) => {
+    const { uuid, content } = res;
+    curMarkInfo.value = {
+      uuid, position: [lng, lat],
+      content
+    };
   });
+}
+
+/**
+ * @function
+ * @desc 删除地图mark标记
+ */
+const handleDeleteMapMark = () => {
+  if (curMarkInfo.value) {
+    aMapService.value?.clearMarker({
+      uuid: curMarkInfo.value.uuid
+    });
+
+    curMarkInfo.value = null;
+  }
+}
+
+/**
+ * @function
+ * @desc 编辑mark标注内容
+ */
+const handleMapMarkContent = () => {
+  const { content } = curMarkInfo.value!;
+  markContentDialogProps.value = {
+    show: true, content: content || ''
+  };
+}
+
+/**
+ * @function
+ * @desc 【关闭】mark标注内容
+ */
+const handleCloseMarkContentDialog = () => {
+  markContentDialogProps.value.show = false;
+}
+
+/**
+ * @function
+ * @desc 【完成】mark标注内容
+ */
+const handleCompleteMarkContentDialog = (nextContent: string) => {
+  handleCloseMarkContentDialog();
+
+  aMapService.value?.updateContent({
+    uuid: curMarkInfo!.value!.uuid,
+    content: nextContent
+  }, () => {
+    
+  });
+}
+
+/**
+ * @function
+ * @desc 地图点击
+ */
+const listenMapClick = (event) => {
+  const { lnglat } = event;
+  const { lat, lng } = lnglat;
+  curMousePosition.value = {
+    lng, lat
+  };
+
+  /** 地图点击(不点击标记)，则直接清除标记信息 */
+  curMarkInfo.value = null;
+}
+
+/**
+ * @function
+ * @desc 点击到了某个mark
+ */
+const listenMarkClick = (event) => {
+  const { uuid, position, content } = event;
+  curMarkInfo.value = { uuid, position: cloneDeep(position), content };
+  const [ lng, lat ] = position;
+  curMousePosition.value = { lng, lat };
 }
 
 onMounted(() => {
   aMapService.value = new AMapService({
     mapId: 'AMapControl',
     listener: {
-      onClick: handleMapClick
+      onClick: listenMapClick,
+      onMarkClick: listenMarkClick
     }
   });
-
-
-  console.log('aMapService.value', aMapService.value)
 })
 </script>
 <script lang="ts">

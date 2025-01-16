@@ -46,7 +46,31 @@
           background-color: rgba(255, 255, 255, 0.5);
           cursor: not-allowed;
         }
+
+        &.danger {
+          background-color: rgb(235, 66, 66);
+        }
       }
     }
   }
 }
+
+::v-deep {
+  .amap-marker-label{
+    border: 0;
+    background-color: rgba(66, 148, 250, 0.8);
+    color: #fff;
+    border-radius: 4px;
+    padding: 6px 12px;
+    color: #fff;
+  }
+  
+  .custom-content-marker {
+    position: relative;
+    margin:0;
+    top: 0;
+    right: 0;
+    min-width: 0;
+  }
+}
+
