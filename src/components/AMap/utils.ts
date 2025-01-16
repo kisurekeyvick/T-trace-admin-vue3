@@ -50,44 +50,84 @@ export class AMapService {
      */
     initMapRender({ mapId, center, zoom, listener } : InitMapParams
     ) {
-      let sdkLoaded = false;
-      const timer = setInterval(() => {
-        if (window.AMap && window.AMap.Map && !sdkLoaded) {
-          sdkLoaded = true;
-          this.AMap = new AMap.Map(mapId, {
-            // viewMode: '3D',
-            zoom: zoom || defaultZoom ,
-            center: Array.isArray(center) && center.length > 0 ? center : defaultMapCenter,
-          });
+      // let sdkLoaded = false;
 
-          /** 插件部分 */
-          AMap.plugin([
-            "AMap.ControlBar", 'AMap.MoveAnimation',"AMap.Scale", "AMap.DistrictSearch", 
-            "AMap.Geolocation", "AMap.AutoComplete"], (res) => {
-            console.log('插件加载完成', res)
+      //@ts-ignore
+      window._AMapSecurityConfig = {
+        securityJsCode: "30e32d00ac03e6035a1b0a9bd6241fb5",
+      };
+      // debugger
+      //@ts-ignore
+      console.log('window.AMapLoader', window.AMapLoader)
+      // @ts-ignore
+      window.AMapLoader.load({
+        key: 'ed4a98b6c5f3dd63bc4371e428799d0f',
+        version: "2.0",
+        plugins: [
+          "AMap.ControlBar", 'AMap.MoveAnimation',
+          "AMap.Scale", "AMap.DistrictSearch", 
+          "AMap.Geolocation", "AMap.AutoComplete"
+        ]
+      }).then(res => {
+        this.AMap = new AMap.Map(mapId, {
+          // viewMode: '3D',
+          zoom: zoom || defaultZoom ,
+          center: Array.isArray(center) && center.length > 0 ? center : defaultMapCenter,
+        });
 
-            //@ts-ignore
-            const bar = new AMap.ControlBar();
-            this.AMap!.addControl(bar);
+        //@ts-ignore
+        const bar = new AMap.ControlBar();
+        this.AMap!.addControl(bar);
 
-            //@ts-ignore
-            this.AMapAutoComplete = new AMap.AutoComplete({
-              city: "全国",
-            });
+        //@ts-ignore
+        this.AMapAutoComplete = new AMap.AutoComplete({
+          city: "全国",
+        });
+
+        this.searchLocation('上海')
+
+        this.AMap.on('click', (e) => {
+          listener?.onClick && listener.onClick(e);
+        });
+      })
+
+      // const timer = setInterval(() => {
+      //   if (window.AMap && window.AMap.Map && !sdkLoaded) {
+      //     sdkLoaded = true;
+      //     this.AMap = new AMap.Map(mapId, {
+      //       // viewMode: '3D',
+      //       zoom: zoom || defaultZoom ,
+      //       center: Array.isArray(center) && center.length > 0 ? center : defaultMapCenter,
+      //     });
+
+      //     /** 插件部分 */
+      //     AMap.plugin([
+      //       "AMap.ControlBar", 'AMap.MoveAnimation',"AMap.Scale", "AMap.DistrictSearch", 
+      //       "AMap.Geolocation", "AMap.AutoComplete"], (res) => {
+      //       console.log('插件加载完成', res)
+
+      //       //@ts-ignore
+      //       const bar = new AMap.ControlBar();
+      //       this.AMap!.addControl(bar);
+
+      //       //@ts-ignore
+      //       this.AMapAutoComplete = new AMap.AutoComplete({
+      //         city: "全国",
+      //       });
             
-            this.searchLocation('上海')
+      //       this.searchLocation('上海')
 
-            console.log('this.AMapAutoComplete', this.AMapAutoComplete)
-          });
-          /** 插件部分 */
+      //       console.log('this.AMapAutoComplete', this.AMapAutoComplete)
+      //     });
+      //     /** 插件部分 */
           
-          this.AMap.on('click', (e) => {
-            listener?.onClick && listener.onClick(e);
-          });
+      //     this.AMap.on('click', (e) => {
+      //       listener?.onClick && listener.onClick(e);
+      //     });
 
-          clearInterval(timer);
-        }
-      }, 500);
+      //     clearInterval(timer);
+      //   }
+      // }, 500);
     }
 
     /**
@@ -227,7 +267,6 @@ export class AMapService {
     searchLocation(keywords: string): Promise<any> {
       return new Promise((resolve, reject) => {
         this.AMapAutoComplete.search(keywords, (status, result) => {
-          debugger
           if (status === "complete" && result.info === "OK") {
             // 搜索成功时，result即是对应的匹配数据
             resolve(result);

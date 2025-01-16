@@ -24,6 +24,7 @@
             :remote-method="handleSearchLocation"
             :loading="loading"
             :style="{ width: '300px' }"
+            @change="handleSelectLocationChange"
           >
             <el-option
               v-for="item in locationOptions"
@@ -113,18 +114,51 @@ const formRef = ref<FormInstance>();
 const formData = ref<{
   location: any
 }>({ location: undefined });
-const locationOptions = ref<Array<any>>([])
+const locationOptions = ref<Array<{
+  label: string
+  value: string
+  location: { lat: number; lng: number }
+  [key: string]: any
+}>>([]);
 
 /**
  * @function
  * @desc 查询地理位置
  */
 const handleSearchLocation = debounce(async (keywords: string) => {
-  console.log('keywords', keywords)
   aMapService.value?.searchLocation(keywords).then(res => {
-    debugger
+    console.log('res.tips', res.tips)
+    const list = res.tips.filter(item => item.location).map(item => {
+      const { location } = item;
+      return {
+        label: item.district,
+        value: item.id,
+        location: {
+          lat: location['lat'],
+          lng: location['lng']
+        },
+        info: location
+      }
+    });
+    console.log('list', list);
+    locationOptions.value = list;
   })
-}, 1000);
+}, 200);
+
+/**
+ * @function
+ * @desc 地理位置发生变化
+ */
+const handleSelectLocationChange = (value: string) => {
+  const target = locationOptions.value.find(item => item.value === value);
+  const { lng, lat } = target!.location;
+
+  /** 当前鼠标坐标信息 */
+  curMousePosition.value = {
+    lng, lat
+  };
+  aMapService.value?.AMap?.setCenter([lng, lat], false, 100);
+}
 
 /**
  * @function
