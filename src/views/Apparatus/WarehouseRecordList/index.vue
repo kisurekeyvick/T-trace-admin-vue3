@@ -90,6 +90,7 @@
       :data="list"
       :width="1400"
     >
+      <el-table-column align="left" fixed width="150" label="项目名称" prop="hardwareCode" />
       <el-table-column align="left" fixed width="150" label="仪器名称" prop="apparatusName" />
       <el-table-column align="left" label="硬件编号" prop="hardwareCode" />
       <!-- <el-table-column align="left" label="记录类型" prop="recordTypeFormat" /> -->
