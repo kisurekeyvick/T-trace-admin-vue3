@@ -9,6 +9,7 @@
       ref="formRef"
       :model="formData"
       :rules="formRule"
+      :label-width="130"
       v-loading="formProps.loading"
     >
       <el-form-item label="仪器名称:" prop="apparatusName">
@@ -38,7 +39,7 @@
           v-model="formData.project"
         />
       </el-form-item>
-      <el-form-item label="出库前校准:" prop="adjusting">
+      <el-form-item label="强制出库前校准:" prop="adjusting">
         <el-switch 
           size="large"
           v-model="formData.adjusting" 
