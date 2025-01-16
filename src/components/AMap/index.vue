@@ -7,8 +7,37 @@
     }"
   >
     <div class="selector" v-if="canSearch">
-
+      <el-form
+        ref="formRef"
+        :model="formData"
+        :label-width="100"
+        :inline="true"
+      >
+        <el-form-item label="地理位置查询:" prop="location">
+          <el-select
+            v-model="formData.location"
+            :prefix-icon="Search"
+            filterable
+            remote
+            reserve-keyword
+            placeholder="请输入关键字"
+            :remote-method="handleSearchLocation"
+            :loading="loading"
+            :style="{ width: '300px' }"
+          >
+            <el-option
+              v-for="item in locationOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+      </el-form>
     </div>
+   
+    <div id="AMapControl"></div> 
+
     <div 
       class="map-tool" 
       v-if="canTool"
@@ -30,7 +59,6 @@
         </template>
       </div>
     </div>
-    <div id="AMapControl"></div> 
 
     <template v-if="markContentDialogProps.show">
       <MarkContentDialog 
@@ -46,7 +74,9 @@ import { ElMessage } from 'element-plus';
 import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
-import { cloneDeep } from 'lodash-es';
+import { Search } from '@element-plus/icons-vue'
+import { cloneDeep, debounce } from 'lodash-es';
+import type { FormInstance } from 'element-plus';
 import MarkContentDialog from './MarkContentDialog/index.vue';
 import { AMapService } from './utils';
 
@@ -77,6 +107,24 @@ const markContentDialogProps = ref<{
   show: false,
   content: '',
 });
+
+/** 表单变量 */
+const formRef = ref<FormInstance>();
+const formData = ref<{
+  location: any
+}>({ location: undefined });
+const locationOptions = ref<Array<any>>([])
+
+/**
+ * @function
+ * @desc 查询地理位置
+ */
+const handleSearchLocation = debounce(async (keywords: string) => {
+  console.log('keywords', keywords)
+  aMapService.value?.searchLocation(keywords).then(res => {
+    debugger
+  })
+}, 1000);
 
 /**
  * @function
@@ -143,7 +191,7 @@ const handleCompleteMarkContentDialog = (nextContent: string) => {
     uuid: curMarkInfo!.value!.uuid,
     content: nextContent
   }, () => {
-    
+
   });
 }
 

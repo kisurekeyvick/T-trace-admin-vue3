@@ -2,15 +2,6 @@
   display: grid;
   position: relative;
 
-  &.search {
-    grid-template-columns: 50px 1fr;
-    grid-gap: 12px;
-
-    #AMapControl {
-      width: 100%;
-      height: calc(100% - 50px);
-    }
-  }
 
   &.default {
     grid-template-columns: 1fr;
@@ -27,7 +18,7 @@
     right: 10px;
     background-color: rgba(0, 0, 0, 0.5);
     border-radius: 4px;
-    padding: 6px 12px;
+    padding: 2px 12px;
     color: #fff;
     z-index: 100;
 
@@ -53,6 +44,21 @@
       }
     }
   }
+
+  &.search {
+    grid-template-rows: 50px 1fr;
+    grid-gap: 12px;
+
+    #AMapControl {
+      width: 100%;
+      height: calc(100% - 50px);
+    }
+
+    .map-tool {
+      top: 70px;
+    }
+  }
+
 }
 
 ::v-deep {

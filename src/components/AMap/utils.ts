@@ -16,6 +16,7 @@ interface InitMapParams {
 
 export class AMapService {
     AMap: AMap.Map | null = null;
+    AMapAutoComplete: any | null = null;
     AMarkerList: Array<{
       marker: AMap.Marker | null
       position: [number, number]
@@ -56,12 +57,33 @@ export class AMapService {
           this.AMap = new AMap.Map(mapId, {
             // viewMode: '3D',
             zoom: zoom || defaultZoom ,
-            center: Array.isArray(center) && center.length > 0 ? center : defaultMapCenter
+            center: Array.isArray(center) && center.length > 0 ? center : defaultMapCenter,
           });
+
+          /** 插件部分 */
+          AMap.plugin([
+            "AMap.ControlBar", 'AMap.MoveAnimation',"AMap.Scale", "AMap.DistrictSearch", 
+            "AMap.Geolocation", "AMap.AutoComplete"], (res) => {
+            console.log('插件加载完成', res)
+
+            //@ts-ignore
+            const bar = new AMap.ControlBar();
+            this.AMap!.addControl(bar);
+
+            //@ts-ignore
+            this.AMapAutoComplete = new AMap.AutoComplete({
+              city: "全国",
+            });
+            
+            this.searchLocation('上海')
+
+            console.log('this.AMapAutoComplete', this.AMapAutoComplete)
+          });
+          /** 插件部分 */
           
           this.AMap.on('click', (e) => {
             listener?.onClick && listener.onClick(e);
-          })
+          });
 
           clearInterval(timer);
         }
@@ -152,6 +174,8 @@ export class AMapService {
         });
       }
       
+      this.AMap?.setCenter(targetMarker!.marker!.getPosition()!, false, 100);
+
       callBack && callBack();
     }
 
@@ -192,5 +216,23 @@ export class AMapService {
       this.AMarkerList = [];
 
       return this;
+    }
+
+    /**
+     * @function
+     * @desc 查询
+     * @param keywords 
+     * @param callBack 
+     */
+    searchLocation(keywords: string): Promise<any> {
+      return new Promise((resolve, reject) => {
+        this.AMapAutoComplete.search(keywords, (status, result) => {
+          debugger
+          if (status === "complete" && result.info === "OK") {
+            // 搜索成功时，result即是对应的匹配数据
+            resolve(result);
+          }
+        });
+      });
     }
 }

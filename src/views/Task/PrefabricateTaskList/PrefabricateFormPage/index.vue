@@ -44,6 +44,7 @@
           </el-form-item>
           <el-form-item label="地点:" prop="location">
             <AMapSelect 
+              :canSearch="true"
               :canTool="true"
               width="100%"
               height="500px"
