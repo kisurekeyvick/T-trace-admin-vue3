@@ -61,7 +61,7 @@
           <el-button link type="primary" size="small" @click="handleView(scope.row)">
             查看标准信息
           </el-button>
-          <el-button link type="primary" size="danger" @click="handleDelete(scope.row)">
+          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
             删除
           </el-button>
         </template>

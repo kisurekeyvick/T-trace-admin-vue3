@@ -47,7 +47,7 @@
               :canSearch="true"
               :canTool="true"
               width="100%"
-              height="500px"
+              height="600px"
             />
           </el-form-item>
           <el-form-item label="样品类型:" prop="sample">

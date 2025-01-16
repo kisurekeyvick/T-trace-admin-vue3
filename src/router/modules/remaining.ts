@@ -33,23 +33,23 @@ const { t } = useI18n()
  }
  **/
 const remainingRouter: AppRouteRecordRaw[] = [
-  {
-    path: '/redirect',
-    component: Layout,
-    name: 'Redirect',
-    children: [
-      {
-        path: '/redirect/:path(.*)',
-        name: 'Redirect',
-        component: () => import('@/views/Redirect/Redirect.vue'),
-        meta: {}
-      }
-    ],
-    meta: {
-      hidden: true,
-      noTagsView: true
-    }
-  },
+  // {
+  //   path: '/redirect',
+  //   component: Layout,
+  //   name: 'Redirect',
+  //   children: [
+  //     {
+  //       path: '/redirect/:path(.*)',
+  //       name: 'Redirect',
+  //       component: () => import('@/views/Redirect/Redirect.vue'),
+  //       meta: {}
+  //     }
+  //   ],
+  //   meta: {
+  //     hidden: true,
+  //     noTagsView: true
+  //   }
+  // },
   {
     path: '/',
     component: Layout,
@@ -80,28 +80,6 @@ const remainingRouter: AppRouteRecordRaw[] = [
       noCache: false,
     },
     children: [
-      // {
-      //   path: 'department',
-      //   component: () => import('@/views/Organization/DepartmentManage/index.vue'),
-      //   name: 'department',
-      //   meta: {
-      //     title: '部门管理',
-      //     icon: 'fa-solid:chalkboard-teacher',
-      //     noCache: false,
-      //     affix: true
-      //   }
-      // },
-      // {
-      //   path: 'role',
-      //   component: () => import('@/views/Organization/RoleManage/index.vue'),
-      //   name: 'role',
-      //   meta: {
-      //     title: '角色管理',
-      //     icon: 'fa:address-book',
-      //     noCache: false,
-      //     affix: true
-      //   }
-      // },
       {
         path: 'staff',
         component: () => import('@/views/Organization/StaffManage/index.vue'),
@@ -161,7 +139,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
           {
             path: 'useRecordList',
             component: () => import('@/views/Apparatus/UseRecordListManage/index.vue'),
-            name: 'recordList',
+            name: 'useRecordList',
             meta: {
               title: '使用记录',
               icon: 'fa-solid:receipt',
@@ -283,17 +261,6 @@ const remainingRouter: AppRouteRecordRaw[] = [
           affix: true
         }
       },
-      // {
-      //   path: 'tenementList',
-      //   component: () => import('@/views/Error/developing.vue'),
-      //   name: 'tenementList',
-      //   meta: {
-      //     title: '租户管理',
-      //     icon: 'fa-solid:id-card',
-      //     noCache: false,
-      //     affix: true
-      //   }
-      // },
     ]
   },
   {

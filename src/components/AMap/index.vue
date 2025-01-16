@@ -1,5 +1,6 @@
 <template>
-  <div class="AMapSelect"
+  <div
+class="AMapSelect"
     :class="[canSearch ? 'search' : 'default']"
     :style="{
       width: width || '100vw',
@@ -10,47 +11,66 @@
       <el-form
         ref="formRef"
         :model="formData"
-        :label-width="100"
+        :label-width="75"
         :inline="true"
       >
-        <el-form-item label="查询方式">
-          <el-select></el-select>
-        </el-form-item>
-        <el-form-item label="区域查询:" prop="location">
+        <el-form-item label="查询方式:" prop="searchType">
           <el-select
-            v-model="formData.location"
-            :prefix-icon="Search"
-            filterable
-            remote
-            reserve-keyword
-            placeholder="请输入关键字"
-            :remote-method="handleSearchLocation"
-            :loading="loading"
-            :style="{ width: '300px' }"
-            @change="handleSelectLocationChange"
+            v-model="formData.searchType"
+            @change="handleSearchTypeChange"
+            :style="{ width: '230px' }"
           >
             <el-option
-              v-for="item in locationOptions"
+              v-for="item in queryOptions"
               :key="item.value"
               :label="item.label"
               :value="item.value"
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="经度:" prop="lng">
-          <el-input-number
-            v-model="formData.lng"
-            :min="1"
-            controls-position="right"
-          />
-        </el-form-item>
-        <el-form-item label="纬度:" prop="lat">
-          <el-input-number
-            v-model="formData.lat"
-            :min="1"
-            controls-position="right"
-          />
-        </el-form-item>
+        <template v-if="formData.searchType === 'area'">
+          <el-form-item label="区域查询:" prop="location">
+            <el-select
+              v-model="formData.location"
+              :prefix-icon="Search"
+              filterable
+              remote
+              reserve-keyword
+              placeholder="请输入关键字"
+              :remote-method="handleSearchLocation"
+              :loading="searchLoading"
+              :style="{ width: '230px' }"
+              @change="handleSelectLocationChange"
+            >
+              <el-option
+                v-for="item in locationOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </template>
+        <template v-else>
+          <el-form-item label="经度:" prop="lng">
+            <el-input-number
+              v-model="formData.lng"
+              :min="0"
+              :max="180"
+              :style="{ width: '100px' }"
+              controls-position="right"
+            />
+          </el-form-item>
+          <el-form-item label="纬度:" prop="lat">
+            <el-input-number
+              v-model="formData.lat"
+              :min="0"
+              :max="90"
+              :style="{ width: '100px' }"
+              controls-position="right"
+            />
+          </el-form-item>
+        </template>
       </el-form>
     </div>
    
@@ -126,28 +146,39 @@ const markContentDialogProps = ref<{
   content: '',
 });
 
+/** 查询加载 */
+const searchLoading = ref<boolean>(false);
+
 /** 表单变量 */
 const formRef = ref<FormInstance>();
 const formData = ref<{
   searchType: string
   location: any
+  lng: number | undefined
+  lat: number | undefined
 }>({ 
   searchType: '',
-  location: undefined 
+  location: undefined,
+  lng: undefined,
+  lat: undefined
 });
-const 
 const locationOptions = ref<Array<{
   label: string
   value: string
   location: { lat: number; lng: number }
   [key: string]: any
 }>>([]);
+const queryOptions = ref<Array<{ label: string; value: string }>>([
+  { label: '区域定位', value: 'area' },
+  { label: '经纬度定位', value: 'lngAndLat' },
+]);
 
 /**
  * @function
  * @desc 查询地理位置
  */
 const handleSearchLocation = debounce(async (keywords: string) => {
+  searchLoading.value = true;
   aMapService.value?.searchLocation(keywords).then(res => {
     console.log('res.tips', res.tips)
     const list = res.tips.filter(item => item.location).map(item => {
@@ -164,8 +195,22 @@ const handleSearchLocation = debounce(async (keywords: string) => {
     });
     console.log('list', list);
     locationOptions.value = list;
-  })
+  }).finally(() => {
+    searchLoading.value = false;
+  });
 }, 200);
+
+/**
+ * @function
+ * @desc 查询类型发生变化
+ */
+const handleSearchTypeChange = () => {
+  Object.assign(formData.value, {
+    location: undefined,
+    lng: undefined,
+    lat: undefined,
+  });
+}
 
 /**
  * @function
@@ -180,6 +225,7 @@ const handleSelectLocationChange = (value: string) => {
     lng, lat
   };
   aMapService.value?.AMap?.setCenter([lng, lat], false, 100);
+  aMapService.value?.AMap?.setZoom(18);
 }
 
 /**
@@ -291,5 +337,5 @@ onMounted(() => {
 export default { name: 'AMapSelect' };
 </script>
 <style lang="scss" scoped>
-@import './index.scss';
+@import url('./index.scss');
 </style>

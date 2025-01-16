@@ -7,7 +7,7 @@
       class="-mb-15px"
       label-width="68px"
     > 
-      <el-form-item label="模版名称" prop="name">
+      <el-form-item label="因子名称" prop="name">
         <el-input
           v-model="queryParams.name"
           class="!w-240px"
@@ -38,7 +38,7 @@
         </el-button>
         <el-button @click="handleAdd">
           <Icon class="mr-5px" icon="ep:plus" />
-          新增表单
+          新增检测因子
         </el-button>
       </el-form-item>
     </el-form>
@@ -51,7 +51,9 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="模版名称" prop="name" />>
+      <el-table-column align="left" fixed width="150" label="因子名称" prop="name" />
+      <el-table-column align="left" label="关联介质" prop="releation" />
+      <el-table-column align="left" label="采样时长" prop="time" />
       <el-table-column align="left" label="创建时间" prop="operationTimeFormat" />
       <el-table-column 
         fixed="right" 
@@ -61,10 +63,10 @@
         width="150"
       >
         <template #default="scope">
-          <el-button link type="primary" size="small" @click="handleView(scope.row)">
+          <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
             编辑
           </el-button>
-          <el-button link type="primary" size="danger" @click="handleDelete(scope.row)">
+          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
             删除
           </el-button>
         </template>
@@ -78,11 +80,23 @@
       :total="total"
       @pagination="getList"
     />
+
+    <template v-if="factorFormDialogProps.show">
+      <DetectionFactorFormDialog 
+        :record="factorFormDialogProps.record"
+        :action="factorFormDialogProps.action"
+        :title="factorFormDialogProps.title"
+        :mediumOptions="[]"
+        @close="handleCloseFactorFormDialog "
+        @complete="handleCompleteFactorFormDialog"
+      />
+    </template>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/metric/entity/index';
 import * as sampleApis from '@/api/sample/record/index';
+import DetectionFactorFormDialog from './DetectionFactorFormDialog/index.vue';
 import * as recordApis from '@/api/apparatus/record/index';
 import dayjs from 'dayjs';
 import { cloneDeep, omit, pick } from 'lodash-es';
@@ -99,7 +113,18 @@ const queryParams = reactive<any>({
   createTime: undefined,
 })
 const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
+
+const factorFormDialogProps = ref<{
+  show: boolean
+  record: any
+  action: 'add' | 'edit'
+  title: string
+}>({
+  show: false,
+  record: null,
+  action: 'add',
+  title: '',
+})
 
 /** 查询列表 */
 const getList = async () => {
@@ -133,9 +158,12 @@ const getList = async () => {
  * @desc 新增表单
  */
 const handleAdd = () => {
-  /**
-   * TODO: 表单配置
-   */
+  factorFormDialogProps.value = {
+    record: null,
+    action: 'add',
+    show: true,
+    title: '新增检测因子'
+  };
 }
 
 /** 搜索按钮操作 */
@@ -153,8 +181,30 @@ const resetQuery = () => {
  * @function
  * @desc 查看详情
  */
-const handleView = (record) => {
+const handleEdit = (record) => {
+  factorFormDialogProps.value = {
+    record: cloneDeep(record),
+    action: 'edit',
+    show: true,
+    title: '编辑检测因子'
+  };
+}
 
+/**
+ * @function
+ * @desc 关闭因子表单弹窗
+ */
+const handleCloseFactorFormDialog = () => {
+  factorFormDialogProps.value.show = false;
+}
+
+/**
+ * @function
+ * @desc 完成因子表单弹窗
+ */
+const handleCompleteFactorFormDialog = () => {
+  handleCloseFactorFormDialog();
+  getList();
 }
 
 /**
