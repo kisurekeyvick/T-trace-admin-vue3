@@ -239,4 +239,14 @@ export class AMapService {
         });
       });
     }
+
+    /**
+     * @function
+     * @desc 坐标定位
+     * @param param0 
+     */
+    locationByCoordinates({ lng, lat }: { lng: number, lat: number }) {
+      this.AMap?.setCenter([lng, lat], false, 100);
+      this.AMap?.setZoom(18);
+    }
 }

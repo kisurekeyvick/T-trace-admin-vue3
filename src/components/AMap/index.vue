@@ -51,7 +51,7 @@ class="AMapSelect"
             </el-select>
           </el-form-item>
         </template>
-        <template v-else>
+        <template v-else-if="formData.searchType === 'lngAndLat'">
           <el-form-item label="经度:" prop="lng">
             <el-input-number
               v-model="formData.lng"
@@ -69,6 +69,15 @@ class="AMapSelect"
               :style="{ width: '100px' }"
               controls-position="right"
             />
+          </el-form-item>
+          <el-form-item>
+            <el-button 
+              type="primary"
+              :disabled="!canSearchLngAndLat" 
+              @click="handleQueryLngAndLat">
+              <Icon class="mr-5px" icon="ep:search" />
+              经纬度定位
+            </el-button>
           </el-form-item>
         </template>
       </el-form>
@@ -124,6 +133,7 @@ const props = defineProps<{
   height: string
   canSearch: boolean
   canTool: boolean
+  position?: { lng: number; lat: number }
 }>();
 
 const aMapService = ref<AMapService | null>(null);
@@ -157,7 +167,7 @@ const formData = ref<{
   lng: number | undefined
   lat: number | undefined
 }>({ 
-  searchType: '',
+  searchType: 'area',
   location: undefined,
   lng: undefined,
   lat: undefined
@@ -224,8 +234,30 @@ const handleSelectLocationChange = (value: string) => {
   curMousePosition.value = {
     lng, lat
   };
-  aMapService.value?.AMap?.setCenter([lng, lat], false, 100);
-  aMapService.value?.AMap?.setZoom(18);
+
+  aMapService!.value!.locationByCoordinates({ lng, lat });
+}
+
+/**
+ * @desc 计算是否能够查询经纬度
+ */
+const canSearchLngAndLat = computed(() => {
+  const { lng, lat } = formData.value;
+  if (lat !== undefined && lng !== undefined) {
+    return true;
+  }
+
+  return false;
+})
+
+/**
+ * @function
+ * @desc 经纬度查询
+ */
+const handleQueryLngAndLat = () => {
+  const { lng, lat } = formData.value;
+  curMousePosition.value = { lng: lng!, lat: lat! };
+  aMapService!.value!.locationByCoordinates({ lng: lng!, lat: lat! });
 }
 
 /**
@@ -322,6 +354,19 @@ const listenMarkClick = (event) => {
   const [ lng, lat ] = position;
   curMousePosition.value = { lng, lat };
 }
+
+watch(() => props.position, () => {
+  if (props.position) {
+    const { lng, lat } = props.position;
+    Object.assign(formData.value, {
+      searchType: 'lngAndLat',
+      location: [lng, lat],
+      lng,
+      lat
+    });
+    aMapService!.value!.locationByCoordinates({ lng: lng!, lat: lat! });
+  }
+}, { immediate: true })
 
 onMounted(() => {
   aMapService.value = new AMapService({
