@@ -240,29 +240,29 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
     ],
   },
-  {
-    path: '/custom',
-    component: Layout,
-    name: 'custom',
-    meta: {
-      title: '用户管理',
-      icon: 'fa-solid:city',
-      noCache: false,
-    },
-    children: [
-      {
-        path: 'customList',
-        component: () => import('@/views/Custom/CustomListManage/index.vue'),
-        name: 'customList',
-        meta: {
-          title: '客户管理',
-          icon: 'fa-solid:id-card',
-          noCache: false,
-          affix: true
-        }
-      },
-    ]
-  },
+  // {
+  //   path: '/custom',
+  //   component: Layout,
+  //   name: 'custom',
+  //   meta: {
+  //     title: '用户管理',
+  //     icon: 'fa-solid:city',
+  //     noCache: false,
+  //   },
+  //   children: [
+  //     {
+  //       path: 'customList',
+  //       component: () => import('@/views/Custom/CustomListManage/index.vue'),
+  //       name: 'customList',
+  //       meta: {
+  //         title: '客户管理',
+  //         icon: 'fa-solid:id-card',
+  //         noCache: false,
+  //         affix: true
+  //       }
+  //     },
+  //   ]
+  // },
   {
     path: '/sampleManage',
     component: Layout,

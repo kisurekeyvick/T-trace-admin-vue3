@@ -20,7 +20,7 @@ export const getInitFormData = (): IFormData => {
   return {
     code: '',
     name: '',
-    roleId: '9413',
+    roleId: '',
     certification: [buildCertificationItem()],
     phone: '',
     email: '',
