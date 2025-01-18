@@ -12,22 +12,34 @@
       v-loading="formProps.loading"
     >
       <template v-if="action === 'edit'">
-        <el-form-item label="工号:" prop="userCode">
+        <el-form-item label="工号:" prop="code">
           <el-input 
-            v-model="formData.userCode"
+            v-model="formData.code"
             :disabled="true"
             maxlength="100"
             show-word-limit
           />
         </el-form-item>
       </template>
-      <el-form-item label="姓名:" prop="userName">
+      <el-form-item label="姓名:" prop="name">
         <el-input 
-          v-model="formData.userName"
+          v-model="formData.name"
           maxlength="100"
           show-word-limit
           clearable
         />
+      </el-form-item>
+      <el-form-item label="角色:" prop="roleId">
+        <el-select 
+          v-model="formData.roleId" 
+          class="!w-240px" clearable placeholder="请选择">
+          <el-option
+            v-for="dict in roleOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="头像:" prop="avatar">
         <el-upload
@@ -55,6 +67,31 @@
           </template>
         </el-upload>
       </el-form-item>
+      <el-form-item label="手机号:" prop="phone">
+        <el-input 
+          v-model="formData.phone"
+          clearable
+        />
+      </el-form-item>
+      <el-form-item label="邮箱:" prop="email">
+        <el-input 
+          v-model="formData.email"
+          clearable
+        />
+      </el-form-item>
+      <el-form-item label="状态:" prop="status">
+        <el-select 
+          v-model="formData.status" 
+          class="!w-240px" clearable placeholder="请选择">
+          <el-option
+            v-for="dict in statusOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+
       <el-form-item label="人员资质:" prop="certification">
         <div class="certification-list">
           <div class="certification-add">
@@ -110,21 +147,6 @@
           </template>
         </div>
       </el-form-item>
-      <el-form-item label="角色:" prop="role">
-        <el-select
-            v-model="formData.role"
-            clearable
-            placeholder="请选择"
-            @change="handleSourceChange"
-          >
-            <el-option
-              v-for="item in sourceOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-      </el-form-item>
     </el-form>
 
     <template #footer>
@@ -148,7 +170,9 @@ import { ElMessage } from 'element-plus';
 import { Plus } from '@element-plus/icons-vue';
 import { getAccessToken, getTenantId } from '@/utils/auth';
 import type { UploadProps } from 'element-plus';
-import { ICertificationItem, buildCertificationItem } from './config';
+import { buildCertificationItem, validatePhone, validateEmail
+} from './config';
+import type { ICertificationItem } from './config';
 
 const message = useMessage();
 
@@ -157,14 +181,20 @@ const props = defineProps<{
   record: IFormData
   action: 'add' | 'edit'
   title: string
-  sourceOptions: any[]
+  roleOptions: any[]
+  statusOptions: any[]
 }>();
 
 const dialogVisible = ref(true);
 
 /** 导入的地址 */
 const importUrlPrefix = `${import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL}`;
-const imageUrl = ref('');
+/**
+ * TODO: 导入链接
+ */
+const importUrl = ref<string>(`${importUrlPrefix}`);
+
+const imageUrl = ref<string>(``);
 const uploadRef = ref();
 const uploadHeaders = ref({
   Authorization: 'Bearer ' + getAccessToken(),
@@ -181,6 +211,8 @@ const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   userName: [{  required: true, message: '请输入', trigger: 'blur' }],
   role: [{  required: true, message: '请输入', trigger: 'blur' }],
+  phone: [{  required: true, message: '请输入正确的手机号', trigger: 'blur', validator: validatePhone }],
+  email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur', }]
 });
 const formProps = ref<{
   loading: boolean
@@ -193,7 +225,7 @@ watch(() => props.record, (record) => {
       //@ts-ignore
       formData.value = {
         ...pick(record, [
-          'userCode', 'userName', ''
+          'code', 'name', 'roleId', 'status'
         ])
       };
 
@@ -261,6 +293,8 @@ const handleExceed = (): void => {
   fileUploading.value = false;
 }
 
+const submitFormSuccess = () => {}
+
 /**
  * @function
  * @desc 表单提交
@@ -302,5 +336,5 @@ onMounted(() => {
 export default { name: 'StaffFormDialog' };
 </script>
 <style lang="scss" scoped>
-@import './index.scss';
+@import url('./index.scss');
 </style>

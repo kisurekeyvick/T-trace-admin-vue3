@@ -1,6 +1,6 @@
 <template>
   <div
-class="AMapSelect"
+    class="AMapSelect"
     :class="[canSearch ? 'search' : 'default']"
     :style="{
       width: width || '100vw',

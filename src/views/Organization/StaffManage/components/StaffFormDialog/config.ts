@@ -1,12 +1,14 @@
 import { generateUUID } from '@/utils'
 
 export interface IFormData {
-  userCode: string
   userName: string
-  role: string
+  roleId: string
   code?: string
   avatar?: any
   certification: ICertificationItem[]
+  phone: string
+  email: string
+  status: string
   [key:string]: any
 }
 
@@ -16,11 +18,13 @@ export interface IFormData {
  */
 export const getInitFormData = (): IFormData => {
   return {
-    userCode: '',
-    userName: '',
-    role: '',
     code: '',
-    certification: [buildCertificationItem()]
+    userName: '',
+    roleId: '',
+    certification: [buildCertificationItem()],
+    phone: '',
+    email: '',
+    status: ''
   }
 }
 
@@ -40,5 +44,16 @@ export const buildCertificationItem = () => {
     key: generateUUID(),
     name: '',
     fileList: []
+  }
+}
+
+export const validatePhone = (rule, value, callback) => {
+  const reg = /^1[3-9]\d{9}$/;
+  if (value === '') {
+    callback(new Error('手机号不能为空'));
+  } else if (!reg.test(value)) {
+    callback(new Error('请输入正确的手机号'));
+  } else {
+    callback();
   }
 }

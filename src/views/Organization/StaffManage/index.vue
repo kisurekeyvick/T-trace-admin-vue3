@@ -8,30 +8,42 @@
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="工号" prop="userCode">
+      <el-form-item label="工号" prop="code">
         <el-input
-          v-model="queryParams.userCode"
+          v-model="queryParams.code"
           class="!w-240px"
           clearable
           placeholder="请输入"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="姓名" prop="userName">
+      <el-form-item label="姓名" prop="name">
         <el-input
-          v-model="queryParams.userName"
+          v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="角色" prop="role">
+      <el-form-item label="角色" prop="roleId">
         <el-select 
-          v-model="queryParams.role" 
+          v-model="queryParams.roleId" 
           class="!w-240px" clearable placeholder="请选择">
           <el-option
             v-for="dict in roleOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-select 
+          v-model="queryParams.status" 
+          class="!w-240px" clearable placeholder="请选择">
+          <el-option
+            v-for="dict in statusOptions"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -66,7 +78,7 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="250" label="姓名" prop="userName" >
+      <el-table-column align="left" fixed width="250" label="姓名" prop="name" >
         <template #default="scope">
           <span class="user-avatar">
             <template v-if="scope.row.avatar">
@@ -76,13 +88,16 @@
               <img alt="头像" :src="defaultUserAvatar" />
             </template>
           </span>
-          <span>{{ scope.row.userName }}</span>
+          <span>{{ scope.row.name }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="left" label="工号" prop="userCode" />
-      <el-table-column align="left" label="角色" prop="role" />
+      <el-table-column align="left" label="工号" prop="code" />
+      <el-table-column align="left" label="手机号" prop="phone" />
+      <el-table-column align="left" label="邮箱" prop="email" />
+      <el-table-column align="left" label="角色" prop="roleId" />
       <el-table-column align="left" label="上岗项目" prop="project" />
       <el-table-column align="left" label="资质" prop="certification" />
+      <el-table-column align="left" label="状态" prop="statusFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -113,6 +128,9 @@
         <StaffFormDialog 
           :record="staffFormProps.record"
           :title="staffFormProps.title"
+          :action="staffFormProps.action"
+          :roleOptions="roleOptions"
+          :statusOptions="statusOptions"
           @close="handleCancelStaffForm"
           @complete="handleCompleteStaffForm"
         />
@@ -143,13 +161,19 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  source: 'COMET',
+  code: '',
+  name: '',
+  roleId: '',
+  status: '',
 })
 const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
 
 /** 角色选项 */
 const roleOptions = ref<Array<{ label: string; value: string }>>([]);
+const statusOptions = ref<Array<{ label: string; value: string }>>([
+  { label: '启用', value: '0' },
+  { label: '禁用', value: '1' },
+]);
 
 /** 人员表单上传 */
 const importProps = ref<{
@@ -173,10 +197,10 @@ const staffFormProps = ref<{
 const getList = async () => {
   loading.value = true
   try {
-    const { source } = queryParams;
+    const { code, name, roleId, status } = queryParams;
     const payload = {
       ...pick(queryParams, ['pageNo', 'pageSize']),
-      ...source && { source }
+      code, name, roleId, status
     };
     const data: IListItem[] = await apis.getEntityList(payload);
     list.value = data.map(item => ({
@@ -282,5 +306,5 @@ onMounted(() => {
 })
 </script>
 <style lang="scss" scoped>
-@import './index.scss';
+@import url('./index.scss');
 </style>
