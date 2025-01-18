@@ -19,7 +19,7 @@ export const getStaffList = (params: any) => {
 
 /** 【员工管理】获得员工导入模板 */
 export const getStaffImportTemplate = (params: any = {}) => {
-  return request.download({ url: 'staff/getImportTemplate', params })
+  return request.download({ url: 'trace/employees/getImportTemplate', params })
 }
 
 /** 【员工管理】删除员工 */

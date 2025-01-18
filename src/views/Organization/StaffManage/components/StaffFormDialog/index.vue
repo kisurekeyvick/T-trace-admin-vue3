@@ -92,7 +92,7 @@
         </el-select>
       </el-form-item>
 
-      <el-form-item label="人员资质:" prop="certification">
+      <!-- <el-form-item label="人员资质:" prop="certification">
         <div class="certification-list">
           <div class="certification-add">
               <el-button @click="handleAddCertification">
@@ -146,7 +146,7 @@
             </div>
           </template>
         </div>
-      </el-form-item>
+      </el-form-item> -->
     </el-form>
 
     <template #footer>
@@ -209,11 +209,11 @@ const emit = defineEmits(['close', 'complete']);
 const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  name: [{  required: true, message: '请输入', trigger: 'blur' }],
-  roleId: [{  required: true, message: '请输入', trigger: 'blur' }],
+  name: [{  required: true, message: '请输入员工姓名', trigger: 'blur' }],
+  roleId: [{  required: true, message: '请选择员工角色', trigger: 'blur' }],
   phone: [{  required: true, message: '请输入正确的手机号', trigger: 'blur', validator: validatePhone }],
   email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur', }],
-  status: [{  required: true, message: '请选择', trigger: 'blur' }],
+  status: [{  required: true, message: '请选择员工状态', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
@@ -226,7 +226,7 @@ watch(() => props.record, (record) => {
       //@ts-ignore
       formData.value = {
         ...pick(record, [
-          'code', 'name', 'roleId', 'status'
+          'code', 'name', 'phone', 'email', 'roleId', 'status'
         ]),
         
       };
@@ -312,7 +312,7 @@ const submit = () => {
       id: props.record?.id,
       ...formData.value
     }) : apis.createStaff({
-      ...formData.value
+      ...omit(formData.value, ['code'])
     });
 
     useApiFunc.then(res => {

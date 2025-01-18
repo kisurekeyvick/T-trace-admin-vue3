@@ -1,3 +1,9 @@
+.user-info {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
 .user-avatar {
   img {
     width: 35px;

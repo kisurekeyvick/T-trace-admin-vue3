@@ -5,7 +5,7 @@ export interface IFormData {
   roleId: string
   code?: string
   avatar?: any
-  certification: ICertificationItem[]
+  // certification: ICertificationItem[]
   phone: string
   email: string
   status: string
@@ -21,7 +21,7 @@ export const getInitFormData = (): IFormData => {
     code: '',
     name: '',
     roleId: '',
-    certification: [buildCertificationItem()],
+    // certification: [buildCertificationItem()],
     phone: '',
     email: '',
     status: ''

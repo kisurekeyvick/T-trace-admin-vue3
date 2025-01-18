@@ -80,15 +80,17 @@
     >
       <el-table-column align="left" fixed width="250" label="姓名" prop="name" >
         <template #default="scope">
-          <span class="user-avatar">
-            <template v-if="scope.row.avatar">
-              <img alt="头像" :src="scope.row.avatar" />
-            </template>
-            <template v-else>
-              <img alt="头像" :src="defaultUserAvatar" />
-            </template>
-          </span>
-          <span>{{ scope.row.name }}</span>
+          <div class="user-info">
+            <span class="user-avatar">
+              <template v-if="scope.row.avatar">
+                <img alt="头像" :src="scope.row.avatar" />
+              </template>
+              <template v-else>
+                <img alt="头像" :src="defaultUserAvatar" />
+              </template>
+            </span>
+            <span>{{ scope.row.name }}</span>
+          </div>
         </template>
       </el-table-column>
       <el-table-column align="left" label="工号" prop="code" />
@@ -201,7 +203,7 @@ const getList = async () => {
       ...pick(queryParams, ['pageNo', 'pageSize']),
       code, name, roleId, status
     };
-    const { list: dataList, total } = await apis.getStaffList(payload);
+    const { list: dataList, total: totalValue } = await apis.getStaffList(payload);
     
     list.value = dataList.map(item => {
       const statusTarget = statusOptions.value.find(i => Number(i.value) === Number(item.status));
@@ -213,7 +215,7 @@ const getList = async () => {
         createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
       }
     });
-    total.value = total;
+    total.value = totalValue;
   } finally {
     loading.value = false
   }
@@ -316,7 +318,7 @@ const loadRoleList = () => {
       const { list } = res;
       const result = (list || []).map(item => ({
         label: item.name,
-        value: item.code
+        value: item.id //item.code
       }));
       roleOptions.value = result;
 

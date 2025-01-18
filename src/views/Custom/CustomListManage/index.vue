@@ -171,12 +171,12 @@ const getList = async () => {
     const payload = {
       ...queryParams
     };
-    const data: IListItem[] = await apis.getCustomerList(payload);
-    list.value = data.map(item => ({
+    const { list: dataList, total: totalValue } = await apis.getCustomerList(payload);
+    list.value = dataList.map(item => ({
       ...item,
       createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
     }));
-    total.value = data.length;
+    total.value = totalValue;
   } finally {
     loading.value = false
   }

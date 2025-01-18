@@ -19,10 +19,10 @@ export const getCustomerList = (params: any) => {
 
 /** 【客户管理】【客户配置】获得客户导入模板 */
 export const getCustomImportTemplate = (params: any = {}) => {
-  return request.download({ url: 'custom/getImportTemplate', params })
+  return request.download({ url: 'trace/customer/getImportTemplate', params })
 }
 
 /** 【客户管理】【客户配置】删除客户 */
 export const deleteCustomer = (id: number) => {
-  return request.delete({ url: 'custom/delete?id=' + id })
+  return request.delete({ url: 'trace/customer/delete?id=' + id })
 }

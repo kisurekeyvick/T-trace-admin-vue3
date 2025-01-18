@@ -78,6 +78,7 @@ import { ElMessage } from 'element-plus';
 import { Plus } from '@element-plus/icons-vue';
 import { getAccessToken, getTenantId } from '@/utils/auth';
 import type { UploadProps } from 'element-plus';
+import { validatePhone } from './config';
 
 const message = useMessage();
 
@@ -99,10 +100,10 @@ const emit = defineEmits(['close', 'complete']);
 const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  name: [{  required: true, message: '请输入', trigger: 'blur' }],
-  contacts: [{  required: true, message: '请输入', trigger: 'blur' }],
-  phone: [{  required: true, message: '请输入', trigger: 'blur' }],
-  address: [{  required: true, message: '请输入', trigger: 'blur' }],
+  name: [{  required: true, message: '请输入企业名称', trigger: 'blur' }],
+  contacts: [{  required: true, message: '请输入联系人', trigger: 'blur' }],
+  phone: [{  required: true, message: '请输入正确的联系人手机号', trigger: 'blur', validator: validatePhone }],
+  address: [{  required: true, message: '请输入地址', trigger: 'blur' }],
   // pointLocation: [{  required: true, message: '请选择', trigger: 'blur' }],
 });
 const formProps = ref<{
