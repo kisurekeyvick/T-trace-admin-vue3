@@ -94,7 +94,7 @@
       <el-table-column align="left" label="工号" prop="code" />
       <el-table-column align="left" label="手机号" prop="phone" />
       <el-table-column align="left" label="邮箱" prop="email" />
-      <el-table-column align="left" label="角色" prop="roleId" />
+      <el-table-column align="left" label="角色" prop="roleFormat" />
       <el-table-column align="left" label="上岗项目" prop="project" />
       <el-table-column align="left" label="资质" prop="certification" />
       <el-table-column align="left" label="状态" prop="statusFormat" />
@@ -205,9 +205,11 @@ const getList = async () => {
     
     list.value = dataList.map(item => {
       const statusTarget = statusOptions.value.find(i => Number(i.value) === Number(item.status));
+      const roleTarget = roleOptions.value.find(i => i.value === item.roleId);
       return {
         ...item,
         statusFormat: statusTarget ? statusTarget.label : '-',
+        roleFormat: roleTarget ? roleTarget.label : item.roleId,
         createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
       }
     });
