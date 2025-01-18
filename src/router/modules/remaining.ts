@@ -70,29 +70,29 @@ const remainingRouter: AppRouteRecordRaw[] = [
       }
     ]
   },
-  {
-    path: '/organization',
-    component: Layout,
-    name: 'organization',
-    meta: {
-      title: '人员管理',
-      icon: 'fa:sitemap',
-      noCache: false,
-    },
-    children: [
-      {
-        path: 'staff',
-        component: () => import('@/views/Organization/StaffManage/index.vue'),
-        name: 'staff',
-        meta: {
-          title: '人员管理',
-          icon: 'ep:avatar',
-          noCache: false,
-          affix: true
-        }
-      },
-    ]
-  },
+  // {
+  //   path: '/organization',
+  //   component: Layout,
+  //   name: 'organization',
+  //   meta: {
+  //     title: '人员管理',
+  //     icon: 'fa:sitemap',
+  //     noCache: false,
+  //   },
+  //   children: [
+  //     {
+  //       path: 'staff',
+  //       component: () => import('@/views/Organization/StaffManage/index.vue'),
+  //       name: 'staff',
+  //       meta: {
+  //         title: '人员管理',
+  //         icon: 'ep:avatar',
+  //         noCache: false,
+  //         affix: true
+  //       }
+  //     },
+  //   ]
+  // },
   {
     path: '/apparatus',
     component: Layout,

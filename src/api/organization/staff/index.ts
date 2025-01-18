@@ -26,3 +26,12 @@ export const getStaffImportTemplate = (params: any = {}) => {
 export const deleteStaff = (id: number) => {
   return request.delete({ url: 'trace/customer/delete?id=' + id })
 }
+
+/** 【员工管理】获取员工角色 */
+export const getUserRole = () => {
+  const params = {
+    pageNo: 1,
+    pageSize: 50
+  };
+  return request.get({ url: 'system/role/page', params })
+}

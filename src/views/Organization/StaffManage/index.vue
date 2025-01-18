@@ -145,8 +145,7 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/metric/entity/index';
-import * as staffApis from '@/api/organization/staff/index';
+import * as apis from '@/api/organization/staff/index';
 import dayjs from 'dayjs';
 import defaultUserAvatar from '@/assets/imgs/defaultUserAvatar.png';
 import StaffImportDialog from '@/views/Organization/StaffManage/components/StaffImportDialog/index.vue';
@@ -170,9 +169,9 @@ const queryFormRef = ref() // 搜索的表单
 
 /** 角色选项 */
 const roleOptions = ref<Array<{ label: string; value: string }>>([]);
-const statusOptions = ref<Array<{ label: string; value: string }>>([
-  { label: '启用', value: '0' },
-  { label: '禁用', value: '1' },
+const statusOptions = ref<Array<{ label: string; value: number }>>([
+  { label: '启用', value: 0 },
+  { label: '禁用', value: 1 },
 ]);
 
 /** 人员表单上传 */
@@ -202,12 +201,17 @@ const getList = async () => {
       ...pick(queryParams, ['pageNo', 'pageSize']),
       code, name, roleId, status
     };
-    const data: IListItem[] = await apis.getEntityList(payload);
-    list.value = data.map(item => ({
-      ...item,
-      updateTimeFormat: item.updateTime ? dayjs(item.updateTime).format('YYYY-MM-DD HH:mm') : '-'
-    }));
-    total.value = data.length;
+    const { list: dataList, total } = await apis.getStaffList(payload);
+    
+    list.value = dataList.map(item => {
+      const statusTarget = statusOptions.value.find(i => Number(i.value) === Number(item.status));
+      return {
+        ...item,
+        statusFormat: statusTarget ? statusTarget.label : '-',
+        createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
+      }
+    });
+    total.value = total;
   } finally {
     loading.value = false
   }
@@ -293,16 +297,37 @@ const handleCompleteImport = () => {
     // 删除的二次确认
     await message.confirm(`是否确认删除 ${record.userName ? record.userName : '当前员工'} ?`, '提示');
     
-    staffApis.deleteStaff(record.id).then(() => {
+    apis.deleteStaff(record.id).then(() => {
       message.success('删除成功');
       getList();
     });
   } catch {}
 }
 
+/**
+ * @function
+ * @desc 加载角色列表
+ */
+const loadRoleList = () => {
+  return new Promise((resolve, reject) => {
+    apis.getUserRole().then(res => {
+      const { list } = res;
+      const result = (list || []).map(item => ({
+        label: item.name,
+        value: item.code
+      }));
+      roleOptions.value = result;
+
+      resolve('');
+    });
+  });
+}
+
 /** 初始化 **/
 onMounted(() => {
-  getList()
+  loadRoleList().then(() => {
+    getList();
+  });
 })
 </script>
 <style lang="scss" scoped>

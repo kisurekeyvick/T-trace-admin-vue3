@@ -1,7 +1,7 @@
 import { generateUUID } from '@/utils'
 
 export interface IFormData {
-  userName: string
+  name: string
   roleId: string
   code?: string
   avatar?: any
@@ -19,8 +19,8 @@ export interface IFormData {
 export const getInitFormData = (): IFormData => {
   return {
     code: '',
-    userName: '',
-    roleId: '',
+    name: '',
+    roleId: '9413',
     certification: [buildCertificationItem()],
     phone: '',
     email: '',

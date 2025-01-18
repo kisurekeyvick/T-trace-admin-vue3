@@ -209,8 +209,8 @@ const emit = defineEmits(['close', 'complete']);
 const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  userName: [{  required: true, message: '请输入', trigger: 'blur' }],
-  role: [{  required: true, message: '请输入', trigger: 'blur' }],
+  name: [{  required: true, message: '请输入', trigger: 'blur' }],
+  roleId: [{  required: true, message: '请输入', trigger: 'blur' }],
   phone: [{  required: true, message: '请输入正确的手机号', trigger: 'blur', validator: validatePhone }],
   email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur', }]
 });
@@ -226,7 +226,8 @@ watch(() => props.record, (record) => {
       formData.value = {
         ...pick(record, [
           'code', 'name', 'roleId', 'status'
-        ])
+        ]),
+        
       };
 
       imageUrl.value = record.avatar;
