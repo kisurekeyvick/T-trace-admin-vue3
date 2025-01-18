@@ -4,12 +4,12 @@ import { getParamsToQuery } from '@/utils/common';
 
 /** 【员工管理】新增员工 */
 export const createStaff = (data: any) => {
-  return request.post({ url: 'trace/customer/create', data })
+  return request.post({ url: 'trace/employees/create', data })
 }
 
 /** 【员工管理】更新员工 */
 export const updateStaff = (data: any) => {
-  return request.put({ url: 'trace/customer/update', data })
+  return request.put({ url: 'trace/employees/update', data })
 }
 
 /** 【员工管理】员工分页 */
@@ -24,7 +24,7 @@ export const getStaffImportTemplate = (params: any = {}) => {
 
 /** 【员工管理】删除员工 */
 export const deleteStaff = (id: number) => {
-  return request.delete({ url: 'trace/customer/delete?id=' + id })
+  return request.delete({ url: 'trace/employees/delete?id=' + id })
 }
 
 /** 【员工管理】获取员工角色 */

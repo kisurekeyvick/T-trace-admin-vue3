@@ -3,18 +3,18 @@ import { getRefreshToken } from '@/utils/auth';
 import { getParamsToQuery } from '@/utils/common';
 
 /** 【客户管理】【客户配置】新增员工 */
-export const createCustom = (data: any) => {
-  return request.post({ url: 'custom/create', data })
+export const createCustomer = (data: any) => {
+  return request.post({ url: 'trace/customer/create', data })
 }
 
 /** 【客户管理】【客户配置】更新员工 */
-export const updateCustom = (data: any) => {
-  return request.put({ url: 'custom/update', data })
+export const updateCustomer = (data: any) => {
+  return request.put({ url: 'trace/customer/update', data })
 }
 
 /** 【客户管理】【客户配置】分页 */
-export const getCustomList = (params: any) => {
-  return request.get({ url: 'custom/list', params })
+export const getCustomerList = (params: any) => {
+  return request.get({ url: 'trace/customer/page', params })
 }
 
 /** 【客户管理】【客户配置】获得客户导入模板 */
@@ -23,6 +23,6 @@ export const getCustomImportTemplate = (params: any = {}) => {
 }
 
 /** 【客户管理】【客户配置】删除客户 */
-export const deleteCustom = (id: number) => {
+export const deleteCustomer = (id: number) => {
   return request.delete({ url: 'custom/delete?id=' + id })
 }

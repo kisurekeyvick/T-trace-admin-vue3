@@ -13,18 +13,18 @@
         唯一识别码、企业名称、地址、联系人、联系电话、
         采样点位【组织属性（有组织/无组织）、类型属性（废水/噪声/土壤）、位置】
        -->
-      <el-form-item label="企业名称" prop="companyName">
+      <el-form-item label="企业名称" prop="name">
         <el-input
-          v-model="queryParams.companyName"
+          v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="联系人" prop="contact">
+      <el-form-item label="联系人" prop="contacts">
         <el-input
-          v-model="queryParams.contact"
+          v-model="queryParams.contacts"
           class="!w-240px"
           clearable
           placeholder="请输入"
@@ -68,13 +68,14 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="200" label="企业名称" prop="companyName_todo" />
+      <el-table-column align="left" fixed width="200" label="企业名称" prop="name" />
       <el-table-column align="left" width="300" label="地址" prop="address" />
-      <el-table-column align="left" label="联系人" prop="contact" />
+      <el-table-column align="left" label="联系人" prop="contacts" />
       <el-table-column align="left" label="联系电话" prop="phone" />
-      <el-table-column align="left" label="采样点位" prop="samplePointFormat" />
-      <el-table-column align="left" label="类型" prop="typeFormat" />
-      <el-table-column align="left" label="位置" prop="location" />
+      <el-table-column align="left" label="采样点位" prop="pointLocation" />
+      <!-- 类型 todo -->
+      <!-- <el-table-column align="left" label="类型" prop="typeFormat" /> -->
+      <el-table-column align="left" label="创建时间" prop="createTimeFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -86,7 +87,7 @@
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
             修改
           </el-button>
-          <el-button link type="primary" size="danger" @click="handleDelete(scope.row)">
+          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
             删除
           </el-button>
         </template>
@@ -108,7 +109,7 @@
           :typeOptions="typeOptions"
           :samplePointOptions="samplePointOptions"
           @close="handleCancelCustomForm"
-          @complete="handleCompletecustomForm"
+          @complete="handleCompleteCustomForm"
         />
     </template>
 
@@ -121,12 +122,11 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/metric/entity/index';
-import * as customApis from '@/api/custom/customList/index';
+import * as apis from '@/api/custom/customList/index';
 import dayjs from 'dayjs';
 import CustomFormDialog from '@/views/Custom/CustomListManage/components/CustomFormDialog/index.vue';
 import CustomImportDialog from '@/views/Custom/CustomListManage/components/CustomImportDialog/index.vue';
-import { cloneDeep, pick } from 'lodash-es';
+import { cloneDeep } from 'lodash-es';
 import { getTypeList, getSamplePointList } from './config';
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
@@ -137,12 +137,11 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  companyName: '',
-  contact: '',
+  name: '',
+  contacts: '',
   phone: ''
 })
 const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
 /** 选项 */
 const typeOptions = ref<IOptions>(getTypeList());
 const samplePointOptions = ref<IOptions>(getSamplePointList());
@@ -172,10 +171,10 @@ const getList = async () => {
     const payload = {
       ...queryParams
     };
-    const data: IListItem[] = await apis.getEntityList(payload);
+    const data: IListItem[] = await apis.getCustomerList(payload);
     list.value = data.map(item => ({
       ...item,
-      updateTimeFormat: item.updateTime ? dayjs(item.updateTime).format('YYYY-MM-DD HH:mm') : '-'
+      createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
     }));
     total.value = data.length;
   } finally {
@@ -263,7 +262,7 @@ const handleDelete = async (record) => {
     // 删除的二次确认
     await message.confirm(`是否确认删除当前客户?`, '提示');
     
-    customApis.deleteCustom(record.id).then(() => {
+    apis.deleteCustomer(record.id).then(() => {
       message.success('删除成功');
       getList();
     });

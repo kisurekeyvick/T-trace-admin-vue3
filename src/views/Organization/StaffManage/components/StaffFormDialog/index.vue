@@ -170,7 +170,7 @@ import { ElMessage } from 'element-plus';
 import { Plus } from '@element-plus/icons-vue';
 import { getAccessToken, getTenantId } from '@/utils/auth';
 import type { UploadProps } from 'element-plus';
-import { buildCertificationItem, validatePhone, validateEmail
+import { buildCertificationItem, validatePhone
 } from './config';
 import type { ICertificationItem } from './config';
 
@@ -212,7 +212,8 @@ const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入', trigger: 'blur' }],
   roleId: [{  required: true, message: '请输入', trigger: 'blur' }],
   phone: [{  required: true, message: '请输入正确的手机号', trigger: 'blur', validator: validatePhone }],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur', }]
+  email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur', }],
+  status: [{  required: true, message: '请选择', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
