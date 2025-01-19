@@ -9,6 +9,7 @@
       ref="formRef"
       :model="formData"
       :rules="formRule"
+      :label-width="90"
       v-loading="formProps.loading"
     >
       <el-form-item label="资质名称:" prop="name">

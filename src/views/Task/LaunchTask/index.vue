@@ -6,27 +6,18 @@
           ref="formRef"
           :model="formData"
           :rules="formRule"
-          label-width="100px"
+          label-width="110px"
         >
-          <el-form-item label="客户信息:" prop="customer">
-            <el-select 
-              :style="{ width: '300px' }"  
-              v-model="formData.customer" clearable placeholder="请选择">
-              <el-option
-                v-for="dict in typeOptions"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="" >
-            <div>
-              <span>客户信息采样点位</span>
-            </div>
+          <el-form-item label="采样项目名称:" prop="projectName">
+            <el-input 
+              v-model="formData.projectName" 
+              clearable 
+              placeholder="请输入采样项目名称" 
+              :style="{ width: '300px' }" 
+            />
           </el-form-item>
           
-          <el-form-item label="任务:" >
+          <el-form-item label="任务配置:" >
             <div class="task-list">
               <div class="add-task">
                 <el-button type="primary" @click="handleAddTask()">
@@ -41,15 +32,29 @@
                     title=""
                     direction="vertical"
                     :column="3"
-                    :size="size"
                     border
                   >
-                    <el-descriptions-item label="开始时间" :span="1">
-                      <el-date-picker
-                        v-model="taskItem.time"
-                        type="datetime"
-                        placeholder="请选择时间"
-                      />
+                    <el-descriptions-item label="客户选择" :span="1">
+                      <el-select  
+                        v-model="taskItem.customer" clearable placeholder="请选择">
+                        <el-option
+                          v-for="dict in taskItem.customerOptions"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        />
+                      </el-select>
+                    </el-descriptions-item>
+                    <el-descriptions-item label="采样点位" :span="2">
+                      <el-select  
+                        v-model="taskItem.pointLocation" clearable placeholder="请选择">
+                        <el-option
+                          v-for="dict in taskItem.pointLocationOptions"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        />
+                      </el-select>
                     </el-descriptions-item>
                     <el-descriptions-item label="任务选择" :span="1">
                       <el-select 
@@ -65,6 +70,13 @@
                         />
                       </el-select>
                     </el-descriptions-item>
+                    <el-descriptions-item label="任务开始时间" :span="1">
+                      <el-date-picker
+                        v-model="taskItem.time"
+                        type="datetime"
+                        placeholder="请选择时间"
+                      />
+                    </el-descriptions-item>
                     <el-descriptions-item label="任务频次" :span="1">
                       <el-input-number
                         v-model="taskItem.frequency"
@@ -72,16 +84,37 @@
                         controls-position="right"
                       />
                     </el-descriptions-item>
-                    <el-descriptions-item label="检测人员" :span="3">
+                    <el-descriptions-item label="检测人员组" :span="3">
                       <el-select 
-                        v-model="taskItem.personList" 
+                        v-model="taskItem.memberGroup" 
                         clearable 
                         multiple
                         placeholder="请选择"
-                        :style="{ width: '450px' }"  
                       >
                         <el-option
-                          v-for="dict in taskItem.personOptions"
+                          v-for="dict in taskItem.memberGroupOptions"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        />
+                      </el-select>
+                    </el-descriptions-item>
+                    <el-descriptions-item label="样品编号" :span="1">
+                      <el-input 
+                        v-model="taskItem.sampleCode"
+                        clearable
+                        placeholder="请输入"
+                      />
+                    </el-descriptions-item>
+                    <el-descriptions-item label="样品类型" :span="2">
+                      <el-select 
+                        v-model="taskItem.sampleTypeList" 
+                        clearable 
+                        multiple
+                        placeholder="请选择"
+                      >
+                        <el-option
+                          v-for="dict in sampleTypeOptions"
                           :key="dict.value"
                           :label="dict.label"
                           :value="dict.value"
@@ -115,6 +148,7 @@ import dayjs from 'dayjs';
 import type { FormInstance, FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import * as DictDataApi from '@/api/system/dict/dict.data'
 import { getTaskList, builTaskItem } from './config';
 import type { IOptions } from './config';
 
@@ -123,6 +157,8 @@ const router = useRouter();
 
 const typeOptions = ref<IOptions>([]);
 const taskOptions = ref<IOptions>(getTaskList());
+/** 样品类型 */
+const sampleTypeOptions = ref<IOptions>([]);
 
 /** 表单数据 */
 const formRef = ref<FormInstance>();
@@ -132,7 +168,7 @@ const formData = reactive<any>({
   taskList: [{}]
 });
 const formRule = reactive<FormRules<any>>({
-  customer: [{  required: true, message: '请选择', trigger: 'blur' }],
+  projectName: [{  required: true, message: '请输入采样项目名称', trigger: 'blur' }],
 });
 const loading = ref(false);
 
@@ -172,26 +208,27 @@ const submit = () => {
     }, 1000 * 3);
   })
 }
+
+/**
+ * @function
+ * @desc 获取样品类型
+ */
+const loadSampleTypeList = () => {
+  const payload = {
+    dictType: 'sample_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  DictDataApi.getDictDataPage(payload).then(res => {
+    sampleTypeOptions.value = res.list;
+  });
+}
+
+onMounted(() => {
+  loadSampleTypeList();
+})
 </script>
 <style lang="scss" scoped>
-  .task-list {
-    margin-bottom: 24px;
-    
-
-    .add-task {
-      margin-bottom: 24px;
-    }
-
-    &_item {
-      margin-bottom: 24px;
-      position: relative;
-
-      .task-item_delete {
-        position: absolute;
-        right: -36px;
-        top: 0;
-        cursor: pointer;
-      }
-    }
-  }
+  @import './index.scss';
 </style>

@@ -1,0 +1,27 @@
+.task-list {
+  margin-bottom: 24px;
+  
+
+  .add-task {
+    margin-bottom: 24px;
+  }
+
+  &_item {
+    margin-bottom: 24px;
+    position: relative;
+
+    .task-item_delete {
+      position: absolute;
+      right: -36px;
+      top: 0;
+      cursor: pointer;
+    }
+  }
+}
+
+.task-list_item {
+  background-color: #f5f5f5;
+  padding: 20px;
+  border-radius: 12px;
+  min-width: 1000px;
+}

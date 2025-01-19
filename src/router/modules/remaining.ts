@@ -312,7 +312,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         component: () => import('@/views/Task/LaunchTask/index.vue'),
         name: 'launchTask',
         meta: {
-          title: '发起任务',
+          title: '发起项目',
           icon: 'fa:location-arrow',
           noCache: false,
           affix: true
@@ -346,7 +346,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         component: () => import('@/views/Task/TaskList/index.vue'),
         name: 'taskList',
         meta: {
-          title: '任务监控',
+          title: '项目监控',
           icon: 'fa:desktop',
           noCache: false,
           affix: true

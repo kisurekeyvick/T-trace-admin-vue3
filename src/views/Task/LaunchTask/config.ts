@@ -21,10 +21,16 @@ export type IOptions = Array<{ label: string; value: any }>
 export const builTaskItem = () => {
   return {
     key: generateUUID(),
+    customer: '',
+    customerOptions: [],
+    pointLocation: '',
+    pointLocationOptions: [],
     time: undefined,
     task: undefined,
     frequency: 1,
-    personList: [],
-    personOptions: []
+    memberGroup: [],
+    memberGroupOptions: [],
+    sampleCode: '',
+    sampleTypeList: []
   }
 }

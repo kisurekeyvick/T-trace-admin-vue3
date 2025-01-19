@@ -50,7 +50,7 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="100" label="资质名称" prop="name" />
+      <el-table-column align="left" fixed width="200" label="资质名称" prop="name" />
       <el-table-column align="left" label="资质说明" prop="description" />
       <el-table-column align="left" label="资质证明" prop="pictures" />
       <el-table-column align="left" label="创建时间" prop="createTimeFormat" />
@@ -94,7 +94,7 @@
 <script lang="ts" setup>
 import * as apis from '@/api/organization/qualification/index';
 import dayjs from 'dayjs';
-import QualificationFormDialog from '@/views/Organization/StaffManage/components/QualificationFormDialog/index.vue';
+import QualificationFormDialog from '@/views/Organization/QualificationManage/components/QualificationFormDialog/index.vue';
 import { cloneDeep, pick } from 'lodash-es';
 import type { IListItem } from './config';
 const message = useMessage();
