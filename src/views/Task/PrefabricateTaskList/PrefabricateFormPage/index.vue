@@ -42,14 +42,14 @@
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="地点:" prop="location">
+          <!-- <el-form-item label="地点:" prop="location">
             <AMapSelect 
               :canSearch="true"
               :canTool="true"
               width="100%"
               height="600px"
             />
-          </el-form-item>
+          </el-form-item> -->
           <el-form-item label="样品类型:" prop="sample">
             <el-select 
               v-model="formData.sample" 

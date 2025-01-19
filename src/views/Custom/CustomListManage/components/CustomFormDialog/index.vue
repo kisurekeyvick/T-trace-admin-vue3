@@ -2,7 +2,7 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="600"
+    width="1300"
     @close="cancel()"
   >
     <el-form
@@ -36,14 +36,12 @@
         />
       </el-form-item>
       <el-form-item label="采样点位" prop="pointLocation">
-        <el-select v-model="formData.pointLocation" clearable placeholder="请选择">
-          <el-option
-            v-for="dict in pointLocationOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
+        <AMapSelect 
+          :canSearch="true"
+          :canTool="true"
+          width="100%"
+          height="700px"
+        />
       </el-form-item>
       <!-- <el-form-item label="类型" prop="type">
         <el-select v-model="formData.type" clearable placeholder="请选择">
@@ -76,6 +74,7 @@ import type { IFormData } from './config';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import { ElMessage } from 'element-plus';
 import { Plus } from '@element-plus/icons-vue';
+import AMapSelect from '@/components/AMap/index.vue';
 import { getAccessToken, getTenantId } from '@/utils/auth';
 import type { UploadProps } from 'element-plus';
 import { validatePhone } from './config';
