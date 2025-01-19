@@ -40,7 +40,7 @@
                   <el-descriptions
                     title=""
                     direction="vertical"
-                    :column="2"
+                    :column="3"
                     :size="size"
                     border
                   >
@@ -59,6 +59,29 @@
                       >
                         <el-option
                           v-for="dict in taskOptions"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        />
+                      </el-select>
+                    </el-descriptions-item>
+                    <el-descriptions-item label="任务频次" :span="1">
+                      <el-input-number
+                        v-model="taskItem.frequency"
+                        :min="1"
+                        controls-position="right"
+                      />
+                    </el-descriptions-item>
+                    <el-descriptions-item label="检测人员" :span="3">
+                      <el-select 
+                        v-model="taskItem.personList" 
+                        clearable 
+                        multiple
+                        placeholder="请选择"
+                        :style="{ width: '450px' }"  
+                      >
+                        <el-option
+                          v-for="dict in taskItem.personOptions"
                           :key="dict.value"
                           :label="dict.label"
                           :value="dict.value"

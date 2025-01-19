@@ -22,6 +22,9 @@ export const builTaskItem = () => {
   return {
     key: generateUUID(),
     time: undefined,
-    task: undefined
+    task: undefined,
+    frequency: 1,
+    personList: [],
+    personOptions: []
   }
 }
