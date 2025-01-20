@@ -1,3 +1,10 @@
-.pointLocation-box {
-  
+.schema-content {
+  max-height: 400px;
+  overflow-y: auto;
+
+  .preId {
+      font-family: math;
+      margin: 0;
+  }
 }
+
