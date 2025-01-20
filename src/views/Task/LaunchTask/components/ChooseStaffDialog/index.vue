@@ -64,8 +64,10 @@
         :data="list"
         @selection-change="handleSelectionChange"
         ref="multipleTableRef"
+        row-key="id"
+        :default-checked-keys="defaultCheckedKeys"
       >
-        <el-table-column  align="left" type="selection" width="55" />
+        <el-table-column align="left" type="selection" width="55" />
         <el-table-column align="left" fixed width="180" label="姓名" prop="name" >
           <template #default="scope">
             <div class="user-info">
@@ -136,7 +138,11 @@ const multipleTableRef = ref<InstanceType<typeof ElTable>>()
 const props = defineProps<{
   choosedPersonList: any[]
   title: string
+  min: number
 }>();
+
+/** table 默认选中的行 */
+const defaultCheckedKeys = ref<string[]>([])
 
 /** 角色选项 */
 const roleOptions = ref<Array<{ label: string; value: string }>>([]);
@@ -168,6 +174,7 @@ const staffFormProps = ref<{
 const multipleSelection = ref<any[]>([])
 const handleSelectionChange = (val: any[]) => {
   multipleSelection.value = val;
+  console.log('val', val)
 }
 
 /**
@@ -180,29 +187,32 @@ const cancel = () => {
 
 /** 查询列表 */
 const getList = async () => {
-  loading.value = true
-  try {
-    const { code, name, roleId } = queryParams;
-    const payload = {
-      ...pick(queryParams, ['pageNo', 'pageSize']),
-      code, name, roleId, 
-      status: 0
-    };
-    const { list: dataList, total: totalValue } = await apis.getStaffList(payload);
-    
-    list.value = dataList.map(item => {
-      const roleTarget = roleOptions.value.find(i => i.value === item.roleId);
-      return {
-        ...item,
-        statusFormat: '启用',
-        roleFormat: roleTarget ? roleTarget.label : item.roleId,
-        createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
-      }
-    });
-    total.value = totalValue;
-  } finally {
-    loading.value = false
-  }
+  return new Promise( async (resolve, reject) => {
+    loading.value = true
+    try {
+      const { code, name, roleId } = queryParams;
+      const payload = {
+        ...pick(queryParams, ['pageNo', 'pageSize']),
+        code, name, roleId, 
+        status: 0
+      };
+      const { list: dataList, total: totalValue } = await apis.getStaffList(payload);
+      
+      list.value = dataList.map(item => {
+        const roleTarget = roleOptions.value.find(i => i.value === item.roleId);
+        return {
+          ...item,
+          statusFormat: '启用',
+          roleFormat: roleTarget ? roleTarget.label : item.roleId,
+          createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
+        }
+      });
+      total.value = totalValue;
+    } finally {
+      loading.value = false;
+      resolve('');
+    }
+  });
 }
 
 /** 搜索按钮操作 */
@@ -235,14 +245,38 @@ const loadRoleList = () => {
   });
 }
 
+/**
+ * @function
+ * @desc 人员选择提交
+ */
 const submit = () => {
-  emit('complete');
+  if (multipleSelection.value.length < props.min) {
+    message.warning(`请至少选择${props.min}人`);
+    return;
+  }
+
+  const result = multipleSelection.value.map(item => ({
+    ...item
+  }));
+
+  emit('complete', result);
+}
+
+const initRowSelection = () => {
+  const choosedList = props.choosedPersonList
+  if (Array.isArray(choosedList) && choosedList.length > 0) {
+    choosedList.forEach(row => {
+      multipleTableRef.value?.toggleRowSelection(row, true);
+    });
+  }
 }
 
 /** 初始化 **/
 onMounted(() => {
   loadRoleList().then(() => {
-    getList();
+    getList().then(() => {
+      initRowSelection();
+    });
   });
 })
 </script>

@@ -92,7 +92,9 @@
                           <span class="detectionPerson-list_item">
                             {{ person.name }}
 
-                            <el-icon><Delete /></el-icon>
+                            <span class="detectionPerson-delete" @click="handleDeleteDetectionPerson(index, taskItem)">
+                              <el-icon><Delete /></el-icon>
+                            </span>
                           </span>
                         </template>
 
@@ -100,28 +102,6 @@
                           <el-button type="info" :icon="Plus" circle />
                         </span>
                       </div>
-                      
-
-                      <!-- <el-select 
-                        filterable
-                        v-model="taskItem.detectionPerson" 
-                        clearable 
-                        multiple
-                        placeholder="请选择"
-                        remote
-                        reserve-keyword
-                        :remote-method="(query, taskItem) => {
-                          remoteSearchDetectionPerson(query, taskItem)
-                        }"
-                        :loading="taskItem.detectionPersonLoading"
-                      >
-                        <el-option
-                          v-for="dict in taskItem.detectionPersonOptions"
-                          :key="dict.value"
-                          :label="dict.label"
-                          :value="dict.value"
-                        />
-                      </el-select> -->
                     </el-descriptions-item>
                     <el-descriptions-item label="样品编号" :span="1">
                       <el-input 
@@ -160,6 +140,7 @@
             <ChooseStaffDialog 
               :title="chooseStaffProps.title"
               :choosedPersonList="chooseStaffProps.choosedPersonList"
+              :min="2"
               @close="handleCloseChooseStaff"
               @complete="handleCompleteChooseStaff"
             />
@@ -199,10 +180,12 @@ const sampleTypeOptions = ref<IOptions>([]);
 
 /** 表单数据 */
 const formRef = ref<FormInstance>();
-const formData = reactive<any>({
-  customer: '',
-  customerPayloadInfo: {},
-  taskList: [{}]
+const formData = reactive<{
+  projectName: string
+  taskList: Array<ReturnType<typeof builTaskItem>>
+}>({
+  projectName: '',
+  taskList: [builTaskItem()]
 });
 const formRule = reactive<FormRules<any>>({
   projectName: [{  required: true, message: '请输入采样项目名称', trigger: 'blur' }],
@@ -213,11 +196,13 @@ const loading = ref(false);
 const chooseStaffProps = ref<{
   show: boolean
   title: string
-  choosedPersonList: any[]
+  choosedPersonList: any[],
+  recordKey: string 
 }>({
   show: false,
   title: '',
-  choosedPersonList: []
+  choosedPersonList: [],
+  recordKey: ''
 })
 
 /**
@@ -236,8 +221,17 @@ const handleShowChooseStaff = (taskItem) => {
   chooseStaffProps.value = {
     show: true,
     title: '检测人员选择',
-    choosedPersonList: cloneDeep(taskItem.detectionPerson)
+    choosedPersonList: cloneDeep(taskItem.detectionPerson),
+    recordKey: taskItem.key
   };
+}
+
+/**
+ * @function
+ * @desc 删除人员
+ */
+const handleDeleteDetectionPerson = (index: number, taskItem) => {
+  taskItem.detectionPerson.splice(index, 1);
 }
 
 /**
@@ -252,24 +246,14 @@ const handleCloseChooseStaff = () => {
  * @function
  * @desc 完成人员选择
  */
-const handleCompleteChooseStaff = () => {
+const handleCompleteChooseStaff = (list) => {
   handleCloseChooseStaff();
-}
 
-/**
- * @function
- * @desc 远端查询检测人员
- */
-const remoteSearchDetectionPerson = (query: string, taskItem: any) => {
-  console.log('query', query, 'taskItem', taskItem)
-  const payload = {
-    name: query,
-    pageNo: 1,
-    pageSize: 50
-  };
-  StaffApis.getStaffList(payload).then(res => {
-    console.log('res 查询结果', res)
-  })
+  const { recordKey } = chooseStaffProps.value;
+  const targetTask = formData.taskList.find(item => item.key === recordKey);
+  if (targetTask) {
+    targetTask.detectionPerson = cloneDeep(list);
+  }
 }
 
 const handleAddTask = () => {
