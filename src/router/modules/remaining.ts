@@ -297,63 +297,51 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
     ]
   },
-  {
-    path: '/task',
-    component: Layout,
-    name: 'task',
-    meta: {
-      title: '项目管理',
-      icon: 'fa:tasks',
-      noCache: false,
-    },
-    children: [
-      {
-        path: 'launchTask',
-        component: () => import('@/views/Task/LaunchTask/index.vue'),
-        name: 'launchTask',
-        meta: {
-          title: '发起项目',
-          icon: 'fa:location-arrow',
-          noCache: false,
-          affix: true
-        }
-      },
-      {
-        path: 'prefabricateTaskList',
-        component: () => import('@/views/Task/PrefabricateTaskList/index.vue'),
-        name: 'prefabricateTaskList',
-        meta: {
-          title: '预制任务',
-          icon: 'fa:cog',
-          noCache: false,
-          affix: true
-        }
-      },
-      {
-        path: 'prefabricateTaskForm',
-        component: () => import('@/views/Task/PrefabricateTaskList/PrefabricateFormPage/index.vue'),
-        name: 'prefabricateTaskForm',
-        meta: {
-          title: '配置任务',
-          icon: 'fa:cog',
-          noCache: false,
-          affix: true,
-          hidden: true
-        }
-      },
-      {
-        path: 'taskList',
-        component: () => import('@/views/Task/TaskList/index.vue'),
-        name: 'taskList',
-        meta: {
-          title: '项目监控',
-          icon: 'fa:desktop',
-          noCache: false,
-          affix: true
-        }
-      },
-    ]
-  },
+  // {
+  //   path: '/task',
+  //   component: Layout,
+  //   name: 'task',
+  //   meta: {
+  //     title: '项目管理',
+  //     icon: 'fa:tasks',
+  //     noCache: false,
+  //   },
+  //   children: [
+  //     {
+  //       path: 'launchTask',
+  //       component: () => import('@/views/Task/LaunchTask/index.vue'),
+  //       name: 'launchTask',
+  //       meta: {
+  //         title: '发起项目',
+  //         icon: 'fa:location-arrow',
+  //         noCache: false,
+  //         affix: true
+  //       }
+  //     },
+  //     {
+  //       path: 'prefabricateTaskList',
+  //       component: () => import('@/views/Task/PrefabricateTaskList/index.vue'),
+  //       name: 'prefabricateTaskList',
+  //       meta: {
+  //         title: '预制任务',
+  //         icon: 'fa:cog',
+  //         noCache: false,
+  //         affix: true
+  //       }
+  //     },
+  //     {
+  //       path: 'taskList',
+  //       component: () => import('@/views/Task/TaskList/index.vue'),
+  //       name: 'taskList',
+  //       meta: {
+  //         title: '项目监控',
+  //         icon: 'fa:desktop',
+  //         noCache: false,
+  //         affix: true
+  //       }
+  //     },
+  //   ]
+  // },
   {
     path: '/user',
     component: Layout,
