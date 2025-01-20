@@ -70,20 +70,25 @@
     >
       <el-table-column align="left" fixed width="200" label="企业名称" prop="name" />
       <el-table-column align="left" width="300" label="地址" prop="address" />
-      <el-table-column align="left" label="联系人" prop="contacts" />
-      <el-table-column align="left" label="联系电话" prop="phone" />
-      <el-table-column align="left" label="采样点位" prop="pointLocation" />
+      <el-table-column align="left" min-width="150" label="联系人" prop="contacts" />
+      <el-table-column align="left" width="120" label="联系电话" prop="phone" />
+      <!-- <el-table-column align="left" label="采样点位" prop="pointLocation" /> -->
       <!-- 类型 todo -->
       <!-- <el-table-column align="left" label="类型" prop="typeFormat" /> -->
-      <el-table-column align="left" label="创建时间" prop="createTimeFormat" />
+      <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 
         align="center" 
         prop="type"
-        width="150"
+        width="200"
       >
         <template #default="scope">
+          <template v-if="scope.row.pointLocation">
+            <el-button link type="success" size="small" @click="togglePointLocation(true, scope.row)">
+              查看采样点位
+            </el-button>
+          </template>
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
             修改
           </el-button>
@@ -119,6 +124,14 @@
         @complete="handleCompleteImport"
       />
     </template>
+
+    <template v-if="pointLocationProps.show">
+      <PointLocationDialog 
+        :title="pointLocationProps.title"
+        :pointLocation="pointLocationProps.pointLocation"
+        @close="togglePointLocation(false)"
+      />
+    </template>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
@@ -126,6 +139,7 @@ import * as apis from '@/api/custom/customList/index';
 import dayjs from 'dayjs';
 import CustomFormDialog from '@/views/Custom/CustomListManage/components/CustomFormDialog/index.vue';
 import CustomImportDialog from '@/views/Custom/CustomListManage/components/CustomImportDialog/index.vue';
+import PointLocationDialog from '@/views/Custom/CustomListManage/components/PointLocationDialog/index.vue';
 import { cloneDeep } from 'lodash-es';
 import { getTypeList, getSamplePointList } from './config';
 import type { IListItem, IOptions } from './config';
@@ -158,6 +172,16 @@ const customFormProps = ref<{
   title: '',
   action: 'add'
 });
+
+/** 坐标弹窗 */
+const pointLocationProps = ref<{
+  show: boolean
+  title: string
+  pointLocation: string
+}>({
+  show: false, title: '',
+  pointLocation: '',
+})
 
 /** 客户文件上传 */
 const importProps = ref<{
@@ -251,6 +275,23 @@ const toggleShowImportDialog = (bool: boolean) => {
 const handleCompleteImport = () => {
   toggleShowImportDialog(false);
   getList();
+}
+
+/**
+ * @function
+ * @desc 显示/关闭 坐标弹窗
+ */
+const togglePointLocation = (bool: boolean,  record: any) => {
+  if (bool) {
+    const { pointLocation } = record;
+    pointLocationProps.value = {
+      show: true,
+      title: `查看 "${record.name}" 采样点位参数信息`,
+      pointLocation
+    };
+  } else {
+    pointLocationProps.value.show = false;
+  }
 }
 
 /**

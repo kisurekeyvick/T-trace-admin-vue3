@@ -33,3 +33,15 @@ export const builTaskItem = () => {
     sampleTypeList: []
   }
 }
+
+/**
+ * @function
+ * @desc 初始化表单
+ * @returns 
+ */
+export const initFormData = () => {
+  return {
+    projectName: '',
+    taskList: [builTaskItem()]
+  }
+}

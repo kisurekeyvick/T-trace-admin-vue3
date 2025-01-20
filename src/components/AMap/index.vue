@@ -18,7 +18,7 @@
           <el-select
             v-model="formData.searchType"
             @change="handleSearchTypeChange"
-            :style="{ width: '230px' }"
+            :style="{ width: '150px' }"
           >
             <el-option
               v-for="item in queryOptions"
@@ -39,7 +39,7 @@
               placeholder="请输入关键字"
               :remote-method="handleSearchLocation"
               :loading="searchLoading"
-              :style="{ width: '230px' }"
+              :style="{ width: '150px' }"
               @change="handleSelectLocationChange"
             >
               <el-option
@@ -77,6 +77,10 @@
               @click="handleQueryLngAndLat">
               <Icon class="mr-5px" icon="ep:search" />
               经纬度定位
+            </el-button>
+            <el-button @click="resetQuery('lngAndLat')">
+              <Icon class="mr-5px" icon="ep:refresh" />
+              重置经纬度
             </el-button>
           </el-form-item>
         </template>
@@ -125,7 +129,8 @@ import { Search } from '@element-plus/icons-vue'
 import { cloneDeep, debounce } from 'lodash-es';
 import type { FormInstance } from 'element-plus';
 import MarkContentDialog from './MarkContentDialog/index.vue';
-import { AMapService } from './utils';
+import { AMapService, defaultMapCenter, defaultZoom } from './utils';
+import type { IPointLocation } from './config';
 
 // 定义属性
 const props = defineProps<{
@@ -133,10 +138,13 @@ const props = defineProps<{
   height: string
   canSearch: boolean
   canTool: boolean
-  position?: { lng: number; lat: number }
+  data: Array<IPointLocation>
 }>();
 
 const aMapService = ref<AMapService | null>(null);
+
+/** emit事件 */
+const emit = defineEmits(['mapInit']);
 
 /** 当前鼠标坐标信息 */
 const curMousePosition = ref<{ lng: number; lat: number } | null>(null);
@@ -182,6 +190,32 @@ const queryOptions = ref<Array<{ label: string; value: string }>>([
   { label: '区域定位', value: 'area' },
   { label: '经纬度定位', value: 'lngAndLat' },
 ]);
+
+/**
+ * @function
+ * @desc 重置查询
+ */
+const resetQuery = (resetType: 'area' | 'lngAndLat') => {
+  if (resetType === 'lngAndLat') {
+    Object.assign(formData.value, {
+      lng: undefined,
+      lat: undefined
+    });
+
+    const [ lng, lat ] = defaultMapCenter;
+    aMapService!.value!.locationByCoordinates({ lng, lat }, defaultZoom);
+  }
+}
+
+/**
+ * @function
+ * @desc 获取地图mark坐标数据
+ */
+const getMapPointLocation = () => {
+  const list = aMapService!.value!.getMarkerInfo();
+  console.log('获取坐标信息数据', list);
+  return list;
+}
 
 /**
  * @function
@@ -271,7 +305,7 @@ const handleAddMapMark = () => {
 
   const { lng, lat } = curMousePosition.value!;
   aMapService.value?.addMarker({ 
-    position: [lng, lat]
+    location: [lng, lat]
   }, (res) => {
     const { uuid, content } = res;
     curMarkInfo.value = {
@@ -318,12 +352,16 @@ const handleCloseMarkContentDialog = () => {
  * @function
  * @desc 【完成】mark标注内容
  */
-const handleCompleteMarkContentDialog = (nextContent: string) => {
+const handleCompleteMarkContentDialog = (formData: {
+  label: string
+  content: string
+}) => {
   handleCloseMarkContentDialog();
 
   aMapService.value?.updateContent({
     uuid: curMarkInfo!.value!.uuid,
-    content: nextContent
+    label: formData.label,
+    content: formData.content
   }, () => {
 
   });
@@ -355,25 +393,41 @@ const listenMarkClick = (event) => {
   curMousePosition.value = { lng, lat };
 }
 
-watch(() => props.position, () => {
-  if (props.position) {
-    const { lng, lat } = props.position;
-    Object.assign(formData.value, {
-      searchType: 'lngAndLat',
-      location: [lng, lat],
-      lng,
-      lat
-    });
-    aMapService!.value!.locationByCoordinates({ lng: lng!, lat: lat! });
-  }
-}, { immediate: true })
+/**
+ * @function
+ * @desc 监听地图初始化完成
+ */
+const listenMapInitComplete = () => {
+  emit('mapInit');
+}
+
+/**
+ * @function
+ * @desc 设置地图中心位置
+ */
+const locationAMapCenter = (position: IPointLocation['location']) => {
+  const { lng, lat } = position;
+  Object.assign(formData.value, {
+    searchType: 'lngAndLat',
+    location: [lng, lat],
+    lng,
+    lat
+  });
+  aMapService!.value!.locationByCoordinates({ lng: lng!, lat: lat! });
+}
+
+defineExpose({
+  'locationAMapCenter': locationAMapCenter,
+  'getMapPointLocation': getMapPointLocation
+});
 
 onMounted(() => {
   aMapService.value = new AMapService({
     mapId: 'AMapControl',
     listener: {
       onClick: listenMapClick,
-      onMarkClick: listenMarkClick
+      onMarkClick: listenMarkClick,
+      onMapInit: listenMapInitComplete
     }
   });
 })

@@ -140,7 +140,7 @@
             <ChooseStaffDialog 
               :title="chooseStaffProps.title"
               :choosedPersonList="chooseStaffProps.choosedPersonList"
-              :min="2"
+              :min="minDetectionPersonCount"
               @close="handleCloseChooseStaff"
               @complete="handleCompleteChooseStaff"
             />
@@ -149,7 +149,7 @@
           <el-form-item>
             <div class="footer">
               <el-button @click="cancel()">取消</el-button>
-              <el-button :loading="loading" type="primary" @click="submit()">提交</el-button>
+              <el-button :loading="loading" type="primary" @click="submit()">发起</el-button>
             </div>
           </el-form-item>
         </el-form>
@@ -162,11 +162,11 @@ import dayjs from 'dayjs';
 import { Plus, Delete } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as StaffApis from '@/api/organization/staff/index';
 import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
-import { getTaskList, builTaskItem } from './config';
+import { getTaskList, builTaskItem, initFormData } from './config';
 import type { IOptions } from './config';
 import { cloneDeep } from 'lodash-es';
 
@@ -184,9 +184,9 @@ const formData = reactive<{
   projectName: string
   taskList: Array<ReturnType<typeof builTaskItem>>
 }>({
-  projectName: '',
-  taskList: [builTaskItem()]
+  ...initFormData()
 });
+const minDetectionPersonCount: number = 2;
 const formRule = reactive<FormRules<any>>({
   projectName: [{  required: true, message: '请输入采样项目名称', trigger: 'blur' }],
 });
@@ -274,14 +274,26 @@ const submit = () => {
       return;
     }
 
-    ElMessage({
-      message: '保存成功',
-      type: 'success',
-    });
+    const personIsEnough = formData.taskList.every(item => item.detectionPerson.length >= minDetectionPersonCount);
+    if(!personIsEnough) {
+      message.warning(`请保证至少每个子任务存在${minDetectionPersonCount}位检测人员`);
+      return;
+    }
 
-    setTimeout(() => {
-      cancel();
-    }, 1000 * 3);
+    ElMessageBox.confirm(
+      '您成功发起采样项目！',
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '',
+        type: 'success',
+        showCancelButton: false
+      }
+    ).then(() => {
+      Object.assign(formData, {
+        ...initFormData()
+      });
+    });
   })
 }
 

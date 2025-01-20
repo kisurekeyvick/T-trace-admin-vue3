@@ -1,7 +1,9 @@
 import { generateUUID } from '@/utils'
+import { cloneDeep, pick } from 'lodash-es';
+import type { IPointLocation } from './config';
 
-const defaultMapCenter: [number, number] = [116.397428, 39.90923];
-const defaultZoom = 10;
+export const defaultMapCenter: [number, number] = [116.397428, 39.90923];
+export const defaultZoom = 10;
 
 interface InitMapParams {
   mapId: string
@@ -10,6 +12,7 @@ interface InitMapParams {
   listener?: {
     onClick: Function
     onMarkClick: Function
+    onMapInit: Function
   }
   [key: string]: any
 }
@@ -19,9 +22,10 @@ export class AMapService {
     AMapAutoComplete: any | null = null;
     AMarkerList: Array<{
       marker: AMap.Marker | null
-      position: [number, number]
+      location: [number, number]
       uuid: string
       content: string
+      label: string
     }> = [];
     listener: InitMapParams['listener']
     
@@ -90,6 +94,9 @@ export class AMapService {
         this.AMap.on('click', (e) => {
           listener?.onClick && listener.onClick(e);
         });
+
+        /** 地图初始化完成，回调 */
+        listener?.onMapInit && listener.onMapInit();
       });
     }
 
@@ -98,26 +105,19 @@ export class AMapService {
      * @desc 添加marker
      */
     addMarker({
-      position
+      location
     }: {
-      position: [number, number]
+      location: [number, number]
     }, callBack?: Function) {
       const uuid = generateUUID();
       const marker = new AMap.Marker({
         icon: "//a.amap.com/jsapi_demos/static/demo-center/icons/poi-marker-default.png",
-        position,
+        position: location,
         offset: new AMap.Pixel(-13, -30),
       });
 
       marker.setMap(this.AMap);
       marker.on('click', (event) => {
-        console.log('uuid', uuid);
-        // const { lnglat } = event;
-        // const { lng, lat } = lnglat;
-        // const targetMark = this.AMarkerList.find(item => {
-        //   const [lngV, latV] = item.position;
-        //   return lng === lngV && lat === latV;
-        // });
         const targetMark = this.AMarkerList.find(item => item.uuid === uuid);
         this.listener?.onMarkClick && this.listener.onMarkClick({
           ...targetMark
@@ -127,15 +127,17 @@ export class AMapService {
       /** 添加对应的uuid */
       this.AMarkerList.push({
         marker: marker,
-        position,
+        location,
         uuid,
         content: '',
+        label: ''
       });
 
       callBack && callBack({
         uuid,
         marker,
-        content: ''
+        content: '',
+        label: ''
       });
 
       return this;
@@ -146,9 +148,10 @@ export class AMapService {
      * @desc 定义标记内容
      */
     updateContent({
-      uuid, content
+      uuid, content, label
     }: {
       uuid: string
+      label: string
       content: string
     }, callBack?: Function) {
       const targetMarker = this.AMarkerList.find(item => item.uuid === uuid);
@@ -158,6 +161,7 @@ export class AMapService {
 
       /** 更新marker的内容 */
       targetMarker!.content = content;
+      targetMarker!.label = label;
 
       if (content) {
         targetMarker.marker?.setLabel({
@@ -165,7 +169,8 @@ export class AMapService {
           offset: new AMap.Pixel(0, -50),
           content: `
             <div class="custom-content-marker">
-              <span>${content}</span>
+              <p>坐标名称：${label}</p>
+              ${content ? `<p>标注内容：${content}</p>` : ''}
             </div>
           `
         });
@@ -180,6 +185,22 @@ export class AMapService {
       this.AMap?.setCenter(targetMarker!.marker!.getPosition()!, false, 100);
 
       callBack && callBack();
+    }
+
+    /**
+     * @function
+     * @desc 返回标注信息
+     * @returns 
+     */
+    getMarkerInfo(): IPointLocation[] {
+      return cloneDeep((this.AMarkerList || []).map(item => {
+        const { location } = item;
+        const [ lng, lat ] = location;
+        return {
+          ...pick(item, ['uuid', 'content', 'label']),
+          location: { lng, lat }
+        };
+      }));
     }
 
     /**
@@ -245,8 +266,8 @@ export class AMapService {
      * @desc 坐标定位
      * @param param0 
      */
-    locationByCoordinates({ lng, lat }: { lng: number, lat: number }) {
+    locationByCoordinates({ lng, lat }: { lng: number, lat: number }, zoom?: number) {
       this.AMap?.setCenter([lng, lat], false, 100);
-      this.AMap?.setZoom(18);
+      this.AMap?.setZoom(zoom || 18);
     }
 }

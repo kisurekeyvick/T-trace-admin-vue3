@@ -36,11 +36,15 @@
         />
       </el-form-item>
       <el-form-item label="采样点位" prop="pointLocation">
-        <AMapSelect 
+        <AMapSelect
+          :data="formData.pointLocation"
           :canSearch="true"
           :canTool="true"
           width="100%"
           height="700px"
+          @mapInit="handleMapInit"
+          @change="handleAMapChange"
+          ref="AMapRef"
         />
       </el-form-item>
       <!-- <el-form-item label="类型" prop="type">
@@ -75,7 +79,7 @@ import { cloneDeep, omit, pick } from 'lodash-es';
 import { ElMessage } from 'element-plus';
 import { Plus } from '@element-plus/icons-vue';
 import AMapSelect from '@/components/AMap/index.vue';
-import { getAccessToken, getTenantId } from '@/utils/auth';
+import type { IPointLocation } from '@/components/AMap/config';
 import type { UploadProps } from 'element-plus';
 import { validatePhone } from './config';
 
@@ -94,6 +98,8 @@ const dialogVisible = ref(true);
 
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
+
+const AMapRef = ref<any>();
 
 /** 表单变量 */
 const formRef = ref<FormInstance>();
@@ -124,6 +130,27 @@ watch(() => props.record, (record) => {
 
 /**
  * @function
+ * @desc 地图初始化，编辑状态下，则自动定位
+ */
+const handleMapInit = () => {
+  if (props.action === 'edit' && Array.isArray(props.pointLocationOptions)
+    && props.pointLocationOptions.length > 0
+  ) {
+    const { lng, lat } = props.pointLocationOptions[0];
+    AMapRef.value.locationAMapCenter({ lng, lat });
+  }
+}
+
+/**
+ * @function
+ * @desc 完成地图选择
+ */
+const handleAMapChange = (data: IPointLocation[]) => {
+  // formData.value.pointLocation = data;
+}
+
+/**
+ * @function
  * @desc 关闭弹窗
  */
 const cancel = () => {
@@ -140,12 +167,20 @@ const submit = () => {
       return;
     }
 
+    const pointLocation = AMapRef.value.getMapPointLocation();
+    if (pointLocation.length === 0) {
+      message.warning('请至少配置一个采样点位');
+      return;
+    }
+
     formProps.value.loading = true;
     const useApiFunc = props.action === 'edit' ? apis.updateCustomer({
       id: props.record?.id,
-      ...formData.value
+      ...formData.value,
+      pointLocation: JSON.stringify(pointLocation)
     }) : apis.createCustomer({
-      ...formData.value
+      ...formData.value,
+      pointLocation: JSON.stringify(pointLocation)
     });
 
     useApiFunc.then(res => {

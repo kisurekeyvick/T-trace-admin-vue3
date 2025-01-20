@@ -9,13 +9,20 @@
       ref="formRef"
       :model="formData"
       :rules="formRule"
-      :label-width="80"
-      v-loading="formProps.loading"
+      :label-width="100"
+      class="MarkContentDialog"
     >
+      <el-form-item label="坐标名称:" prop="label">
+        <el-input 
+          v-model="formData.label"
+          maxlength="100"
+          show-word-limit
+        />
+      </el-form-item>
       <el-form-item label="标注内容:" prop="content">
         <el-input 
           v-model="formData.content"
-          maxlength="100"
+          maxlength="500"
           show-word-limit
           :rows="5"
           type="textarea"
@@ -41,6 +48,7 @@ const message = useMessage();
 
 /** 传递的参数 */
 const props = defineProps<{
+  label: string
   content: string
 }>();
 
@@ -53,8 +61,10 @@ const emit = defineEmits(['close', 'complete']);
 const formRef = ref<FormInstance>();
 const formData = ref<{
   content: string
-}>({ content: '' });
+  label: string
+}>({ content: '', label: '' });
 const formRule = reactive<FormRules<any>>({
+  label: [{  required: true, message: '请输入坐标名称', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
@@ -82,12 +92,18 @@ const cancel = () => {
  * @desc 提交
  */
 const submit = () => {
-  emit('complete', formData.value.content);
+  formRef.value?.validate((valid) => {
+    if (!valid) {
+      return;
+    }
+
+    emit('complete', { ...formData.value });
+  })
 }
 </script>
 <script lang="ts">
 export default { name: 'MarkContentDialog' };
 </script>
 <style lang="scss" scoped>
-// @import './index.scss';
+@import './index.scss';
 </style>
