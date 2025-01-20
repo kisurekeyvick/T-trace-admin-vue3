@@ -84,15 +84,22 @@
                         controls-position="right"
                       />
                     </el-descriptions-item>
-                    <el-descriptions-item label="检测人员组" :span="3">
+                    <el-descriptions-item label="检测人员" :span="3">
                       <el-select 
-                        v-model="taskItem.memberGroup" 
+                        filterable
+                        v-model="taskItem.detectionPerson" 
                         clearable 
                         multiple
                         placeholder="请选择"
+                        remote
+                        reserve-keyword
+                        :remote-method="(query) => {
+                          remoteSearchDetectionPerson(query, taskItem)
+                        }"
+                        :loading="taskItem.detectionPersonLoading"
                       >
                         <el-option
-                          v-for="dict in taskItem.memberGroupOptions"
+                          v-for="dict in taskItem.detectionPersonOptions"
                           :key="dict.value"
                           :label="dict.label"
                           :value="dict.value"
@@ -148,7 +155,8 @@ import dayjs from 'dayjs';
 import type { FormInstance, FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
-import * as DictDataApi from '@/api/system/dict/dict.data'
+import * as DictDataApi from '@/api/system/dict/dict.data';
+import * as StaffApis from '@/api/organization/staff/index';
 import { getTaskList, builTaskItem } from './config';
 import type { IOptions } from './config';
 
@@ -178,6 +186,22 @@ const loading = ref(false);
  */
 const cancel = () => {
   // router.replace('/task/prefabricateTaskList');
+}
+
+/**
+ * @function
+ * @desc 远端查询检测人员
+ */
+const remoteSearchDetectionPerson = (query: string, taskItem) => {
+  console.log('query', query, 'taskItem', taskItem.key)
+  const payload = {
+    name: query,
+    pageNo: 1,
+    pageSize: 50
+  };
+  StaffApis.getStaffList(payload).then(res => {
+    console.log('res 查询结果', res)
+  })
 }
 
 const handleAddTask = () => {

@@ -76,9 +76,8 @@
     <el-table 
       v-loading="loading"
       :data="list"
-      :width="1400"
     >
-      <el-table-column align="left" fixed width="250" label="姓名" prop="name" >
+      <el-table-column align="left" fixed width="180" label="姓名" prop="name" >
         <template #default="scope">
           <div class="user-info">
             <span class="user-avatar">
@@ -94,23 +93,32 @@
         </template>
       </el-table-column>
       <el-table-column align="left" label="工号" prop="code" />
-      <el-table-column align="left" label="手机号" prop="phone" />
-      <el-table-column align="left" label="邮箱" prop="email" />
+      <el-table-column align="left" width="120" label="手机号" prop="phone" />
+      <el-table-column align="left" min-width="200" label="邮箱" prop="email" />
       <el-table-column align="left" label="角色" prop="roleFormat" />
-      <el-table-column align="left" label="上岗项目" prop="project" />
       <el-table-column align="left" label="资质" prop="certification" />
-      <el-table-column align="left" label="状态" prop="statusFormat" />
+      <el-table-column align="left" width="80" label="状态" prop="statusFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 
         align="center" 
         prop="type"
-        width="150"
+        width="140"
       >
         <template #default="scope">
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
             编辑
           </el-button>
+          <!-- <template v-if="scope.row.status === 1">
+            <el-button link type="success" size="small" @click="toggleUserStatus(scope.row, true)">
+              启用
+            </el-button>
+          </template>
+          <template v-else-if="scope.row.status === 0">
+            <el-button link type="warning" size="small" @click="toggleUserStatus(scope.row, false)">
+              禁用
+            </el-button>
+          </template> -->
           <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
             删除
           </el-button>
@@ -291,6 +299,26 @@ const handleCompleteImport = () => {
   toggleShowImportDialog(false);
   getList();
 }
+
+/**
+ * @function
+ * @desc 用户启用/禁用
+ */
+// const toggleUserStatus = async (record, bool) => {
+//   const messageTxt = `是否确认${bool ? '启用' : '禁用'}${record.name ? record.name : '当前员工'} ?`
+//   try {
+//     // 删除的二次确认
+//     await message.confirm(messageTxt, '提示');
+//     const payload = {
+
+//       status: bool ? 0 : 1
+//     };
+//     apis.updateStaff(record.id).then(() => {
+//       message.success('删除成功');
+//       getList();
+//     });
+//   } catch {}
+// }
 
 /**
  * @function

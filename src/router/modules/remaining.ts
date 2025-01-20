@@ -205,17 +205,17 @@ const remainingRouter: AppRouteRecordRaw[] = [
           affix: true
         }
       },
-      {
-        path: 'sampleFactorList',
-        component: () => import('@/views/DataManage/DataSampleFactorListManage/index.vue'),
-        name: 'sampleFactorList',
-        meta: {
-          title: '采样介质管理',
-          icon: 'fa:tags',
-          noCache: false,
-          affix: true
-        }
-      },
+      // {
+      //   path: 'sampleFactorList',
+      //   component: () => import('@/views/DataManage/DataSampleFactorListManage/index.vue'),
+      //   name: 'sampleFactorList',
+      //   meta: {
+      //     title: '采样介质管理',
+      //     icon: 'fa:tags',
+      //     noCache: false,
+      //     affix: true
+      //   }
+      // },
       {
         path: 'dataFormList',
         component: () => import('@/views/DataManage/DataFormListManage/index.vue'),

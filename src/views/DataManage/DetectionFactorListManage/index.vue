@@ -94,10 +94,8 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/metric/entity/index';
-import * as sampleApis from '@/api/sample/record/index';
+import * as apis from '@/api/data/detectionFactor/index';
 import DetectionFactorFormDialog from './DetectionFactorFormDialog/index.vue';
-import * as recordApis from '@/api/apparatus/record/index';
 import dayjs from 'dayjs';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import type { IListItem } from './config';
@@ -143,7 +141,7 @@ const getList = async () => {
       ...omit(queryParams, ['createTime']),
       ...otherPayload
     };
-    const data: IListItem[] = await apis.getEntityList(payload);
+    const data: IListItem[] = await apis.getDetectionFactorList(payload);
     list.value = data.map(item => ({
       ...item,
     }));
@@ -216,7 +214,7 @@ const handleCompleteFactorFormDialog = () => {
     // 删除的二次确认
     await message.confirm(`是否确认删除当前标准管理?`, '提示');
     
-    sampleApis.deleteSample(record.id).then(() => {
+    apis.deleteDetectionFactor(record.id).then(() => {
       message.success('删除成功');
       getList();
     });

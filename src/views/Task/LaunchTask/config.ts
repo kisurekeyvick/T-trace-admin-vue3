@@ -28,8 +28,9 @@ export const builTaskItem = () => {
     time: undefined,
     task: undefined,
     frequency: 1,
-    memberGroup: [],
-    memberGroupOptions: [],
+    detectionPerson: [],
+    detectionPersonOptions: [],
+    detectionPersonLoading: false,
     sampleCode: '',
     sampleTypeList: []
   }

@@ -2,7 +2,7 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="700"
+    width="650"
     @close="cancel()"
   >
     <el-form
@@ -16,6 +16,7 @@
           <el-input 
             v-model="formData.code"
             :disabled="true"
+            class="!w-350px"
             maxlength="100"
             show-word-limit
           />
@@ -27,14 +28,37 @@
           maxlength="100"
           show-word-limit
           clearable
+          class="!w-350px"
+          placeholder="请输入姓名"
         />
       </el-form-item>
       <el-form-item label="角色:" prop="roleId">
         <el-select 
           v-model="formData.roleId" 
-          class="!w-240px" clearable placeholder="请选择">
+          class="!w-350px" clearable placeholder="请选择角色">
           <el-option
             v-for="dict in roleOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="资质:" prop="certification">
+        <el-select 
+          v-model="formData.certification" 
+          class="!w-350px" 
+          clearable 
+          placeholder="请搜选资质"
+          multiple
+          filterable
+          remote
+          reserve-keyword
+          :remote-method="remoteSearchCertification"
+          :loading="certificationProps.loading"
+        >
+          <el-option
+            v-for="dict in certificationProps.options"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -71,18 +95,22 @@
         <el-input 
           v-model="formData.phone"
           clearable
+          class="!w-350px"
+          placeholder="请输入手机号"
         />
       </el-form-item>
       <el-form-item label="邮箱:" prop="email">
         <el-input 
           v-model="formData.email"
           clearable
+          class="!w-350px"
+          placeholder="请输入邮箱"
         />
       </el-form-item>
       <el-form-item label="状态:" prop="status">
         <el-select 
           v-model="formData.status" 
-          class="!w-240px" clearable placeholder="请选择">
+          class="!w-350px" clearable placeholder="请选择状态">
           <el-option
             v-for="dict in statusOptions"
             :key="dict.value"
@@ -107,7 +135,7 @@
                 <span>资质：</span>
                 <el-select 
                   v-model="certificationItem.name" 
-                  class="!w-240px" clearable placeholder="请选择资质">
+                  class="!w-350px" clearable placeholder="请选择资质">
                   <el-option
                     v-for="dict in roleOptions"
                     :key="dict.value"
@@ -163,6 +191,7 @@ import {
 } from 'vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import * as apis from '@/api/organization/staff/index';
+import * as detectionFactorApis from '@/api/data/detectionFactor/index';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
 import { cloneDeep, omit, pick } from 'lodash-es';
@@ -185,13 +214,21 @@ const props = defineProps<{
   statusOptions: any[]
 }>();
 
+/** 资质参数 */
+const certificationProps = ref<{
+  options: any[]
+  loading: boolean
+}>({
+  options: [],
+  loading: false
+});
+
 const dialogVisible = ref(true);
 
-/** 导入的地址 */
-const importUrlPrefix = `${import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL}`;
 /**
- * TODO: 导入链接
+ * TODO: 导入链接 导入的地址
  */
+ const importUrlPrefix = `${import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL}`;
 const importUrl = ref<string>(`${importUrlPrefix}`);
 
 const imageUrl = ref<string>(``);
@@ -214,6 +251,7 @@ const formRule = reactive<FormRules<any>>({
   phone: [{  required: true, message: '请输入正确的手机号', trigger: 'blur', validator: validatePhone }],
   email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur', }],
   status: [{  required: true, message: '请选择员工状态', trigger: 'blur' }],
+  certification: [{  required: true, message: '请选择资质', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
@@ -226,9 +264,9 @@ watch(() => props.record, (record) => {
       //@ts-ignore
       formData.value = {
         ...pick(record, [
-          'code', 'name', 'phone', 'email', 'roleId', 'status'
+          'code', 'name', 'phone', 'email', 'roleId', 'status',
+          'certification'
         ]),
-        
       };
 
       imageUrl.value = record.avatar;
@@ -241,6 +279,33 @@ watch(() => props.record, (record) => {
  */
 const cancel = () => {
     emit('close');
+}
+
+/**
+ * @function
+ * @desc 搜索资质
+ */
+const remoteSearchCertification = (query: string) => {
+  if (query) {
+    certificationProps.value.loading = true;
+    /**
+     * TODO: 搜索检测因子
+     */
+    const payload = {
+      name: query,
+      pageNo: 1,
+      pageSize: 50,
+    };
+    detectionFactorApis.getDetectionFactorList(payload).then(res => {
+      const { list } = res;
+      debugger
+      certificationProps.value.options = list;
+    }).finally(() => {
+      certificationProps.value.loading = false;
+    });
+  } else {
+    certificationProps.value.options = [];
+  }
 }
 
 /**

@@ -10,6 +10,7 @@
       :model="formData"
       :rules="formRule"
       v-loading="formProps.loading"
+      :label-width="110"
     >
       <el-form-item label="因子名称:" prop="name">
         <el-input 
@@ -18,7 +19,7 @@
           show-word-limit
         />
       </el-form-item>
-      <el-form-item label="关联介质" prop="medium">
+      <el-form-item label="关联介质:" prop="medium">
         <el-select v-model="formData.medium" clearable placeholder="请选择">
           <el-option
             v-for="dict in mediumOptions"
@@ -28,7 +29,19 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="采样时长" prop="time">
+      <el-form-item label="关联仪器类型:" prop="instrumentType">
+        <el-select v-model="formData.instrumentType" 
+          multiple
+          clearable placeholder="请选择">
+          <el-option
+            v-for="dict in instrumentTypeOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="采样时长:" prop="time">
         <el-input-number
             v-model="formData.lng"
             :min="1"
@@ -50,10 +63,10 @@ import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
 import type { FormInstance, FormRules } from 'element-plus';
-import * as apis from '@/api/organization/staff/index';
+import * as apis from '@/api/data/detectionFactor/index';
+import * as DictDataApi from '@/api/system/dict/dict.data';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
-import { cloneDeep, omit, pick } from 'lodash-es';
 import { ElMessage } from 'element-plus';
 import { Plus } from '@element-plus/icons-vue';
 import type { UploadProps } from 'element-plus';
@@ -65,7 +78,6 @@ const props = defineProps<{
   record: IFormData
   action: 'add' | 'edit'
   title: string
-  mediumOptions: any[]
 }>();
 
 const dialogVisible = ref(true);
@@ -79,6 +91,7 @@ const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入', trigger: 'blur' }],
   medium: [{  required: true, message: '请选择', trigger: 'blur' }],
+  instrumentType: [{  required: true, message: '请选择', trigger: 'blur' }],
   time: [{  required: true, message: '请输入', trigger: 'blur' }],
 });
 const formProps = ref<{
@@ -86,6 +99,8 @@ const formProps = ref<{
 }>({
   loading: false
 });
+const instrumentTypeOptions = ref<any[]>([])
+const mediumOptions = ref<any[]>([])
 
 watch(() => props.record, (record) => {
     if (record) {
@@ -117,10 +132,10 @@ const submit = () => {
     }
 
     formProps.value.loading = true;
-    const useApiFunc = props.action === 'edit' ? apis.updateStaff({
+    const useApiFunc = props.action === 'edit' ? apis.updateDetectionFactor({
       id: props.record?.id,
       ...formData.value
-    }) : apis.createStaff({
+    }) : apis.createDetectionFactor({
       ...formData.value
     });
 
@@ -139,8 +154,30 @@ const submit = () => {
   });
 }
 
-onMounted(() => {
+const loadDictData = () => {
+  const instrumentPayload = {
+    dictType: 'detection_instrument_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+  DictDataApi.getDictDataPage(instrumentPayload).then(res => {
+    const { list } = res;
+    instrumentTypeOptions.value = list;
+  });
 
+  const mediumPayload = {
+    dictType: 'medium',
+    pageNo: 1,
+    pageSize: 50
+  };
+  DictDataApi.getDictDataPage(mediumPayload).then(res => {
+    const { list } = res;
+    mediumOptions.value = list;
+  });
+}
+
+onMounted(() => {
+  loadDictData();
 })
 </script>
 <script lang="ts">

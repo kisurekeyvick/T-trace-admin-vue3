@@ -17,27 +17,9 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="项目性质" prop="project">
-        <el-input
-          v-model="queryParams.project"
-          class="!w-240px"
-          clearable
-          placeholder="请输入"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="采样地点" prop="address">
         <el-input
           v-model="queryParams.address"
-          class="!w-240px"
-          clearable
-          placeholder="请输入"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="被测单位" prop="company">
-        <el-input
-          v-model="queryParams.company"
           class="!w-240px"
           clearable
           placeholder="请输入"
@@ -53,7 +35,7 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button @click="configTask">
+        <el-button @click="addPrefabricateForm">
           <Icon class="mr-5px" icon="ep:plus" />
           配置任务
         </el-button>
@@ -69,12 +51,9 @@
       :width="1400"
     >
       <el-table-column align="left" fixed width="150" label="任务名称" prop="taskName" />
-      <el-table-column align="left" label="任务状态" prop="status" />
-      <el-table-column align="left" label="项目性质" prop="project" />
-      <el-table-column align="left" label="被测单位" prop="company" />
-      <el-table-column align="left" label="采样地点" prop="address" />
-      <el-table-column align="left" label="采样仪器" prop="project" />
-      <el-table-column align="left" label="采样仪器编号" prop="project" />
+      <el-table-column align="left" label="仪器类型" prop="company" />
+      <el-table-column align="left" label="样品类型" prop="address" />
+      <el-table-column align="left" label="状态" prop="status" />
       <el-table-column 
         label="操作" 
         align="center" 
@@ -82,7 +61,7 @@
         width="250"
       >
         <template #default="scope">
-          <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
+          <el-button link type="primary" size="small" @click="editPrefabricateForm(scope.row)">
             编辑
           </el-button>
           <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
@@ -99,11 +78,24 @@
       :total="total"
       @pagination="getList"
     />
+
+    <template v-if="prefabricateFormProps.show">
+      <PrefabricateFormDialog 
+        :record="prefabricateFormProps.record"
+        :title="prefabricateFormProps.title"
+        :action="prefabricateFormProps.action"
+        :instrumentTypeOptions="instrumentTypeOptions"
+        :sampleTypeOptions="sampleTypeOptions"
+        @close="handleClosePrefabricateForm"
+        @complete="handleCompletePrefabricateForm"
+      />
+    </template>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/metric/entity/index';
-import * as taskApis from '@/api/task/taskList/index';
+import * as apis from '@/api/task/taskList/index';
+import * as DictDataApi from '@/api/system/dict/dict.data';
+import PrefabricateFormDialog from '@/views/Task/PrefabricateTaskList/components/PrefabricateFormDialog/index.vue';
 import dayjs from 'dayjs';
 import { useRouter } from 'vue-router'
 import { cloneDeep, pick, omit } from 'lodash-es';
@@ -130,6 +122,21 @@ const exportLoading = ref(false) // 导出的加载中
 
 /** 状态选项 */
 const statusOptions = ref<IOptions>(getTaskStatusList());
+const instrumentTypeOptions = ref<IOptions>([]);
+const sampleTypeOptions = ref<IOptions>([]);
+
+/** 预制任务弹窗 */
+const prefabricateFormProps = ref<{
+  record: any;
+  show: boolean
+  title: string
+  actions: 'add' | 'edit'
+}>({
+  record: null,
+  show: false,
+  title: '',
+  actions: 'add'
+})
 
 /** 查询列表 */
 const getList = async () => {
@@ -149,7 +156,7 @@ const getList = async () => {
       ...omit(queryParams, ['updateTime']),
       ...otherPayload
     };
-    const data: IListItem[] = await apis.getEntityList(payload);
+    const data: IListItem[] = await apis.getTaskList(payload);
     list.value = data.map(item => ({
       ...item,
       updateTimeFormat: item.updateTime ? dayjs(item.updateTime).format('YYYY-MM-DD HH:mm') : '-'
@@ -175,8 +182,43 @@ const resetQuery = () => {
  * @function
  * @desc 配置任务
  */
-const configTask = () => {
-  router.push('/task/prefabricateTaskForm');
+const addPrefabricateForm = () => {
+  prefabricateFormProps.value = {
+    show: true,
+    record: null,
+    actions: 'add',
+    title: '新增任务'
+  };
+}
+
+/**
+ * @function
+ * @desc 编辑任务
+ */
+const editPrefabricateForm = (record) => {
+  prefabricateFormProps.value = {
+    show: true,
+    record: cloneDeep(record),
+    actions: 'edit',
+    title: '编辑任务'
+  };
+}
+
+/**
+ * @function
+ * @desc 关闭预制任务表单
+ */
+const handleClosePrefabricateForm = () => {
+  prefabricateFormProps.value.show = false;
+}
+
+/**
+ * @function
+ * @desc 完成预制任务表单
+ */
+const handleCompletePrefabricateForm = () => {
+  handleClosePrefabricateForm();
+  getList();
 }
 
 /**
@@ -188,15 +230,48 @@ const configTask = () => {
     // 删除的二次确认
     await message.confirm(`是否确认删除 "${record.companyName}" ?`, '提示');
     
-    apis.deleteEntity(record.id).then(() => {
+    apis.deletTask(record.id).then(() => {
       message.success('删除成功');
       getList();
     });
   } catch {}
 }
 
+/**
+ * @function
+ * @desc 加载词典数据
+ */
+const loadDictData = () => {
+  const instrumentPayload = {
+    dictType: 'detection_instrument_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  const samplePayload = {
+    dictType: 'sample_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  return new Promise((resolve, reject) => {
+    Promise.all([
+      DictDataApi.getDictDataPage(instrumentPayload),
+      DictDataApi.getDictDataPage(samplePayload)
+    ]).then(res => {
+      const [detectionRes, sampleRes] = res;
+      instrumentTypeOptions.value = detectionRes.list;
+      sampleTypeOptions.value = sampleRes.list;
+
+      resolve('');
+    });
+  });
+}
+
 /** 初始化 **/
 onMounted(() => {
-  getList()
+  loadDictData().then(() => {
+    getList();
+  });
 })
 </script>
