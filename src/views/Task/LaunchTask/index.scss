@@ -25,3 +25,15 @@
   border-radius: 12px;
   min-width: 1000px;
 }
+
+.detectionPerson-list {
+  display: inline-flex;
+
+  &_item {
+    margin-right: 24px;
+    cursor: pointer;
+    background-color: #f5f5f5;
+    border-radius: 12px;
+    padding: 4px 12px;
+  }
+}

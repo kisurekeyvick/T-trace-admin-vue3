@@ -85,7 +85,24 @@
                       />
                     </el-descriptions-item>
                     <el-descriptions-item label="检测人员" :span="3">
-                      <el-select 
+                      <div class="detectionPerson-list">
+                        <template 
+                          v-for="(person, index) in taskItem.detectionPerson" 
+                          :key="person.code + '_' + index">
+                          <span class="detectionPerson-list_item">
+                            {{ person.name }}
+
+                            <el-icon><Delete /></el-icon>
+                          </span>
+                        </template>
+
+                        <span @click="handleShowChooseStaff(taskItem)">
+                          <el-button type="info" :icon="Plus" circle />
+                        </span>
+                      </div>
+                      
+
+                      <!-- <el-select 
                         filterable
                         v-model="taskItem.detectionPerson" 
                         clearable 
@@ -93,7 +110,7 @@
                         placeholder="请选择"
                         remote
                         reserve-keyword
-                        :remote-method="(query) => {
+                        :remote-method="(query, taskItem) => {
                           remoteSearchDetectionPerson(query, taskItem)
                         }"
                         :loading="taskItem.detectionPersonLoading"
@@ -104,7 +121,7 @@
                           :label="dict.label"
                           :value="dict.value"
                         />
-                      </el-select>
+                      </el-select> -->
                     </el-descriptions-item>
                     <el-descriptions-item label="样品编号" :span="1">
                       <el-input 
@@ -139,6 +156,15 @@
             </div>
           </el-form-item>
 
+          <template v-if="chooseStaffProps.show">
+            <ChooseStaffDialog 
+              :title="chooseStaffProps.title"
+              :choosedPersonList="chooseStaffProps.choosedPersonList"
+              @close="handleCloseChooseStaff"
+              @complete="handleCompleteChooseStaff"
+            />
+          </template>
+
           <el-form-item>
             <div class="footer">
               <el-button @click="cancel()">取消</el-button>
@@ -152,13 +178,16 @@
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs';
+import { Plus, Delete } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as StaffApis from '@/api/organization/staff/index';
+import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
 import { getTaskList, builTaskItem } from './config';
 import type { IOptions } from './config';
+import { cloneDeep } from 'lodash-es';
 
 const message = useMessage();
 const router = useRouter();
@@ -180,6 +209,17 @@ const formRule = reactive<FormRules<any>>({
 });
 const loading = ref(false);
 
+/** 选择采样员弹窗 */
+const chooseStaffProps = ref<{
+  show: boolean
+  title: string
+  choosedPersonList: any[]
+}>({
+  show: false,
+  title: '',
+  choosedPersonList: []
+})
+
 /**
  * @function
  * @desc 取消
@@ -190,10 +230,38 @@ const cancel = () => {
 
 /**
  * @function
+ * @desc 打开人员选择
+ */
+const handleShowChooseStaff = (taskItem) => {
+  chooseStaffProps.value = {
+    show: true,
+    title: '检测人员选择',
+    choosedPersonList: cloneDeep(taskItem.detectionPerson)
+  };
+}
+
+/**
+ * @function
+ * @desc 取消人员选择
+ */
+const handleCloseChooseStaff = () => {
+  chooseStaffProps.value.show = false;
+}
+
+/**
+ * @function
+ * @desc 完成人员选择
+ */
+const handleCompleteChooseStaff = () => {
+  handleCloseChooseStaff();
+}
+
+/**
+ * @function
  * @desc 远端查询检测人员
  */
-const remoteSearchDetectionPerson = (query: string, taskItem) => {
-  console.log('query', query, 'taskItem', taskItem.key)
+const remoteSearchDetectionPerson = (query: string, taskItem: any) => {
+  console.log('query', query, 'taskItem', taskItem)
   const payload = {
     name: query,
     pageNo: 1,
