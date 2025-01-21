@@ -405,7 +405,7 @@ const listenMapInitComplete = () => {
  * @function
  * @desc 设置地图中心位置
  */
-const locationAMapCenter = (position: IPointLocation['location']) => {
+const locationAMapCenter = (position: IPointLocation['location'], zoom?: number) => {
   const { lng, lat } = position;
   Object.assign(formData.value, {
     searchType: 'lngAndLat',
@@ -413,12 +413,27 @@ const locationAMapCenter = (position: IPointLocation['location']) => {
     lng,
     lat
   });
-  aMapService!.value!.locationByCoordinates({ lng: lng!, lat: lat! });
+  aMapService!.value!.locationByCoordinates({ lng: lng!, lat: lat! }, zoom);
+}
+
+/**
+ * @function
+ * @desc 设置地图标记
+ */
+const setMapMarkerList = ({
+  positionList, center, zoom
+}: {
+  positionList: IPointLocation[], center: IPointLocation['location'],
+  zoom?: number
+}) => {
+  locationAMapCenter(center, zoom);
+  aMapService!.value!.insertMarkerList(positionList);
 }
 
 defineExpose({
   'locationAMapCenter': locationAMapCenter,
-  'getMapPointLocation': getMapPointLocation
+  'getMapPointLocation': getMapPointLocation,
+  'setMapMarkerList': setMapMarkerList
 });
 
 onMounted(() => {

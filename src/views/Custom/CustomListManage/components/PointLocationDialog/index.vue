@@ -4,8 +4,9 @@
     :title="title" 
     width="600"
     @close="cancel()"
+    class="PointLocationDialog"
   >
-    <div id="schema-content">
+    <div class="schema-content">
       <code>
           <pre class='preId'>
               {{ JSON.stringify(JSON.parse(pointLocation), null, 2) }}
@@ -46,6 +47,6 @@ onMounted(() => {
 <script lang="ts">
 export default { name: 'PointLocationDialog' };
 </script>
-<style lang="scss" scoped>
-@import url('./index.scss');
+<style lang="scss">
+@import './index.scss';
 </style>

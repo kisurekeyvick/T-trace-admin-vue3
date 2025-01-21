@@ -133,11 +133,16 @@ watch(() => props.record, (record) => {
  * @desc 地图初始化，编辑状态下，则自动定位
  */
 const handleMapInit = () => {
-  if (props.action === 'edit' && Array.isArray(props.pointLocationOptions)
-    && props.pointLocationOptions.length > 0
-  ) {
-    const { lng, lat } = props.pointLocationOptions[0];
-    AMapRef.value.locationAMapCenter({ lng, lat });
+  if (props.action === 'edit' && props.record.pointLocation) {
+    const pointLocationList = JSON.parse(props.record.pointLocation);
+
+    if (Array.isArray(pointLocationList) && pointLocationList.length > 0) {
+      const { lng, lat } = pointLocationList[0].location;
+      AMapRef.value.setMapMarkerList({
+        positionList: pointLocationList,
+        center: { lng, lat }
+      });
+    }
   }
 }
 

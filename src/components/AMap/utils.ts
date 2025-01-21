@@ -102,14 +102,16 @@ export class AMapService {
 
     /**
      * @function
-     * @desc 添加marker
+     * @desc 构建标记
+     * @param param0 
+     * @returns 
      */
-    addMarker({
-      location
+    private buildMarker({
+      location, uuid, content, label
     }: {
-      location: [number, number]
-    }, callBack?: Function) {
-      const uuid = generateUUID();
+      location: [number, number],
+      uuid: string, content: string, label: string
+    }) {
       const marker = new AMap.Marker({
         icon: "//a.amap.com/jsapi_demos/static/demo-center/icons/poi-marker-default.png",
         position: location,
@@ -124,13 +126,57 @@ export class AMapService {
         });
       });
 
+      if (label) {
+        marker?.setLabel({
+          direction:'right',
+          offset: new AMap.Pixel(0, -50),
+          content: `
+            <div class="custom-content-marker">
+              <p>坐标名称：${label}</p>
+              ${content ? `<p>标注内容：${content}</p>` : ''}
+            </div>
+          `
+        });
+      }
+
+      return marker;
+    }
+
+    /**
+     * @function
+     * @desc 添加marker
+     */
+    addMarker({
+      location
+    }: {
+      location: [number, number]
+    }, callBack?: Function) {
+      const uuid = generateUUID();
+      // const marker = new AMap.Marker({
+      //   icon: "//a.amap.com/jsapi_demos/static/demo-center/icons/poi-marker-default.png",
+      //   position: location,
+      //   offset: new AMap.Pixel(-13, -30),
+      // });
+
+      // marker.setMap(this.AMap);
+      // marker.on('click', (event) => {
+      //   const targetMark = this.AMarkerList.find(item => item.uuid === uuid);
+      //   this.listener?.onMarkClick && this.listener.onMarkClick({
+      //     ...targetMark
+      //   });
+      // });
+      const params = {
+        location, uuid, content: '', label: ''
+      };
+
+      const marker = this.buildMarker({
+        ...params
+      });
+
       /** 添加对应的uuid */
       this.AMarkerList.push({
         marker: marker,
-        location,
-        uuid,
-        content: '',
-        label: ''
+        ...params
       });
 
       callBack && callBack({
@@ -141,6 +187,30 @@ export class AMapService {
       });
 
       return this;
+    }
+
+    /**
+     * @function
+     * @desc 插入标记
+     * @param positionList 
+     */
+    insertMarkerList(positionList: IPointLocation[]) {
+      positionList.forEach(item => {
+        const { uuid, content, label } = item;
+        const { lng, lat } = item.location;
+        const location: [number, number] = [lng, lat];
+        const params = {
+          location, uuid, content, label
+        };
+
+        const marker = this.buildMarker({
+          ...params
+        });
+        this.AMarkerList.push({
+          marker,
+          ...params
+        });
+      });
     }
 
     /**
