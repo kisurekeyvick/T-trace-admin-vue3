@@ -36,23 +36,34 @@
                   >
                     <el-descriptions-item label="客户选择" :span="1">
                       <el-select  
-                        v-model="taskItem.customer" clearable placeholder="请选择">
+                        v-model="taskItem.customer" 
+                        clearable 
+                        placeholder="请选择"
+                        filterable
+                        remote
+                        reserve-keyword
+                        :remote-method="(query) => { remoteSearchCustomer(query, taskItem) }"
+                        :loading="taskItem.customerLoading"
+                        @change="handleCustomerChange($event, taskItem)"
+                      >
                         <el-option
                           v-for="dict in taskItem.customerOptions"
                           :key="dict.value"
-                          :label="dict.label"
-                          :value="dict.value"
+                          :label="dict.name"
+                          :value="dict.id"
                         />
                       </el-select>
                     </el-descriptions-item>
                     <el-descriptions-item label="采样点位" :span="2">
                       <el-select  
-                        v-model="taskItem.pointLocation" clearable placeholder="请选择">
+                        v-model="taskItem.pointLocation" 
+                        multiple
+                        clearable placeholder="请选择">
                         <el-option
                           v-for="dict in taskItem.pointLocationOptions"
                           :key="dict.value"
                           :label="dict.label"
-                          :value="dict.value"
+                          :value="dict.uuid"
                         />
                       </el-select>
                     </el-descriptions-item>
@@ -159,6 +170,7 @@
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs';
+import * as customerApis from '@/api/custom/customList/index';
 import { Plus, Delete } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
@@ -211,6 +223,52 @@ const chooseStaffProps = ref<{
  */
 const cancel = () => {
   // router.replace('/task/prefabricateTaskList');
+}
+
+/**
+ * @function
+ * @desc 搜索客户
+ */
+const remoteSearchCustomer = (query: string, taskItem) => {
+  if (query) {
+    taskItem.customerLoading = true;
+    /**
+     * TODO: 搜索检测因子
+     */
+    const payload = {
+      name: query,
+      pageNo: 1,
+      pageSize: 50,
+    };
+    customerApis.getCustomerList(payload).then(res => {
+      const { list } = res;
+      taskItem.customerOptions = list;
+    }).finally(() => {
+      taskItem.customerLoading = false;
+    });
+  } else {
+    taskItem.customerOptions = [];
+  }
+}
+
+/**
+ * @function
+ * @desc 客户选择
+ */
+const handleCustomerChange = (value: string, taskItem) => {
+  taskItem.pointLocation = [];
+  const target = taskItem.customerOptions.find(item => item.id === value);
+  if (!target) {
+    taskItem.pointLocationOptions = [];
+    return;
+  }
+
+  if (target.pointLocation) {
+    const pointLocation = JSON.parse(target.pointLocation);
+    taskItem.pointLocationOptions = pointLocation;
+  } else {
+    taskItem.pointLocationOptions = [];
+  }
 }
 
 /**
