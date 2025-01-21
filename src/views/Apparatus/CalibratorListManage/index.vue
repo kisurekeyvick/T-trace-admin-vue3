@@ -124,6 +124,7 @@
           :record="apparatusFormProps.record"
           :title="apparatusFormProps.title"
           :typeOptions="typeOptions"
+          :instrumentTypeOptions="instrumentTypeOptions"
           :projectOptions="projectOptions"
           @close="handleCancelApparatusForm"
           @complete="handleCompleteApparatusForm"
@@ -141,6 +142,7 @@
 <script lang="ts" setup>
 import * as apis from '@/api/metric/entity/index';
 import * as configApis from '@/api/apparatus/config/index';
+import * as DictDataApi from '@/api/system/dict/dict.data';
 import dayjs from 'dayjs';
 import ApparatusFormDialog from '@/views/Apparatus/CalibratorListManage/components/ApparatusFormDialog/index.vue';
 import ApparatusImportDialog from '@/views/Apparatus/ConfigListManage/components/ApparatusImportDialog/index.vue';
@@ -167,6 +169,7 @@ const typeOptions = ref<IOptions>(getApparatusTypeList());
 const onlineOptions = ref<IOptions>(getOnlineList());
 const statusOptions = ref<IOptions>(getApparatusStatusList());
 const projectOptions = ref<IOptions>(getProjectOptionsList());
+const instrumentTypeOptions = ref<IOptions>([]);
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 
@@ -290,6 +293,29 @@ const handleCompleteImport = () => {
 
 /**
  * @function
+ * @desc 加载词典数据
+ */
+ const loadDictData = () => {
+  const instrumentPayload = {
+    dictType: 'detection_instrument_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  return new Promise((resolve, reject) => {
+    Promise.all([
+      DictDataApi.getDictDataPage(instrumentPayload),
+    ]).then(res => {
+      const [detectionRes,] = res;
+      instrumentTypeOptions.value = detectionRes.list;
+
+      resolve('');
+    });
+  });
+}
+
+/**
+ * @function
  * @desc 删除
  */
  const handleDelete = async (record) => {
@@ -306,6 +332,8 @@ const handleCompleteImport = () => {
 
 /** 初始化 **/
 onMounted(() => {
-  getList()
+  loadDictData().then(() => {
+    getList()
+  })
 })
 </script>

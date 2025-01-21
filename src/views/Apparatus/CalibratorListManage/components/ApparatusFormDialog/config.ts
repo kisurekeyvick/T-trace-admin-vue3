@@ -4,6 +4,7 @@ export interface IFormData {
   apparatusModel: string
   project?: string[]
   adjusting: boolean
+  sampleType: string
   [key:string]: any
 }
 
@@ -18,5 +19,6 @@ export const getInitFormData = (): IFormData => {
     apparatusModel: '',
     project: [],
     adjusting: false,
+    sampleType: '',
   }
 }

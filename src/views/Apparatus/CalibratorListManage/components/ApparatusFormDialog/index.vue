@@ -48,6 +48,16 @@
           inactive-text="不需要校准"  
         />
       </el-form-item>
+      <el-form-item label="校准采样仪类型:" prop="sampleType">
+        <el-select v-model="formData.sampleType" clearable placeholder="请选择">
+          <el-option
+            v-for="dict in instrumentTypeOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
     </el-form>
 
     <template #footer>
@@ -66,6 +76,7 @@ import type { FormInstance, FormRules } from 'element-plus';
 import * as apis from '@/api/organization/staff/index';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
+import type { IOptions } from '@/views/Apparatus/CalibratorListManage/config';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import { ElMessage } from 'element-plus';
 import { Plus } from '@element-plus/icons-vue';
@@ -81,6 +92,7 @@ const props = defineProps<{
   title: string
   typeOptions: any[]
   projectOptions: any[]
+  instrumentTypeOptions: IOptions[]
 }>();
 
 const dialogVisible = ref(true);
