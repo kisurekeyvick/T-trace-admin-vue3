@@ -6,41 +6,41 @@
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
-      label-width="68px"
+      label-width="100px"
     >
-      <el-form-item label="仪器名称" prop="apparatusName">
+      <el-form-item label="仪器名称" prop="name">
         <el-input
-          v-model="queryParams.apparatusName"
+          v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="是否在线" prop="isOnline">
-        <el-select v-model="queryParams.isOnline" clearable class="!w-240px" placeholder="请选择">
+      <el-form-item label="仪器类型" prop="type">
+        <el-select v-model="queryParams.type" clearable class="!w-240px" placeholder="请选择">
           <el-option
-            v-for="dict in onlineOptions"
+            v-for="dict in instrumentTypeOptions"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="仪器型号" prop="type">
-        <el-select v-model="queryParams.source" clearable class="!w-240px" placeholder="请选择">
-          <el-option
-            v-for="dict in typeOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="校准状态" prop="status">
+      <el-form-item label="仪器状态" prop="status">
         <el-select v-model="queryParams.status" clearable class="!w-240px" placeholder="请选择">
           <el-option
             v-for="dict in statusOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="仪器使用状态" prop="operateStatus">
+        <el-select v-model="queryParams.operateStatus" clearable class="!w-240px" placeholder="请选择">
+          <el-option
+            v-for="dict in operateStatusOptions"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -85,14 +85,21 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="仪器名称" prop="apparatusName" />
-      <el-table-column align="left" label="仪器型号" prop="apparatusTypeFormat" />
+      <el-table-column align="left" fixed width="150" label="仪器名称" prop="name" />
+      <el-table-column align="left" label="仪器型号" prop="modelNumber" />
       <el-table-column align="left" label="仪器管理号" prop="manageCode" />
-      <el-table-column align="left" label="仪器硬件编号" prop="hardwareCode" />
-      <el-table-column align="left" label="校准状态" prop="apparatusStatusFormat" />
-      <el-table-column align="left" width="180" label="校准日期" prop="updateTimeFormat" />
-      <el-table-column align="left" label="仪器是否在线" prop="isOnlineFormat" />
-      <el-table-column align="left" label="项目性质" prop="project" />
+      <el-table-column align="left" width="150" label="仪器硬件编号" prop="deviceCode" />
+      <el-table-column align="left" width="120" label="校准时间" prop="calibrationTimeFormat" />
+      <el-table-column align="left" width="180" label="校准效期截止时间" prop="calibrationExpirationTimeFormat" />
+      <el-table-column align="left" min-width="150" label="仪器状态" prop="status">
+        <template #default="scope">
+          <el-tag>{{ scope.row.statusFormat }}</el-tag>
+          <el-divider direction="vertical" />
+          <el-tag>{{ scope.row.operateStatusFormat }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column align="left" min-width="150" label="项目性质" prop="projectNature" />
+      <el-table-column align="left" label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -123,8 +130,8 @@
         <ApparatusFormDialog 
           :record="apparatusFormProps.record"
           :title="apparatusFormProps.title"
-          :typeOptions="typeOptions"
-          :projectOptions="projectOptions"
+          :statusOptions="statusOptions"
+          :instrumentTypeOptions="instrumentTypeOptions"
           @close="handleCancelApparatusForm"
           @complete="handleCompleteApparatusForm"
         />
@@ -139,15 +146,18 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/metric/entity/index';
-import * as configApis from '@/api/apparatus/config/index';
+import * as apis from '@/api/apparatus/config/index';
+import * as DictDataApi from '@/api/system/dict/dict.data';
 import dayjs from 'dayjs';
 import ApparatusFormDialog from '@/views/Apparatus/ConfigListManage/components/ApparatusFormDialog/index.vue';
 import ApparatusImportDialog from '@/views/Apparatus/ConfigListManage/components/ApparatusImportDialog/index.vue';
 import { cloneDeep, pick, omit } from 'lodash-es';
 import type { IListItem, IOptions } from './config';
-import { getApparatusTypeList, getOnlineList, getApparatusStatusList,
-  getProjectOptionsList
+import { 
+  getOperateStatusOptionsList, getStatusOptionsList,
+
+  getApparatusTypeList, getOnlineList, getApparatusStatusList,
+  getProjectOptionsList, 
 } from './config';
 
 const message = useMessage();
@@ -158,15 +168,23 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  isOnline: '',
+  name: '',
   type: '',
   status: '',
-  updateTime: undefined
-})
+  operateStatus: ''
+});
+
+/** 采样仪器类型 */
+const instrumentTypeOptions = ref<any[]>([]);
+/** 仪器使用状态 */
+const operateStatusOptions = ref<IOptions>(getOperateStatusOptionsList());
+/** 仪器状态 */
+const statusOptions = ref<IOptions>(getStatusOptionsList());
+
 const typeOptions = ref<IOptions>(getApparatusTypeList());
-const onlineOptions = ref<IOptions>(getOnlineList());
-const statusOptions = ref<IOptions>(getApparatusStatusList());
 const projectOptions = ref<IOptions>(getProjectOptionsList());
+
+
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 
@@ -204,14 +222,24 @@ const getList = async () => {
 
     const payload = {
       ...omit(queryParams, ['updateTime']),
-      ...otherPayload
+      ...otherPayload,
+      largeCategory: 1
     };
-    const data: IListItem[] = await apis.getEntityList(payload);
-    list.value = data.map(item => ({
-      ...item,
-      isOnlineFormat: item.isOnline ? '是' : '否'
-    }));
-    total.value = data.length;
+    const { list: dataList, total: totalValue } = await apis.getApparatusList(payload);
+    list.value = dataList.map(item => {
+      const { status, operateStatus } = item;
+      const operateStatusTarget = operateStatusOptions.value.find(i => i.value === operateStatus);
+      const statusTarget = statusOptions.value.find(i => i.value === status);
+
+      return {
+        ...item,
+        calibrationTimeFormat: item.calibrationTime ? dayjs(item.calibrationTime).format('YYYY-MM-DD HH:mm') : '-',
+        calibrationExpirationTimeFormat: item.calibrationExpirationTime ? dayjs(item.calibrationExpirationTime).format('YYYY-MM-DD HH:mm') : '-',
+        statusFormat: statusTarget ? statusTarget.label : '',
+        operateStatusFormat: operateStatusTarget ? operateStatusTarget.label : '',
+      }
+    });
+    total.value = totalValue;
   } finally {
     loading.value = false
   }
@@ -295,17 +323,42 @@ const handleCompleteImport = () => {
  const handleDelete = async (record) => {
   try {
     // 删除的二次确认
-    await message.confirm(`是否确认删除 "${record.companyName}" ?`, '提示');
+    await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
     
-    configApis.deleteApparatus(record.id).then(() => {
+    apis.deleteApparatus(record.id).then(() => {
       message.success('删除成功');
       getList();
     });
   } catch {}
 }
 
+/**
+ * @function
+ * @desc 加载词典数据
+ */
+ const loadDictData = () => {
+  const instrumentPayload = {
+    dictType: 'detection_instrument_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  return new Promise((resolve, reject) => {
+    Promise.all([
+      DictDataApi.getDictDataPage(instrumentPayload),
+    ]).then(res => {
+      const [instrumentRes] = res;
+      instrumentTypeOptions.value = instrumentRes.list;
+
+      resolve('');
+    });
+  });
+}
+
 /** 初始化 **/
 onMounted(() => {
-  getList()
+  loadDictData().then(() => {
+    getList();
+  });
 })
 </script>
