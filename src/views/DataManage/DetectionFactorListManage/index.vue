@@ -52,15 +52,17 @@
       :width="1400"
     >
       <el-table-column align="left" fixed width="150" label="因子名称" prop="name" />
-      <el-table-column align="left" label="关联介质" prop="releation" />
-      <el-table-column align="left" label="采样时长" prop="time" />
-      <el-table-column align="left" label="创建时间" prop="operationTimeFormat" />
+      <el-table-column align="left" label="关联介质" prop="mediums" />
+      <el-table-column align="left" label="关联仪器类型" prop="instrumentMiddleCategories" />
+      <el-table-column align="left" width="120" label="采样时长(秒)" prop="duration" />
+      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
+      <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 
         align="center" 
         prop="type"
-        width="150"
+        width="120"
       >
         <template #default="scope">
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
@@ -86,7 +88,8 @@
         :record="factorFormDialogProps.record"
         :action="factorFormDialogProps.action"
         :title="factorFormDialogProps.title"
-        :mediumOptions="[]"
+        :mediumOptions="mediumOptions"
+        :instrumentTypeOptions="instrumentTypeOptions"
         @close="handleCloseFactorFormDialog "
         @complete="handleCompleteFactorFormDialog"
       />
@@ -95,6 +98,7 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/data/detectionFactor/index';
+import * as DictDataApi from '@/api/system/dict/dict.data';
 import DetectionFactorFormDialog from './DetectionFactorFormDialog/index.vue';
 import dayjs from 'dayjs';
 import { cloneDeep, omit, pick } from 'lodash-es';
@@ -111,6 +115,10 @@ const queryParams = reactive<any>({
   createTime: undefined,
 })
 const queryFormRef = ref() // 搜索的表单
+
+/** 选项 */
+const instrumentTypeOptions = ref<any[]>([])
+const mediumOptions = ref<any[]>([])
 
 const factorFormDialogProps = ref<{
   show: boolean
@@ -141,11 +149,12 @@ const getList = async () => {
       ...omit(queryParams, ['createTime']),
       ...otherPayload
     };
-    const data: IListItem[] = await apis.getDetectionFactorList(payload);
-    list.value = data.map(item => ({
+    const { list: dataList, total: totalValue } = await apis.getDetectionFactorList(payload);
+    list.value = dataList.map(item => ({
       ...item,
+      createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
     }));
-    total.value = data.length;
+    total.value = totalValue;
   } finally {
     loading.value = false
   }
@@ -212,7 +221,7 @@ const handleCompleteFactorFormDialog = () => {
  const handleDelete = async (record) => {
   try {
     // 删除的二次确认
-    await message.confirm(`是否确认删除当前标准管理?`, '提示');
+    await message.confirm(`是否确认删除当前检测因子?`, '提示');
     
     apis.deleteDetectionFactor(record.id).then(() => {
       message.success('删除成功');
@@ -221,8 +230,41 @@ const handleCompleteFactorFormDialog = () => {
   } catch {}
 }
 
+/**
+ * @function
+ * @desc 加载词典数据
+ */
+const loadDictData = () => {
+  const instrumentPayload = {
+    dictType: 'detection_instrument_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  const mediumPayload = {
+    dictType: 'medium',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  return new Promise((resolve, reject) => {
+    Promise.all([
+      DictDataApi.getDictDataPage(instrumentPayload),
+      DictDataApi.getDictDataPage(mediumPayload)
+    ]).then(res => {
+      const [instrumentRes, mediumRes] = res;
+      instrumentTypeOptions.value = instrumentRes.list;
+      mediumOptions.value = mediumRes.list;
+
+      resolve('');
+    });
+  });
+}
+
 /** 初始化 **/
 onMounted(() => {
-  getList()
+  loadDictData().then(() => {
+    getList();
+  });
 })
 </script>

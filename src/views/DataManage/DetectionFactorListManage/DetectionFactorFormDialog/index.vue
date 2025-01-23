@@ -19,8 +19,8 @@
           show-word-limit
         />
       </el-form-item>
-      <el-form-item label="关联介质:" prop="medium">
-        <el-select v-model="formData.medium" clearable placeholder="请选择">
+      <el-form-item label="关联介质:" prop="mediums">
+        <el-select v-model="formData.mediums" clearable placeholder="请选择">
           <el-option
             v-for="dict in mediumOptions"
             :key="dict.value"
@@ -29,8 +29,8 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="关联仪器类型:" prop="instrumentType">
-        <el-select v-model="formData.instrumentType" 
+      <el-form-item label="关联仪器类型:" prop="instrumentMiddleCategories">
+        <el-select v-model="formData.instrumentMiddleCategories" 
           multiple
           clearable placeholder="请选择">
           <el-option
@@ -41,12 +41,19 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="采样时长:" prop="time">
+      <el-form-item label="采样时长:" prop="duration">
         <el-input-number
-            v-model="formData.lng"
+            v-model="formData.duration"
             :min="1"
             controls-position="right"
           />
+      </el-form-item>
+      <el-form-item label="备注:" prop="remark">
+        <el-input 
+          :rows="5"
+          type="textarea"
+          v-model="formData.remark"
+        />
       </el-form-item>
     </el-form>
 
@@ -70,6 +77,7 @@ import type { IFormData } from './config';
 import { ElMessage } from 'element-plus';
 import { Plus } from '@element-plus/icons-vue';
 import type { UploadProps } from 'element-plus';
+import { pick } from 'lodash';
 
 const message = useMessage();
 
@@ -78,6 +86,8 @@ const props = defineProps<{
   record: IFormData
   action: 'add' | 'edit'
   title: string
+  mediumOptions: any[]
+  instrumentTypeOptions: any[]
 }>();
 
 const dialogVisible = ref(true);
@@ -90,26 +100,24 @@ const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入', trigger: 'blur' }],
-  medium: [{  required: true, message: '请选择', trigger: 'blur' }],
-  instrumentType: [{  required: true, message: '请选择', trigger: 'blur' }],
-  time: [{  required: true, message: '请输入', trigger: 'blur' }],
+  mediums: [{  required: true, message: '请选择', trigger: 'blur' }],
+  // instrumentMiddleCategories: [{  required: true, message: '请选择', trigger: 'blur' }],
+  duration: [{  required: true, message: '请输入', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
 }>({
   loading: false
 });
-const instrumentTypeOptions = ref<any[]>([])
-const mediumOptions = ref<any[]>([])
 
 watch(() => props.record, (record) => {
     if (record) {
       //@ts-ignore
-      // formData.value = {
-      //   ...pick(record, [
-      //     'userCode', 'userName', ''
-      //   ])
-      // };
+      formData.value = {
+        ...pick(record, [
+          'name', 'mediums', 'duration', 'remark', 'instrumentMiddleCategories'
+        ])
+      };
     }
 }, { immediate: true })
 
@@ -154,30 +162,30 @@ const submit = () => {
   });
 }
 
-const loadDictData = () => {
-  const instrumentPayload = {
-    dictType: 'detection_instrument_type',
-    pageNo: 1,
-    pageSize: 50
-  };
-  DictDataApi.getDictDataPage(instrumentPayload).then(res => {
-    const { list } = res;
-    instrumentTypeOptions.value = list;
-  });
+// const loadDictData = () => {
+//   const instrumentPayload = {
+//     dictType: 'detection_instrument_type',
+//     pageNo: 1,
+//     pageSize: 50
+//   };
+//   DictDataApi.getDictDataPage(instrumentPayload).then(res => {
+//     const { list } = res;
+//     instrumentTypeOptions.value = list;
+//   });
 
-  const mediumPayload = {
-    dictType: 'medium',
-    pageNo: 1,
-    pageSize: 50
-  };
-  DictDataApi.getDictDataPage(mediumPayload).then(res => {
-    const { list } = res;
-    mediumOptions.value = list;
-  });
-}
+//   const mediumPayload = {
+//     dictType: 'medium',
+//     pageNo: 1,
+//     pageSize: 50
+//   };
+//   DictDataApi.getDictDataPage(mediumPayload).then(res => {
+//     const { list } = res;
+//     mediumOptions.value = list;
+//   });
+// }
 
 onMounted(() => {
-  loadDictData();
+  // loadDictData();
 })
 </script>
 <script lang="ts">
