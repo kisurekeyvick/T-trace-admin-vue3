@@ -68,7 +68,7 @@
                       </el-select>
                     </el-descriptions-item>
                     <el-descriptions-item label="任务选择" :span="1">
-                      <el-select 
+                      <!-- <el-select 
                         v-model="taskItem.task" 
                         clearable placeholder="请选择"
                         :style="{ width: '300px' }"  
@@ -79,7 +79,19 @@
                           :label="dict.label"
                           :value="dict.value"
                         />
-                      </el-select>
+                      </el-select> -->
+                      <template v-if="taskItem.task">
+                        <el-tag 
+                          class="elTagTaskItem"
+                          type="success"
+                          closable
+                          @close="handleCloseTask(taskItem)"
+                        >{{ taskItem?.task?.name }}</el-tag>
+                      </template>
+
+                      <span @click="handleShowChooseTask(taskItem)">
+                        <el-button type="info" :icon="Plus" circle />
+                      </span>
                     </el-descriptions-item>
                     <el-descriptions-item label="任务开始时间" :span="1">
                       <el-date-picker
@@ -157,6 +169,15 @@
             />
           </template>
 
+          <template v-if="chooseTaskProps.show">
+            <ChooseTaskDialog 
+              :title="chooseTaskProps.title"
+              :choosedTask="chooseTaskProps.choosedTask"
+              @close="handleCloseChooseTask"
+              @complete="handleCompleteChooseTask"
+            />
+          </template>
+
           <el-form-item>
             <div class="footer">
               <el-button @click="cancel()">取消</el-button>
@@ -171,13 +192,16 @@
 <script lang="ts" setup>
 import dayjs from 'dayjs';
 import * as customerApis from '@/api/custom/customList/index';
+import * as taskApi from '@/api/task/taskList/index';
+import * as apis from '@/api/task/launchTask/index';
+import * as DictDataApi from '@/api/system/dict/dict.data';
+import * as StaffApis from '@/api/organization/staff/index';
 import { Plus, Delete } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import * as DictDataApi from '@/api/system/dict/dict.data';
-import * as StaffApis from '@/api/organization/staff/index';
 import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
+import ChooseTaskDialog from '@/views/Task/LaunchTask/components/ChooseTaskDialog/index.vue';
 import { getTaskList, builTaskItem, initFormData } from './config';
 import type { IOptions } from './config';
 import { cloneDeep } from 'lodash-es';
@@ -215,7 +239,20 @@ const chooseStaffProps = ref<{
   title: '',
   choosedPersonList: [],
   recordKey: ''
-})
+});
+
+/** 选择任务弹窗 */
+const chooseTaskProps = ref<{
+  show: boolean
+  title: string
+  choosedTask: any,
+  recordKey: string 
+}>({
+  show: false,
+  title: '',
+  choosedTask: null,
+  recordKey: ''
+});
 
 /**
  * @function
@@ -248,6 +285,49 @@ const remoteSearchCustomer = (query: string, taskItem) => {
     });
   } else {
     taskItem.customerOptions = [];
+  }
+}
+
+/**
+ * @function
+ * @desc 清空选择的任务
+ */
+const handleCloseTask = (taskItem) => {
+  taskItem.task = null;
+}
+
+/**
+ * @function
+ * @desc 打开任务选择
+ */
+const handleShowChooseTask = (taskItem) => {
+  chooseTaskProps.value = {
+    show: true,
+    title: '任务选择',
+    choosedTask: cloneDeep(taskItem.task),
+    recordKey: taskItem.key
+  };
+}
+
+/**
+ * @function
+ * @desc 取消任务选择
+ */
+const handleCloseChooseTask = () => {
+  chooseTaskProps.value.show = false;
+}
+
+/**
+ * @function
+ * @desc 完成任务选择
+ */
+const handleCompleteChooseTask = (taskInfo) => {
+  handleCloseChooseTask();
+
+  const { recordKey } = chooseTaskProps.value;
+  const targetTask = formData.taskList.find(item => item.key === recordKey);
+  if (targetTask) {
+    targetTask.task = cloneDeep(taskInfo);
   }
 }
 

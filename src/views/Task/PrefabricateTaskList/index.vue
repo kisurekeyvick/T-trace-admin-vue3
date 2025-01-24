@@ -68,6 +68,7 @@
       <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column align="left" min-width="150" label="创建时间" prop="createTimeFormat" /> 
       <el-table-column 
+        fixed="right" 
         label="操作" 
         align="center" 
         prop="type"
@@ -106,7 +107,7 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/task/taskList/index';
+import * as apis from '@/api/task/prefabricateTask/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import PrefabricateFormDialog from '@/views/Task/PrefabricateTaskList/components/PrefabricateFormDialog/index.vue';
 import dayjs from 'dayjs';
@@ -128,7 +129,6 @@ const queryParams = reactive<any>({
 })
 const router = useRouter() 
 const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
 
 /** 状态选项 */
 const statusOptions = ref<IOptions>(getTaskStatusList());

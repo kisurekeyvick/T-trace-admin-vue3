@@ -86,7 +86,7 @@ import dayjs from 'dayjs';
 import type { FormInstance, FormRules } from 'element-plus';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as detectionFactorApis from '@/api/data/detectionFactor/index';
-import * as apis from '@/api/task/taskList/index';
+import * as apis from '@/api/task/prefabricateTask/index';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { pick } from 'lodash-es';

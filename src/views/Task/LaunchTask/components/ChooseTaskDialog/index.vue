@@ -1,0 +1,300 @@
+<template>
+  <Dialog 
+    v-model="dialogVisible" 
+    :title="title" 
+    width="1250"
+    @close="cancel()"
+  >
+    <ContentWrap>
+      <!-- 搜索工作栏 -->
+      <el-form
+        ref="queryFormRef"
+        :inline="true"
+        :model="queryParams"
+        class="-mb-15px"
+        label-width="68px"
+      >
+        <el-form-item label="任务名称" prop="name">
+          <el-input
+            v-model="queryParams.name"
+            class="!w-240px"
+            clearable
+            placeholder="请输入"
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="样品类型" prop="sampleTypes">
+          <el-select v-model="queryParams.sampleTypes" clearable class="!w-240px" placeholder="请选择">
+            <el-option
+              v-for="dict in sampleTypeOptions"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </el-form-item>
+        <!-- <el-form-item label="创建时间" prop="createTime">
+          <el-date-picker
+            v-model="queryParams.createTime"
+            type="datetimerange"
+            class="!w-350px"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            format="YYYY-MM-DD HH:mm:ss"
+          />
+        </el-form-item> -->
+        <el-form-item>
+          <el-button type="primary" @click="handleQuery">
+            <Icon class="mr-5px" icon="ep:search" />
+            搜索
+          </el-button>
+          <el-button @click="resetQuery">
+            <Icon class="mr-5px" icon="ep:refresh" />
+            重置
+          </el-button>
+        </el-form-item>
+      </el-form>
+    </ContentWrap>
+
+    <!-- 列表 -->
+    <ContentWrap>
+      <div class="table-head">
+        <span>当前选择任务：</span>
+        <template v-if="selectedTask">
+          <el-tag 
+            type="success" 
+            closable
+            @close="handleCloseTask"
+          >{{ selectedTask?.name }}</el-tag>
+        </template>
+        <template v-else>
+          <el-tag type="info">-- 未选择 --</el-tag>
+        </template>
+      </div>
+
+      <el-table 
+        v-loading="loading"
+        :data="list"
+        :width="1400"
+        ref="radioTableRef"
+        row-key="id"
+      >
+        <el-table-column type="selection" fixed width="40">
+          <template #default="scope">
+            <el-radio 
+              class="radioTableControl"
+              v-model="radio" 
+              :label="scope.$index" 
+              @change="handleRadioChange(scope.$index, scope.row)" 
+            />
+          </template>
+        </el-table-column>
+        <el-table-column align="left" fixed width="150" label="任务名称" prop="name" />
+        <el-table-column align="left" label="检测因子" prop="detectionFactorIdsFormat" />
+        <el-table-column align="left" min-width="150" label="关联仪器类型" prop="instrumentMiddleCategoriesFormat" />
+        <el-table-column align="left" label="样品类型" prop="sampleTypesFormat" />
+        <el-table-column align="left" min-width="300" label="备注" prop="remark" />
+        <el-table-column align="left" min-width="150" label="创建时间" prop="createTimeFormat" /> 
+      </el-table>
+
+      <!-- 分页 -->
+      <Pagination
+        v-model:limit="queryParams.pageSize"
+        v-model:page="queryParams.pageNo"
+        :total="total"
+        @pagination="getList"
+      />
+    </ContentWrap>
+
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button @click="cancel()">取消</el-button>
+        <el-button :loading="loading" type="primary" @click="submit()">完成选择</el-button>
+      </div>
+    </template>
+  </Dialog>
+</template>
+<script lang="ts" setup>
+import * as apis from '@/api/task/prefabricateTask/index';
+import * as DictDataApi from '@/api/system/dict/dict.data';
+import dayjs from 'dayjs';
+import { useRouter } from 'vue-router';
+import { ElTable } from 'element-plus';
+import { cloneDeep, pick, omit } from 'lodash-es';
+import { getTaskStatusList } from './config';
+import type { IListItem, IOptions } from './config';
+
+/** 表单数据 */
+const dialogVisible = ref<boolean>(true);
+
+const loading = ref(true) // 列表的加载中
+const total = ref(0) // 列表的总页数
+const list = ref<IListItem[]>([]) // 列表的数据
+const queryParams = reactive<any>({
+  pageNo: 1,
+  pageSize: 10,
+  name: '',
+  sampleTypes: '',
+  createTime: undefined
+});
+const queryFormRef = ref();
+
+/** 传递的参数 */
+const props = defineProps<{
+  choosedTask: any
+  title: string
+}>();
+
+/** emit事件 */
+const emit = defineEmits(['close', 'complete']);
+const message = useMessage();
+
+/** 状态选项 */
+const statusOptions = ref<IOptions>(getTaskStatusList());
+const instrumentTypeOptions = ref<IOptions>([]);
+const sampleTypeOptions = ref<IOptions>([]);
+
+const radio = ref('');
+const selectedTask = ref<any>(null);
+const multipleTableRef = ref<InstanceType<typeof ElTable>>();
+/**
+ * @function
+ * @desc 单选
+ */
+const handleRadioChange = (index, row) => {
+  radio.value = index;
+  selectedTask.value = cloneDeep(row);
+}
+
+/**
+ * @function
+ * @desc 关闭任务
+ */
+const handleCloseTask = () => {
+  radio.value = '';
+  selectedTask.value = null;
+}
+
+watch(() => props.choosedTask, (choosedTask) => {
+  if (choosedTask) {
+    selectedTask.value = choosedTask;
+  }
+}, { immediate: true })
+
+/** 查询列表 */
+const getList = async () => {
+  loading.value = true
+  try {
+    const otherPayload = {};
+    const { createTime } = queryParams;
+    if (Array.isArray(createTime) && createTime.length > 0) {
+      const [start, end] = createTime;
+      Object.assign(otherPayload, {
+        startTime: dayjs(start).format('YYYY-MM-DD HH:mm:ss'),
+        endTime: dayjs(end).format('YYYY-MM-DD HH:mm:ss'),
+      });
+    }
+
+    const payload = {
+      ...omit(queryParams, ['createTime']),
+      ...otherPayload
+    };
+    const { list: dataList, total: totalValue } = await apis.getTaskTemplateList(payload);
+    list.value = dataList.map((item, index) => {
+      const { detectionFactorIds, sampleTypes, instrumentMiddleCategories } = item;
+      const instrumentMiddleTarget = instrumentTypeOptions.value.find(i => i.value === instrumentMiddleCategories);
+
+      if (props.choosedTask && props.choosedTask.id === item.id) {
+        radio.value = index;
+      }
+
+      return {
+        ...item,
+        detectionFactorIdsFormat: '',
+        instrumentMiddleCategoriesFormat: instrumentMiddleTarget ? instrumentMiddleTarget.label : '',
+        sampleTypesFormat: '',
+        createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',
+      }
+    });
+    total.value = totalValue;
+  } finally {
+    loading.value = false;
+  }
+}
+
+/** 搜索按钮操作 */
+const handleQuery = () => {
+  getList();
+}
+
+/** 重置按钮操作 */
+const resetQuery = () => {
+  queryFormRef.value.resetFields();
+  handleQuery();
+}
+
+/**
+ * @function
+ * @desc 加载词典数据
+ */
+ const loadDictData = () => {
+  const instrumentPayload = {
+    dictType: 'detection_instrument_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  const samplePayload = {
+    dictType: 'sample_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  return new Promise((resolve, reject) => {
+    Promise.all([
+      DictDataApi.getDictDataPage(instrumentPayload),
+      DictDataApi.getDictDataPage(samplePayload)
+    ]).then(res => {
+      const [detectionRes, sampleRes] = res;
+      instrumentTypeOptions.value = detectionRes.list;
+      sampleTypeOptions.value = sampleRes.list;
+
+      resolve('');
+    });
+  });
+}
+
+/**
+ * @function
+ * @desc 取消
+ */
+const cancel = () => {
+  emit('close');
+}
+
+/**
+ * @function
+ * @desc 人员选择提交
+ */
+const submit = () => {
+  if (!selectedTask.value) {
+    message.warning(`请选择一个任务`);
+    return;
+  }
+
+  emit('complete', selectedTask.value);
+}
+
+/** 初始化 **/
+onMounted(() => {
+  loadDictData().then(() => {
+    getList();
+  });
+})
+</script>
+<script lang="ts">
+export default { name: 'ChooseTaskDialog' };
+</script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>

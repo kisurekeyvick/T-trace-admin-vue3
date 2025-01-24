@@ -60,7 +60,7 @@
 <script lang="ts" setup>
 import { h, ref } from 'vue';
 import download from '@/utils/download';
-import * as apis from '@/api/apparatus/config/index';
+import * as apis from '@/api/custom/customList/index';
 import { ElMessageBox, ElSwitch } from 'element-plus';
 // import * as MetricApi from '@/api/metric/index';
 import { getAccessToken, getTenantId } from '@/utils/auth';
@@ -123,7 +123,7 @@ const getFileName = (info: any, defaultName: string) => {
 
 /**【下载模板】获得客户导入模板 */
 const loadIndicatorLayerTemplate = async () => {
-  const { data, info } = await apis.getApparatusImportTemplate();
+  const { data, info } = await apis.getCustomerImportTemplate();
   const fileName = getFileName(info, '客户模板.xlsx');
   download.excel(data, fileName);
 };

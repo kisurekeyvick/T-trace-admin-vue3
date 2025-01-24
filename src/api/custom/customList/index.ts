@@ -18,7 +18,7 @@ export const getCustomerList = (params: any) => {
 }
 
 /** 【客户管理】【客户配置】获得客户导入模板 */
-export const getCustomImportTemplate = (params: any = {}) => {
+export const getCustomerImportTemplate = (params: any = {}) => {
   return request.download({ url: 'trace/customer/getImportTemplate', params })
 }
 

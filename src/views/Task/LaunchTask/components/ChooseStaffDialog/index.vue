@@ -111,7 +111,7 @@
 <script lang="ts" setup>
 import * as apis from '@/api/organization/staff/index';
 import dayjs from 'dayjs';
-import { ElTable } from 'element-plus'
+import { ElTable } from 'element-plus';
 import defaultUserAvatar from '@/assets/imgs/defaultUserAvatar.png';
 import { cloneDeep, pick } from 'lodash-es';
 const message = useMessage();
