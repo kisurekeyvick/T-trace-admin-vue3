@@ -8,22 +8,33 @@
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="任务名称" prop="apparatusName">
+      <el-form-item label="任务名称" prop="name">
         <el-input
-          v-model="queryParams.apparatusName"
+          v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="采样地点" prop="address">
-        <el-input
-          v-model="queryParams.address"
-          class="!w-240px"
-          clearable
-          placeholder="请输入"
-          @keyup.enter="handleQuery"
+      <el-form-item label="样品类型" prop="sampleTypes">
+        <el-select v-model="queryParams.sampleTypes" clearable class="!w-240px" placeholder="请选择">
+          <el-option
+            v-for="dict in sampleTypeOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="创建时间" prop="createTime">
+        <el-date-picker
+          v-model="queryParams.createTime"
+          type="datetimerange"
+          class="!w-350px"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          format="YYYY-MM-DD HH:mm:ss"
         />
       </el-form-item>
       <el-form-item>
@@ -50,15 +61,17 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="任务名称" prop="taskName" />
-      <el-table-column align="left" label="仪器类型" prop="company" />
-      <el-table-column align="left" label="样品类型" prop="address" />
-      <el-table-column align="left" label="状态" prop="status" />
+      <el-table-column align="left" fixed width="150" label="任务名称" prop="name" />
+      <el-table-column align="left" label="检测因子" prop="detectionFactorIdsFormat" />
+      <el-table-column align="left" min-width="150" label="关联仪器类型" prop="instrumentMiddleCategoriesFormat" />
+      <el-table-column align="left" label="样品类型" prop="sampleTypesFormat" />
+      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
+      <el-table-column align="left" min-width="150" label="创建时间" prop="createTimeFormat" /> 
       <el-table-column 
         label="操作" 
         align="center" 
         prop="type"
-        width="250"
+        width="150"
       >
         <template #default="scope">
           <el-button link type="primary" size="small" @click="editPrefabricateForm(scope.row)">
@@ -109,12 +122,9 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  apparatusName: '',
-  project: '',
-  address: '',
-  company: '',
-  status: '',
-  updateTime: undefined
+  name: '',
+  sampleTypes: '',
+  createTime: undefined
 })
 const router = useRouter() 
 const queryFormRef = ref() // 搜索的表单
@@ -130,12 +140,12 @@ const prefabricateFormProps = ref<{
   record: any;
   show: boolean
   title: string
-  actions: 'add' | 'edit'
+  action: 'add' | 'edit'
 }>({
   record: null,
   show: false,
   title: '',
-  actions: 'add'
+  action: 'add'
 })
 
 /** 查询列表 */
@@ -143,9 +153,9 @@ const getList = async () => {
   loading.value = true
   try {
     const otherPayload = {};
-    const { updateTime } = queryParams;
-    if (Array.isArray(updateTime) && updateTime.length > 0) {
-      const [start, end] = updateTime;
+    const { createTime } = queryParams;
+    if (Array.isArray(createTime) && createTime.length > 0) {
+      const [start, end] = createTime;
       Object.assign(otherPayload, {
         startTime: dayjs(start).format('YYYY-MM-DD HH:mm:ss'),
         endTime: dayjs(end).format('YYYY-MM-DD HH:mm:ss'),
@@ -153,15 +163,23 @@ const getList = async () => {
     }
 
     const payload = {
-      ...omit(queryParams, ['updateTime']),
+      ...omit(queryParams, ['createTime']),
       ...otherPayload
     };
-    const data: IListItem[] = await apis.getTaskList(payload);
-    list.value = data.map(item => ({
-      ...item,
-      updateTimeFormat: item.updateTime ? dayjs(item.updateTime).format('YYYY-MM-DD HH:mm') : '-'
-    }));
-    total.value = data.length;
+    const { list: dataList, total: totalValue } = await apis.getTaskTemplateList(payload);
+    list.value = dataList.map(item => {
+      const { detectionFactorIds, sampleTypes, instrumentMiddleCategories } = item;
+      const instrumentMiddleTarget = instrumentTypeOptions.value.find(i => i.value === instrumentMiddleCategories);
+
+      return {
+        ...item,
+        detectionFactorIdsFormat: '',
+        instrumentMiddleCategoriesFormat: instrumentMiddleTarget ? instrumentMiddleTarget.label : '',
+        sampleTypesFormat: '',
+        createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',
+      }
+    });
+    total.value = totalValue;
   } finally {
     loading.value = false;
   }
@@ -186,7 +204,7 @@ const addPrefabricateForm = () => {
   prefabricateFormProps.value = {
     show: true,
     record: null,
-    actions: 'add',
+    action: 'add',
     title: '新增任务'
   };
 }
@@ -199,7 +217,7 @@ const editPrefabricateForm = (record) => {
   prefabricateFormProps.value = {
     show: true,
     record: cloneDeep(record),
-    actions: 'edit',
+    action: 'edit',
     title: '编辑任务'
   };
 }
@@ -228,9 +246,9 @@ const handleCompletePrefabricateForm = () => {
  const handleDelete = async (record) => {
   try {
     // 删除的二次确认
-    await message.confirm(`是否确认删除 "${record.companyName}" ?`, '提示');
+    await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
     
-    apis.deletTask(record.id).then(() => {
+    apis.deletTaskTemplate(record.id).then(() => {
       message.success('删除成功');
       getList();
     });

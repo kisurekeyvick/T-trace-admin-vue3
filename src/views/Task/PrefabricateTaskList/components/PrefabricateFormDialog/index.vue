@@ -9,18 +9,27 @@
       ref="formRef"
       :model="formData"
       :rules="formRule"
-      label-width="100px"
+      label-width="110px"
+      v-loading="formProps.loading"
     >
-      <el-form-item label="检测因子:" prop="detectionFactor">
+      <el-form-item label="任务名称:" prop="name">
+        <el-input 
+          v-model="formData.name"
+          clearable
+          placeholder="请输入任务名称"
+        />
+      </el-form-item>
+      <el-form-item label="检测因子:" prop="detectionFactorIds">
         <el-select 
           filterable
-          v-model="formData.detectionFactor" 
+          v-model="formData.detectionFactorIds" 
           clearable 
           remote
           reserve-keyword
           :remote-method="remoteSearchDetectionFactor"
           :loading="detectionFactorProps.loading"
-          placeholder="请选择检测因子">
+          placeholder="请选择检测因子"
+        >
           <el-option
             v-for="dict in detectionFactorProps.options"
             :key="dict.value"
@@ -29,8 +38,8 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="仪器类型:" prop="instrumentType">
-        <el-select v-model="formData.instrumentType" clearable placeholder="请选择仪器类型">
+      <el-form-item label="检测仪器类型:" prop="instrumentMiddleCategories">
+        <el-select v-model="formData.instrumentMiddleCategories" clearable placeholder="请选择检测仪器类型">
           <el-option
             v-for="dict in instrumentTypeOptions"
             :key="dict.value"
@@ -39,9 +48,9 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="样品类型:" prop="sampleType">
+      <el-form-item label="样品类型:" prop="sampleTypes">
         <el-select 
-          v-model="formData.sampleType" 
+          v-model="formData.sampleTypes" 
           clearable 
           multiple
           placeholder="请选择样品类型">
@@ -80,8 +89,10 @@ import * as detectionFactorApis from '@/api/data/detectionFactor/index';
 import * as apis from '@/api/task/taskList/index';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import { pick } from 'lodash-es';
 import AMapSelect from '@/components/AMap/index.vue';
-import { IOptions } from './config';
+import type { IOptions, IFormData } from './config';
+import { getInitFormData } from './config';
 
 const message = useMessage();
 const router = useRouter();
@@ -108,15 +119,37 @@ const detectionFactorProps = ref<{
 /** 表单数据 */
 const dialogVisible = ref<boolean>(true);
 const formRef = ref<FormInstance>();
-const formData = reactive<any>({
-  customer: '',
-});
+const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  detectionFactor: [{  required: true, message: '请选择检测因子', trigger: 'blur' }],
-  instrumentType: [{  required: true, message: '请选择仪器类型', trigger: 'blur' }],
-  sampleType: [{  required: true, message: '请选择样品类型', trigger: 'blur' }],
+  name: [{  required: true, message: '请输入任务名称', trigger: 'blur' }], 
+  detectionFactorIds: [{  required: true, message: '请选择检测因子', trigger: 'blur' }],
+  instrumentMiddleCategories: [{  required: true, message: '请选择检测仪器类型', trigger: 'blur' }],
+  sampleTypes: [{  required: true, message: '请选择样品类型', trigger: 'blur' }],
 });
-const loading = ref(false);
+const formProps = ref<{
+  loading: boolean
+}>({
+  loading: false
+});
+
+watch(() => props.record, (record) => {
+    if (record) {
+      const { sampleTypes, detectionFactorIds } = record;
+      const detectionFactorIdObj = JSON.parse(detectionFactorIds);
+
+      //@ts-ignore
+      formData.value = {
+        ...pick(record, [
+          'name', 'instrumentMiddleCategories',
+          'remark',
+        ]),
+        sampleTypes: JSON.parse(sampleTypes),
+        detectionFactorIds: detectionFactorIdObj.value
+      };
+
+      detectionFactorProps.value.options = [detectionFactorIdObj];
+    }
+}, { immediate: true })
 
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
@@ -132,9 +165,6 @@ const cancel = () => {
 const remoteSearchDetectionFactor = (query: string) => {
   if (query) {
     detectionFactorProps.value.loading = true;
-    /**
-     * TODO: 搜索检测因子
-     */
     const payload = {
       name: query,
       pageNo: 1,
@@ -142,8 +172,10 @@ const remoteSearchDetectionFactor = (query: string) => {
     };
     detectionFactorApis.getDetectionFactorList(payload).then(res => {
       const { list } = res;
-      debugger
-      detectionFactorProps.value.options = list;
+      detectionFactorProps.value.options = list.map(item => ({
+        label: item.name,
+        value: item.id
+      }));
     }).finally(() => {
       detectionFactorProps.value.loading = false;
     });
@@ -162,12 +194,40 @@ const submit = () => {
       return;
     }
 
-    ElMessage({
-      message: '保存成功',
-      type: 'success',
+    formProps.value.loading = true;
+    const { sampleTypes, detectionFactorIds } = formData.value;
+    const detectionFactorObj = detectionFactorProps.value.options.find(option => String(option.value) === String(detectionFactorIds));
+
+    /**
+     * TODO: 等待修改 sampleTypes的值应该是string[]
+     *       detectionFactorIds  的存储也存疑
+     */
+    const payload = {
+      sampleTypes: JSON.stringify(sampleTypes),
+      detectionFactorIds: JSON.stringify(detectionFactorObj || {})
+    };
+    
+    const useApiFunc = props.action === 'edit' ? apis.updateTaskTemplate({
+      id: props.record?.id,
+      ...formData.value,
+      ...payload
+    }) : apis.createTaskTemplate({
+      ...formData.value,
+      ...payload
     });
 
-    emit('complete');
+    useApiFunc.then(res => {
+      if (res) {
+          ElMessage({
+              message: '保存成功',
+              type: 'success',
+          });
+
+          emit('complete');
+      }
+    }).finally(() => {
+      formProps.value.loading = false;
+    });
   })
 }
 
