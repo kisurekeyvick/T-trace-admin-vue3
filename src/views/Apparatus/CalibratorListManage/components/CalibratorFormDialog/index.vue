@@ -9,6 +9,7 @@
       ref="formRef"
       :model="formData"
       :rules="formRule"
+      :label-width="130"
       v-loading="formProps.loading"
     >
       <el-form-item label="仪器名称:" prop="name">
@@ -16,10 +17,46 @@
           v-model="formData.name"
           maxlength="100"
           show-word-limit
+          placeholder="请输入仪器名称"
+          clearable
         />
       </el-form-item>
-      <el-form-item label="仪器类型" prop="middleCategory">
-        <el-select v-model="formData.middleCategory" clearable placeholder="请选择">
+      <el-form-item label="校准仪类型:" prop="middleCategory">
+        <el-select v-model="formData.middleCategory" clearable placeholder="请选择校准仪类型">
+          <el-option
+            v-for="dict in calibratorTypeOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="型号:" prop="modelNumber">
+        <el-input 
+          v-model="formData.modelNumber"
+          placeholder="请输入型号"
+        />
+      </el-form-item>
+      <el-form-item label="项目性质:" prop="projectNature">
+        <el-input 
+          :rows="5"
+          type="textarea"
+          v-model="formData.projectNature"
+          placeholder="请输入项目性质"
+          clearable
+        />
+      </el-form-item>
+      <el-form-item label="强制出库前校准:" prop="forceOutboundCalibration">
+        <el-switch 
+          size="large"
+          v-model="formData.forceOutboundCalibration" 
+          inline-prompt
+          active-text="需要校准"
+          inactive-text="不需要校准"  
+        />
+      </el-form-item>
+      <el-form-item label="关联采样仪类型:" prop="calibrationInstrumentIds">
+        <el-select v-model="formData.calibrationInstrumentIds" clearable placeholder="请选择关联采样仪类型">
           <el-option
             v-for="dict in instrumentTypeOptions"
             :key="dict.value"
@@ -28,20 +65,8 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="型号" prop="modelNumber">
-        <el-input 
-          v-model="formData.modelNumber"
-        />
-      </el-form-item>
-      <el-form-item label="项目性质:" prop="projectNature">
-        <el-input 
-          :rows="5"
-          type="textarea"
-          v-model="formData.projectNature"
-        />
-      </el-form-item>
       <el-form-item label="仪器状态:" prop="status">
-        <el-select v-model="formData.status" clearable placeholder="请选择">
+        <el-select v-model="formData.status" clearable placeholder="请选择仪器状态">
           <el-option
             v-for="dict in statusOptions"
             :key="dict.value"
@@ -55,6 +80,8 @@
           :rows="5"
           type="textarea"
           v-model="formData.remark"
+          placeholder="请输入备注"
+          clearable
         />
       </el-form-item>
     </el-form>
@@ -72,14 +99,13 @@ import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
 import type { FormInstance, FormRules } from 'element-plus';
-import * as apis from '@/api/apparatus/config/index';
+import * as apis from '@/api/apparatus/calibrator/index';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
+import type { IOptions } from '@/views/Apparatus/CalibratorListManage/config';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import { ElMessage } from 'element-plus';
 import { Plus } from '@element-plus/icons-vue';
-import { getAccessToken, getTenantId } from '@/utils/auth';
-import type { UploadProps } from 'element-plus';
 
 const message = useMessage();
 
@@ -88,21 +114,12 @@ const props = defineProps<{
   record: IFormData
   action: 'add' | 'edit'
   title: string
-  instrumentTypeOptions: any[]
-  statusOptions: any[]
+  calibratorTypeOptions: any[]
+  instrumentTypeOptions: IOptions[]
+  statusOptions: IOptions[]
 }>();
 
 const dialogVisible = ref(true);
-
-/** 导入的地址 */
-const importUrlPrefix = `${import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL}`;
-const imageUrl = ref('');
-const uploadRef = ref();
-const uploadHeaders = ref({
-  Authorization: 'Bearer ' + getAccessToken(),
-  'tenant-id': getTenantId()
-});
-const fileUploading = ref<boolean>(false);
 
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
@@ -111,9 +128,10 @@ const emit = defineEmits(['close', 'complete']);
 const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  name: [{  required: true, message: '请输入', trigger: 'blur' }],
+  name: [{  required: true, message: '请输入仪器名称', trigger: 'blur' }],
+  middleCategory: [{  required: true, message: '请选择校准仪类型', trigger: 'blur' }],
   status: [{  required: true, message: '请选择', trigger: 'blur' }],
-  middleCategory: [{  required: true, message: '请选择', trigger: 'blur' }],
+  calibrationInstrumentIds: [{  required: true, message: '请选择关联采样仪类型', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
@@ -130,7 +148,6 @@ watch(() => props.record, (record) => {
         ])
       };
 
-      imageUrl.value = record.avatar;
     }
 }, { immediate: true })
 
@@ -141,7 +158,6 @@ watch(() => props.record, (record) => {
 const cancel = () => {
     emit('close');
 }
-
 /**
  * @function
  * @desc 表单提交
@@ -153,13 +169,16 @@ const submit = () => {
     }
 
     formProps.value.loading = true;
-    const useApiFunc = props.action === 'edit' ? apis.updateApparatus({
+    const { forceOutboundCalibration } = formData.value;
+    const useApiFunc = props.action === 'edit' ? apis.updateCalibrator({
       id: props.record?.id,
       ...formData.value,
-      largeCategory: 1
-    }) : apis.createApparatus({
+      forceOutboundCalibration: forceOutboundCalibration ? 1 : 0,
+      largeCategory: 2
+    }) : apis.createCalibrator({
       ...formData.value,
-      largeCategory: 1
+      forceOutboundCalibration: forceOutboundCalibration ? 1 : 0,
+      largeCategory: 2,
     });
 
     useApiFunc.then(res => {
@@ -182,7 +201,7 @@ onMounted(() => {
 })
 </script>
 <script lang="ts">
-export default { name: 'ApparatusFormDialog' };
+export default { name: 'CalibratorFormDialog' };
 </script>
 <style lang="scss" scoped>
 @import './index.scss';

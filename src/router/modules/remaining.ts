@@ -115,9 +115,9 @@ const remainingRouter: AppRouteRecordRaw[] = [
         }
       },
       {
-        path: 'configList',
-        component: () => import('@/views/Apparatus/ConfigListManage/index.vue'),
-        name: 'configList',
+        path: 'samplerList',
+        component: () => import('@/views/Apparatus/SamplerListManage/index.vue'),
+        name: 'samplerList',
         meta: {
           title: '采样仪管理',
           icon: 'ep:setting',

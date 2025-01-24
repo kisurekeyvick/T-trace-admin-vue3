@@ -6,31 +6,21 @@
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
-      label-width="68px"
+      label-width="100px"
     >
-      <el-form-item label="仪器名称" prop="apparatusName">
+      <el-form-item label="仪器名称" prop="name">
         <el-input
-          v-model="queryParams.apparatusName"
+          v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="是否在线" prop="isOnline">
-        <el-select v-model="queryParams.isOnline" clearable class="!w-240px" placeholder="请选择">
+      <el-form-item label="校准仪类型" prop="middleCategory">
+        <el-select v-model="queryParams.middleCategory" clearable class="!w-240px" placeholder="请选择">
           <el-option
-            v-for="dict in onlineOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="仪器型号" prop="type">
-        <el-select v-model="queryParams.source" clearable class="!w-240px" placeholder="请选择">
-          <el-option
-            v-for="dict in typeOptions"
+            v-for="dict in calibratorTypeOptions"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -120,19 +110,19 @@
     />
 
     <template v-if="apparatusFormProps.show">
-        <ApparatusFormDialog 
+        <CalibratorFormDialog 
           :record="apparatusFormProps.record"
           :title="apparatusFormProps.title"
-          :typeOptions="typeOptions"
+          :statusOptions="statusOptions"
+          :calibratorTypeOptions="calibratorTypeOptions"
           :instrumentTypeOptions="instrumentTypeOptions"
-          :projectOptions="projectOptions"
           @close="handleCancelApparatusForm"
           @complete="handleCompleteApparatusForm"
         />
     </template>
 
     <template v-if="importProps.show">
-      <ApparatusImportDialog 
+      <CalibratorImportDialog 
         @close="toggleShowImportDialog(false)"
         @complete="handleCompleteImport"
       />
@@ -140,17 +130,14 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/metric/entity/index';
-import * as configApis from '@/api/apparatus/config/index';
+import * as apis from '@/api/apparatus/calibrator/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import dayjs from 'dayjs';
-import ApparatusFormDialog from '@/views/Apparatus/CalibratorListManage/components/ApparatusFormDialog/index.vue';
-import ApparatusImportDialog from '@/views/Apparatus/ConfigListManage/components/ApparatusImportDialog/index.vue';
+import CalibratorFormDialog from '@/views/Apparatus/CalibratorListManage/components/CalibratorFormDialog/index.vue';
+import CalibratorImportDialog from '@/views/Apparatus/CalibratorListManage/components/CalibratorImportDialog/index.vue';
 import { cloneDeep, pick, omit } from 'lodash-es';
 import type { IListItem, IOptions } from './config';
-import { getApparatusTypeList, getOnlineList, getApparatusStatusList,
-  getProjectOptionsList
-} from './config';
+import { getStatusOptionsList } from './config';
 
 const message = useMessage();
 
@@ -160,16 +147,18 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  isOnline: '',
-  type: '',
-  status: '',
-  updateTime: undefined
-})
-const typeOptions = ref<IOptions>(getApparatusTypeList());
-const onlineOptions = ref<IOptions>(getOnlineList());
-const statusOptions = ref<IOptions>(getApparatusStatusList());
-const projectOptions = ref<IOptions>(getProjectOptionsList());
+  name: '',
+  middleCategory: '',
+  status: ''
+});
+
+/** 采样仪器类型 */
 const instrumentTypeOptions = ref<IOptions>([]);
+/** 校准仪器类型 */
+const calibratorTypeOptions = ref<IOptions>([]);
+/** 仪器状态 */
+const statusOptions = ref<IOptions>(getStatusOptionsList());
+
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 
@@ -207,14 +196,15 @@ const getList = async () => {
 
     const payload = {
       ...omit(queryParams, ['updateTime']),
-      ...otherPayload
+      ...otherPayload,
+      largeCategory: 2
     };
-    const data: IListItem[] = await apis.getEntityList(payload);
-    list.value = data.map(item => ({
+    const { list: dataList, total: totalValue } = await apis.getCalibratorList(payload);
+    list.value = dataList.map(item => ({
       ...item,
       isOnlineFormat: item.isOnline ? '是' : '否'
     }));
-    total.value = data.length;
+    total.value = totalValue;
   } finally {
     loading.value = false
   }
@@ -302,12 +292,20 @@ const handleCompleteImport = () => {
     pageSize: 50
   };
 
+  const calibratorPayload = {
+    dictType: 'calibrator_instrument_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
   return new Promise((resolve, reject) => {
     Promise.all([
       DictDataApi.getDictDataPage(instrumentPayload),
+      DictDataApi.getDictDataPage(calibratorPayload),
     ]).then(res => {
-      const [detectionRes,] = res;
+      const [detectionRes, calibratorRes] = res;
       instrumentTypeOptions.value = detectionRes.list;
+      calibratorTypeOptions.value = calibratorRes.list;
 
       resolve('');
     });
@@ -323,7 +321,7 @@ const handleCompleteImport = () => {
     // 删除的二次确认
     await message.confirm(`是否确认删除 "${record.companyName}" ?`, '提示');
     
-    configApis.deleteApparatus(record.id).then(() => {
+    apis.deleteCalibrator(record.id).then(() => {
       message.success('删除成功');
       getList();
     });

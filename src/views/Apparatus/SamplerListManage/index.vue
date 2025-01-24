@@ -17,7 +17,7 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="仪器类型" prop="type">
+      <el-form-item label="采样仪类型" prop="type">
         <el-select v-model="queryParams.type" clearable class="!w-240px" placeholder="请选择">
           <el-option
             v-for="dict in instrumentTypeOptions"
@@ -87,7 +87,7 @@
     >
       <el-table-column align="left" fixed width="150" label="仪器名称" prop="name" />
       <el-table-column align="left" label="仪器型号" prop="modelNumber" />
-      <el-table-column align="left" label="仪器管理号" prop="manageCode" />
+      <el-table-column align="left" min-width="150" label="仪器管理号" prop="manageCode" />
       <el-table-column align="left" width="150" label="仪器硬件编号" prop="deviceCode" />
       <el-table-column align="left" width="120" label="校准时间" prop="calibrationTimeFormat" />
       <el-table-column align="left" width="180" label="校准效期截止时间" prop="calibrationExpirationTimeFormat" />
@@ -98,8 +98,8 @@
           <el-tag>{{ scope.row.operateStatusFormat }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column align="left" min-width="150" label="项目性质" prop="projectNature" />
-      <el-table-column align="left" label="备注" prop="remark" />
+      <el-table-column align="left" min-width="200" label="项目性质" prop="projectNature" />
+      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -127,18 +127,19 @@
     />
 
     <template v-if="apparatusFormProps.show">
-        <ApparatusFormDialog 
+        <SamplerFormDialog 
           :record="apparatusFormProps.record"
           :title="apparatusFormProps.title"
           :statusOptions="statusOptions"
           :instrumentTypeOptions="instrumentTypeOptions"
+          :action="apparatusFormProps.action"
           @close="handleCancelApparatusForm"
           @complete="handleCompleteApparatusForm"
         />
     </template>
 
     <template v-if="importProps.show">
-      <ApparatusImportDialog 
+      <SamplerImportDialog 
         @close="toggleShowImportDialog(false)"
         @complete="handleCompleteImport"
       />
@@ -146,19 +147,14 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/apparatus/config/index';
+import * as apis from '@/api/apparatus/sampler/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import dayjs from 'dayjs';
-import ApparatusFormDialog from '@/views/Apparatus/ConfigListManage/components/ApparatusFormDialog/index.vue';
-import ApparatusImportDialog from '@/views/Apparatus/ConfigListManage/components/ApparatusImportDialog/index.vue';
+import SamplerFormDialog from '@/views/Apparatus/SamplerListManage/components/SamplerFormDialog/index.vue';
+import SamplerImportDialog from '@/views/Apparatus/SamplerListManage/components/SamplerImportDialog/index.vue';
 import { cloneDeep, pick, omit } from 'lodash-es';
 import type { IListItem, IOptions } from './config';
-import { 
-  getOperateStatusOptionsList, getStatusOptionsList,
-
-  getApparatusTypeList, getOnlineList, getApparatusStatusList,
-  getProjectOptionsList, 
-} from './config';
+import { getOperateStatusOptionsList, getStatusOptionsList } from './config';
 
 const message = useMessage();
 
@@ -180,10 +176,6 @@ const instrumentTypeOptions = ref<any[]>([]);
 const operateStatusOptions = ref<IOptions>(getOperateStatusOptionsList());
 /** 仪器状态 */
 const statusOptions = ref<IOptions>(getStatusOptionsList());
-
-const typeOptions = ref<IOptions>(getApparatusTypeList());
-const projectOptions = ref<IOptions>(getProjectOptionsList());
-
 
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
@@ -225,7 +217,7 @@ const getList = async () => {
       ...otherPayload,
       largeCategory: 1
     };
-    const { list: dataList, total: totalValue } = await apis.getApparatusList(payload);
+    const { list: dataList, total: totalValue } = await apis.getSamplerList(payload);
     list.value = dataList.map(item => {
       const { status, operateStatus } = item;
       const operateStatusTarget = operateStatusOptions.value.find(i => i.value === operateStatus);
@@ -325,7 +317,7 @@ const handleCompleteImport = () => {
     // 删除的二次确认
     await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
     
-    apis.deleteApparatus(record.id).then(() => {
+    apis.deleteSampler(record.id).then(() => {
       message.success('删除成功');
       getList();
     });

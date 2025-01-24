@@ -60,7 +60,7 @@
 <script lang="ts" setup>
 import { h, ref } from 'vue';
 import download from '@/utils/download';
-import * as apis from '@/api/apparatus/config/index';
+import * as apis from '@/api/apparatus/calibrator/index';
 import { ElMessageBox, ElSwitch } from 'element-plus';
 // import * as MetricApi from '@/api/metric/index';
 import { getAccessToken, getTenantId } from '@/utils/auth';
@@ -123,7 +123,7 @@ const getFileName = (info: any, defaultName: string) => {
 
 /**【下载模板】获得仪器导入模板 */
 const loadIndicatorLayerTemplate = async () => {
-  const { data, info } = await apis.getApparatusImportTemplate();
+  const { data, info } = await apis.getCalibratorImportTemplate();
   const fileName = getFileName(info, '仪器模板.xlsx');
   download.excel(data, fileName);
 };
@@ -205,7 +205,7 @@ const submitForm = () => {
 
 </script>
 <script lang="ts">
-export default { name: 'ApparatusImportDialog' };
+export default { name: 'CalibratorImportDialog' };
 </script>
 <style lang="scss" scoped>
 @import './index.scss';
