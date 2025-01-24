@@ -126,9 +126,9 @@ const queryParams = reactive<any>({
   name: '',
   sampleTypes: '',
   createTime: undefined
-})
-const router = useRouter() 
-const queryFormRef = ref() // 搜索的表单
+});
+const router = useRouter();
+const queryFormRef = ref(); // 搜索的表单
 
 /** 状态选项 */
 const statusOptions = ref<IOptions>(getTaskStatusList());

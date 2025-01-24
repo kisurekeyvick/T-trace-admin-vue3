@@ -156,7 +156,7 @@ const sampleTypeOptions = ref<IOptions>([]);
 
 const radio = ref('');
 const selectedTask = ref<any>(null);
-const multipleTableRef = ref<InstanceType<typeof ElTable>>();
+const radioTableRef = ref<InstanceType<typeof ElTable>>();
 /**
  * @function
  * @desc 单选
