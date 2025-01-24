@@ -19,7 +19,7 @@
           clearable
         />
       </el-form-item>
-      <el-form-item label="仪器类型" prop="middleCategory">
+      <el-form-item label="仪器类型:" prop="middleCategory">
         <el-select v-model="formData.middleCategory" clearable placeholder="请选择">
           <el-option
             v-for="dict in instrumentTypeOptions"
@@ -29,7 +29,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="型号" prop="modelNumber">
+      <el-form-item label="仪器型号:" prop="modelNumber">
         <el-input 
           v-model="formData.modelNumber"
           placeholder="请输入型号"
@@ -106,9 +106,9 @@ const emit = defineEmits(['close', 'complete']);
 const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  name: [{  required: true, message: '请输入', trigger: 'blur' }],
-  status: [{  required: true, message: '请选择', trigger: 'blur' }],
-  middleCategory: [{  required: true, message: '请选择', trigger: 'blur' }],
+  name: [{  required: true, message: '请输入仪器名称', trigger: 'blur' }],
+  status: [{  required: true, message: '请选择仪器状态', trigger: 'blur' }],
+  middleCategory: [{  required: true, message: '请选择仪器类型', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean

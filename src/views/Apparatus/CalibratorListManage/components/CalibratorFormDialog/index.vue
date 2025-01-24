@@ -31,7 +31,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="型号:" prop="modelNumber">
+      <el-form-item label="仪器型号:" prop="modelNumber">
         <el-input 
           v-model="formData.modelNumber"
           placeholder="请输入型号"
@@ -130,7 +130,7 @@ const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入仪器名称', trigger: 'blur' }],
   middleCategory: [{  required: true, message: '请选择校准仪类型', trigger: 'blur' }],
-  status: [{  required: true, message: '请选择', trigger: 'blur' }],
+  status: [{  required: true, message: '请选择仪器状态', trigger: 'blur' }],
   calibrationInstrumentIds: [{  required: true, message: '请选择关联采样仪类型', trigger: 'blur' }],
 });
 const formProps = ref<{
@@ -139,15 +139,16 @@ const formProps = ref<{
   loading: false
 });
 
-watch(() => props.record, (record) => {
+watch(() => props.record, (record: any) => {
     if (record) {
       //@ts-ignore
       formData.value = {
         ...pick(record, [
-          'userCode', 'userName', ''
-        ])
+          'name', 'middleCategory', 'modelNumber', 'projectNature',
+          'calibrationInstrumentIds', 'status', 'remark',
+        ]),
+        forceOutboundCalibration: record.forceOutboundCalibration === 1
       };
-
     }
 }, { immediate: true })
 

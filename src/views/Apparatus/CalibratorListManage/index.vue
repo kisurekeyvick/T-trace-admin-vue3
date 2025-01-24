@@ -37,7 +37,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="有效日期" prop="updateTime">
+      <!-- <el-form-item label="有效日期" prop="updateTime">
         <el-date-picker
           v-model="queryParams.updateTime"
           type="datetimerange"
@@ -46,7 +46,7 @@
           end-placeholder="校准有效结束时间"
           format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
@@ -75,14 +75,19 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="仪器名称" prop="apparatusName" />
-      <el-table-column align="left" label="仪器型号" prop="apparatusTypeFormat" />
-      <el-table-column align="left" label="型号" prop="apparatusModel" />
-      <el-table-column align="left" label="仪器管理号" prop="manageCode" />
-      <el-table-column align="left" label="仪器硬件编号" prop="manageCode" />
-      <el-table-column align="left" label="状态" prop="apparatusStatusFormat" />
-      <el-table-column align="left" width="180" label="校准有效日期" prop="updateTimeFormat" />
-      <el-table-column align="left" width="180" label="校准日期" prop="updateTimeFormat" />
+      <el-table-column align="left" fixed width="150" label="仪器名称" prop="name" />
+      <el-table-column align="left" label="仪器型号" prop="modelNumber" />
+      <el-table-column align="left" min-width="150" label="校准仪类型" prop="middleCategoryFormat" />
+      <el-table-column align="left" min-width="150" label="仪器管理号" prop="manageCode" />
+      <el-table-column align="left" width="150" label="仪器硬件编号" prop="deviceCode" />
+      <el-table-column align="left" min-width="100" label="仪器状态" prop="status">
+        <template #default="scope">
+          <el-tag>{{ scope.row.statusFormat }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column align="left" width="150" label="关联采样仪类型" prop="calibrationInstrumentIdsFormat" />
+      <el-table-column align="left" width="150" label="强制出库前校准" prop="forceOutboundCalibrationFormat" />
+      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -113,6 +118,7 @@
         <CalibratorFormDialog 
           :record="apparatusFormProps.record"
           :title="apparatusFormProps.title"
+          :action="apparatusFormProps.action"
           :statusOptions="statusOptions"
           :calibratorTypeOptions="calibratorTypeOptions"
           :instrumentTypeOptions="instrumentTypeOptions"
@@ -200,10 +206,21 @@ const getList = async () => {
       largeCategory: 2
     };
     const { list: dataList, total: totalValue } = await apis.getCalibratorList(payload);
-    list.value = dataList.map(item => ({
-      ...item,
-      isOnlineFormat: item.isOnline ? '是' : '否'
-    }));
+    list.value = dataList.map(item => {
+      const { status, forceOutboundCalibration, calibrationInstrumentIds, middleCategory } = item;
+      const statusTarget = statusOptions.value.find(i => i.value === status);
+      const forceOutboundCalibrationFormat = forceOutboundCalibration ? '强制校准' : '不强制校准';
+      const calibrationTarget = instrumentTypeOptions.value.find(i => i.value === calibrationInstrumentIds);
+      const middleCategoryTarget = calibratorTypeOptions.value.find(i => i.value === middleCategory);
+
+      return {
+        ...item,
+        statusFormat: statusTarget ? statusTarget.label : '',
+        forceOutboundCalibrationFormat,
+        calibrationInstrumentIdsFormat: calibrationTarget ? calibrationTarget.label : '',
+        middleCategoryFormat: middleCategoryTarget ? middleCategoryTarget.label : '',
+      }
+    });
     total.value = totalValue;
   } finally {
     loading.value = false
@@ -319,7 +336,7 @@ const handleCompleteImport = () => {
  const handleDelete = async (record) => {
   try {
     // 删除的二次确认
-    await message.confirm(`是否确认删除 "${record.companyName}" ?`, '提示');
+    await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
     
     apis.deleteCalibrator(record.id).then(() => {
       message.success('删除成功');
