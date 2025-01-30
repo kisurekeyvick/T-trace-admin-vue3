@@ -71,9 +71,9 @@
       :width="1400"
     >
       <el-table-column align="left" fixed width="200" label="企业名称" prop="name" />
-      <el-table-column align="left" width="300" label="地址" prop="address" />
-      <el-table-column align="left" min-width="150" label="联系人" prop="contacts" />
+      <el-table-column align="left" width="150" label="联系人" prop="contacts" />
       <el-table-column align="left" width="120" label="联系电话" prop="phone" />
+      <el-table-column align="left" min-width="250" label="地址" prop="address" />
       <!-- <el-table-column align="left" label="采样点位" prop="pointLocation" /> -->
       <!-- 类型 todo -->
       <!-- <el-table-column align="left" label="类型" prop="typeFormat" /> -->

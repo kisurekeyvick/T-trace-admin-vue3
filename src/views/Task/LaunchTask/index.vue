@@ -35,7 +35,20 @@
                     border
                   >
                     <el-descriptions-item label="客户选择" :span="1">
-                      <el-select  
+                      <template v-if="taskItem.customer">
+                        <el-tag 
+                          class="elTagTaskItem"
+                          type="success"
+                          closable
+                          @close="handleCloseCustomer(taskItem)"
+                        >{{ taskItem?.customer?.name }}</el-tag>
+                      </template>
+
+                      <span @click="handleShowChooseCustomer(taskItem)">
+                        <el-button type="info" :icon="Plus" circle />
+                      </span>
+
+                      <!-- <el-select  
                         v-model="taskItem.customer" 
                         clearable 
                         placeholder="请选择"
@@ -52,7 +65,7 @@
                           :label="dict.name"
                           :value="dict.id"
                         />
-                      </el-select>
+                      </el-select> -->
                     </el-descriptions-item>
                     <el-descriptions-item label="采样点位" :span="2">
                       <el-select  
@@ -68,18 +81,6 @@
                       </el-select>
                     </el-descriptions-item>
                     <el-descriptions-item label="任务选择" :span="1">
-                      <!-- <el-select 
-                        v-model="taskItem.task" 
-                        clearable placeholder="请选择"
-                        :style="{ width: '300px' }"  
-                      >
-                        <el-option
-                          v-for="dict in taskOptions"
-                          :key="dict.value"
-                          :label="dict.label"
-                          :value="dict.value"
-                        />
-                      </el-select> -->
                       <template v-if="taskItem.task">
                         <el-tag 
                           class="elTagTaskItem"
@@ -159,6 +160,17 @@
             </div>
           </el-form-item>
 
+          <el-form-item label="备注:" prop="remark">
+            <el-input 
+              :rows="5"
+              type="textarea"
+              v-model="formData.remark"
+              placeholder="请输入备注"
+              clearable
+              :style="{ width: '1000px' }" 
+            />
+          </el-form-item>
+
           <template v-if="chooseStaffProps.show">
             <ChooseStaffDialog 
               :title="chooseStaffProps.title"
@@ -175,6 +187,15 @@
               :choosedTask="chooseTaskProps.choosedTask"
               @close="handleCloseChooseTask"
               @complete="handleCompleteChooseTask"
+            />
+          </template>
+
+          <template v-if="chooseCustomerProps.show">
+            <ChooseCustomerDialog 
+              :title="chooseCustomerProps.title"
+              :chooseCustomer="chooseCustomerProps.chooseCustomer"
+              @close="handleCloseChooseCustomer"
+              @complete="handleCompleteChooseCustomer"
             />
           </template>
 
@@ -202,7 +223,8 @@ import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
 import ChooseTaskDialog from '@/views/Task/LaunchTask/components/ChooseTaskDialog/index.vue';
-import { getTaskList, builTaskItem, initFormData } from './config';
+import ChooseCustomerDialog from '@/views/Task/LaunchTask/components/ChooseCustomerDialog/index.vue';
+import { builTaskItem, initFormData } from './config';
 import type { IOptions } from './config';
 import { cloneDeep } from 'lodash-es';
 
@@ -210,7 +232,6 @@ const message = useMessage();
 const router = useRouter();
 
 const typeOptions = ref<IOptions>([]);
-const taskOptions = ref<IOptions>(getTaskList());
 /** 样品类型 */
 const sampleTypeOptions = ref<IOptions>([]);
 
@@ -218,6 +239,7 @@ const sampleTypeOptions = ref<IOptions>([]);
 const formRef = ref<FormInstance>();
 const formData = reactive<{
   projectName: string
+  remark: string
   taskList: Array<ReturnType<typeof builTaskItem>>
 }>({
   ...initFormData()
@@ -253,6 +275,19 @@ const chooseTaskProps = ref<{
   choosedTask: null,
   recordKey: ''
 });
+
+/** 选择客户弹窗 */
+const chooseCustomerProps = ref<{
+  show: boolean
+  title: string
+  choosedCustomer: any,
+  recordKey: string 
+}>({
+  show: false,
+  title: '',
+  choosedCustomer: null,
+  recordKey: ''
+})
 
 /**
  * @function
@@ -328,6 +363,61 @@ const handleCompleteChooseTask = (taskInfo) => {
   const targetTask = formData.taskList.find(item => item.key === recordKey);
   if (targetTask) {
     targetTask.task = cloneDeep(taskInfo);
+  }
+}
+
+/**
+ * @function
+ * @desc 清空选择的客户
+ */
+const handleCloseCustomer = (taskItem) => {
+  taskItem.customer = null;
+  taskItem.pointLocationOptions = [];
+  taskItem.pointLocation = [];
+}
+
+/**
+ * @function
+ * @desc 开始选择客户
+ */
+const handleShowChooseCustomer = (taskItem) => {
+  chooseCustomerProps.value = {
+    show: true,
+    title: '客户选择',
+    choosedCustomer: cloneDeep(taskItem.customer),
+    recordKey: taskItem.key
+  };
+}
+
+/**
+ * @function
+ * @desc 关闭选择客户
+ */
+const handleCloseChooseCustomer = () => {
+  chooseCustomerProps.value.show = false;
+}
+
+/**
+ * @function
+ * @desc 完成客户选择
+ */
+const handleCompleteChooseCustomer = (choosedCustomerValue) => {
+  handleCloseChooseCustomer();
+
+  const { recordKey } = chooseCustomerProps.value;
+  const target = formData.taskList.find(item => item.key === recordKey);
+  if (!target) {
+    return;
+  }
+
+  target.customer = cloneDeep(choosedCustomerValue);
+  target.pointLocation = [];
+
+  if (choosedCustomerValue.pointLocation) {
+    const pointLocation = JSON.parse(choosedCustomerValue.pointLocation);
+    target.pointLocationOptions = pointLocation;
+  } else {
+    target.pointLocationOptions = []
   }
 }
 
