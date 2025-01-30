@@ -125,10 +125,13 @@
 <script lang="ts" setup>
 import * as apis from '@/api/task/taskList/index';
 import dayjs from 'dayjs';
+import { useRouter } from 'vue-router';
 import { cloneDeep, pick, omit } from 'lodash-es';
 import { getTaskStatusList } from './config';
 import type { IListItem, IOptions } from './config';
+
 const message = useMessage();
+const router = useRouter();
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
@@ -205,7 +208,7 @@ const handleView = (record) => {
  * @desc 编辑任务
  */
 const handleEdit = (record) => {
-
+  router.push(`/task/launchTask?taskId=${record.id}`);
 }
 
 /**

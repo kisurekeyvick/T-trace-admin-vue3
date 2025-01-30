@@ -11,3 +11,8 @@ export const createTaskProject = (data: any) => {
 export const updateTaskProject = (data: any) => {
   return request.put({ url: 'trace/task-project/update', data })
 }
+
+/** 【任务管理】【发起任务】获取任务详情 */
+export const getTaskProjectInfo = (params: any) => {
+  return request.get({ url: 'trace/task-project/get', params })
+}

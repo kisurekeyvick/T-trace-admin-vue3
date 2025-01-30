@@ -15,16 +15,16 @@ export const builTaskItem = () => {
   return {
     key: generateUUID(),
     customer: '',
-    customerLoading: false,
+    // customerLoading: false,
     customerOptions: [],
     pointLocation: [],
     pointLocationOptions: [],
-    time: undefined,
+    startTime: undefined,
     task: undefined,
     frequency: 1,
     detectionPerson: [],
     sampleCode: '',
-    sampleTypeList: []
+    sampleTypes: []
   }
 }
 
@@ -35,8 +35,8 @@ export const builTaskItem = () => {
  */
 export const initFormData = () => {
   return {
-    projectName: '',
+    name: '',
     remark: '',
-    taskList: [builTaskItem()]
+    tasks: [builTaskItem()]
   }
 }

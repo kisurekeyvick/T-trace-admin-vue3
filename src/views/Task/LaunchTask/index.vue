@@ -8,9 +8,9 @@
           :rules="formRule"
           label-width="110px"
         >
-          <el-form-item label="采样项目名称:" prop="projectName">
+          <el-form-item label="采样项目名称:" prop="name">
             <el-input 
-              v-model="formData.projectName" 
+              v-model="formData.name" 
               clearable 
               placeholder="请输入采样项目名称" 
               :style="{ width: '300px' }" 
@@ -26,7 +26,7 @@
                 </el-button>
               </div>
 
-              <template v-for="taskItem in formData.taskList" :key="taskItem.key">
+              <template v-for="taskItem in formData.tasks" :key="taskItem.key">
                 <div class="task-list_item">
                   <el-descriptions
                     title=""
@@ -96,7 +96,7 @@
                     </el-descriptions-item>
                     <el-descriptions-item label="任务开始时间" :span="1">
                       <el-date-picker
-                        v-model="taskItem.time"
+                        v-model="taskItem.startTime"
                         type="datetime"
                         placeholder="请选择时间"
                       />
@@ -136,7 +136,7 @@
                     </el-descriptions-item>
                     <el-descriptions-item label="样品类型" :span="2">
                       <el-select 
-                        v-model="taskItem.sampleTypeList" 
+                        v-model="taskItem.sampleTypes" 
                         clearable 
                         multiple
                         placeholder="请选择"
@@ -226,7 +226,8 @@ import ChooseTaskDialog from '@/views/Task/LaunchTask/components/ChooseTaskDialo
 import ChooseCustomerDialog from '@/views/Task/LaunchTask/components/ChooseCustomerDialog/index.vue';
 import { builTaskItem, initFormData } from './config';
 import type { IOptions } from './config';
-import { cloneDeep } from 'lodash-es';
+import { cloneDeep, omit, pick } from 'lodash-es';
+import { Console } from 'console';
 
 const message = useMessage();
 const router = useRouter();
@@ -236,17 +237,18 @@ const typeOptions = ref<IOptions>([]);
 const sampleTypeOptions = ref<IOptions>([]);
 
 /** 表单数据 */
+const formDetail = ref<any>(null);
 const formRef = ref<FormInstance>();
 const formData = reactive<{
-  projectName: string
+  name: string
   remark: string
-  taskList: Array<ReturnType<typeof builTaskItem>>
+  tasks: Array<ReturnType<typeof builTaskItem>>
 }>({
   ...initFormData()
 });
 const minDetectionPersonCount: number = 2;
 const formRule = reactive<FormRules<any>>({
-  projectName: [{  required: true, message: '请输入采样项目名称', trigger: 'blur' }],
+  name: [{  required: true, message: '请输入采样项目名称', trigger: 'blur' }],
 });
 const loading = ref(false);
 
@@ -297,31 +299,31 @@ const cancel = () => {
   // router.replace('/task/prefabricateTaskList');
 }
 
-/**
- * @function
- * @desc 搜索客户
- */
-const remoteSearchCustomer = (query: string, taskItem) => {
-  if (query) {
-    taskItem.customerLoading = true;
-    /**
-     * TODO: 搜索检测因子
-     */
-    const payload = {
-      name: query,
-      pageNo: 1,
-      pageSize: 50,
-    };
-    customerApis.getCustomerList(payload).then(res => {
-      const { list } = res;
-      taskItem.customerOptions = list;
-    }).finally(() => {
-      taskItem.customerLoading = false;
-    });
-  } else {
-    taskItem.customerOptions = [];
-  }
-}
+// /**
+//  * @function
+//  * @desc 搜索客户
+//  */
+// const remoteSearchCustomer = (query: string, taskItem) => {
+//   if (query) {
+//     taskItem.customerLoading = true;
+//     /**
+//      * TODO: 搜索检测因子
+//      */
+//     const payload = {
+//       name: query,
+//       pageNo: 1,
+//       pageSize: 50,
+//     };
+//     customerApis.getCustomerList(payload).then(res => {
+//       const { list } = res;
+//       taskItem.customerOptions = list;
+//     }).finally(() => {
+//       taskItem.customerLoading = false;
+//     });
+//   } else {
+//     taskItem.customerOptions = [];
+//   }
+// }
 
 /**
  * @function
@@ -360,7 +362,7 @@ const handleCompleteChooseTask = (taskInfo) => {
   handleCloseChooseTask();
 
   const { recordKey } = chooseTaskProps.value;
-  const targetTask = formData.taskList.find(item => item.key === recordKey);
+  const targetTask = formData.tasks.find(item => item.key === recordKey);
   if (targetTask) {
     targetTask.task = cloneDeep(taskInfo);
   }
@@ -405,7 +407,7 @@ const handleCompleteChooseCustomer = (choosedCustomerValue) => {
   handleCloseChooseCustomer();
 
   const { recordKey } = chooseCustomerProps.value;
-  const target = formData.taskList.find(item => item.key === recordKey);
+  const target = formData.tasks.find(item => item.key === recordKey);
   if (!target) {
     return;
   }
@@ -478,18 +480,18 @@ const handleCompleteChooseStaff = (list) => {
   handleCloseChooseStaff();
 
   const { recordKey } = chooseStaffProps.value;
-  const targetTask = formData.taskList.find(item => item.key === recordKey);
+  const targetTask = formData.tasks.find(item => item.key === recordKey);
   if (targetTask) {
     targetTask.detectionPerson = cloneDeep(list);
   }
 }
 
 const handleAddTask = () => {
-  formData.taskList.unshift(builTaskItem());
+  formData.tasks.unshift(builTaskItem());
 }
 
 const handleDeleteTask = (index) => {
-  formData.taskList.splice(index, 1);
+  formData.tasks.splice(index, 1);
 }
 
 /**
@@ -502,24 +504,57 @@ const submit = () => {
       return;
     }
 
-    const personIsEnough = formData.taskList.every(item => item.detectionPerson.length >= minDetectionPersonCount);
+    const personIsEnough = formData.tasks.every(item => item.detectionPerson.length >= minDetectionPersonCount);
     if(!personIsEnough) {
       message.warning(`请保证至少每个子任务存在${minDetectionPersonCount}位检测人员`);
       return;
     }
-
-    ElMessageBox.confirm(
-      '您成功发起采样项目！',
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '',
-        type: 'success',
-        showCancelButton: false
+    
+    console.log('formData数据', formData)
+    const { tasks: theTasks } = formData;
+    const tasks = theTasks.map(item => {
+      return {
+        ...pick(item, ['id', 'taskProjectId']),
+        customerId: item?.customer?.id,
+        pointLocation: item?.pointLocation ? JSON.stringify(item.pointLocation) : '',
+        taskTemplateId: item?.task?.id,
+        employeesIds: JSON.stringify((item?.detectionPerson || []).map(i => i.id)),
+        sampleCode: item?.sampleCode,
+        sampleTypes: item?.sampleTypes ? JSON.stringify(item?.sampleTypes) : '',
+        startTime: item?.startTime ? dayjs(item?.startTime).format('YYYY-MM-DD HH:mm') : '',
+        frequency: item?.frequency,
       }
-    ).then(() => {
-      Object.assign(formData, {
-        ...initFormData()
+    });
+    let updatePayload = {};
+    if (formDetail.value) {
+      Object.assign(updatePayload, {
+        ...pick(formDetail.value, ['id', 'code'])
+      });
+    };
+    const payload = {
+      ...updatePayload,
+      ...pick(formData, ['name', 'remark']),
+      tasks
+    };
+
+    const useApi = formDetail.value ? apis.updateTaskProject(payload) : apis.createTaskProject(payload);
+
+    useApi.then(res => {
+      ElMessageBox.confirm(
+        '您成功发起采样项目！是否前往 "项目监控" 查看任务进度？',
+        '提示',
+        {
+          confirmButtonText: '前往项目监控',
+          cancelButtonText: '继续发起采样项目',
+          type: 'success',
+          showCancelButton: false
+        }
+      ).then(() => {
+        router.push('/task/taskList');
+      }).catch(() => {
+        Object.assign(formData, {
+          ...initFormData()
+        });
       });
     });
   })
@@ -541,9 +576,40 @@ const loadSampleTypeList = () => {
   });
 }
 
+/**
+ * @function
+ * @desc 加载任务详情
+ */
+const loadTaskDetail = () => {
+  const { query } = router.currentRoute.value;
+  const { taskId } = query;
+  if (!taskId) {
+    return;
+  }
+
+  apis.getTaskProjectInfo({
+    id: taskId
+  }).then(res => {
+    formDetail.value = cloneDeep(res);
+    const { name, remark, tasks } = res;
+    Object.assign(formData, {
+      name, remark,
+      tasks: tasks.map(item => {
+        const { sampleTypes, pointLocation } = item;
+        return {
+          ...item,
+          pointLocation: pointLocation ? JSON.parse(pointLocation) : '',
+          sampleTypes: JSON.parse(sampleTypes)
+        }
+      })
+    })
+  });
+}
+
 onMounted(() => {
   loadSampleTypeList();
-})
+  loadTaskDetail();
+});
 </script>
 <style lang="scss" scoped>
   @import './index.scss';
