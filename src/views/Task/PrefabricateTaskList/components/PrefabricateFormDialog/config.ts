@@ -4,7 +4,7 @@ export interface IFormData {
   name: string
   detectionFactorIds: string
   instrumentMiddleCategories: string
-  sampleTypes: string
+  sampleTypes: string[]
   remark: string
   [key:string]: any
 }
@@ -18,7 +18,7 @@ export const getInitFormData = (): IFormData => {
     name: '',
     detectionFactorIds: '',
     instrumentMiddleCategories: '',
-    sampleTypes: '',
+    sampleTypes: [],
     remark: ''
   }
 }

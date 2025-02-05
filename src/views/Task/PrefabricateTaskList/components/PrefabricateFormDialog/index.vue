@@ -20,7 +20,7 @@
         />
       </el-form-item>
       <el-form-item label="检测因子:" prop="detectionFactorIds">
-        <el-select 
+        <!-- 
           filterable
           v-model="formData.detectionFactorIds" 
           clearable 
@@ -29,9 +29,15 @@
           :remote-method="remoteSearchDetectionFactor"
           :loading="detectionFactorProps.loading"
           placeholder="请选择检测因子"
+        -->
+        <el-select 
+          filterable
+          v-model="formData.detectionFactorIds" 
+          clearable 
+          placeholder="请选择检测因子"
         >
           <el-option
-            v-for="dict in detectionFactorProps.options"
+            v-for="dict in detectionFactorptions"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -76,7 +82,7 @@
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="cancel()">取消</el-button>
-        <el-button :loading="loading" type="primary" @click="submit()">提交</el-button>
+        <el-button :loading="formProps.loading" type="primary" @click="submit()">提交</el-button>
       </div>
     </template>
   </Dialog>
@@ -85,7 +91,7 @@
 import dayjs from 'dayjs';
 import type { FormInstance, FormRules } from 'element-plus';
 import * as DictDataApi from '@/api/system/dict/dict.data';
-import * as detectionFactorApis from '@/api/data/detectionFactor/index';
+import * as DetectionFactorApis from '@/api/data/detectionFactor/index';
 import * as apis from '@/api/task/prefabricateTask/index';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
@@ -103,18 +109,19 @@ const props = defineProps<{
   record: any
   action: 'add' | 'edit'
   title: string
-  instrumentTypeOptions: IOptions[]
-  sampleTypeOptions: IOptions[]
+  instrumentTypeOptions: IOptions
+  sampleTypeOptions: IOptions
+  detectionFactorptions: IOptions
 }>();
 
 /** 资质参数 */
-const detectionFactorProps = ref<{
-  options: any[]
-  loading: boolean
-}>({
-  options: [],
-  loading: false
-});
+// const detectionFactorProps = ref<{
+//   options: any[]
+//   loading: boolean
+// }>({
+//   options: [],
+//   loading: false
+// });
 
 /** 表单数据 */
 const dialogVisible = ref<boolean>(true);
@@ -132,25 +139,6 @@ const formProps = ref<{
   loading: false
 });
 
-watch(() => props.record, (record) => {
-    if (record) {
-      const { sampleTypes, detectionFactorIds } = record;
-      const detectionFactorIdObj = JSON.parse(detectionFactorIds);
-
-      //@ts-ignore
-      formData.value = {
-        ...pick(record, [
-          'name', 'instrumentMiddleCategories',
-          'remark',
-        ]),
-        sampleTypes: JSON.parse(sampleTypes),
-        detectionFactorIds: detectionFactorIdObj.value
-      };
-
-      detectionFactorProps.value.options = [detectionFactorIdObj];
-    }
-}, { immediate: true })
-
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
 
@@ -162,27 +150,27 @@ const cancel = () => {
   emit('close');
 }
 
-const remoteSearchDetectionFactor = (query: string) => {
-  if (query) {
-    detectionFactorProps.value.loading = true;
-    const payload = {
-      name: query,
-      pageNo: 1,
-      pageSize: 50,
-    };
-    detectionFactorApis.getDetectionFactorList(payload).then(res => {
-      const { list } = res;
-      detectionFactorProps.value.options = list.map(item => ({
-        label: item.name,
-        value: item.id
-      }));
-    }).finally(() => {
-      detectionFactorProps.value.loading = false;
-    });
-  } else {
-    detectionFactorProps.value.options = [];
-  }
-}
+// const remoteSearchDetectionFactor = (query: string) => {
+//   if (query) {
+//     detectionFactorProps.value.loading = true;
+//     const payload = {
+//       name: query,
+//       pageNo: 1,
+//       pageSize: 50,
+//     };
+//     DetectionFactorApis.getDetectionFactorList(payload).then(res => {
+//       const { list } = res;
+//       detectionFactorProps.value.options = list.map(item => ({
+//         label: item.name,
+//         value: item.id
+//       }));
+//     }).finally(() => {
+//       detectionFactorProps.value.loading = false;
+//     });
+//   } else {
+//     detectionFactorProps.value.options = [];
+//   }
+// }
 
 /**
  * @function
@@ -196,15 +184,15 @@ const submit = () => {
 
     formProps.value.loading = true;
     const { sampleTypes, detectionFactorIds } = formData.value;
-    const detectionFactorObj = detectionFactorProps.value.options.find(option => String(option.value) === String(detectionFactorIds));
+    const detectionFactorObj = props.detectionFactorptions.find(option => String(option.value) === String(detectionFactorIds));
 
     /**
      * TODO: 等待修改 sampleTypes的值应该是string[]
      *       detectionFactorIds  的存储也存疑
      */
     const payload = {
-      sampleTypes: JSON.stringify(sampleTypes),
-      detectionFactorIds: JSON.stringify(detectionFactorObj || {})
+      sampleTypes: (sampleTypes || []).join(','),
+      detectionFactorIds: detectionFactorObj?.value || ''
     };
     
     const useApiFunc = props.action === 'edit' ? apis.updateTaskTemplate({
@@ -230,6 +218,23 @@ const submit = () => {
     });
   })
 }
+
+
+watch(() => props.record, (record) => {
+    if (record) {
+      const { sampleTypes, detectionFactorIds } = record;
+
+      //@ts-ignore
+      formData.value = {
+        ...pick(record, [
+          'name', 'instrumentMiddleCategories',
+          'remark',
+        ]),
+        sampleTypes: (sampleTypes || '').split(','),
+        detectionFactorIds
+      };
+    }
+}, { immediate: true })
 
 onMounted(() => {
 })
