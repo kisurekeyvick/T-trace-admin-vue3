@@ -202,7 +202,9 @@
           <el-form-item>
             <div class="footer">
               <el-button @click="cancel()">取消</el-button>
-              <el-button :loading="loading" type="primary" @click="submit()">发起</el-button>
+              <el-button :loading="loading" type="primary" @click="submit()">
+                {{ taskIdRef ? '修改' : '发起' }}
+              </el-button>
             </div>
           </el-form-item>
         </el-form>
@@ -236,6 +238,9 @@ const router = useRouter();
 const typeOptions = ref<IOptions>([]);
 /** 样品类型 */
 const sampleTypeOptions = ref<IOptions>([]);
+
+/** 采样任务ID【只有编辑情况才会存在】 */
+const taskIdRef = ref<string>('');
 
 /** 表单数据 */
 const formDetail = ref<any>(null);
@@ -593,14 +598,12 @@ const loadSampleTypeList = () => {
  * @desc 加载任务详情
  */
 const loadTaskDetail = () => {
-  const { query } = router.currentRoute.value;
-  const { taskId } = query;
-  if (!taskId) {
+  if (!taskIdRef.value) {
     return;
   }
 
   apis.getTaskProjectInfo({
-    id: taskId
+    id: taskIdRef.value
   }).then(res => {
     formDetail.value = cloneDeep(res);
     const { name, remark, tasks } = res;
@@ -642,9 +645,7 @@ const loadTaskDetail = () => {
  * @desc 加载基础数据
  */
 const loadBasicData = () => {
-  const { query } = router.currentRoute.value;
-  const { taskId } = query;
-  if (!taskId) {
+  if (!taskIdRef.value) {
     return Promise.resolve('');
   }
 
@@ -671,6 +672,10 @@ const loadBasicData = () => {
 }
 
 onMounted(() => {
+  const { query } = router.currentRoute.value;
+  const { taskId } = query;
+  taskIdRef.value = taskId as string;
+
   loadBasicData().then(() => {
     loadSampleTypeList();
     loadTaskDetail();

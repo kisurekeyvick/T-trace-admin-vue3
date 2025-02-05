@@ -59,13 +59,29 @@
 
     <!-- 列表 -->
     <ContentWrap>
+      <div class="table-head">
+        <span>当前选择任务：</span>
+        <template v-if="multipleSelection.length > 0">
+          <template v-for="(selectPerson, index) in multipleSelection" :key="selectPerson.id">
+              <el-tag 
+                type="success" 
+                class="table-head_tagItem"
+                closable
+                @close="handleCloseSelectPerson(index)"
+              >{{ selectPerson?.name }}</el-tag>
+          </template>
+        </template>
+        <template v-else>
+          <el-tag type="info">-- 未选择 --</el-tag>
+        </template>
+      </div>
+
       <el-table 
         v-loading="loading"
         :data="list"
         @selection-change="handleSelectionChange"
         ref="multipleTableRef"
         row-key="id"
-        :default-checked-keys="defaultCheckedKeys"
       >
         <el-table-column align="left" type="selection" width="55" />
         <el-table-column align="left" fixed width="180" label="姓名" prop="name" >
@@ -141,9 +157,6 @@ const props = defineProps<{
   min: number
 }>();
 
-/** table 默认选中的行 */
-const defaultCheckedKeys = ref<string[]>([])
-
 /** 角色选项 */
 const roleOptions = ref<Array<{ label: string; value: string }>>([]);
 
@@ -185,8 +198,18 @@ const cancel = () => {
   emit('close');
 }
 
+/**
+ * @function
+ * @desc 移除选择的人员
+ */
+const handleCloseSelectPerson = (index: number) => {
+  multipleSelection.value.splice(index, 1);
+}
+
 /** 查询列表 */
 const getList = async () => {
+  const choosedIdList = (props.choosedPersonList || []).map(i => i.id);
+
   return new Promise( async (resolve, reject) => {
     loading.value = true
     try {
@@ -207,6 +230,15 @@ const getList = async () => {
           createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
         }
       });
+
+      nextTick(() => {
+        list.value.forEach(item => {
+          if (choosedIdList.includes(item.id)) {
+            multipleTableRef.value?.toggleRowSelection(item, true);
+          }
+        });
+      });
+
       total.value = totalValue;
     } finally {
       loading.value = false;
@@ -264,14 +296,7 @@ const submit = () => {
 
 const initRowSelection = () => {
   const choosedList = props.choosedPersonList;
-  defaultCheckedKeys.value = choosedList.map(i => i.id);
-
-  // debugger
-  // if (Array.isArray(choosedList) && choosedList.length > 0) {
-  //   choosedList.forEach(row => {
-  //     multipleTableRef.value?.toggleRowSelection(row, true);
-  //   });
-  // }
+  multipleSelection.value = choosedList;
 }
 
 /** 初始化 **/
