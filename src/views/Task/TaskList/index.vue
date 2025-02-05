@@ -78,7 +78,11 @@
       :width="1400"
     >
       <el-table-column align="left" fixed width="200" label="任务名称" prop="name" />
-      <el-table-column align="left" label="任务状态" prop="statusFormat" />
+      <el-table-column align="left" label="任务状态" prop="statusFormat">
+        <template #default="scope">
+          <el-tag :type="scope.row.statusTag">{{ scope.row.statusFormat }}</el-tag>
+        </template>
+      </el-table-column>
 
       <!-- <el-table-column align="left" label="项目性质" prop="project" />
       <el-table-column align="left" label="被测单位" prop="company" />
@@ -175,6 +179,7 @@ const getList = async () => {
       return {
         ...item,
         createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',
+        statusTag: statusTarget ? statusTarget.tag : '',
         statusFormat: statusTarget ? statusTarget.label : '-'
       }
     });
