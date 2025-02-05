@@ -16,7 +16,7 @@ export const builTaskItem = () => {
     key: generateUUID(),
     customer: '',
     // customerLoading: false,
-    customerOptions: [],
+    // customerOptions: [],
     pointLocation: [],
     pointLocationOptions: [],
     startTime: undefined,

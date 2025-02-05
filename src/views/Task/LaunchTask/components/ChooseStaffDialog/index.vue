@@ -263,12 +263,15 @@ const submit = () => {
 }
 
 const initRowSelection = () => {
-  const choosedList = props.choosedPersonList
-  if (Array.isArray(choosedList) && choosedList.length > 0) {
-    choosedList.forEach(row => {
-      multipleTableRef.value?.toggleRowSelection(row, true);
-    });
-  }
+  const choosedList = props.choosedPersonList;
+  defaultCheckedKeys.value = choosedList.map(i => i.id);
+
+  // debugger
+  // if (Array.isArray(choosedList) && choosedList.length > 0) {
+  //   choosedList.forEach(row => {
+  //     multipleTableRef.value?.toggleRowSelection(row, true);
+  //   });
+  // }
 }
 
 /** 初始化 **/

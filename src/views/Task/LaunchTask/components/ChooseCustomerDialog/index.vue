@@ -195,6 +195,7 @@ const pointLocationProps = ref<{
 watch(() => props.choosedCustomer, (choosedCustomer) => {
   if (choosedCustomer) {
     choosedCustomer.value = choosedCustomer;
+    console.log('choosedCustomer.value', choosedCustomer.value)
   }
 }, { immediate: true })
 

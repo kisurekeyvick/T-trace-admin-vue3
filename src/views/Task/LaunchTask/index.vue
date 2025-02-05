@@ -193,7 +193,7 @@
           <template v-if="chooseCustomerProps.show">
             <ChooseCustomerDialog 
               :title="chooseCustomerProps.title"
-              :chooseCustomer="chooseCustomerProps.chooseCustomer"
+              :choosedCustomer="chooseCustomerProps.choosedCustomer"
               @close="handleCloseChooseCustomer"
               @complete="handleCompleteChooseCustomer"
             />
@@ -212,8 +212,9 @@
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs';
-import * as customerApis from '@/api/custom/customList/index';
+import * as CustomerApis from '@/api/custom/customList/index';
 import * as taskApi from '@/api/task/taskList/index';
+import * as PrefabricateTaskApis from '@/api/task/prefabricateTask/index';
 import * as apis from '@/api/task/launchTask/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as StaffApis from '@/api/organization/staff/index';
@@ -251,6 +252,17 @@ const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入采样项目名称', trigger: 'blur' }],
 });
 const loading = ref(false);
+
+/** 缓存的列表数据 */
+const listStore = ref<{
+  prefabricateTaskList: any[]
+  staffList: any[]
+  customerList: any[]
+}>({
+  prefabricateTaskList: [],
+  staffList: [],
+  customerList: []
+});
 
 /** 选择采样员弹窗 */
 const chooseStaffProps = ref<{
@@ -314,7 +326,7 @@ const cancel = () => {
 //       pageNo: 1,
 //       pageSize: 50,
 //     };
-//     customerApis.getCustomerList(payload).then(res => {
+//     CustomerApis.getCustomerList(payload).then(res => {
 //       const { list } = res;
 //       taskItem.customerOptions = list;
 //     }).finally(() => {
@@ -427,21 +439,21 @@ const handleCompleteChooseCustomer = (choosedCustomerValue) => {
  * @function
  * @desc 客户选择
  */
-const handleCustomerChange = (value: string, taskItem) => {
-  taskItem.pointLocation = [];
-  const target = taskItem.customerOptions.find(item => item.id === value);
-  if (!target) {
-    taskItem.pointLocationOptions = [];
-    return;
-  }
+// const handleCustomerChange = (value: string, taskItem) => {
+//   taskItem.pointLocation = [];
+//   const target = taskItem.customerOptions.find(item => item.id === value);
+//   if (!target) {
+//     taskItem.pointLocationOptions = [];
+//     return;
+//   }
 
-  if (target.pointLocation) {
-    const pointLocation = JSON.parse(target.pointLocation);
-    taskItem.pointLocationOptions = pointLocation;
-  } else {
-    taskItem.pointLocationOptions = [];
-  }
-}
+//   if (target.pointLocation) {
+//     const pointLocation = JSON.parse(target.pointLocation);
+//     taskItem.pointLocationOptions = pointLocation;
+//   } else {
+//     taskItem.pointLocationOptions = [];
+//   }
+// }
 
 /**
  * @function
@@ -516,14 +528,14 @@ const submit = () => {
       return {
         ...pick(item, ['id', 'taskProjectId']),
         customerId: item?.customer?.id,
-        pointLocation: item?.pointLocation ? JSON.stringify(item.pointLocation) : '',
+        pointLocation: (item?.pointLocation || []).join(','),
         taskTemplateId: item?.task?.id,
-        employeesIds: JSON.stringify((item?.detectionPerson || []).map(i => i.id)),
+        employeesIds: (item?.detectionPerson || []).map(i => i.id).join(','),
         sampleCode: item?.sampleCode,
-        sampleTypes: item?.sampleTypes ? JSON.stringify(item?.sampleTypes) : '',
-        startTime: item?.startTime ? dayjs(item?.startTime).format('YYYY-MM-DD HH:mm') : '',
+        sampleTypes: (item?.sampleTypes || []).join(','),
+        startTime: item?.startTime ? new Date(item?.startTime).getTime() : '',
         frequency: item?.frequency,
-      }
+      };
     });
     let updatePayload = {};
     if (formDetail.value) {
@@ -595,20 +607,74 @@ const loadTaskDetail = () => {
     Object.assign(formData, {
       name, remark,
       tasks: tasks.map(item => {
-        const { sampleTypes, pointLocation } = item;
+        const { 
+          sampleTypes, pointLocation, 
+          /** 采样员 */
+          employeesIds, 
+          /** 客户 */
+          customerId,
+          /** 任务 */
+          taskTemplateId
+        } = item;
+
+        const detectionPerson = (employeesIds || '').split(',') as string[];
+        const customer = listStore.value.customerList.find(i => String(i.id) === String(customerId))
+        const staffList = listStore.value.staffList.filter(i => detectionPerson.includes(String(i.id)))
+        const taskTemplate = listStore.value.prefabricateTaskList.find(i => String(i.id) === String(taskTemplateId))
+
         return {
-          ...item,
-          pointLocation: pointLocation ? JSON.parse(pointLocation) : '',
-          sampleTypes: JSON.parse(sampleTypes)
-        }
+          ...omit(item, ['employeesIds']),
+          key: item.id,
+          customer: cloneDeep(customer),
+          detectionPerson: cloneDeep(staffList), 
+          pointLocation: (pointLocation || '').split(','),
+          pointLocationOptions: customer?.pointLocation ? JSON.parse(customer?.pointLocation) : [],
+          sampleTypes: (sampleTypes || '').split(','),
+          task: cloneDeep(taskTemplate)
+        };
       })
-    })
+    });
+  });
+}
+
+/**
+ * @function
+ * @desc 加载基础数据
+ */
+const loadBasicData = () => {
+  const { query } = router.currentRoute.value;
+  const { taskId } = query;
+  if (!taskId) {
+    return Promise.resolve('');
+  }
+
+  return new Promise((resolve, reject) => {
+    Promise.all([
+      /** 预制任务列表 */
+      PrefabricateTaskApis.getTaskTemplateList({ pageNo: 1, pageSize: -1 }),
+      /** 员工列表 */
+      StaffApis.getStaffList({ pageNo: 1, pageSize: -1 }),
+      /** 客户列表 */
+      CustomerApis.getCustomerList({ pageNo: 1, pageSize: -1 }),
+    ]).then(res => {
+      const [prefabricateTaskRes, staffRes, customerRes] = res;
+      listStore.value = {
+        prefabricateTaskList: prefabricateTaskRes.list,
+        staffList: staffRes.list,
+        customerList: customerRes.list
+      };
+
+      console.log('listStore.value', listStore.value)
+      resolve('');
+    });
   });
 }
 
 onMounted(() => {
-  loadSampleTypeList();
-  loadTaskDetail();
+  loadBasicData().then(() => {
+    loadSampleTypeList();
+    loadTaskDetail();
+  });
 });
 </script>
 <style lang="scss" scoped>
