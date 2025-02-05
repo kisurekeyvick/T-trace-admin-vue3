@@ -86,7 +86,8 @@
       :width="1400"
     >
       <el-table-column align="left" fixed width="150" label="仪器名称" prop="name" />
-      <el-table-column align="left" label="仪器型号" prop="modelNumber" />
+      <el-table-column align="left" min-width="150" label="仪器型号" prop="modelNumber" />
+      <el-table-column align="left" min-width="150" label="仪器类型" prop="middleCategoryFormat" />
       <el-table-column align="left" min-width="150" label="仪器管理号" prop="manageCode" />
       <el-table-column align="left" width="150" label="仪器硬件编号" prop="deviceCode" />
       <el-table-column align="left" width="120" label="校准时间" prop="calibrationTimeFormat" />
@@ -219,12 +220,14 @@ const getList = async () => {
     };
     const { list: dataList, total: totalValue } = await apis.getSamplerList(payload);
     list.value = dataList.map(item => {
-      const { status, operateStatus } = item;
+      const { status, operateStatus, middleCategory } = item;
       const operateStatusTarget = operateStatusOptions.value.find(i => i.value === operateStatus);
       const statusTarget = statusOptions.value.find(i => i.value === status);
+      const middleCategoryTarget = instrumentTypeOptions.value.find(i => i.value === middleCategory);
 
       return {
         ...item,
+        middleCategoryFormat: middleCategoryTarget?.label || '',
         calibrationTimeFormat: item.calibrationTime ? dayjs(item.calibrationTime).format('YYYY-MM-DD HH:mm') : '-',
         calibrationExpirationTimeFormat: item.calibrationExpirationTime ? dayjs(item.calibrationExpirationTime).format('YYYY-MM-DD HH:mm') : '-',
         statusFormat: statusTarget ? statusTarget.label : '',

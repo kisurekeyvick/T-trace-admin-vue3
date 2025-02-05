@@ -60,7 +60,7 @@
     <!-- 列表 -->
     <ContentWrap>
       <div class="table-head">
-        <span>当前选择任务：</span>
+        <span>当前选择人员：</span>
         <template v-if="multipleSelection.length > 0">
           <template v-for="(selectPerson, index) in multipleSelection" :key="selectPerson.id">
               <el-tag 

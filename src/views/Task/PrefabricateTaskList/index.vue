@@ -68,7 +68,11 @@
         <template #default="scope">
           <div class="table-tag">
             <template v-for="(item, index) in scope.row.sampleTypesFormat" :key="index">
-              <el-tag class="table-tag_item" size="small">{{ item }}</el-tag>
+              <template v-if="index > 0">
+                <el-divider direction="vertical" />
+              </template>
+              
+              <el-tag class="table-tag_item">{{ item }}</el-tag>
             </template>
           </div>
         </template>
@@ -313,9 +317,4 @@ onMounted(() => {
 })
 </script>
 <style lang="scss" scoped>
-  .table-tag {
-    &_item {
-      margin-right: 12px;
-    }
-  }
 </style>

@@ -53,7 +53,7 @@
     >
       <el-table-column align="left" fixed width="150" label="因子名称" prop="name" />
       <el-table-column align="left" label="关联介质" prop="mediums" />
-      <el-table-column align="left" label="关联仪器类型" prop="instrumentMiddleCategories" />
+      <el-table-column align="left" label="关联仪器类型" prop="instrumentMiddleCategoriesFormat" />
       <el-table-column align="left" width="120" label="采样时长(秒)" prop="duration" />
       <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
@@ -150,10 +150,16 @@ const getList = async () => {
       ...otherPayload
     };
     const { list: dataList, total: totalValue } = await apis.getDetectionFactorList(payload);
-    list.value = dataList.map(item => ({
-      ...item,
-      createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
-    }));
+    list.value = dataList.map(item => {
+      const { instrumentMiddleCategories } = item;
+      const instrumentMiddleCategoriesTarget = instrumentTypeOptions.value.find(i => i.value === instrumentMiddleCategories);
+
+      return {
+        ...item,
+        instrumentMiddleCategoriesFormat: instrumentMiddleCategoriesTarget?.label || '',
+        createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
+      }
+    });
     total.value = totalValue;
   } finally {
     loading.value = false
