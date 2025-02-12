@@ -3,8 +3,13 @@ export interface IFormData {
   remark: string
   status: string
   projectNature: string
+  forceOutboundCalibration: boolean
+  forceInboundCalibration: boolean
+  calibrationInstrumentIds: string
   middleCategory: string
   modelNumber: string
+  validTime: number | undefined
+  validTimeUnit: string | undefined
   [key:string]: any
 }
 
@@ -18,7 +23,12 @@ export const getInitFormData = (): IFormData => {
     remark: '',
     status: '',
     projectNature: '',
+    forceOutboundCalibration: false,
+    forceInboundCalibration: false,
+    calibrationInstrumentIds: '',
     middleCategory: '',
-    modelNumber: ''
+    modelNumber: '',
+    validTime: undefined,
+    validTimeUnit: undefined
   }
 }

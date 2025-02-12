@@ -85,7 +85,7 @@
           <el-tag>{{ scope.row.statusFormat }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column align="left" width="150" label="关联采样仪类型" prop="calibrationInstrumentIdsFormat" />
+      <!-- <el-table-column align="left" width="150" label="关联采样仪类型" prop="calibrationInstrumentIdsFormat" /> -->
       <el-table-column align="left" width="150" label="强制出库前校准" prop="forceOutboundCalibrationFormat" />
       <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column 

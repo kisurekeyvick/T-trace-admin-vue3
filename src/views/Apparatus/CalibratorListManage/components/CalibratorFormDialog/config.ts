@@ -3,8 +3,7 @@ export interface IFormData {
   middleCategory: string
   modelNumber: string
   projectNature: string
-  forceOutboundCalibration: boolean
-  calibrationInstrumentIds: string
+  // calibrationInstrumentIds: string
   remark: string
   status: string
   [key:string]: any
@@ -20,8 +19,7 @@ export const getInitFormData = (): IFormData => {
     middleCategory: '',
     modelNumber: '',
     projectNature: '',
-    forceOutboundCalibration: false,
-    calibrationInstrumentIds: '',
+    // calibrationInstrumentIds: '',
     remark: '',
     status: ''
   }

@@ -44,16 +44,30 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="检测仪器类型:" prop="instrumentMiddleCategories">
-        <el-select v-model="formData.instrumentMiddleCategories" clearable placeholder="请选择检测仪器类型">
-          <el-option
-            v-for="dict in instrumentTypeOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
+      <el-form-item label="是否领取仪器:" prop="receiveInstrument">
+        <el-switch 
+          size="large"
+          v-model="formData.receiveInstrument" 
+          inline-prompt
+          active-text="领取"
+          inactive-text="不领取"  
+          @change="handleReceiveInstrumentChange"
+        />
       </el-form-item>
+
+      <template v-if="formData.receiveInstrument">
+        <el-form-item label="检测仪器类型:" prop="instrumentMiddleCategories">
+          <el-select v-model="formData.instrumentMiddleCategories" clearable placeholder="请选择检测仪器类型">
+            <el-option
+              v-for="dict in instrumentTypeOptions"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </el-form-item>
+      </template>
+
       <el-form-item label="样品类型:" prop="sampleTypes">
         <el-select 
           v-model="formData.sampleTypes" 
@@ -171,6 +185,14 @@ const cancel = () => {
 //     detectionFactorProps.value.options = [];
 //   }
 // }
+
+/**
+ * @function
+ * @desc 是否领取仪器发生变化
+ */
+const handleReceiveInstrumentChange = () => {
+  formData.value.instrumentMiddleCategories = '';
+}
 
 /**
  * @function

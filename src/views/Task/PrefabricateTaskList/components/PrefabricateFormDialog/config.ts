@@ -3,6 +3,7 @@ export type IOptions = Array<{ label: string; value: any }>
 export interface IFormData {
   name: string
   detectionFactorIds: string
+  receiveInstrument: boolean
   instrumentMiddleCategories: string
   sampleTypes: string[]
   remark: string
@@ -17,6 +18,7 @@ export const getInitFormData = (): IFormData => {
   return {
     name: '',
     detectionFactorIds: '',
+    receiveInstrument: true,
     instrumentMiddleCategories: '',
     sampleTypes: [],
     remark: ''

@@ -89,6 +89,7 @@
       <el-table-column align="left" min-width="150" label="仪器型号" prop="modelNumber" />
       <el-table-column align="left" min-width="150" label="仪器类型" prop="middleCategoryFormat" />
       <el-table-column align="left" min-width="150" label="仪器管理号" prop="manageCode" />
+      <el-table-column align="left" width="150" label="关联校准仪类型" prop="calibrationInstrumentIdsFormat" />
       <el-table-column align="left" width="150" label="仪器硬件编号" prop="deviceCode" />
       <el-table-column align="left" width="120" label="校准时间" prop="calibrationTimeFormat" />
       <el-table-column align="left" width="180" label="校准效期截止时间" prop="calibrationExpirationTimeFormat" />
@@ -106,13 +107,16 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="150"
+        width="200"
       >
         <template #default="scope">
+          <el-button link type="success" size="small" @click="handlePrint(scope.row)">
+            打印仪器编码
+          </el-button>
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
             修改
           </el-button>
-          <el-button link type="primary" size="danger" @click="handleDelete(scope.row)">
+          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
             删除
           </el-button>
         </template>
@@ -133,6 +137,7 @@
           :title="apparatusFormProps.title"
           :statusOptions="statusOptions"
           :instrumentTypeOptions="instrumentTypeOptions"
+          :calibratorTypeOptions="calibratorTypeOptions"
           :action="apparatusFormProps.action"
           @close="handleCancelApparatusForm"
           @complete="handleCompleteApparatusForm"
@@ -173,6 +178,8 @@ const queryParams = reactive<any>({
 
 /** 采样仪器类型 */
 const instrumentTypeOptions = ref<any[]>([]);
+/** 校准仪器类型 */
+const calibratorTypeOptions = ref<IOptions>([]);
 /** 仪器使用状态 */
 const operateStatusOptions = ref<IOptions>(getOperateStatusOptionsList());
 /** 仪器状态 */
@@ -220,13 +227,15 @@ const getList = async () => {
     };
     const { list: dataList, total: totalValue } = await apis.getSamplerList(payload);
     list.value = dataList.map(item => {
-      const { status, operateStatus, middleCategory } = item;
+      const { status, operateStatus, middleCategory, calibrationInstrumentIds } = item;
       const operateStatusTarget = operateStatusOptions.value.find(i => i.value === operateStatus);
       const statusTarget = statusOptions.value.find(i => i.value === status);
       const middleCategoryTarget = instrumentTypeOptions.value.find(i => i.value === middleCategory);
-
+      const calibrationTarget = calibratorTypeOptions.value.find(i => i.value === calibrationInstrumentIds);
+      
       return {
         ...item,
+        calibrationInstrumentIdsFormat: calibrationTarget ? calibrationTarget.label : '',
         middleCategoryFormat: middleCategoryTarget?.label || '',
         calibrationTimeFormat: item.calibrationTime ? dayjs(item.calibrationTime).format('YYYY-MM-DD HH:mm') : '-',
         calibrationExpirationTimeFormat: item.calibrationExpirationTime ? dayjs(item.calibrationExpirationTime).format('YYYY-MM-DD HH:mm') : '-',
@@ -262,6 +271,15 @@ const handleAdd = () => {
     title: '新增采样仪',
     action: 'add'
   };
+}
+
+/**
+ * @function
+ * @desc 打印仪器编码
+ * TODO
+ */
+const handlePrint = (record) => {
+  debugger
 }
 
 /**
@@ -338,12 +356,20 @@ const handleCompleteImport = () => {
     pageSize: 50
   };
 
+  const calibratorPayload = {
+    dictType: 'calibrator_instrument_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
   return new Promise((resolve, reject) => {
     Promise.all([
       DictDataApi.getDictDataPage(instrumentPayload),
+      DictDataApi.getDictDataPage(calibratorPayload),
     ]).then(res => {
-      const [instrumentRes] = res;
+      const [instrumentRes, calibratorRes] = res;
       instrumentTypeOptions.value = instrumentRes.list;
+      calibratorTypeOptions.value = calibratorRes.list;
 
       resolve('');
     });

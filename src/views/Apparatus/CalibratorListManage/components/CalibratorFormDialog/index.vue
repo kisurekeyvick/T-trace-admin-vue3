@@ -46,16 +46,7 @@
           clearable
         />
       </el-form-item>
-      <el-form-item label="强制出库前校准:" prop="forceOutboundCalibration">
-        <el-switch 
-          size="large"
-          v-model="formData.forceOutboundCalibration" 
-          inline-prompt
-          active-text="需要校准"
-          inactive-text="不需要校准"  
-        />
-      </el-form-item>
-      <el-form-item label="关联采样仪类型:" prop="calibrationInstrumentIds">
+      <!-- <el-form-item label="关联采样仪类型:" prop="calibrationInstrumentIds">
         <el-select v-model="formData.calibrationInstrumentIds" clearable placeholder="请选择关联采样仪类型">
           <el-option
             v-for="dict in instrumentTypeOptions"
@@ -64,7 +55,7 @@
             :value="dict.value"
           />
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="仪器状态:" prop="status">
         <el-select v-model="formData.status" clearable placeholder="请选择仪器状态">
           <el-option
@@ -146,8 +137,7 @@ watch(() => props.record, (record: any) => {
         ...pick(record, [
           'name', 'middleCategory', 'modelNumber', 'projectNature',
           'calibrationInstrumentIds', 'status', 'remark',
-        ]),
-        forceOutboundCalibration: record.forceOutboundCalibration === 1
+        ])
       };
     }
 }, { immediate: true })
@@ -170,15 +160,12 @@ const submit = () => {
     }
 
     formProps.value.loading = true;
-    const { forceOutboundCalibration } = formData.value;
     const useApiFunc = props.action === 'edit' ? apis.updateCalibrator({
       id: props.record?.id,
       ...formData.value,
-      forceOutboundCalibration: forceOutboundCalibration ? 1 : 0,
       largeCategory: 2
     }) : apis.createCalibrator({
       ...formData.value,
-      forceOutboundCalibration: forceOutboundCalibration ? 1 : 0,
       largeCategory: 2,
     });
 
