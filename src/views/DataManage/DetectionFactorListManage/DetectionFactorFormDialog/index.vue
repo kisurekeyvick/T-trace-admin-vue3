@@ -41,6 +41,27 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="填报表单:" prop="formJson" :required="true" class="formJsonItemControl">
+        <el-input v-model="formData.formJson" class="hiddenInput" />
+
+        <div class="formJsonBox">
+          <template v-if="formData.formJson">
+            <span class="formJsonBox-name">
+              {{ formData.formJson.name }}
+
+              <span @click="handleClearFormJson">
+                <el-icon><Delete /></el-icon>
+              </span>
+            </span>
+          </template>
+          <template v-else>
+            <span @click="handleShowFormJsonList">
+              <el-button type="info" :icon="Plus" circle />
+            </span>
+          </template>
+        </div>
+        
+      </el-form-item>
       <el-form-item label="采样时长:" prop="duration">
         <el-input-number
             v-model="formData.duration"
@@ -75,7 +96,7 @@ import * as DictDataApi from '@/api/system/dict/dict.data';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
 import { ElMessage } from 'element-plus';
-import { Plus } from '@element-plus/icons-vue';
+import { Plus, Delete } from '@element-plus/icons-vue';
 import type { UploadProps } from 'element-plus';
 import { pick } from 'lodash';
 
@@ -101,6 +122,7 @@ const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入', trigger: 'blur' }],
   mediums: [{  required: true, message: '请选择', trigger: 'blur' }],
+  formJson: [{  required: true, message: '请选择填报表单', trigger: 'change' }],
   // instrumentMiddleCategories: [{  required: true, message: '请选择', trigger: 'blur' }],
   duration: [{  required: true, message: '请输入', trigger: 'blur' }],
 });
@@ -127,6 +149,38 @@ watch(() => props.record, (record) => {
  */
 const cancel = () => {
   emit('close');
+}
+
+/**
+ * @function
+ * @desc 弹窗选择填报表单
+ */
+const handleShowFormJsonList = () => {
+
+}
+
+/**
+ * @function
+ * @desc 关闭选择填报表单
+ */
+const handleCloseFormJson = () => {
+
+}
+
+/**
+ * @function
+ * @desc 完成弹窗选择填报表单
+ */
+const handleCompleteFormJson = () => {
+
+}
+
+/**
+ * @function
+ * @desc 重置选择的表单配置
+ */
+const handleClearFormJson = () => {
+  formData.value.formJson = null
 }
 
 /**
