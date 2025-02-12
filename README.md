@@ -10,13 +10,13 @@
 (3) 可配置表单编辑器
 ```
 
-+ 接口存疑
++ 2025/2/12  改动 + TODO
 ```txt
-任务模块
-(1) admin-api/trace/task-template/create 创建任务
-    sampleTypes  的结构应该是 string[]，目前暂时改成String[Array[]]
-    detectionFactorIds 检测因子 应该存储的是对象，要么额外返回新的字段
+新增任务模块： 新增是否领取仪器字段   receiveInstrument
+采样仪管理模块： 
+  列表页：新增 打印仪器编码按钮
+  表单弹窗：新增 关联校准仪类型、强制入库前校准、有效期、有效期单位
 
-    
 
+调研钉钉相机拍照涉及: 水印、定位、时间
 ```

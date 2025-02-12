@@ -6,7 +6,7 @@
           ref="formRef"
           :model="formData"
           :rules="formRule"
-          label-width="110px"
+          label-width="120px"
         >
           <el-form-item label="采样项目名称:" prop="name">
             <el-input 
