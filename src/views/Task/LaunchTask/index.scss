@@ -1,7 +1,6 @@
 .task-list {
   margin-bottom: 24px;
   
-
   .add-task {
     margin-bottom: 24px;
   }
@@ -16,11 +15,11 @@
       top: 0;
       cursor: pointer;
     }
-
-    .elTagTaskItem {
-      margin-right: 12px;
-    }
   }
+}
+
+.elTagTaskItem {
+  margin-right: 12px;
 }
 
 .task-list_item {
@@ -28,6 +27,44 @@
   padding: 20px;
   border-radius: 4px;
   min-width: 1000px;
+
+
+
+  ::v-deep {
+    .el-descriptions__header {
+      margin: -20px -20px 20px -20px;
+      padding: 12px 24px 12px;
+      border-radius: 4px 4px 0 0;
+      color: #fff;
+      border-bottom: 1px solid #fff;
+    }
+
+    .taskHeadTitle {
+      &_label {
+        font-weight: normal;
+      }
+    }
+  }
+
+  .sampleDivider {
+    margin: 48px 0 24px;
+
+    ::v-deep {
+      .el-divider__text {
+        background-color: #f5f5f5;
+      }
+    }
+  }
+
+  .sample-list {
+    background-color: #fff;
+    padding: 24px;
+    border-radius: 4px;
+
+    .sample-list_item {
+      margin-bottom: 24px;
+    }
+  }
 }
 
 .detectionPerson-list {

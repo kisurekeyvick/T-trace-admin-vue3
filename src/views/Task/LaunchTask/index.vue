@@ -13,152 +13,171 @@
               v-model="formData.name" 
               clearable 
               placeholder="请输入采样项目名称" 
-              :style="{ width: '300px' }" 
+              :style="{ width: '600px' }" 
             />
           </el-form-item>
-          
-          <el-form-item label="任务配置:" >
-            <div class="task-list">
-              <div class="add-task">
-                <el-button type="primary" @click="handleAddTask()">
-                  <Icon class="mr-5px" icon="ep:plus" />
-                  添加任务
-                </el-button>
-              </div>
+          <el-form-item label="客户:" prop="customerId">
+            <template v-if="formData?.customerInfo?.customer">
+              <el-tag 
+                class="elTagTaskItem"
+                type="success"
+                closable
+                @close="handleCloseCustomer()"
+              >{{ formData?.customerInfo?.customer?.name }}</el-tag>
+            </template>
 
-              <template v-for="taskItem in formData.tasks" :key="taskItem.key">
-                <div class="task-list_item">
-                  <el-descriptions
-                    title=""
-                    direction="vertical"
-                    :column="3"
-                    border
-                  >
-                    <el-descriptions-item label="客户选择" :span="1">
-                      <template v-if="taskItem.customer">
-                        <el-tag 
-                          class="elTagTaskItem"
-                          type="success"
-                          closable
-                          @close="handleCloseCustomer(taskItem)"
-                        >{{ taskItem?.customer?.name }}</el-tag>
-                      </template>
+            <span @click="handleChooseCustomer()">
+              <el-button type="info" :icon="Plus" circle />
+            </span>
+          </el-form-item>
+          <el-form-item label="采样人员:" prop="detectionPerson">
+            <template 
+              v-for="(person, index) in formData.detectionPerson" 
+              :key="person.code + '_' + index">
 
-                      <span @click="handleShowChooseCustomer(taskItem)">
-                        <el-button type="info" :icon="Plus" circle />
-                      </span>
+              <el-tag 
+                class="elTagTaskItem"
+                type="success"
+                closable
+                @close="handleDeleteDetectionPerson(index)"
+              >{{ person.name }}</el-tag>
+            </template>
 
-                      <!-- <el-select  
-                        v-model="taskItem.customer" 
-                        clearable 
-                        placeholder="请选择"
-                        filterable
-                        remote
-                        reserve-keyword
-                        :remote-method="(query) => { remoteSearchCustomer(query, taskItem) }"
-                        :loading="taskItem.customerLoading"
-                        @change="handleCustomerChange($event, taskItem)"
-                      >
-                        <el-option
-                          v-for="dict in taskItem.customerOptions"
-                          :key="dict.value"
-                          :label="dict.name"
-                          :value="dict.id"
-                        />
-                      </el-select> -->
-                    </el-descriptions-item>
-                    <el-descriptions-item label="采样点位" :span="2">
-                      <el-select  
-                        v-model="taskItem.pointLocation" 
-                        multiple
-                        clearable placeholder="请选择">
-                        <el-option
-                          v-for="dict in taskItem.pointLocationOptions"
-                          :key="dict.value"
-                          :label="dict.label"
-                          :value="dict.uuid"
-                        />
-                      </el-select>
-                    </el-descriptions-item>
-                    <el-descriptions-item label="任务选择" :span="1">
-                      <template v-if="taskItem.task">
-                        <el-tag 
-                          class="elTagTaskItem"
-                          type="success"
-                          closable
-                          @close="handleCloseTask(taskItem)"
-                        >{{ taskItem?.task?.name }}</el-tag>
-                      </template>
-
-                      <span @click="handleShowChooseTask(taskItem)">
-                        <el-button type="info" :icon="Plus" circle />
-                      </span>
-                    </el-descriptions-item>
-                    <el-descriptions-item label="任务开始时间" :span="1">
-                      <el-date-picker
-                        v-model="taskItem.startTime"
-                        type="datetime"
-                        placeholder="请选择时间"
-                      />
-                    </el-descriptions-item>
-                    <el-descriptions-item label="任务频次" :span="1">
-                      <el-input-number
-                        v-model="taskItem.frequency"
-                        :min="1"
-                        controls-position="right"
-                      />
-                    </el-descriptions-item>
-                    <el-descriptions-item label="检测人员" :span="3">
-                      <div class="detectionPerson-list">
-                        <template 
-                          v-for="(person, index) in taskItem.detectionPerson" 
-                          :key="person.code + '_' + index">
-                          <span class="detectionPerson-list_item">
-                            {{ person.name }}
-
-                            <span class="detectionPerson-delete" @click="handleDeleteDetectionPerson(index, taskItem)">
-                              <el-icon><Delete /></el-icon>
-                            </span>
-                          </span>
-                        </template>
-
-                        <span @click="handleShowChooseStaff(taskItem)">
-                          <el-button type="info" :icon="Plus" circle />
-                        </span>
-                      </div>
-                    </el-descriptions-item>
-                    <el-descriptions-item label="样品编号" :span="1">
-                      <el-input 
-                        v-model="taskItem.sampleCode"
-                        clearable
-                        placeholder="请输入"
-                      />
-                    </el-descriptions-item>
-                    <el-descriptions-item label="样品类型" :span="2">
-                      <el-select 
-                        v-model="taskItem.sampleTypes" 
-                        clearable 
-                        multiple
-                        placeholder="请选择"
-                      >
-                        <el-option
-                          v-for="dict in sampleTypeOptions"
-                          :key="dict.value"
-                          :label="dict.label"
-                          :value="dict.value"
-                        />
-                      </el-select>
-                    </el-descriptions-item>
-                  </el-descriptions>
-
-                  <span class="task-item_delete" 
-                    @click="handleDeleteTask(index)">
-                    <Icon class="mr-5px" icon="ep:delete" />
-                  </span>
-                </div>
-              </template>
+            <span @click="handleShowChooseStaff">
+              <el-button type="info" :icon="Plus" circle />
+            </span>
+          </el-form-item>
+          <el-form-item label="采样点位:" prop="pointLocation">
+            <el-select  
+              v-model="formData.pointLocation" 
+              multiple
+              clearable placeholder="请选择"
+              :style="{ width: '600px' }" 
+            >
+              <el-option
+                v-for="dict in formData?.customerInfo?.pointLocationOptions"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.uuid"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="" prop="">
+            <div :style="{ width: '600px' }" >
+              <el-alert
+                title=""
+                type="info"
+                show-icon
+                :closable="false"
+              >
+                <p>第一步：选择 "客户"，获取采样点位信息。</p>
+                <p>第二步：选择 "采样点位"后会展示 "采样点位配置" 按钮。</p>
+                <p>第三步：点击 "采样点位配置"按钮进行采样配置。</p>
+              </el-alert>
             </div>
           </el-form-item>
+          <template v-if="Array.isArray(formData.pointLocation) && formData.pointLocation.length > 0">
+            <el-form-item label="" prop="">
+              <el-button @click="renderSamplePoints" type="primary">采样点位配置</el-button>
+            </el-form-item>
+          </template>
+
+          <template v-for="taskItem in formData.tasks" :key="taskItem.key">
+            <el-form-item :label="''" prop="">
+              <div class="task-list_item">
+                <el-descriptions
+                  direction="vertical"
+                  :column="3"
+                  border
+                >
+                  <template #title>
+                    <div class="taskHeadTitle">
+                      <span class="taskHeadTitle_label">{{ taskItem.title }}</span>
+                    </div>
+                  </template>
+                  <template #extra>
+                    <el-button 
+                        v-if="taskItem.task" 
+                        type="primary"  
+                        size="small"
+                        plain
+                        @click="buildTaskSampleList(taskItem)">
+                        生成样品清单
+                      </el-button>
+                  </template>
+
+                  <el-descriptions-item label="任务选择" :span="1">
+                    <template v-if="taskItem.task">
+                      <el-tag 
+                        class="elTagTaskItem"
+                        type="success"
+                        closable
+                        @close="handleCloseTask(taskItem)"
+                      >{{ taskItem?.task?.name }}</el-tag>
+                    </template>
+
+                    <span @click="handleShowChooseTask(taskItem)">
+                      <el-button type="info" :icon="Plus" circle />
+                    </span>
+                  </el-descriptions-item>
+                  <el-descriptions-item label="任务开始时间" :span="1">
+                    <el-date-picker
+                      v-model="taskItem.startTime"
+                      type="datetime"
+                      placeholder="请选择时间"
+                    />
+                  </el-descriptions-item>
+                  <el-descriptions-item label="任务频次" :span="1">
+                    <el-input-number
+                      v-model="taskItem.frequency"
+                      :min="1"
+                      controls-position="right"
+                    />
+                  </el-descriptions-item>
+                </el-descriptions>
+
+                <template v-if="taskItem.sampleList.length > 0">
+                  <el-divider content-position="left" class="sampleDivider">样品清单列表</el-divider>
+                  
+                  <div class="sample-list">
+                    <template v-for="sampleItem in taskItem.sampleList" :key="sampleItem.key">
+                      <div class="sample-list_item">
+                        <el-descriptions
+                            title=''
+                            direction="vertical"
+                            :column="3"
+                            border
+                          >
+                          <el-descriptions-item label="样品编号" :span="1">
+                            <el-input 
+                              v-model="sampleItem.sampleCode"
+                              clearable
+                              placeholder="请输入"
+                            />
+                          </el-descriptions-item>
+                          <el-descriptions-item label="样品类型" :span="2">
+                            <el-select 
+                              v-model="sampleItem.sampleTypes" 
+                              clearable 
+                              multiple
+                              placeholder="请选择"
+                            >
+                              <el-option
+                                v-for="dict in sampleTypeOptions"
+                                :key="dict.value"
+                                :label="dict.label"
+                                :value="dict.value"
+                              />
+                            </el-select>
+                          </el-descriptions-item>
+                        </el-descriptions>
+                      </div>
+                    </template>
+                  </div>
+                </template>
+              </div>
+            </el-form-item>
+          </template>
 
           <el-form-item label="备注:" prop="remark">
             <el-input 
@@ -167,7 +186,7 @@
               v-model="formData.remark"
               placeholder="请输入备注"
               clearable
-              :style="{ width: '1000px' }" 
+              :style="{ width: '600px' }" 
             />
           </el-form-item>
 
@@ -227,8 +246,10 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
 import ChooseTaskDialog from '@/views/Task/LaunchTask/components/ChooseTaskDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Task/LaunchTask/components/ChooseCustomerDialog/index.vue';
-import { builTaskItem, initFormData } from './config';
-import type { IOptions } from './config';
+import { initFormData, initCustomerInfo, buildTasks,
+  buildSampleListByFrequency
+} from './config';
+import type { IOptions, IFormData } from './config';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import { Console } from 'console';
 
@@ -245,16 +266,13 @@ const taskIdRef = ref<string>('');
 /** 表单数据 */
 const formDetail = ref<any>(null);
 const formRef = ref<FormInstance>();
-const formData = reactive<{
-  name: string
-  remark: string
-  tasks: Array<ReturnType<typeof builTaskItem>>
-}>({
+const formData = reactive<IFormData>({
   ...initFormData()
 });
 const minDetectionPersonCount: number = 2;
 const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入采样项目名称', trigger: 'blur' }],
+  pointLocation: [{  required: true, message: '请选择采样点位', trigger: 'blur' }],
 });
 const loading = ref(false);
 
@@ -274,12 +292,10 @@ const chooseStaffProps = ref<{
   show: boolean
   title: string
   choosedPersonList: any[],
-  recordKey: string 
 }>({
   show: false,
   title: '',
   choosedPersonList: [],
-  recordKey: ''
 });
 
 /** 选择任务弹窗 */
@@ -300,12 +316,10 @@ const chooseCustomerProps = ref<{
   show: boolean
   title: string
   choosedCustomer: any,
-  recordKey: string 
 }>({
   show: false,
   title: '',
   choosedCustomer: null,
-  recordKey: ''
 })
 
 /**
@@ -315,32 +329,6 @@ const chooseCustomerProps = ref<{
 const cancel = () => {
   // router.replace('/task/prefabricateTaskList');
 }
-
-// /**
-//  * @function
-//  * @desc 搜索客户
-//  */
-// const remoteSearchCustomer = (query: string, taskItem) => {
-//   if (query) {
-//     taskItem.customerLoading = true;
-//     /**
-//      * TODO: 搜索检测因子
-//      */
-//     const payload = {
-//       name: query,
-//       pageNo: 1,
-//       pageSize: 50,
-//     };
-//     CustomerApis.getCustomerList(payload).then(res => {
-//       const { list } = res;
-//       taskItem.customerOptions = list;
-//     }).finally(() => {
-//       taskItem.customerLoading = false;
-//     });
-//   } else {
-//     taskItem.customerOptions = [];
-//   }
-// }
 
 /**
  * @function
@@ -389,22 +377,16 @@ const handleCompleteChooseTask = (taskInfo) => {
  * @function
  * @desc 清空选择的客户
  */
-const handleCloseCustomer = (taskItem) => {
-  taskItem.customer = null;
-  taskItem.pointLocationOptions = [];
-  taskItem.pointLocation = [];
+const handleCloseCustomer = () => {
+  formData.customerId = '';
+  formData.customerInfo = initCustomerInfo();
 }
 
-/**
- * @function
- * @desc 开始选择客户
- */
-const handleShowChooseCustomer = (taskItem) => {
+const handleChooseCustomer = () => {
   chooseCustomerProps.value = {
     show: true,
     title: '客户选择',
-    choosedCustomer: cloneDeep(taskItem.customer),
-    recordKey: taskItem.key
+    choosedCustomer: cloneDeep(formData.customerInfo.customer)
   };
 }
 
@@ -423,53 +405,57 @@ const handleCloseChooseCustomer = () => {
 const handleCompleteChooseCustomer = (choosedCustomerValue) => {
   handleCloseChooseCustomer();
 
-  const { recordKey } = chooseCustomerProps.value;
-  const target = formData.tasks.find(item => item.key === recordKey);
-  if (!target) {
-    return;
-  }
-
-  target.customer = cloneDeep(choosedCustomerValue);
-  target.pointLocation = [];
-
-  if (choosedCustomerValue.pointLocation) {
-    const pointLocation = JSON.parse(choosedCustomerValue.pointLocation);
-    target.pointLocationOptions = pointLocation;
+  const { pointLocation, id } = choosedCustomerValue;
+  let pointLocationOptions = [];
+  if (pointLocation) {
+    const pointLocationList = JSON.parse(pointLocation);
+    pointLocationOptions = pointLocationList;
   } else {
-    target.pointLocationOptions = []
+    pointLocationOptions = []
   }
+
+  formData.customerId = id;
+  formData.customerInfo = {
+    customer: cloneDeep(choosedCustomerValue),
+    pointLocationOptions
+  };
 }
 
 /**
  * @function
- * @desc 客户选择
+ * @desc 生成采样点位配置
  */
-// const handleCustomerChange = (value: string, taskItem) => {
-//   taskItem.pointLocation = [];
-//   const target = taskItem.customerOptions.find(item => item.id === value);
-//   if (!target) {
-//     taskItem.pointLocationOptions = [];
-//     return;
-//   }
+const renderSamplePoints = async () => {
+  const newTasks = buildTasks({
+    pointLocation: formData.pointLocation,
+    customerInfo: formData.customerInfo
+  });
 
-//   if (target.pointLocation) {
-//     const pointLocation = JSON.parse(target.pointLocation);
-//     taskItem.pointLocationOptions = pointLocation;
-//   } else {
-//     taskItem.pointLocationOptions = [];
-//   }
-// }
+  const oldTaskKeyList = formData.tasks.map(i => i.key);
+  const finalNewTasksKeyList = newTasks.filter(taskItem => !oldTaskKeyList.includes(taskItem.key));
+  formData.tasks.unshift(...finalNewTasksKeyList);
+
+  console.log('newTasks', newTasks)
+}
+
+/**
+ * @function
+ * @desc 生成样品清单
+ */
+const buildTaskSampleList = (taskItem: IFormData['tasks']['0']) => {
+  taskItem.sampleList = buildSampleListByFrequency(taskItem.frequency);
+}
+
 
 /**
  * @function
  * @desc 打开人员选择
  */
-const handleShowChooseStaff = (taskItem) => {
+const handleShowChooseStaff = () => {
   chooseStaffProps.value = {
     show: true,
     title: '检测人员选择',
-    choosedPersonList: cloneDeep(taskItem.detectionPerson),
-    recordKey: taskItem.key
+    choosedPersonList: cloneDeep(formData.detectionPerson),
   };
 }
 
@@ -477,8 +463,8 @@ const handleShowChooseStaff = (taskItem) => {
  * @function
  * @desc 删除人员
  */
-const handleDeleteDetectionPerson = (index: number, taskItem) => {
-  taskItem.detectionPerson.splice(index, 1);
+const handleDeleteDetectionPerson = (index: number) => {
+  formData.detectionPerson.splice(index, 1);
 }
 
 /**
@@ -496,15 +482,7 @@ const handleCloseChooseStaff = () => {
 const handleCompleteChooseStaff = (list) => {
   handleCloseChooseStaff();
 
-  const { recordKey } = chooseStaffProps.value;
-  const targetTask = formData.tasks.find(item => item.key === recordKey);
-  if (targetTask) {
-    targetTask.detectionPerson = cloneDeep(list);
-  }
-}
-
-const handleAddTask = () => {
-  formData.tasks.unshift(builTaskItem());
+  formData.detectionPerson = cloneDeep(list);
 }
 
 const handleDeleteTask = (index) => {
