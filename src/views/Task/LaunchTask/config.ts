@@ -62,6 +62,7 @@ export interface IFormData {
     startTime: string | undefined
     task: any
     sampleList: ISampleListItem[]
+    detectionPerson: any[]
     [key: string]: any
   }>
 }
@@ -106,7 +107,8 @@ export const initFormData = (): IFormData => {
     customerId: '',
     pointLocation: [],
     customerInfo: initCustomerInfo(),
-    tasks: []
+    tasks: [],
+    detectionPerson: []
   }
 }
 
@@ -137,7 +139,8 @@ export const buildTasks = ({
       frequency: 1,
       startTime: undefined,
       task: undefined,
-      sampleList: []
+      sampleList: [],
+      detectionPerson: []
     };
   });
 }

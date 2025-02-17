@@ -87,7 +87,7 @@
               <div class="task-list_item">
                 <el-descriptions
                   direction="vertical"
-                  :column="3"
+                  :column="6"
                   border
                 >
                   <template #title>
@@ -106,7 +106,7 @@
                       </el-button>
                   </template>
 
-                  <el-descriptions-item label="任务选择" :span="1">
+                  <el-descriptions-item label="任务选择" :span="2">
                     <template v-if="taskItem.task">
                       <el-tag 
                         class="elTagTaskItem"
@@ -133,6 +133,23 @@
                       :min="1"
                       controls-position="right"
                     />
+                  </el-descriptions-item>
+                  <el-descriptions-item label="采样人员" :span="2">
+                    <template 
+                        v-for="(person, index) in taskItem.detectionPerson" 
+                        :key="person.code + '_' + index">
+
+                        <el-tag 
+                          class="elTagTaskItem"
+                          type="success"
+                          closable
+                          @close="handleDeleteDetectionPersonInTable(taskItem, index)"
+                        >{{ person.name }}</el-tag>
+                      </template>
+
+                      <span @click="handleShowChooseStaff(taskItem)">
+                        <el-button type="info" :icon="Plus" circle />
+                      </span>
                   </el-descriptions-item>
                 </el-descriptions>
 
@@ -291,10 +308,12 @@ const listStore = ref<{
 const chooseStaffProps = ref<{
   show: boolean
   title: string
+  taskItem?: IFormData['tasks']['0'] | null
   choosedPersonList: any[],
 }>({
   show: false,
   title: '',
+  taskItem: null,
   choosedPersonList: [],
 });
 
@@ -451,12 +470,22 @@ const buildTaskSampleList = (taskItem: IFormData['tasks']['0']) => {
  * @function
  * @desc 打开人员选择
  */
-const handleShowChooseStaff = () => {
-  chooseStaffProps.value = {
-    show: true,
-    title: '检测人员选择',
-    choosedPersonList: cloneDeep(formData.detectionPerson),
-  };
+const handleShowChooseStaff = (taskItem?: IFormData['tasks']['0']) => {
+  if (taskItem) {
+    chooseStaffProps.value = {
+      show: true,
+      title: '检测人员选择',
+      choosedPersonList: cloneDeep(formData.detectionPerson),
+      taskItem: cloneDeep(taskItem)
+    };
+  } else {
+    chooseStaffProps.value = {
+      show: true,
+      title: '检测人员选择',
+      choosedPersonList: cloneDeep(formData.detectionPerson),
+      taskItem: null
+    };
+  }
 }
 
 /**
@@ -465,6 +494,14 @@ const handleShowChooseStaff = () => {
  */
 const handleDeleteDetectionPerson = (index: number) => {
   formData.detectionPerson.splice(index, 1);
+}
+
+/**
+ * @function
+ * @desc 删除采样人员
+ */
+const handleDeleteDetectionPersonInTable = (taskItem: IFormData['tasks']['0'], index) => {
+  taskItem.detectionPerson.splice(index, 1);
 }
 
 /**
@@ -482,7 +519,15 @@ const handleCloseChooseStaff = () => {
 const handleCompleteChooseStaff = (list) => {
   handleCloseChooseStaff();
 
-  formData.detectionPerson = cloneDeep(list);
+  const taskItem = chooseStaffProps.value.taskItem;
+  if (taskItem) {
+    const target = formData.tasks.find(item => item.key === taskItem.key);
+    if (target) {
+      target.detectionPerson = cloneDeep(list);
+    }
+  } else {
+    formData.detectionPerson = cloneDeep(list);
+  }
 }
 
 const handleDeleteTask = (index) => {
