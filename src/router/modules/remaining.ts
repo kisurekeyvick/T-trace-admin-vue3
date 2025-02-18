@@ -173,73 +173,73 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
     ]
   },
-  {
-    path: '/data',
-    component: Layout,
-    name: 'data',
-    meta: {
-      title: '数据管理',
-      icon: 'fa:database',
-      noCache: false,
-    }, 
-    children: [
-      {
-        path: 'dataStandardList',
-        component: () => import('@/views/DataManage/DataStandardListManage/index.vue'),
-        name: 'dataStandardList',
-        meta: {
-          title: '标准管理',
-          icon: 'fa:server',
-          noCache: false,
-          affix: true
-        }
-      },
-      {
-        path: 'detectionFactorList',
-        component: () => import('@/views/DataManage/DetectionFactorListManage/index.vue'),
-        name: 'detectionFactorList',
-        meta: {
-          title: '检测因子管理',
-          icon: 'fa:cubes',
-          noCache: false,
-          affix: true
-        }
-      },
-      // {
-      //   path: 'sampleFactorList',
-      //   component: () => import('@/views/DataManage/DataSampleFactorListManage/index.vue'),
-      //   name: 'sampleFactorList',
-      //   meta: {
-      //     title: '采样介质管理',
-      //     icon: 'fa:tags',
-      //     noCache: false,
-      //     affix: true
-      //   }
-      // },
-      // {
-      //   path: 'dataFormList',
-      //   component: () => import('@/views/DataManage/DataFormListManage/index.vue'),
-      //   name: 'dataFormList',
-      //   meta: {
-      //     title: '采样模版管理',
-      //     icon: 'fa:wpforms',
-      //     noCache: false,
-      //     affix: true
-      //   }
-      // },
-      {
-        path: 'dataMessageList',
-        component: () => import('@/views/DataManage/DataMessageListManage/index.vue'),
-        name: 'dataMessageList',
-        meta: {
-          title: '消息管理',
-          icon: 'fa-solid:bell',
-          noCache: false,
-          affix: true
-        }
-      },
-    ],
-  },
+  // {
+  //   path: '/data',
+  //   component: Layout,
+  //   name: 'data',
+  //   meta: {
+  //     title: '数据管理',
+  //     icon: 'fa:database',
+  //     noCache: false,
+  //   }, 
+  //   children: [
+  //     {
+  //       path: 'dataStandardList',
+  //       component: () => import('@/views/DataManage/DataStandardListManage/index.vue'),
+  //       name: 'dataStandardList',
+  //       meta: {
+  //         title: '标准管理',
+  //         icon: 'fa:server',
+  //         noCache: false,
+  //         affix: true
+  //       }
+  //     },
+  //     {
+  //       path: 'detectionFactorList',
+  //       component: () => import('@/views/DataManage/DetectionFactorListManage/index.vue'),
+  //       name: 'detectionFactorList',
+  //       meta: {
+  //         title: '检测因子管理',
+  //         icon: 'fa:cubes',
+  //         noCache: false,
+  //         affix: true
+  //       }
+  //     },
+  //     // {
+  //     //   path: 'sampleFactorList',
+  //     //   component: () => import('@/views/DataManage/DataSampleFactorListManage/index.vue'),
+  //     //   name: 'sampleFactorList',
+  //     //   meta: {
+  //     //     title: '采样介质管理',
+  //     //     icon: 'fa:tags',
+  //     //     noCache: false,
+  //     //     affix: true
+  //     //   }
+  //     // },
+  //     // {
+  //     //   path: 'dataFormList',
+  //     //   component: () => import('@/views/DataManage/DataFormListManage/index.vue'),
+  //     //   name: 'dataFormList',
+  //     //   meta: {
+  //     //     title: '采样模版管理',
+  //     //     icon: 'fa:wpforms',
+  //     //     noCache: false,
+  //     //     affix: true
+  //     //   }
+  //     // },
+  //     {
+  //       path: 'dataMessageList',
+  //       component: () => import('@/views/DataManage/DataMessageListManage/index.vue'),
+  //       name: 'dataMessageList',
+  //       meta: {
+  //         title: '消息管理',
+  //         icon: 'fa-solid:bell',
+  //         noCache: false,
+  //         affix: true
+  //       }
+  //     },
+  //   ],
+  // },
   // {
   //   path: '/custom',
   //   component: Layout,
@@ -263,40 +263,40 @@ const remainingRouter: AppRouteRecordRaw[] = [
   //     },
   //   ]
   // },
-  {
-    path: '/sampleManage',
-    component: Layout,
-    name: 'sampleManage',
-    meta: {
-      title: '采样管理',
-      icon: 'fa-solid:id-card-alt',
-      noCache: false,
-    },
-    children: [
-      {
-        path: 'sampleFormConfiglist',
-        component: () => import('@/views/Sample/SampleFormConfigList/index.vue'),
-        name: 'sampleFormConfiglist',
-        meta: {
-          title: '采样模版配置',
-          icon: 'ep:setting',
-          noCache: false,
-          affix: true
-        }
-      },
-      {
-        path: 'sampleRecordlist',
-        component: () => import('@/views/Sample/SampleRecordList/index.vue'),
-        name: 'sampleRecordlist',
-        meta: {
-          title: '采样记录',
-          icon: 'fa:history',
-          noCache: false,
-          affix: true
-        }
-      },
-    ]
-  },
+  // {
+  //   path: '/sampleManage',
+  //   component: Layout,
+  //   name: 'sampleManage',
+  //   meta: {
+  //     title: '采样管理',
+  //     icon: 'fa-solid:id-card-alt',
+  //     noCache: false,
+  //   },
+  //   children: [
+  //     {
+  //       path: 'sampleFormConfiglist',
+  //       component: () => import('@/views/Sample/SampleFormConfigList/index.vue'),
+  //       name: 'sampleFormConfiglist',
+  //       meta: {
+  //         title: '采样模版配置',
+  //         icon: 'ep:setting',
+  //         noCache: false,
+  //         affix: true
+  //       }
+  //     },
+  //     {
+  //       path: 'sampleRecordlist',
+  //       component: () => import('@/views/Sample/SampleRecordList/index.vue'),
+  //       name: 'sampleRecordlist',
+  //       meta: {
+  //         title: '采样记录',
+  //         icon: 'fa:history',
+  //         noCache: false,
+  //         affix: true
+  //       }
+  //     },
+  //   ]
+  // },
   {
     path: '/user',
     component: Layout,
