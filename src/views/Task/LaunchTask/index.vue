@@ -8,11 +8,11 @@
           :rules="formRule"
           label-width="120px"
         >
-          <el-form-item label="采样项目名称:" prop="name">
+          <el-form-item label="项目名称:" prop="name">
             <el-input 
               v-model="formData.name" 
               clearable 
-              placeholder="请输入采样项目名称" 
+              placeholder="请输入项目名称" 
               :style="{ width: '600px' }" 
             />
           </el-form-item>
@@ -120,7 +120,7 @@
                       <el-button type="info" :icon="Plus" circle />
                     </span>
                   </el-descriptions-item>
-                  <el-descriptions-item label="任务开始时间" :span="1">
+                  <el-descriptions-item label="任务委托开始时间" :span="1">
                     <el-date-picker
                       v-model="taskItem.startTime"
                       type="datetime"
@@ -172,7 +172,7 @@
                               placeholder="请输入"
                             />
                           </el-descriptions-item>
-                          <el-descriptions-item label="样品类型" :span="2">
+                          <el-descriptions-item label="样品种类" :span="2">
                             <el-select 
                               v-model="sampleItem.sampleTypes" 
                               clearable 
@@ -196,12 +196,12 @@
             </el-form-item>
           </template>
 
-          <el-form-item label="备注:" prop="remark">
+          <el-form-item label="采样备注:" prop="remark">
             <el-input 
               :rows="5"
               type="textarea"
               v-model="formData.remark"
-              placeholder="请输入备注"
+              placeholder="请输入采样备注"
               clearable
               :style="{ width: '600px' }" 
             />
@@ -274,7 +274,7 @@ const message = useMessage();
 const router = useRouter();
 
 const typeOptions = ref<IOptions>([]);
-/** 样品类型 */
+/** 样品种类 */
 const sampleTypeOptions = ref<IOptions>([]);
 
 /** 采样任务ID【只有编辑情况才会存在】 */
@@ -602,7 +602,7 @@ const submit = () => {
 
 /**
  * @function
- * @desc 获取样品类型
+ * @desc 获取样品种类
  */
 const loadSampleTypeList = () => {
   const payload = {

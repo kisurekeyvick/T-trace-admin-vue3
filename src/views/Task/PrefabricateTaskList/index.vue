@@ -17,7 +17,7 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="样品类型" prop="sampleTypes">
+      <el-form-item label="样品种类" prop="sampleTypes">
         <el-select v-model="queryParams.sampleTypes" clearable class="!w-240px" placeholder="请选择">
           <el-option
             v-for="dict in sampleTypeOptions"
@@ -64,7 +64,7 @@
       <el-table-column align="left" fixed width="200" label="任务名称" prop="name" />
       <el-table-column align="left" label="检测因子" prop="detectionFactorIdsFormat" />
       <el-table-column align="left" min-width="150" label="关联仪器类型" prop="instrumentMiddleCategoriesFormat" />
-      <el-table-column align="left" min-width="250" label="样品类型" prop="sampleTypesFormat">
+      <el-table-column align="left" min-width="250" label="样品种类" prop="sampleTypesFormat">
         <template #default="scope">
           <div class="table-tag">
             <template v-for="(item, index) in scope.row.sampleTypesFormat" :key="index">

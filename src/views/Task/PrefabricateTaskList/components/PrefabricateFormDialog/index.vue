@@ -68,12 +68,12 @@
         </el-form-item>
       </template>
 
-      <el-form-item label="样品类型:" prop="sampleTypes">
+      <el-form-item label="样品种类:" prop="sampleTypes">
         <el-select 
           v-model="formData.sampleTypes" 
           clearable 
           multiple
-          placeholder="请选择样品类型">
+          placeholder="请选择样品种类">
           <el-option
             v-for="dict in sampleTypeOptions"
             :key="dict.value"
@@ -145,7 +145,7 @@ const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入任务名称', trigger: 'blur' }], 
   detectionFactorIds: [{  required: true, message: '请选择检测因子', trigger: 'blur' }],
   instrumentMiddleCategories: [{  required: true, message: '请选择检测仪器类型', trigger: 'blur' }],
-  sampleTypes: [{  required: true, message: '请选择样品类型', trigger: 'blur' }],
+  sampleTypes: [{  required: true, message: '请选择样品种类', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
