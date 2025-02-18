@@ -31,7 +31,7 @@
                 <el-button type="info" :icon="Plus" circle />
               </span>
 
-              <span class="chooseCustomerControl-msg">
+              <span class="chooseCustomerControl-msg" v-if="!formData.customerId">
                 <el-alert
                   title=""
                   type="warning"
@@ -43,11 +43,16 @@
             </div>
           </el-form-item>
           <el-form-item label="任务配置:" v-if="formData.customerId">
-            <el-button type="primary" @click="handleShowChooseTask">添加任务</el-button>
+            <el-button 
+              type="primary" 
+              :icon="Plus" 
+              plain 
+              size="small"
+              @click="handleShowChooseTask">添加任务</el-button>
           </el-form-item>
 
           <!-- 任务列表 -->
-          <el-form-item label="">
+          <el-form-item label="" >
             <template v-for="(taskItem, index) in formData.tasks" :key="taskItem.key">
               <el-form-item :label="''" prop="">
                 <div class="task-list_item">
@@ -170,6 +175,10 @@
                   </span>
                 </div>
               </el-form-item>
+            </template>
+
+            <template v-if="formData.tasks.length === 0">
+              <el-empty description='请点击 "添加任务" 按钮进行任务配置' />
             </template>
           </el-form-item>
 
