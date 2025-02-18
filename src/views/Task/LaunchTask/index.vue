@@ -16,7 +16,7 @@
               :style="{ width: '600px' }" 
             />
           </el-form-item>
-          <el-form-item label="客户:" prop="customerId">
+          <el-form-item label="委托单位:" prop="customerId">
             <template v-if="formData?.customerInfo?.customer">
               <el-tag 
                 class="elTagTaskItem"
