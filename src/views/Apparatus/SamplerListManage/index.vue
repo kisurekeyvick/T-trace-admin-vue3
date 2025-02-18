@@ -86,7 +86,7 @@
       :width="1400"
     >
       <el-table-column align="left" fixed width="150" label="仪器名称" prop="name" />
-      <el-table-column align="left" min-width="150" label="仪器型号" prop="modelNumber" />
+      <el-table-column align="left" min-width="300" label="仪器型号" prop="modelNumber" />
       <el-table-column align="left" min-width="150" label="仪器类型" prop="middleCategoryFormat" />
       <el-table-column align="left" min-width="150" label="仪器管理号" prop="manageCode" />
       <el-table-column align="left" width="150" label="关联校准仪类型" prop="calibrationInstrumentIdsFormat" />

@@ -92,7 +92,19 @@
         <el-table-column align="left" fixed width="150" label="任务名称" prop="name" />
         <el-table-column align="left" label="检测因子" prop="detectionFactorIdsFormat" />
         <el-table-column align="left" min-width="150" label="关联仪器类型" prop="instrumentMiddleCategoriesFormat" />
-        <el-table-column align="left" label="样品类型" prop="sampleTypesFormat" />
+        <el-table-column align="left" min-width="250" label="样品类型" prop="sampleTypesFormat">
+          <template #default="scope">
+            <div class="table-tag">
+              <template v-for="(item, index) in scope.row.sampleTypesFormat" :key="index">
+                <template v-if="index > 0">
+                  <el-divider direction="vertical" />
+                </template>
+                
+                <el-tag class="table-tag_item">{{ item }}</el-tag>
+              </template>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column align="left" min-width="300" label="备注" prop="remark" />
         <el-table-column align="left" min-width="150" label="创建时间" prop="createTimeFormat" /> 
       </el-table>
@@ -117,6 +129,7 @@
 <script lang="ts" setup>
 import * as apis from '@/api/task/prefabricateTask/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
+import * as DetectionFactorApis from '@/api/data/detectionFactor/index';
 import dayjs from 'dayjs';
 import { useRouter } from 'vue-router';
 import { ElTable } from 'element-plus';
@@ -153,6 +166,7 @@ const message = useMessage();
 const statusOptions = ref<IOptions>(getTaskStatusList());
 const instrumentTypeOptions = ref<IOptions>([]);
 const sampleTypeOptions = ref<IOptions>([]);
+const detectionFactorptions = ref<IOptions>([]);
 
 const radio = ref('');
 const selectedTask = ref<any>(null);
@@ -203,6 +217,9 @@ const getList = async () => {
     list.value = dataList.map((item, index) => {
       const { detectionFactorIds, sampleTypes, instrumentMiddleCategories } = item;
       const instrumentMiddleTarget = instrumentTypeOptions.value.find(i => i.value === instrumentMiddleCategories);
+      const detectionFactorIdsTarget = detectionFactorptions.value.find(i => i.value === detectionFactorIds)
+      const sampleTypesIdList = (sampleTypes || '').split(',');
+      const sampleTypesFormat = sampleTypeOptions.value.filter(i => sampleTypesIdList.includes(i.value)).map(i => i.label);
 
       if (props.choosedTask && props.choosedTask.id === item.id) {
         radio.value = index;
@@ -210,9 +227,9 @@ const getList = async () => {
 
       return {
         ...item,
-        detectionFactorIdsFormat: '',
+        detectionFactorIdsFormat: detectionFactorIdsTarget?.label || '',
         instrumentMiddleCategoriesFormat: instrumentMiddleTarget ? instrumentMiddleTarget.label : '',
-        sampleTypesFormat: '',
+        sampleTypesFormat: sampleTypesFormat || [],
         createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',
       }
     });
@@ -253,11 +270,16 @@ const resetQuery = () => {
   return new Promise((resolve, reject) => {
     Promise.all([
       DictDataApi.getDictDataPage(instrumentPayload),
-      DictDataApi.getDictDataPage(samplePayload)
+      DictDataApi.getDictDataPage(samplePayload),
+      DetectionFactorApis.getDetectionFactorList({ pageNo: 1, pageSize: -1 })
     ]).then(res => {
-      const [detectionRes, sampleRes] = res;
+      const [detectionRes, sampleRes, detectionFactorRes] = res;
       instrumentTypeOptions.value = detectionRes.list;
       sampleTypeOptions.value = sampleRes.list;
+      detectionFactorptions.value = detectionFactorRes.list.map(item => ({
+        label: item.name,
+        value: String(item.id)
+      }));
 
       resolve('');
     });
