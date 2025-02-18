@@ -14,16 +14,33 @@
       right: -36px;
       top: 0;
       cursor: pointer;
-      font-size: 20px;
+      font-size: 16px;
       color: #fff;
       border-radius: 50%;
-      width: 35px;
-      height: 35px;
-      background-color: #F56C6C;
+      width: 30px;
+      height: 30px;
+      background-color: #f58e8e;
       display: flex;
       align-items: center;
       justify-content: center;
+
+      &:hover {
+        background-color: #F56C6C;
+      }
     }
+  }
+}
+
+.chooseCustomerControl {
+  display: flex;
+  align-items: center;
+
+  &-msg {
+    margin-left: 12px;
+  }
+
+  .el-alert {
+    padding: 0 12px;
   }
 }
 
@@ -49,6 +66,9 @@
     }
 
     .taskHeadTitle {
+      display: flex;
+      align-items: center;
+      
       &_label {
         font-weight: normal;
       }

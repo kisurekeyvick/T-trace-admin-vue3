@@ -1,6 +1,6 @@
 import { generateUUID } from '@/utils';
 import { buildSampleCode } from '@/utils/sample';
-import { cloneDeep } from 'lodash-es';
+import { cloneDeep, pick } from 'lodash-es';
 
 export interface IListItem {
   [key: string]: any
@@ -115,5 +115,69 @@ export const buildTask = (taskInfo): ITaskItem => {
     sampleList: [],
     /** 采样点位 */
     pointLocation: '',
+  }
+}
+
+/**
+ * @function
+ * @desc format接口请求 任务数据
+ * @param formData 
+ */
+export const formatRequestTaskList = (formData: IFormData): {
+  msg: string
+  isValid: boolean
+  tasks: any[]
+} => {
+  let isVaild = true;
+  let msg = '';
+
+  const tasks = formData.tasks.map(item => {
+    const pointLocationValue = item?.pointLocation || [];
+    const detectionPersonValue = item?.detectionPerson || []
+
+    
+    if (pointLocationValue.length === 0) {
+      isVaild = false;
+      const msgTxt = `『${item.task.name}』 的采样定位未选择。`;
+      msg += msgTxt;
+    }
+
+    if (detectionPersonValue.length === 0) {
+      isVaild = false;
+      const msgTxt = `『${item.task.name}』 的采样人员未选择。`;
+      msg += msgTxt;
+    }
+
+    if (item.sampleList.length === 0) {
+      isVaild = false;
+      const msgTxt = `『${item.task.name}』 未配置样品清单。`;
+      msg += msgTxt;
+    }
+
+    const isValidSampleList = item.sampleList.every(i => i.sampleCode && i.sampleTypes);
+    if (!isValidSampleList) {
+      isVaild = false;
+      const msgTxt = `『${item.task.name}』 未完善样品清单信息。`;
+      msg += msgTxt;
+    }
+
+    return {
+      ...pick(item, ['id', 'taskProjectId']),
+      pointLocation: pointLocationValue.join(','),
+      taskTemplateId: item?.task?.id,
+      employeesIds: (item?.detectionPerson || []).map(i => i.id).join(','),
+      sampleList: item.sampleList.map(i => ({
+        sampleCode: i.sampleCode,
+        sampleTypes: i.sampleTypes.join(',')
+      })),
+      startTime: item?.startTime ? new Date(item?.startTime).getTime() : '',
+      frequency: item?.frequency,
+    };
+  });
+
+  return {
+    tasks,
+    isVaild,
+    msg
   }
 }

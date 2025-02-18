@@ -16,21 +16,33 @@
               :style="{ width: '600px' }" 
             />
           </el-form-item>
-          <el-form-item label="委托单位:" prop="customerId">
-            <template v-if="formData?.customerInfo?.customer">
-              <el-tag 
-                class="elTagTaskItem"
-                type="success"
-                closable
-                @close="handleCloseCustomer()"
-              >{{ formData?.customerInfo?.customer?.name }}</el-tag>
-            </template>
+          <el-form-item label="委托单位:" required="true" prop="customerId">
+            <div class="chooseCustomerControl">
+              <template v-if="formData?.customerInfo?.customer">
+                <el-tag 
+                  class="elTagTaskItem"
+                  type="success"
+                  closable
+                  @close="handleCloseCustomer()"
+                >{{ formData?.customerInfo?.customer?.name }}</el-tag>
+              </template>
 
-            <span @click="handleChooseCustomer()">
-              <el-button type="info" :icon="Plus" circle />
-            </span>
+              <span @click="handleChooseCustomer()">
+                <el-button type="info" :icon="Plus" circle />
+              </span>
+
+              <span class="chooseCustomerControl-msg">
+                <el-alert
+                  title=""
+                  type="warning"
+                  :closable="false"
+                >
+                  <p>请选择 "委托单位"，再进行任务配置。</p>
+                </el-alert>
+              </span>
+            </div>
           </el-form-item>
-          <el-form-item label="任务配置:">
+          <el-form-item label="任务配置:" v-if="formData.customerId">
             <el-button type="primary" @click="handleShowChooseTask">添加任务</el-button>
           </el-form-item>
 
@@ -46,7 +58,11 @@
                   >
                     <template #title>
                       <div class="taskHeadTitle">
-                        <span class="taskHeadTitle_label">{{ taskItem.title }}</span>
+                        <span class="taskHeadTitle_label">
+                          <el-icon><Flag /></el-icon>
+                          {{ index + 1 }}.
+                          {{ taskItem.title }}
+                        </span>
                       </div>
                     </template>
                     <template #extra>
@@ -182,6 +198,7 @@
             <ChooseTaskDialog 
               :title="chooseTaskProps.title"
               :choosedTask="chooseTaskProps.choosedTask"
+              :multiple="true"
               @close="handleCloseChooseTask"
               @complete="handleCompleteChooseTask"
             />
@@ -217,14 +234,16 @@ import * as PrefabricateTaskApis from '@/api/task/prefabricateTask/index';
 import * as apis from '@/api/task/launchTask/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as StaffApis from '@/api/organization/staff/index';
-import { Plus, Delete } from '@element-plus/icons-vue';
+import { Plus, Delete, Flag } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ElMessage, ElMessageBox, ElNotification } from 'element-plus';
 import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
 import ChooseTaskDialog from '@/views/Task/LaunchTask/components/ChooseTaskDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Task/LaunchTask/components/ChooseCustomerDialog/index.vue';
-import { initFormData, initCustomerInfo, buildSampleListByFrequency, buildTask } from './config';
+import { initFormData, initCustomerInfo, buildSampleListByFrequency, buildTask,
+  formatRequestTaskList
+} from './config';
 import type { IOptions, IFormData } from './config';
 import { cloneDeep, omit, pick } from 'lodash-es';
 
@@ -340,9 +359,11 @@ const handleCloseChooseTask = () => {
  * @function
  * @desc 完成任务选择
  */
-const handleCompleteChooseTask = (taskInfo) => {
+const handleCompleteChooseTask = (taskList) => {
   handleCloseChooseTask();
-  formData.tasks.unshift(buildTask(taskInfo));
+  taskList.map(taskInfo => {
+    formData.tasks.unshift(buildTask(taskInfo));
+  });
 }
 
 /**
@@ -476,20 +497,31 @@ const submit = () => {
     }
     
     console.log('formData数据', formData)
-    const { tasks: theTasks } = formData;
-    const tasks = theTasks.map(item => {
-      return {
-        ...pick(item, ['id', 'taskProjectId']),
-        customerId: item?.customer?.id,
-        pointLocation: (item?.pointLocation || []).join(','),
-        taskTemplateId: item?.task?.id,
-        employeesIds: (item?.detectionPerson || []).map(i => i.id).join(','),
-        sampleCode: item?.sampleCode,
-        sampleTypes: (item?.sampleTypes || []).join(','),
-        startTime: item?.startTime ? new Date(item?.startTime).getTime() : '',
-        frequency: item?.frequency,
-      };
-    });
+    // const tasks = formData.tasks.map(item => {
+    //   return {
+    //     ...pick(item, ['id', 'taskProjectId']),
+    //     pointLocation: (item?.pointLocation || []).join(','),
+    //     taskTemplateId: item?.task?.id,
+    //     employeesIds: (item?.detectionPerson || []).map(i => i.id).join(','),
+    //     sampleList: item.sampleList.map(i => ({
+    //       sampleCode: i.sampleCode,
+    //       sampleTypes: i.sampleTypes.join(',')
+    //     })),
+    //     startTime: item?.startTime ? new Date(item?.startTime).getTime() : '',
+    //     frequency: item?.frequency,
+    //   };
+    // });
+
+    const { tasks, msg, isValid } = formatRequestTaskList(formData);
+    if (!isValid) {
+      ElNotification({
+        title: '任务配置存在问题，具体如下：',
+        message: msg,
+        duration: 1000 * 30
+      });
+      return;
+    } 
+
     let updatePayload = {};
     if (formDetail.value) {
       Object.assign(updatePayload, {

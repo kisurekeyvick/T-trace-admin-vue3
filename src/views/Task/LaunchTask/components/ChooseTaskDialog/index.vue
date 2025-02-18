@@ -63,9 +63,22 @@
         <template v-if="selectedTask">
           <el-tag 
             type="success" 
+            class="table-head_tagItem"
             closable
             @close="handleCloseTask"
           >{{ selectedTask?.name }}</el-tag>
+        </template>
+        <template v-else-if="multiple && multipleSelection.length > 0">
+          <template 
+            v-for="(item, index) in multipleSelection" 
+            :key="item.id">
+            <el-tag 
+              type="success" 
+              class="table-head_tagItem"
+              closable
+              @close="handleCloseMultipleTask(index)"
+            >{{ item?.name }}</el-tag>
+          </template>
         </template>
         <template v-else>
           <el-tag type="info">-- 未选择 --</el-tag>
@@ -78,10 +91,12 @@
         :width="1400"
         ref="radioTableRef"
         row-key="id"
+        @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" fixed width="40">
           <template #default="scope">
             <el-radio 
+              v-if="!multiple"
               class="radioTableControl"
               v-model="radio" 
               :label="scope.$index" 
@@ -156,6 +171,7 @@ const queryFormRef = ref();
 const props = defineProps<{
   choosedTask: any
   title: string
+  multiple: boolean
 }>();
 
 /** emit事件 */
@@ -181,12 +197,29 @@ const handleRadioChange = (index, row) => {
 }
 
 /**
+ * @desc table多选
+ */
+const multipleSelection = ref<any[]>([])
+const handleSelectionChange = (val: any[]) => {
+  multipleSelection.value = val;
+  console.log('val', val)
+}
+
+/**
  * @function
  * @desc 关闭任务
  */
 const handleCloseTask = () => {
   radio.value = '';
   selectedTask.value = null;
+}
+
+/**
+ * @function
+ * @desc 关闭任务
+ */
+const handleCloseMultipleTask = (index: number) => {
+  multipleSelection.value.splice(index, 1);
 }
 
 watch(() => props.choosedTask, (choosedTask) => {
@@ -299,12 +332,19 @@ const cancel = () => {
  * @desc 人员选择提交
  */
 const submit = () => {
-  if (!selectedTask.value) {
+  if (!selectedTask.value && !props.multiple) {
     message.warning(`请选择一个任务`);
+    return;
+  } else if (props.multiple && multipleSelection.value.length === 0) {
+    message.warning(`请选择至少一个任务`);
     return;
   }
 
-  emit('complete', selectedTask.value);
+  if (props.multiple) {
+    emit('complete', multipleSelection.value);
+  } else {
+    emit('complete', selectedTask.value);
+  }
 }
 
 /** 初始化 **/
