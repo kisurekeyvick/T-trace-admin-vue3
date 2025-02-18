@@ -123,13 +123,24 @@ export const buildTask = (taskInfo): ITaskItem => {
  * @desc format接口请求 任务数据
  * @param formData 
  */
-export const formatRequestTaskList = (formData: IFormData): {
+export const formatRequestTaskList = (formData: IFormData, minDetectionPersonCount): {
   msg: string
   isValid: boolean
   tasks: any[]
 } => {
-  let isVaild = true;
+  let isValid: boolean = true;
   let msg = '';
+
+  const personIsEnough = formData.tasks.every(item => item.detectionPerson.length >= minDetectionPersonCount);
+  if(!personIsEnough) {
+    isValid = false;
+    msg = `请保证至少每个子任务存在${minDetectionPersonCount}位检测人员`;
+    return {
+      msg,
+      isValid,
+      tasks: [],
+    }
+  }
 
   const tasks = formData.tasks.map(item => {
     const pointLocationValue = item?.pointLocation || [];
@@ -137,26 +148,26 @@ export const formatRequestTaskList = (formData: IFormData): {
 
     
     if (pointLocationValue.length === 0) {
-      isVaild = false;
+      isValid = false;
       const msgTxt = `『${item.task.name}』 的采样定位未选择。`;
       msg += msgTxt;
     }
 
     if (detectionPersonValue.length === 0) {
-      isVaild = false;
+      isValid = false;
       const msgTxt = `『${item.task.name}』 的采样人员未选择。`;
       msg += msgTxt;
     }
 
     if (item.sampleList.length === 0) {
-      isVaild = false;
+      isValid = false;
       const msgTxt = `『${item.task.name}』 未配置样品清单。`;
       msg += msgTxt;
     }
 
     const isValidSampleList = item.sampleList.every(i => i.sampleCode && i.sampleTypes);
     if (!isValidSampleList) {
-      isVaild = false;
+      isValid = false;
       const msgTxt = `『${item.task.name}』 未完善样品清单信息。`;
       msg += msgTxt;
     }
@@ -176,8 +187,8 @@ export const formatRequestTaskList = (formData: IFormData): {
   });
 
   return {
+    msg,
+    isValid,
     tasks,
-    isVaild,
-    msg
   }
 }

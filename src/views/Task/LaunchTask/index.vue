@@ -37,12 +37,12 @@
                   type="warning"
                   :closable="false"
                 >
-                  <p>请选择 "委托单位"，再进行任务配置。</p>
+                  <p>请优先配置 "委托单位"，再进行任务配置。</p>
                 </el-alert>
               </span>
             </div>
           </el-form-item>
-          <el-form-item label="任务配置:" v-if="formData.customerId">
+          <el-form-item label="任务配置:">
             <el-button 
               type="primary" 
               :icon="Plus" 
@@ -225,7 +225,11 @@
           <el-form-item>
             <div class="footer">
               <el-button @click="cancel()">取消</el-button>
-              <el-button :loading="loading" type="primary" @click="submit()">
+              <el-button 
+                :loading="loading" 
+                :disabled="formData.tasks.length === 0"
+                type="primary" 
+                @click="submit()">
                 {{ taskIdRef ? '修改' : '发起' }}
               </el-button>
             </div>
@@ -498,30 +502,10 @@ const submit = () => {
     if (!valid) {
       return;
     }
-
-    const personIsEnough = formData.tasks.every(item => item.detectionPerson.length >= minDetectionPersonCount);
-    if(!personIsEnough) {
-      message.warning(`请保证至少每个子任务存在${minDetectionPersonCount}位检测人员`);
-      return;
-    }
     
     console.log('formData数据', formData)
-    // const tasks = formData.tasks.map(item => {
-    //   return {
-    //     ...pick(item, ['id', 'taskProjectId']),
-    //     pointLocation: (item?.pointLocation || []).join(','),
-    //     taskTemplateId: item?.task?.id,
-    //     employeesIds: (item?.detectionPerson || []).map(i => i.id).join(','),
-    //     sampleList: item.sampleList.map(i => ({
-    //       sampleCode: i.sampleCode,
-    //       sampleTypes: i.sampleTypes.join(',')
-    //     })),
-    //     startTime: item?.startTime ? new Date(item?.startTime).getTime() : '',
-    //     frequency: item?.frequency,
-    //   };
-    // });
 
-    const { tasks, msg, isValid } = formatRequestTaskList(formData);
+    const { tasks, msg, isValid } = formatRequestTaskList(formData, minDetectionPersonCount);
     if (!isValid) {
       ElNotification({
         title: '任务配置存在问题，具体如下：',
