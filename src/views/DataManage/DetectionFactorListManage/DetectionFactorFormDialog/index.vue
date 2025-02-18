@@ -10,7 +10,7 @@
       :model="formData"
       :rules="formRule"
       v-loading="formProps.loading"
-      :label-width="110"
+      :label-width="120"
     >
       <el-form-item label="因子名称:" prop="name">
         <el-input 
@@ -41,7 +41,8 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="填报表单:" prop="formJson" :required="true" class="formJsonItemControl">
+      <!-- TODO: :required="true"  -->
+      <el-form-item label="填报表单:" prop="formJson" class="formJsonItemControl">
         <el-input v-model="formData.formJson" class="hiddenInput" />
 
         <div class="formJsonBox">
@@ -62,7 +63,7 @@
         </div>
         
       </el-form-item>
-      <el-form-item label="采样时长:" prop="duration">
+      <el-form-item label="采样时长(秒):" prop="duration">
         <el-input-number
             v-model="formData.duration"
             :min="1"
@@ -98,7 +99,7 @@ import type { IFormData } from './config';
 import { ElMessage } from 'element-plus';
 import { Plus, Delete } from '@element-plus/icons-vue';
 import type { UploadProps } from 'element-plus';
-import { pick } from 'lodash';
+import { pick, omit } from 'lodash';
 
 const message = useMessage();
 
@@ -122,7 +123,7 @@ const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入', trigger: 'blur' }],
   mediums: [{  required: true, message: '请选择', trigger: 'blur' }],
-  formJson: [{  required: true, message: '请选择填报表单', trigger: 'change' }],
+  // formJson: [{  required: true, message: '请选择填报表单', trigger: 'change' }],
   // instrumentMiddleCategories: [{  required: true, message: '请选择', trigger: 'blur' }],
   duration: [{  required: true, message: '请输入', trigger: 'blur' }],
 });
@@ -194,11 +195,17 @@ const submit = () => {
     }
 
     formProps.value.loading = true;
+    const { instrumentMiddleCategories } = formData.value;
+    const instrumentMiddleCategoriesStr = (instrumentMiddleCategories || []).join(',');
     const useApiFunc = props.action === 'edit' ? apis.updateDetectionFactor({
       id: props.record?.id,
-      ...formData.value
+      ...omit(formData.value, ['formJson', 'instrumentMiddleCategories']),
+      instrumentMiddleCategories: instrumentMiddleCategoriesStr
+      // ...formData.value
     }) : apis.createDetectionFactor({
-      ...formData.value
+      ...omit(formData.value, ['formJson']),
+      instrumentMiddleCategories: instrumentMiddleCategoriesStr
+      // ...formData.value
     });
 
     useApiFunc.then(res => {

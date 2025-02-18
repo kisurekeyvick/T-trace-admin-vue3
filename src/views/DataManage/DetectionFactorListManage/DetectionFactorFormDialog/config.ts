@@ -1,7 +1,7 @@
 export interface IFormData {
   name: string
   mediums: string
-  instrumentMiddleCategories: string[] | string
+  instrumentMiddleCategories: string[]
   duration: number | undefined
   remark: string
   formJson: any

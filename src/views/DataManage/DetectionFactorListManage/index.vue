@@ -52,8 +52,14 @@
       :width="1400"
     >
       <el-table-column align="left" fixed width="150" label="因子名称" prop="name" />
-      <el-table-column align="left" label="关联介质" prop="mediums" />
-      <el-table-column align="left" label="关联仪器类型" prop="instrumentMiddleCategoriesFormat" />
+      <el-table-column align="left" label="关联介质" prop="mediumsFormat" />
+      <el-table-column align="left" min-width="220" label="关联仪器类型" prop="instrumentMiddleCategoriesList">
+        <template #default="scope">
+          <template v-for="(item, index) in scope.row.instrumentMiddleCategoriesList" :key="item.value + '_' + index">
+            <el-tag class="elTag" effect="plain" type="primary">{{ item.label }}</el-tag>
+          </template>
+        </template>
+      </el-table-column>
       <el-table-column align="left" width="120" label="采样时长(秒)" prop="duration" />
       <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
@@ -151,13 +157,16 @@ const getList = async () => {
     };
     const { list: dataList, total: totalValue } = await apis.getDetectionFactorList(payload);
     list.value = dataList.map(item => {
-      const { instrumentMiddleCategories } = item;
-      const instrumentMiddleCategoriesTarget = instrumentTypeOptions.value.find(i => i.value === instrumentMiddleCategories);
+      const { instrumentMiddleCategories, mediums } = item;
+      const instrumentMiddleCategoriesIdList = instrumentMiddleCategories.split(',');
+      const instrumentMiddleCategoriesList = instrumentTypeOptions.value.filter(i => instrumentMiddleCategoriesIdList.includes(i.value));
+      const mediumsTarget = mediumOptions.value.find(i => i.value === mediums);
 
       return {
         ...item,
-        instrumentMiddleCategoriesFormat: instrumentMiddleCategoriesTarget?.label || '',
-        createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
+        instrumentMiddleCategoriesList,
+        createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',
+        mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums
       }
     });
     total.value = totalValue;
@@ -274,3 +283,6 @@ onMounted(() => {
   });
 })
 </script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>
