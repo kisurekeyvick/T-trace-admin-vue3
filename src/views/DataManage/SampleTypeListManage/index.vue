@@ -26,6 +26,10 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
+        <el-button @click="handleAdd">
+          <Icon class="mr-5px" icon="ep:plus" />
+          新增
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -65,10 +69,22 @@
       :total="total"
       @pagination="getList"
     />
+
+    <template v-if="sampleTypeFormDialogProps.show">
+      <SampleTypeFormDialog 
+        :record="sampleTypeFormDialogProps.record"
+        :action="sampleTypeFormDialogProps.action"
+        :title="sampleTypeFormDialogProps.title"
+        :parentName="sampleTypeFormDialogProps.parentName"
+        @close="handleCloseSampleTypeFormDialog "
+        @complete="handleCompleteSampleTypeFormDialog"
+      />
+    </template>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs';
+import SampleTypeFormDialog from '@/views/DataManage/SampleTypeListManage/components/SampleTypeFormDialog/index.vue';
 import { initList } from './config';
 import type { IListItem } from './config';
 const message = useMessage();
@@ -85,6 +101,20 @@ const queryParams = reactive<any>({
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 
+/** 样品表单弹窗 */
+const sampleTypeFormDialogProps = ref<{
+  show: boolean
+  record: any
+  action: 'add' | 'edit'
+  title: string
+  parentName: string
+}>({
+  show: false,
+  record: null,
+  action: 'add',
+  title: '',
+  parentName: ''
+})
 
 /** 查询列表 */
 const getList = async () => {
@@ -107,7 +137,7 @@ const resetQuery = () => {
  * @function
  * @desc 删除
  */
- const handleDelete = async (record) => {
+const handleDelete = async (record) => {
   try {
     // 删除的二次确认
     await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
@@ -117,6 +147,77 @@ const resetQuery = () => {
     //   getList();
     // });
   } catch {}
+}
+
+/**
+ * @function
+ * @desc 新增样品类型
+ */
+const handleAdd = (record?: any) => {
+  if (!record) {
+    sampleTypeFormDialogProps.value = {
+      record: null,
+      action: 'add',
+      show: true,
+      title: '新增样品类型',
+      parentName: ''
+    };
+  } else {
+    const { layer, name } = record;
+    const parentName = layer === 1 ? name : '';
+    sampleTypeFormDialogProps.value = {
+      record: null,
+      action: 'add',
+      show: true,
+      title: '新增样品类型',
+      parentName
+    };
+  }
+}
+
+/**
+ * @function
+ * @desc 编辑样品类型
+ */
+const handleEdit = (record: any) => {
+  const { layer, parentName } = record;
+
+  if (layer === 1) {
+    /** 编辑一级分类 */
+    sampleTypeFormDialogProps.value = {
+      record: record,
+      action: 'edit',
+      show: true,
+      title: '编辑样品类型',
+      parentName: ''
+    };
+  } else {
+    /** 编辑二级分类 */
+    sampleTypeFormDialogProps.value = {
+      record: record,
+      action: 'edit',
+      show: true,
+      title: '编辑样品类型',
+      parentName
+    };
+  }
+}
+
+/**
+ * @function
+ * @desc 关闭样品类型弹窗
+ */
+const handleCloseSampleTypeFormDialog = () => {
+  sampleTypeFormDialogProps.value.show = false;
+}
+
+/**
+ * @function
+ * @desc 完成样品类型弹窗
+ */
+const handleCompleteSampleTypeFormDialog = () => {
+  handleCloseSampleTypeFormDialog();
+  getList();
 }
 
 /** 初始化 **/
