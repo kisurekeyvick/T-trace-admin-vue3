@@ -8,15 +8,6 @@
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="模版名称" prop="templateName">
-        <el-input
-          v-model="queryParams.companyName"
-          class="!w-240px"
-          clearable
-          placeholder="请输入"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="检测因子" prop="detectionFactor">
         <el-input
           v-model="queryParams.detectionFactor"
@@ -67,11 +58,11 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="180" label="模版名称" prop="templateName" />
       <el-table-column align="left" label="样品编号" prop="sampleNo" />
       <el-table-column align="left" label="检测因子" prop="detectionFactor" />
-      <el-table-column align="left" label="测点" prop="detectionPoint" />
-      <el-table-column align="left" label="频次" prop="frequency" />
+      <el-table-column align="left" label="采样时长" prop="duration" />
+      <el-table-column align="left" label="采样点位" prop="detectionPoint" />
+      <el-table-column align="left" label="采样频次" prop="frequency" />
       <el-table-column align="left" width="180" label="计划采样时间" prop="plannedSamplingTimeFormat" />
       <el-table-column align="left" width="180" label="实际采样时间" prop="actualSamplingTimeFormat" />
       <el-table-column align="left" label="测试结果" prop="result" />
