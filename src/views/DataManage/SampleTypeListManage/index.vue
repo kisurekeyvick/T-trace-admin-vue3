@@ -44,7 +44,7 @@
       :width="1400"
       :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
     >
-      <el-table-column prop="name" label="名称" />
+      <el-table-column prop="name" label="样品种类" />
       <el-table-column 
         fixed="right" 
         label="操作" 

@@ -13,16 +13,16 @@
       v-loading="formProps.loading"
     >
       <template v-if="parentName">
-        <el-form-item label="父级分类:">
+        <el-form-item label="父级种类:">
           <span>{{ parentName }}</span>
         </el-form-item>
       </template>
 
-      <el-form-item label="分类:" prop="name">
+      <el-form-item label="种类:" prop="name">
         <el-input 
           v-model="formData.name"
           clearable
-          placeholder="请输入分类名称"
+          placeholder="请输入种类名称"
         />
       </el-form-item>
     </el-form>
@@ -58,7 +58,7 @@ const dialogVisible = ref<boolean>(true);
 const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  name: [{  required: true, message: '请输入名称', trigger: 'blur' }], 
+  name: [{  required: true, message: '请输入种类名称', trigger: 'blur' }], 
 });
 const formProps = ref<{
   loading: boolean
