@@ -1,6 +1,7 @@
 export interface IFormData {
   name: string
   mediums: string
+  rmb: number
   instrumentMiddleCategories: string[]
   duration: number | undefined
   remark: string
@@ -16,7 +17,8 @@ export const getInitFormData = (): IFormData => {
   return {
     name: '',
     mediums: '',
-    instrumentMiddleCategories: '',
+    rmb: 0,
+    instrumentMiddleCategories: [],
     duration: undefined,
     remark: '',
     formJson: null

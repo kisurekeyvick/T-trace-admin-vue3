@@ -63,10 +63,17 @@
         </div>
         
       </el-form-item>
-      <el-form-item label="采样时长(秒):" prop="duration">
+      <el-form-item label="采样时长(分钟):" prop="duration">
         <el-input-number
             v-model="formData.duration"
             :min="1"
+            controls-position="right"
+          />
+      </el-form-item>
+      <el-form-item label="价格(元):" prop="rmb">
+        <el-input-number
+            v-model="formData.rmb"
+            :min="0"
             controls-position="right"
           />
       </el-form-item>
