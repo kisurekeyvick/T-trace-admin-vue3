@@ -1,0 +1,5 @@
+export const enum stepEnum {
+  SCANTYPE = 'SCANTYPE',
+  RELATIONTASK = 'RELATIONTASK',
+  COMPLETE = 'COMPLETE'
+}

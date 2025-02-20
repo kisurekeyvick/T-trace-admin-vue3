@@ -93,86 +93,86 @@ const remainingRouter: AppRouteRecordRaw[] = [
   //     },
   //   ]
   // },
-  {
-    path: '/apparatus',
-    component: Layout,
-    name: 'apparatus',
-    meta: {
-      title: '仪器管理',
-      icon: 'fa-solid:tools',
-      noCache: false,
-    },
-    children: [
-      {
-        path: 'calibratorList',
-        component: () => import('@/views/Apparatus/CalibratorListManage/index.vue'),
-        name: 'calibrator',
-        meta: {
-          title: '校准仪管理',
-          icon: 'fa:refresh',
-          noCache: false,
-          affix: true
-        }
-      },
-      {
-        path: 'samplerList',
-        component: () => import('@/views/Apparatus/SamplerListManage/index.vue'),
-        name: 'samplerList',
-        meta: {
-          title: '采样仪管理',
-          icon: 'ep:setting',
-          noCache: false,
-          affix: true
-        }
-      },
-      {
-        path: 'recordList',
-        // component: () => import('@/views/Apparatus/RecordListManage/index.vue'),
-        name: 'recordList',
-        meta: {
-          title: '仪器记录管理',
-          icon: 'fa:history',
-          noCache: false,
-          affix: true
-        },
-        children: [
-          {
-            path: 'useRecordList',
-            component: () => import('@/views/Apparatus/UseRecordListManage/index.vue'),
-            name: 'useRecordList',
-            meta: {
-              title: '使用记录',
-              icon: 'fa-solid:receipt',
-              noCache: false,
-              affix: true
-            },
-          },
-          {
-            path: 'calibrateRecordList',
-            component: () => import('@/views/Apparatus/CalibrateRecordListManage/index.vue'),
-            name: 'calibrateRecordList',
-            meta: {
-              title: '校准记录',
-              icon: 'fa:history',
-              noCache: false,
-              affix: true
-            },
-          },
-          {
-            path: 'warehouseRecordList',
-            component: () => import('@/views/Apparatus/WarehouseRecordList/index.vue'),
-            name: 'warehouseRecordList',
-            meta: {
-              title: '进出库记录',
-              icon: 'fa:list-alt',
-              noCache: false,
-              affix: true
-            },
-          },
-        ]
-      },
-    ]
-  },
+  // {
+  //   path: '/apparatus',
+  //   component: Layout,
+  //   name: 'apparatus',
+  //   meta: {
+  //     title: '仪器管理',
+  //     icon: 'fa-solid:tools',
+  //     noCache: false,
+  //   },
+  //   children: [
+  //     {
+  //       path: 'calibratorList',
+  //       component: () => import('@/views/Apparatus/CalibratorListManage/index.vue'),
+  //       name: 'calibrator',
+  //       meta: {
+  //         title: '校准仪管理',
+  //         icon: 'fa:refresh',
+  //         noCache: false,
+  //         affix: true
+  //       }
+  //     },
+  //     {
+  //       path: 'samplerList',
+  //       component: () => import('@/views/Apparatus/SamplerListManage/index.vue'),
+  //       name: 'samplerList',
+  //       meta: {
+  //         title: '采样仪管理',
+  //         icon: 'ep:setting',
+  //         noCache: false,
+  //         affix: true
+  //       }
+  //     },
+  //     {
+  //       path: 'recordList',
+  //       // component: () => import('@/views/Apparatus/RecordListManage/index.vue'),
+  //       name: 'recordList',
+  //       meta: {
+  //         title: '仪器记录管理',
+  //         icon: 'fa:history',
+  //         noCache: false,
+  //         affix: true
+  //       },
+  //       children: [
+  //         {
+  //           path: 'useRecordList',
+  //           component: () => import('@/views/Apparatus/UseRecordListManage/index.vue'),
+  //           name: 'useRecordList',
+  //           meta: {
+  //             title: '使用记录',
+  //             icon: 'fa-solid:receipt',
+  //             noCache: false,
+  //             affix: true
+  //           },
+  //         },
+  //         {
+  //           path: 'calibrateRecordList',
+  //           component: () => import('@/views/Apparatus/CalibrateRecordListManage/index.vue'),
+  //           name: 'calibrateRecordList',
+  //           meta: {
+  //             title: '校准记录',
+  //             icon: 'fa:history',
+  //             noCache: false,
+  //             affix: true
+  //           },
+  //         },
+  //         {
+  //           path: 'warehouseRecordList',
+  //           component: () => import('@/views/Apparatus/WarehouseRecordList/index.vue'),
+  //           name: 'warehouseRecordList',
+  //           meta: {
+  //             title: '进出库记录',
+  //             icon: 'fa:list-alt',
+  //             noCache: false,
+  //             affix: true
+  //           },
+  //         },
+  //       ]
+  //     },
+  //   ]
+  // },
   // {
   //   path: '/data',
   //   component: Layout,
