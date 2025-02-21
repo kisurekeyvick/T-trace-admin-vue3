@@ -1,3 +1,5 @@
+import { scanTypeEnum } from '@/views/Apparatus/ScanApparatusProcess/config';
+
 export interface IFormData {
   scanType: string
   [key:string]: any
@@ -14,6 +16,7 @@ export const getInitFormData = (): IFormData => {
 }
 
 export const getScanTypeOptions = () => [
-  { label: '出库', value: 'out' },
-  { label: '入库', value: 'enter' },
+  { label: '采样仪出库', value: scanTypeEnum.SAMPLEOUT },
+  { label: '采样仪入库', value: scanTypeEnum.SAMPLEENTER },
+  { label: '关联任务', value: scanTypeEnum.RELATIONTASK },
 ]

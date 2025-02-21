@@ -3,3 +3,9 @@ export const enum stepEnum {
   RELATIONTASK = 'RELATIONTASK',
   COMPLETE = 'COMPLETE'
 }
+
+export const enum scanTypeEnum {
+  SAMPLEOUT = 'SAMPLEOUT',
+  SAMPLEENTER = 'SAMPLEENTER',
+  RELATIONTASK = 'RELATIONTASK'
+}

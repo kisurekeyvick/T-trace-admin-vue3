@@ -21,11 +21,25 @@
       </el-select>
     </el-form-item> 
 
+    <el-form-item>
+      <div class="elAlert">
+        <el-alert 
+          title="" 
+          type="info" 
+          :closable="false" 
+        >
+          <p>请优先选择扫码类型，再进行下一步操作</p>
+        </el-alert>
+      </div>
+    </el-form-item>
+
     <el-form-item label="">
-      <el-button @click="reset()">重置</el-button>      
-      <el-button
-        type="primary" 
-        @click="submit()">下一步</el-button>
+      <el-button @click="reset()">重置</el-button>
+      <template v-if="!isClickNextStep">
+        <el-button
+          type="primary" 
+          @click="submit()">下一步</el-button>
+      </template>
     </el-form-item>
   </el-form>
 </template>
@@ -38,7 +52,7 @@ import { getInitFormData, getScanTypeOptions } from './config';
 import type { IFormData } from './config';
 
 /** emit事件 */
-const emit = defineEmits(['submit']);
+const emit = defineEmits(['reset', 'submit']);
 
 /** 扫码类型 */
 const scanTypeOptions = getScanTypeOptions();
@@ -50,12 +64,17 @@ const formRule = reactive<FormRules<any>>({
   scanType: [{  required: true, message: '请选择扫码类型', trigger: 'blur' }],
 });
 
+/** 扫码运行执行下一步 */
+const isClickNextStep = ref<boolean>(false);
+
 /**
  * @function
  * @desc 重置表单
  */
 const reset = () => {
   formRef.value?.resetFields();
+  isClickNextStep.value = false;
+  emit('reset');
 }
 
 /**
@@ -68,6 +87,7 @@ const submit = () => {
       return;
     }
 
+    isClickNextStep.value = true;
     emit('submit', formData.value);
   });
 }
