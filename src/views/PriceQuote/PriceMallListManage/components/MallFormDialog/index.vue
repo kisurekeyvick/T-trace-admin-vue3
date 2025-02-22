@@ -2,7 +2,7 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="600"
+    width="1200"
     @close="cancel()"
   >
     <el-form
@@ -48,15 +48,12 @@
                 {{ factor.label }}
               </el-tag>
             </template>
+            <template v-if="formData.detectionFactor.length === 0">
+              <el-empty :image-size="50" description="暂未选择关联检测因子" />
+            </template>
           </div>
           <div class="detectionFactor-list">
             <template v-for="factor in listStore.detectionFactorList" :key="factor.id">
-              <!-- <span
-                class="factor-item"
-                :class="[detectionFactorSelectd(factor) ? 'select' : '']"
-                @click="toggleSelectFactor(factor)"
-              >{{ factor.name }}</span> -->
-
               <el-tag
                 class="factor-item"
                 :type="detectionFactorSelectd(factor)"
@@ -103,6 +100,8 @@ import { cloneDeep, omit, pick } from 'lodash-es';
 import { getInitFormData, goodsType, goodTypeEnum } from './config';
 import type { IFormData, IFactorItem } from './config';
 import { ElMessage } from 'element-plus';
+
+const message = useMessage();
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -190,9 +189,21 @@ const toggleSelectFactor = (factor: IFactorItem) => {
     formData.value.detectionFactor.splice(index, 1);
   } else {
     /** 之前没有选中 */
-    formData.value.detectionFactor.unshift({
-      label: factor.name, value: factor.id
-    });
+    if (curGoodsTypeMultipleRef.value) {
+      /** 允许多选 */
+      formData.value.detectionFactor.unshift({
+        label: factor.name, value: factor.id
+      });
+    } else {
+      /** 不允许多选，此时为单选 */
+      if (formData.value.detectionFactor.length === 0) {
+        formData.value.detectionFactor.unshift({
+          label: factor.name, value: factor.id
+        });
+      } else {
+        message.warning('当前类型为单选状态，不可多选！');
+      }
+    }
   }
 }
 

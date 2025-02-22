@@ -1,4 +1,7 @@
 .detectionFactor {
+  width: 100%;
+  border-radius: 4px;
+
   &-selected {
 
   }
@@ -6,9 +9,13 @@
   &-list {
     max-height: 300px;
     overflow-y: auto;
+    border: 1px solid #4c4d4f;
+    padding: 12px;
+    border-radius: 4px;
   }
 
   .factor-item {
     cursor: pointer;
+    margin: 0 6px 6px 0;
   }
 }
