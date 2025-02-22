@@ -1,0 +1,14 @@
+.detectionFactor {
+  &-selected {
+
+  }
+
+  &-list {
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .factor-item {
+    cursor: pointer;
+  }
+}

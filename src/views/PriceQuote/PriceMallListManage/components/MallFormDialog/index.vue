@@ -21,18 +21,52 @@
           placeholder="请输入名称"
         />
       </el-form-item>
-      <el-form-item label="关联检测因子:" prop="detectionFactor">
+      <el-form-item label="类型:" prop="type">
         <el-select
-            v-model="formData.detectionFactor"
+            v-model="formData.type"
+            @change="handleGoodsTypeChange"
             :style="{ width: '150px' }"
           >
             <el-option
-              v-for="item in detectionFactorOptions"
+              v-for="item in goodsTypeOptions"
               :key="item.value"
               :label="item.label"
               :value="item.value"
             />
         </el-select>
+      </el-form-item>
+      <el-form-item label="关联检测因子:">
+        <div class="detectionFactor">
+          <div class="detectionFactor-selected">
+            <template v-for="(factor, index) in formData.detectionFactor" :key="factor.value">
+              <el-tag
+                class="factor-item"
+                type="success"
+                closable
+                @close="removeDetectionFactor(index)"
+              >
+                {{ factor.label }}
+              </el-tag>
+            </template>
+          </div>
+          <div class="detectionFactor-list">
+            <template v-for="factor in listStore.detectionFactorList" :key="factor.id">
+              <!-- <span
+                class="factor-item"
+                :class="[detectionFactorSelectd(factor) ? 'select' : '']"
+                @click="toggleSelectFactor(factor)"
+              >{{ factor.name }}</span> -->
+
+              <el-tag
+                class="factor-item"
+                :type="detectionFactorSelectd(factor)"
+                @click="toggleSelectFactor(factor)"
+              >
+                {{ factor.name }}
+              </el-tag>
+            </template>
+          </div>
+        </div>
       </el-form-item>
       <el-form-item label="价格(元):" prop="price">
         <el-input-number
@@ -63,10 +97,11 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/quotedPrice/mallList/index';
+import * as detectionFactorApis from '@/api/data/detectionFactor/index';
 import type { FormInstance, FormRules } from 'element-plus';
 import { cloneDeep, omit, pick } from 'lodash-es';
-import { getInitFormData } from './config';
-import type { IFormData } from './config';
+import { getInitFormData, goodsType, goodTypeEnum } from './config';
+import type { IFormData, IFactorItem } from './config';
 import { ElMessage } from 'element-plus';
 
 /** 传递的参数 */
@@ -96,7 +131,16 @@ const formProps = ref<{
   loading: false
 });
 
-const detectionFactorOptions = ref<any>([]);
+// const detectionFactorOptions = ref<any>([]);
+const goodsTypeOptions = ref<any[]>(goodsType());
+const curGoodsTypeMultipleRef = ref<boolean>(false);
+
+/** 缓存的列表数据 */
+const listStore = ref<{
+  detectionFactorList: any[]
+}>({
+  detectionFactorList: [],
+});
 
 /**
  * TODO:
@@ -111,6 +155,54 @@ const detectionFactorOptions = ref<any>([]);
       };
     }
 }, { immediate: true })
+
+/**
+ * @function
+ * @desc 商品类型发生变化
+ */
+const handleGoodsTypeChange = (value: string) => {
+  formData.value.detectionFactor = [];
+  const target = goodsTypeOptions.value.find(item => item.value === value);
+  if (target) {
+    curGoodsTypeMultipleRef.value = target.relationFactorMultiple;
+  }
+}
+
+/**
+ * @function
+ * @desc 判断是否选中因子
+ * @param factor 
+ */
+const detectionFactorSelectd = (factor: IFactorItem) => {
+  const isSelect = formData.value.detectionFactor.some(i => i.value === factor.id);
+  return isSelect ? 'success' : 'info';
+}
+
+/**
+ * @function
+ * @desc toggle选中因子
+ * @param factor 
+ */
+const toggleSelectFactor = (factor: IFactorItem) => {
+  const index = formData.value.detectionFactor.findIndex(i => i.value === factor.id);
+  if (index > -1) {
+    /** 选中了 */
+    formData.value.detectionFactor.splice(index, 1);
+  } else {
+    /** 之前没有选中 */
+    formData.value.detectionFactor.unshift({
+      label: factor.name, value: factor.id
+    });
+  }
+}
+
+/**
+ * @function
+ * @desc 移除选中的检测因子
+ */
+const removeDetectionFactor = (index: number) => {
+  formData.value.detectionFactor.splice(index, 1);
+}
 
 /**
  * @function
@@ -153,8 +245,28 @@ const submit = () => {
   });
 }
 
-onMounted(() => {
+/**
+ * @function
+ * @desc 加载基础数据
+ */
+const loadBasicData = () => {
+  return new Promise( (resolve, reject) => {
+    Promise.all([
+      detectionFactorApis.getDetectionFactorList({ pageNo: 1, pageSize: -1 })
+    ]).then((res) => {
+      const [detectionFactorListRes] = res;
+      listStore.value = {
+        detectionFactorList: detectionFactorListRes.list
+      };
+      resolve('')
+    });
+  });
+}
 
+onMounted(() => {
+  loadBasicData().then(() => {
+
+  });
 })
 </script>
 <script lang="ts">
