@@ -12,24 +12,22 @@
       v-loading="formProps.loading"
       :label-width="140"
     >
-      <el-form-item label="因子套餐名称:" prop="name">
+      <el-form-item label="检测因子:" prop="name">
         <el-input 
           v-model="formData.name"
           maxlength="100"
           show-word-limit
           clearable
-          placeholder="请输入因子套餐名称"
+          placeholder="请输入检测因子"
         />
       </el-form-item>
-      <el-form-item label="套餐类型:" prop="type">
-        <el-select v-model="formData.type" clearable placeholder="请选择">
-          <el-option
-            v-for="dict in typeOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
+      <el-form-item label="价格:" prop="price">
+        <el-input-number
+          v-model="formData.price"
+          :min="0"
+          controls-position="right"
+          placeholder="请输入价格"
+        />
       </el-form-item>
       <el-form-item label="备注:" prop="remark">
         <el-input 
@@ -51,13 +49,12 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/quotedPrice/factorPackage/index';
+import * as apis from '@/api/quotedPrice/mallList/index';
 import type { FormInstance, FormRules } from 'element-plus';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
 import { ElMessage } from 'element-plus';
-import { Plus } from '@element-plus/icons-vue';
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -88,7 +85,7 @@ const formProps = ref<{
 /**
  * TODO:
  */
-watch(() => props.record, (record: any) => {
+ watch(() => props.record, (record: any) => {
     if (record) {
       //@ts-ignore
       formData.value = {
@@ -111,17 +108,17 @@ const cancel = () => {
  * @function
  * @desc 表单提交
  */
- const submit = () => {
+const submit = () => {
   formRef.value?.validate((valid) => {
     if (!valid) {
       return;
     }
 
     formProps.value.loading = true;
-    const useApiFunc = props.action === 'edit' ? apis.updateFactor({
+    const useApiFunc = props.action === 'edit' ? apis.updateMall({
       id: props.record?.id,
       ...formData.value,
-    }) : apis.createFactor({
+    }) : apis.createMall({
       ...formData.value,
     });
 
@@ -145,7 +142,7 @@ onMounted(() => {
 })
 </script>
 <script lang="ts">
-export default { name: 'FactorPackageFormDialog' };
+export default { name: 'MallFormDialog' };
 </script>
 <style lang="scss" scoped>
 @import url('./index.scss');
