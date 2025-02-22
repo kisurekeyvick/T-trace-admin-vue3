@@ -8,7 +8,7 @@
       class="-mb-15px"
       label-width="100px"
     >
-      <el-form-item label="套餐名称" prop="name">
+      <el-form-item label="名称" prop="name">
         <el-input
           v-model="queryParams.name"
           class="!w-240px"
@@ -17,7 +17,7 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="套餐种类" prop="type">
+      <el-form-item label="种类" prop="type">
         <el-select v-model="queryParams.type" clearable class="!w-240px" placeholder="请选择">
           <el-option
             v-for="dict in typeOptions"
@@ -51,8 +51,11 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="套餐名称" prop="name" />
-      <el-table-column align="left" min-width="300" label="套餐种类" prop="typeFormat" />
+      <el-table-column align="left" fixed width="150" label="名称" prop="name" />
+      <el-table-column align="left" min-width="100" label="种类" prop="typeFormat" />
+      <el-table-column align="left" min-width="300" label="关联检测因子" prop="typeFormat" />
+      <el-table-column align="left" min-width="150" label="价格" prop="price" />
+      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
         label="操作" 

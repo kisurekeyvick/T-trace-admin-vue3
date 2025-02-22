@@ -8,14 +8,42 @@
       class="-mb-15px"
       label-width="100px"
     >
-      <el-form-item label="报价单名称" prop="name">
+      <el-form-item label="报价名称" prop="name">
         <el-input
           v-model="queryParams.name"
           class="!w-240px"
           clearable
-          placeholder="请输入"
+          placeholder="请输入报价单名称"
           @keyup.enter="handleQuery"
         />
+      </el-form-item>
+      <el-form-item label="制单人" prop="creator">
+        <el-input
+          v-model="queryParams.creator"
+          class="!w-240px"
+          clearable
+          placeholder="请输入制单人"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="客户" prop="customer">
+        <el-input
+          v-model="queryParams.customer"
+          class="!w-240px"
+          clearable
+          placeholder="请输入客户"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="报价是否异常" prop="type">
+        <el-select v-model="queryParams.type" clearable class="!w-240px" placeholder="请选择">
+          <el-option
+            v-for="dict in recordAbnormalOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
@@ -37,8 +65,13 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="报价单名称" prop="name" />
-      <el-table-column align="left" min-width="300" label="报价" prop="quotePrice" />
+      <el-table-column align="left" fixed width="150" label="报价名称" prop="name" />
+      <el-table-column align="left" width="150" label="报价单号" prop="name" />
+      <el-table-column align="left" width="150" label="客户" prop="name" />
+      <el-table-column align="left" width="150" label="制单人" prop="name" />
+      <el-table-column align="left" min-width="150" label="报价金额" prop="quotePrice" />
+      <el-table-column align="left" min-width="150" label="报价是否异常" prop="quotePrice" />
+      <el-table-column align="left" min-width="200" label="创建时间" prop="quotePrice" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -66,6 +99,7 @@
 <script lang="ts" setup>
 import { onMounted, ref, reactive } from 'vue';
 import * as apis from '@/api/quotedPrice/record/index';
+import { getRecordAbnormalOptions } from './config';
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
 
@@ -76,10 +110,14 @@ const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
   name: '',
-  type: '',
+  creator: '',
+  customer: '',
 });
 
 const queryFormRef = ref() // 搜索的表单
+
+/** 历史报价是否存在异常选项 */
+const recordAbnormalOptions = ref<IOptions>(getRecordAbnormalOptions());
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
