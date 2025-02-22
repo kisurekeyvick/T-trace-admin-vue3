@@ -94,7 +94,7 @@
 <script lang="ts" setup>
 import * as apis from '@/api/quotedPrice/mallList/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
-import MallFormDialog from '@/views/QuotedPrice/MallListManage/components/MallFormDialog/index.vue';
+import MallFormDialog from '@/views/PriceQuote/MallListManage/components/MallFormDialog/index.vue';
 import { cloneDeep } from 'lodash-es';
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
