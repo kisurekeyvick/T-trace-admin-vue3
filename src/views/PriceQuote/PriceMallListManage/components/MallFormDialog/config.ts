@@ -34,7 +34,7 @@ export const enum goodTypeEnum {
  * @desc 商品类型
  * @returns 
  */
-export const goodsType = () => [
+export const goodsType = (): any => [
   { label: '通用', value: goodTypeEnum.COMMON, relationFactorMultiple: false },
   { label: '套餐因子', value: goodTypeEnum.PACKAGE, relationFactorMultiple: true },
   // 委外

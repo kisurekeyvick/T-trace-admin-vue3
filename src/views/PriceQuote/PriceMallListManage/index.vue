@@ -98,6 +98,7 @@
 import * as apis from '@/api/quotedPrice/mallList/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import MallFormDialog from './components/MallFormDialog/index.vue';
+import { goodsType } from './components/MallFormDialog/config';
 import { cloneDeep } from 'lodash-es';
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
@@ -113,7 +114,7 @@ const queryParams = reactive<any>({
 });
 
 /** 套餐种类 */
-const typeOptions = ref<IOptions>([]);
+const typeOptions = ref<IOptions>(goodsType());
 
 const queryFormRef = ref() // 搜索的表单
 
