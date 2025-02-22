@@ -69,7 +69,7 @@ import * as apis from '@/api/quotedPrice/record/index';
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
 
-const loading = ref(true) // 列表的加载中
+const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({

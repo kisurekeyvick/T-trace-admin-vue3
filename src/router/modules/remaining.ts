@@ -70,63 +70,6 @@ const remainingRouter: AppRouteRecordRaw[] = [
       }
     ]
   },
-  {
-    path: '/quotedPrice',
-    component: Layout,
-    name: 'quotedPrice',
-    meta: {
-      title: '报价管理',
-      icon: 'fa:sitemap',
-      noCache: false,
-    },
-    children: [
-      {
-        path: 'priceRecordList',
-        component: () => import('@/views/PriceQuote/PriceRecordList/index.vue'),
-        name: 'PriceRecordList',
-        meta: {
-          title: '报价记录',
-          icon: 'ep:avatar',
-          noCache: false,
-          affix: true
-        }
-      },
-      {
-        path: 'calculator',
-        component: () => import('@/views/PriceQuote/Calculator/index.vue'),
-        name: 'PriceQuoteCalculator',
-        meta: {
-          title: '试算价格',
-          icon: 'ep:avatar',
-          noCache: false,
-          affix: true
-        }
-      },
-      {
-        path: 'config',
-        component: () => import('@/views/PriceQuote/ConfigManage/index.vue'),
-        name: 'PriceQuoteRecord',
-        meta: {
-          title: '基础参数配置',
-          icon: 'ep:avatar',
-          noCache: false,
-          affix: true
-        }
-      },
-      {
-        path: 'mall',
-        component: () => import('@/views/PriceQuote/MallListManage/index.vue'),
-        name: 'PriceQuoteMall',
-        meta: {
-          title: '价格配置',
-          icon: 'ep:avatar',
-          noCache: false,
-          affix: true
-        }
-      },
-      
-    ]
-  },
   // {
   //   path: '/apparatus',
   //   component: Layout,
