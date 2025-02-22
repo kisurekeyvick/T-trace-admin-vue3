@@ -36,7 +36,7 @@
             />
         </el-select>
       </el-form-item>
-      <el-form-item label="关联检测因子:">
+      <el-form-item label="关联检测因子:" v-if="formData.type !== goodTypeEnum.OTHER">
         <div class="detectionFactor">
           <div class="detectionFactor-selected">
             <template v-for="(factor, index) in formData.detectionFactor" :key="factor.value">

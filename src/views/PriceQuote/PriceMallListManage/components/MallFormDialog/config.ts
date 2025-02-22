@@ -37,7 +37,8 @@ export const enum goodTypeEnum {
 export const goodsType = () => [
   { label: '通用', value: goodTypeEnum.COMMON, relationFactorMultiple: false },
   { label: '套餐因子', value: goodTypeEnum.PACKAGE, relationFactorMultiple: true },
-  { label: '委外', value: goodTypeEnum.OTHER, relationFactorMultiple: false },
+  // 委外
+  { label: '自定义', value: goodTypeEnum.OTHER, relationFactorMultiple: false },
 ]
 
 export interface IFactorItem {
