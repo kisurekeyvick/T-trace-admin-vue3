@@ -71,19 +71,19 @@ const remainingRouter: AppRouteRecordRaw[] = [
     ]
   },
   // {
-  //   path: '/organization',
+  //   path: '/quotedPrice',
   //   component: Layout,
-  //   name: 'organization',
+  //   name: 'quotedPrice',
   //   meta: {
-  //     title: '人员管理',
+  //     title: '报价管理',
   //     icon: 'fa:sitemap',
   //     noCache: false,
   //   },
   //   children: [
   //     {
-  //       path: 'staff',
-  //       component: () => import('@/views/Organization/StaffManage/index.vue'),
-  //       name: 'staff',
+  //       path: 'record',
+  //       component: () => import('@/views/PriceQuote/Record/index.vue'),
+  //       name: 'record',
   //       meta: {
   //         title: '人员管理',
   //         icon: 'ep:avatar',
