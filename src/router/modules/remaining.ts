@@ -80,11 +80,10 @@ const remainingRouter: AppRouteRecordRaw[] = [
       noCache: false,
     },
     children: [
-
       {
-        path: 'recordList',
-        component: () => import('@/views/PriceQuote/RecordList/index.vue'),
-        name: 'PriceQuoteRecord',
+        path: 'priceRecordList',
+        component: () => import('@/views/PriceQuote/PriceRecordList/index.vue'),
+        name: 'PriceRecordList',
         meta: {
           title: '报价记录',
           icon: 'ep:avatar',
