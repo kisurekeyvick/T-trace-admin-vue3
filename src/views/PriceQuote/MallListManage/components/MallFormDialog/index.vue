@@ -12,16 +12,29 @@
       v-loading="formProps.loading"
       :label-width="140"
     >
-      <el-form-item label="检测因子:" prop="name">
+      <el-form-item label="名称:" prop="name">
         <el-input 
           v-model="formData.name"
           maxlength="100"
           show-word-limit
           clearable
-          placeholder="请输入检测因子"
+          placeholder="请输入名称"
         />
       </el-form-item>
-      <el-form-item label="价格:" prop="price">
+      <el-form-item label="关联检测因子:" prop="detectionFactor">
+        <el-select
+            v-model="formData.detectionFactor"
+            :style="{ width: '150px' }"
+          >
+            <el-option
+              v-for="item in detectionFactorOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="价格(元):" prop="price">
         <el-input-number
           v-model="formData.price"
           :min="0"
@@ -73,7 +86,8 @@ const emit = defineEmits(['close', 'complete']);
 const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  name: [{  required: true, message: '请输入因子套餐名称', trigger: 'blur' }],
+  name: [{  required: true, message: '请输入名称', trigger: 'blur' }],
+  detectionFactor: [{  required: true, message: '请选择关联检测因子', trigger: 'blur' }],
   type: [{  required: true, message: '请选择因子套餐类型', trigger: 'blur' }],
 });
 const formProps = ref<{
@@ -81,6 +95,8 @@ const formProps = ref<{
 }>({
   loading: false
 });
+
+const detectionFactorOptions = ref<any>([]);
 
 /**
  * TODO:

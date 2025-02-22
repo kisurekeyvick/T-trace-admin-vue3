@@ -64,7 +64,8 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/quotedPrice/quotedPriceList/index';
+import { onMounted, ref, reactive } from 'vue';
+import * as apis from '@/api/quotedPrice/record/index';
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
 

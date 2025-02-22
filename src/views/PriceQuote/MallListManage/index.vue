@@ -38,7 +38,7 @@
         </el-button>
         <el-button @click="handleAdd">
           <Icon class="mr-5px" icon="ep:plus" />
-          新增采
+          新增价格
         </el-button>
       </el-form-item>
     </el-form>
@@ -99,7 +99,7 @@ import { cloneDeep } from 'lodash-es';
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
 
-const loading = ref(true) // 列表的加载中
+const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
@@ -160,7 +160,7 @@ const handleAdd = () => {
   mallFormProps.value = {
     show: true,
     record: null,
-    title: '新增检测因子价格信息',
+    title: '新增价格信息',
     action: 'add'
   };
 }
@@ -173,7 +173,7 @@ const handleAdd = () => {
   mallFormProps.value = {
     show: true,
     record: cloneDeep(record),
-    title: '编辑检测因子价格信息',
+    title: '编辑价格信息',
     action: 'edit'
   };
 }
@@ -236,8 +236,8 @@ const loadDictData = () => {
 
 /** 初始化 **/
 onMounted(() => {
-  loadDictData().then(() => {
-    // getList();
-  });
+  // loadDictData().then(() => {
+  //   getList();
+  // });
 })
 </script>
