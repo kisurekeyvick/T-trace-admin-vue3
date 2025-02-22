@@ -19,13 +19,14 @@
           show-word-limit
           clearable
           placeholder="请输入名称"
+          :style="{ width: '300px' }"
         />
       </el-form-item>
       <el-form-item label="类型:" prop="type">
         <el-select
             v-model="formData.type"
             @change="handleGoodsTypeChange"
-            :style="{ width: '150px' }"
+            :style="{ width: '300px' }"
           >
             <el-option
               v-for="item in goodsTypeOptions"
@@ -49,9 +50,18 @@
               </el-tag>
             </template>
             <template v-if="formData.detectionFactor.length === 0">
-              <el-empty :image-size="50" description="暂未选择关联检测因子" />
+              <el-tag
+                class="factor-item"
+                type="danger"
+              >
+                暂未选择关联检测因子
+              </el-tag>
+              <!-- <el-empty :image-size="50" description="暂未选择关联检测因子" /> -->
             </template>
           </div>
+          <el-divider>
+            关联检测因子列表
+          </el-divider>
           <div class="detectionFactor-list">
             <template v-for="factor in listStore.detectionFactorList" :key="factor.id">
               <el-tag
@@ -123,6 +133,7 @@ const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入名称', trigger: 'blur' }],
   detectionFactor: [{  required: true, message: '请选择关联检测因子', trigger: 'blur' }],
   type: [{  required: true, message: '请选择因子套餐类型', trigger: 'blur' }],
+  price: [{  required: true, message: '请输入价格', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean

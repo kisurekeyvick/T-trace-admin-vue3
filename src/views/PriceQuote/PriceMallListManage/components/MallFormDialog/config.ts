@@ -16,6 +16,7 @@ export interface IFormData {
 export const getInitFormData = (): IFormData => {
   return {
     name: '',
+    type: goodTypeEnum.COMMON,
     price: 0,
     remark: '',
     detectionFactor: []
