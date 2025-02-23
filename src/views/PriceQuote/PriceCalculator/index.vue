@@ -19,6 +19,7 @@
             show-word-limit
             clearable
             placeholder="请输入名称"
+            :style="{ width: '240px' }" 
           />
         </el-form-item>
         <el-form-item label="报价日期:" prop="dateTime">
@@ -26,6 +27,7 @@
             v-model="baseFormData.dateTime"
             type="date"
             placeholder="请选择日期"
+            :style="{ width: '240px' }" 
           />
         </el-form-item>
         <el-form-item label="报价名称:" prop="name">
@@ -35,6 +37,7 @@
             show-word-limit
             clearable
             placeholder="请输入名称"
+            :style="{ width: '240px' }" 
           />
         </el-form-item>
         <el-form-item label="业务员:">
@@ -60,6 +63,7 @@
           <el-input 
             v-model="baseFormData.creator" 
             disabled
+            :style="{ width: '240px' }" 
           />
         </el-form-item>
         <el-form-item label="客户来源:">
@@ -103,6 +107,17 @@
         @complete="handleCompleteChooseSalesman"
       />
     </template>
+
+    <template v-if="chooseGoodsProps.show">
+      <ChooseGoodsDialog 
+        :title="chooseGoodsProps.title"
+        :choosedGoodsList="chooseGoodsProps.choosedGoodsList"
+        :min="1"
+        :max="Infinity"
+        @close="handleCloseChooseGoods"
+        @complete="handleCompleteChooseGoods"
+      />
+    </template>
   </ContentWrap>
   <ContentWrap>
     <el-divider content-position="left">
@@ -122,6 +137,7 @@ import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import { cloneDeep } from 'lodash-es';
 import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Task/LaunchTask/components/ChooseCustomerDialog/index.vue';
+import ChooseGoodsDialog from '@/views/PriceQuote/PriceCalculator/components/ChooseGoodsDialog/index.vue';
 import { getInitBaseFormData } from './config'; 
 import type { IBaseFormData } from './config';
 
@@ -157,6 +173,17 @@ const chooseSalesmanProps = ref<{
   show: false,
   title: '',
   choosedPersonList: [],
+});
+
+/** 选择商品弹窗 */
+const chooseGoodsProps = ref<{
+  show: boolean
+  title: string
+  choosedGoodsList: any[],
+}>({
+  show: false,
+  title: '',
+  choosedGoodsList: [],
 });
 
 /**
@@ -235,6 +262,14 @@ const handleCompleteChooseSalesman = (list) => {
   handleCloseChooseSalesman();
 
   baseFormData.salesman = list[0];
+}
+
+const handleCloseChooseGoods = () => {
+  chooseGoodsProps.value.show = false;
+}
+
+const handleCompleteChooseGoods = () => {
+  handleCloseChooseGoods();
 }
 </script>
 <style lang="scss" scoped>
