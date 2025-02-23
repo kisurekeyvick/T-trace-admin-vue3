@@ -54,6 +54,10 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
+        <el-button @click="handleAdd">
+          <Icon class="mr-5px" icon="ep:plus" />
+          试算价格
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -98,10 +102,13 @@
 </template>
 <script lang="ts" setup>
 import { onMounted, ref, reactive } from 'vue';
+import { useRouter } from 'vue-router';
 import * as apis from '@/api/quotedPrice/record/index';
 import { getRecordAbnormalOptions } from './config';
 import type { IListItem, IOptions } from './config';
+
 const message = useMessage();
+const router = useRouter();
 
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
@@ -128,6 +135,14 @@ const handleQuery = () => {
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
+}
+
+/**
+ * @function
+ * @desc 试算价格
+ */
+const handleAdd = () => {
+  router.push('/quotedPrice/priceCalculator');
 }
 
 /** 查询列表 */

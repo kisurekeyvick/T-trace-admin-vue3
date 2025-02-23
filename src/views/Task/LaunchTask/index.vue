@@ -198,6 +198,7 @@
               :title="chooseStaffProps.title"
               :choosedPersonList="chooseStaffProps.choosedPersonList"
               :min="minDetectionPersonCount"
+              :max="Infinity"
               @close="handleCloseChooseStaff"
               @complete="handleCompleteChooseStaff"
             />
@@ -656,5 +657,5 @@ onMounted(() => {
 });
 </script>
 <style lang="scss" scoped>
-  @import './index.scss';
+  @import url('./index.scss');
 </style>
