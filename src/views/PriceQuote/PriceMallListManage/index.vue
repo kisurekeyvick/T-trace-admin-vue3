@@ -8,7 +8,7 @@
       class="-mb-15px"
       label-width="100px"
     >
-      <el-form-item label="套餐名称" prop="name">
+      <el-form-item label="名称" prop="name">
         <el-input
           v-model="queryParams.name"
           class="!w-240px"
@@ -17,7 +17,7 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="套餐种类" prop="type">
+      <el-form-item label="种类" prop="type">
         <el-select v-model="queryParams.type" clearable class="!w-240px" placeholder="请选择">
           <el-option
             v-for="dict in typeOptions"
@@ -38,7 +38,7 @@
         </el-button>
         <el-button @click="handleAdd">
           <Icon class="mr-5px" icon="ep:plus" />
-          新增采
+          新增价格
         </el-button>
       </el-form-item>
     </el-form>
@@ -51,8 +51,11 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="套餐名称" prop="name" />
-      <el-table-column align="left" min-width="300" label="套餐种类" prop="typeFormat" />
+      <el-table-column align="left" fixed width="150" label="名称" prop="name" />
+      <el-table-column align="left" min-width="100" label="种类" prop="typeFormat" />
+      <el-table-column align="left" min-width="300" label="关联检测因子" prop="typeFormat" />
+      <el-table-column align="left" min-width="150" label="价格" prop="price" />
+      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -79,27 +82,28 @@
       @pagination="getList"
     />
 
-    <template v-if="packageFormProps.show">
-      <FactorPackageFormDialog 
-        :record="packageFormProps.record"
-        :title="packageFormProps.title"
-        :action="packageFormProps.action"
+    <template v-if="mallFormProps.show">
+      <MallFormDialog 
+        :record="mallFormProps.record"
+        :title="mallFormProps.title"
+        :action="mallFormProps.action"
         :typeOptions="typeOptions"
-        @close="handleCancelFactorForm"
-        @complete="handleCompleteFactorForm"
+        @close="handleCancelMallForm"
+        @complete="handleCompleteMallForm"
       />
     </template>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/quotedPrice/factorPackage/index';
+import * as apis from '@/api/quotedPrice/mallList/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
-import FactorPackageFormDialog from '@/views/QuotedPrice/FactorPackage/components/FactorPackageFormDialog/index.vue';
+import MallFormDialog from './components/MallFormDialog/index.vue';
+import { goodsType } from './components/MallFormDialog/config';
 import { cloneDeep } from 'lodash-es';
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
 
-const loading = ref(true) // 列表的加载中
+const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
@@ -110,12 +114,12 @@ const queryParams = reactive<any>({
 });
 
 /** 套餐种类 */
-const typeOptions = ref<IOptions>([]);
+const typeOptions = ref<IOptions>(goodsType());
 
 const queryFormRef = ref() // 搜索的表单
 
 /** 套餐 弹窗 */
-const packageFormProps = ref<{
+const mallFormProps = ref<{
   show: boolean
   record: any
   title: string
@@ -145,7 +149,7 @@ const getList = async () => {
   const payload = {
     ...queryParams,
   }
-  const { list: dataList, total: totalValue } = await apis.getFactorList(payload).finally(() => {
+  const { list: dataList, total: totalValue } = await apis.getMallList(payload).finally(() => {
     loading.value = false
   });
   list.value = dataList;
@@ -157,10 +161,10 @@ const getList = async () => {
  * @desc 添加仪器
  */
 const handleAdd = () => {
-  packageFormProps.value = {
+  mallFormProps.value = {
     show: true,
     record: null,
-    title: '新增因子套餐',
+    title: '新增价格信息',
     action: 'add'
   };
 }
@@ -170,10 +174,10 @@ const handleAdd = () => {
  * @desc 编辑仪器
  */
  const handleEdit = (record) => {
-  packageFormProps.value = {
+  mallFormProps.value = {
     show: true,
     record: cloneDeep(record),
-    title: '编辑因子套餐',
+    title: '编辑价格信息',
     action: 'edit'
   };
 }
@@ -182,16 +186,16 @@ const handleAdd = () => {
  * @function
  * @desc 取消表单编辑
  */
-const handleCancelFactorForm = () => {
-  packageFormProps.value.show = false;
+const handleCancelMallForm = () => {
+  mallFormProps.value.show = false;
 }
 
 /**
  * @function
  * @desc 完成仪器表单编辑
  */
-const handleCompleteFactorForm = () => {
-  handleCancelFactorForm();
+const handleCompleteMallForm = () => {
+  handleCancelMallForm();
   getList();
 }
 
@@ -204,7 +208,7 @@ const handleCompleteFactorForm = () => {
     // 删除的二次确认
     await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
     
-    apis.deleteFactor(record.id).then(() => {
+    apis.deleteMall(record.id).then(() => {
       message.success('删除成功');
       getList();
     });
@@ -236,8 +240,8 @@ const loadDictData = () => {
 
 /** 初始化 **/
 onMounted(() => {
-  loadDictData().then(() => {
-    getList();
-  });
+  // loadDictData().then(() => {
+  //   getList();
+  // });
 })
 </script>

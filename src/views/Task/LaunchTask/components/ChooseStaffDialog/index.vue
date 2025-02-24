@@ -152,9 +152,10 @@ const multipleTableRef = ref<InstanceType<typeof ElTable>>()
 
 /** 传递的参数 */
 const props = defineProps<{
-  choosedPersonList: any[]
-  title: string
-  min: number
+  choosedPersonList?: any
+  title?: string
+  min?: number
+  max?: number
 }>();
 
 /** 角色选项 */
@@ -282,8 +283,13 @@ const loadRoleList = () => {
  * @desc 人员选择提交
  */
 const submit = () => {
-  if (multipleSelection.value.length < props.min) {
+  if (multipleSelection.value.length < props?.min) {
     message.warning(`请至少选择${props.min}人`);
+    return;
+  }
+
+  if (multipleSelection.value.length > props?.max) {
+    message.warning(`人员选择不可超过${props.max}人`);
     return;
   }
 

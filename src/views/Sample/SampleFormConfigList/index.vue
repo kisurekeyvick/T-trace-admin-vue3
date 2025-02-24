@@ -26,6 +26,10 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
+        <el-button @click="handleAdd">
+          <Icon class="mr-5px" icon="ep:plus" />
+          新增采样模版
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -71,8 +75,11 @@
 import * as apis from '@/api/metric/entity/index';
 import * as sampleConfigApis from '@/api/sample/config/index';
 import dayjs from 'dayjs';
+import { useRouter } from 'vue-router';
 import type { IListItem } from './config';
+
 const message = useMessage();
+const router = useRouter();
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
@@ -112,6 +119,10 @@ const handleQuery = () => {
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
+}
+
+const handleAdd = () => {
+  // router.push('/task/taskList');
 }
 
 /**
