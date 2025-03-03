@@ -149,7 +149,7 @@
                               />
                             </el-descriptions-item>
                             <el-descriptions-item label="样品种类" :span="2">
-                              <el-select 
+                              <!-- <el-select 
                                 v-model="sampleItem.sampleTypes" 
                                 clearable 
                                 multiple
@@ -162,7 +162,15 @@
                                   :label="dict.label"
                                   :value="dict.value"
                                 />
-                              </el-select>
+                              </el-select> -->
+                              <el-tree-select
+                                v-model="sampleItem.sampleTypes"
+                                :data="sampleTypeOptions"
+                                check-strictly
+                                multiple
+                                :render-after-expand="false"
+                                style="width: 350px"
+                              />
                             </el-descriptions-item>
                           </el-descriptions>
                         </div>
@@ -248,6 +256,7 @@ import * as PrefabricateTaskApis from '@/api/task/prefabricateTask/index';
 import * as apis from '@/api/task/launchTask/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as StaffApis from '@/api/organization/staff/index';
+import * as sampleTypeApis from '@/api/data/sampleType/index';
 import { Plus, Delete, Flag } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
@@ -256,7 +265,7 @@ import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDia
 import ChooseTaskDialog from '@/views/Task/LaunchTask/components/ChooseTaskDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Task/LaunchTask/components/ChooseCustomerDialog/index.vue';
 import { initFormData, initCustomerInfo, buildSampleListByFrequency, buildTask,
-  formatRequestTaskList
+  formatRequestTaskList, formatSampleTypeTree
 } from './config';
 import type { IOptions, IFormData } from './config';
 import { cloneDeep, omit, pick } from 'lodash-es';
@@ -524,10 +533,10 @@ const submit = () => {
     };
     const payload = {
       ...updatePayload,
-      ...pick(formData, ['name', 'remark']),
+      ...pick(formData, ['name', 'remark', 'customerId']),
       tasks
     };
-
+    debugger
     const useApi = formDetail.value ? apis.updateTaskProject(payload) : apis.createTaskProject(payload);
 
     useApi.then(res => {
@@ -557,13 +566,12 @@ const submit = () => {
  */
 const loadSampleTypeList = () => {
   const payload = {
-    dictType: 'sample_type',
     pageNo: 1,
-    pageSize: 50
+    pageSize: -1
   };
 
-  DictDataApi.getDictDataPage(payload).then(res => {
-    sampleTypeOptions.value = res.list;
+  sampleTypeApis.getSampleTypeList(payload).then(res => {
+    sampleTypeOptions.value = formatSampleTypeTree(res.list);
   });
 }
 

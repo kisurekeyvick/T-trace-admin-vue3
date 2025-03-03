@@ -58,15 +58,16 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="消息名称" prop="name" />
-      <el-table-column align="left" label="消息类型" prop="typeFormat" />
-      <el-table-column align="left" label="创建时间" prop="operationTimeFormat" />
+      <el-table-column align="left" fixed width="150" label="消息类型" prop="topic" />
+      <el-table-column align="left"  label="消息内容" prop="content" />
+      <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
+      <el-table-column align="left" width="60" label="状态" prop="statusFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 
         align="center" 
         prop="type"
-        width="150"
+        width="120"
       >
         <template #default="scope">
           <el-button link type="primary" size="small" @click="handleView(scope.row)">
@@ -89,7 +90,7 @@
 import * as apis from '@/api/data/message/index';
 import dayjs from 'dayjs';
 import { cloneDeep, omit, pick } from 'lodash-es';
-import { getTypeOptions } from './config';
+import { getTypeOptions, messageEnumList } from './config';
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
 
@@ -125,11 +126,17 @@ const getList = async () => {
       ...omit(queryParams, ['createTime', 'type']),
       ...otherPayload
     };
-    const data: IListItem[] = await apis.getMessageList(payload);
-    list.value = data.map(item => ({
-      ...item,
-    }));
-    total.value = data.length;
+    const { list: dataList, total: totalValue } = await apis.getMessageList(payload);
+    list.value = dataList.map(item => {
+      const statusFormat = messageEnumList[item.status] || '-';
+
+      return {
+        ...item,
+        createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',
+        statusFormat,
+      }
+    });
+    total.value = totalValue;
   } finally {
     loading.value = false
   }

@@ -16,3 +16,8 @@ export const getTypeOptions = () => ([
 ])
 
 export type IOptions = Array<{ label: string; value: any }>
+
+export const messageEnumList = {
+  1: '未读',
+  2: '已读'
+}
