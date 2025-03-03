@@ -7,9 +7,9 @@
       class="-mb-15px"
       label-width="68px"
     > 
-      <el-form-item label="关键字" prop="keywords">
+      <el-form-item label="关键字" prop="content">
         <el-input
-          v-model="queryParams.keywords"
+          v-model="queryParams.content"
           class="!w-240px"
           clearable
           placeholder="请输入"
@@ -72,9 +72,6 @@
           <el-button link type="primary" size="small" @click="handleView(scope.row)">
             查看详情
           </el-button>
-          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
-            删除
-          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -89,9 +86,7 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/metric/entity/index';
-import * as sampleApis from '@/api/sample/record/index';
-import * as recordApis from '@/api/apparatus/record/index';
+import * as apis from '@/api/data/message/index';
 import dayjs from 'dayjs';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import { getTypeOptions } from './config';
@@ -104,7 +99,8 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  name: '',
+  content: '',
+  type: '',
   createTime: undefined,
 })
 const queryFormRef = ref() // 搜索的表单
@@ -126,10 +122,10 @@ const getList = async () => {
       });
     }
     const payload = {
-      ...omit(queryParams, ['createTime']),
+      ...omit(queryParams, ['createTime', 'type']),
       ...otherPayload
     };
-    const data: IListItem[] = await apis.getEntityList(payload);
+    const data: IListItem[] = await apis.getMessageList(payload);
     list.value = data.map(item => ({
       ...item,
     }));
@@ -156,22 +152,6 @@ const resetQuery = () => {
  */
 const handleView = (record) => {
 
-}
-
-/**
- * @function
- * @desc 删除
- */
- const handleDelete = async (record) => {
-  try {
-    // 删除的二次确认
-    await message.confirm(`是否确认删除当前消息记录?`, '提示');
-    
-    sampleApis.deleteSample(record.id).then(() => {
-      message.success('删除成功');
-      getList();
-    });
-  } catch {}
 }
 
 /** 初始化 **/
