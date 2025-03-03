@@ -7,9 +7,9 @@
       class="-mb-15px"
       label-width="68px"
     > 
-      <el-form-item label="关键字" prop="keywords">
+      <el-form-item label="关键字" prop="name">
         <el-input
-          v-model="queryParams.keywords"
+          v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入"
@@ -45,6 +45,8 @@
       :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
     >
       <el-table-column prop="name" label="样品种类" />
+      <el-table-column prop="remark" label="备注" />
+      <el-table-column prop="createTimeFormat" label="创建时间" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -75,7 +77,7 @@
         :record="sampleTypeFormDialogProps.record"
         :action="sampleTypeFormDialogProps.action"
         :title="sampleTypeFormDialogProps.title"
-        :parentName="sampleTypeFormDialogProps.parentName"
+        :parentInfo="sampleTypeFormDialogProps.parentInfo"
         @close="handleCloseSampleTypeFormDialog "
         @complete="handleCompleteSampleTypeFormDialog"
       />
@@ -83,6 +85,7 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
+import * as apis from '@/api/data/sampleType/index';
 import dayjs from 'dayjs';
 import SampleTypeFormDialog from '@/views/DataManage/SampleTypeListManage/components/SampleTypeFormDialog/index.vue';
 import { initList } from './config';
@@ -96,7 +99,6 @@ const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
   name: '',
-  createTime: undefined,
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
@@ -107,19 +109,53 @@ const sampleTypeFormDialogProps = ref<{
   record: any
   action: 'add' | 'edit'
   title: string
-  parentName: string
+  parentInfo?: {
+    name: string
+    id: number
+    layer: number
+  } | null
 }>({
   show: false,
   record: null,
   action: 'add',
   title: '',
-  parentName: ''
-})
+  parentInfo: null
+});
 
 /** 查询列表 */
 const getList = async () => {
-  list.value = [...initList];
-  loading.value = false;
+  loading.value = true
+  try {
+    const otherPayload = {};
+
+    const payload = {
+      ...otherPayload
+    };
+    
+    const { list: dataList, total: totalValue } = await apis.getSampleTypeList(payload);
+    list.value = dataList.map(item => {
+      const { children, name } = item;
+      const nextChildren = children.map(child => ({
+        ...child,
+        parentInfo: {
+          id: item.id,
+          name,
+          layer: 1
+        },
+        layer: 2,
+        createTimeFormat: child.createTime ? dayjs(child.createTime).format('YYYY-MM-DD HH:mm') : '-',
+      }))
+      return {
+        ...item,
+        children: nextChildren,
+        layer: 1,
+        createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',
+      }
+    });
+    total.value = totalValue;
+  } finally {
+    loading.value = false
+  }
 }
 
 /** 搜索按钮操作 */
@@ -138,14 +174,19 @@ const resetQuery = () => {
  * @desc 删除
  */
 const handleDelete = async (record) => {
+  if (Array.isArray(record.children) && record.children.length > 0) {
+    message.warning('请先删除子类，再删除父类');
+    return;
+  }
+
   try {
     // 删除的二次确认
     await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
     
-    // apis.deletTaskTemplate(record.id).then(() => {
-    //   message.success('删除成功');
-    //   getList();
-    // });
+    apis.deletSampleType(record.id).then(() => {
+      message.success('删除成功');
+      getList();
+    });
   } catch {}
 }
 
@@ -160,17 +201,19 @@ const handleAdd = (record?: any) => {
       action: 'add',
       show: true,
       title: '新增样品类型',
-      parentName: ''
+      parentInfo: null
     };
   } else {
-    const { layer, name } = record;
-    const parentName = layer === 1 ? name : '';
     sampleTypeFormDialogProps.value = {
       record: null,
       action: 'add',
       show: true,
       title: '新增样品类型',
-      parentName
+      parentInfo: {
+        id: record.id,
+        layer: 1,
+        name: record.name
+      }
     };
   }
 }
@@ -180,25 +223,24 @@ const handleAdd = (record?: any) => {
  * @desc 编辑样品类型
  */
 const handleEdit = (record: any) => {
-  const { layer, parentName } = record;
-
-  if (layer === 1) {
-    /** 编辑一级分类 */
+  const { parentInfo } = record;
+  if (!parentInfo) {
+    /** 编辑一级分类（一级分类是没有父级信息） */
     sampleTypeFormDialogProps.value = {
       record: record,
       action: 'edit',
       show: true,
       title: '编辑样品类型',
-      parentName: ''
+      parentInfo: null
     };
-  } else {
+  } else if(parentInfo) {
     /** 编辑二级分类 */
     sampleTypeFormDialogProps.value = {
       record: record,
       action: 'edit',
       show: true,
       title: '编辑样品类型',
-      parentName
+      parentInfo
     };
   }
 }

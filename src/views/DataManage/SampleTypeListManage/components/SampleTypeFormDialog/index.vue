@@ -12,9 +12,9 @@
       label-width="110px"
       v-loading="formProps.loading"
     >
-      <template v-if="parentName">
-        <el-form-item label="父级种类:">
-          <span>{{ parentName }}</span>
+      <template v-if="parentInfo?.name">
+        <el-form-item label="一级分类:">
+          <span>{{ parentInfo?.name }}</span>
         </el-form-item>
       </template>
 
@@ -23,6 +23,16 @@
           v-model="formData.name"
           clearable
           placeholder="请输入种类名称"
+        />
+      </el-form-item>
+
+      <el-form-item label="备注:" prop="remark">
+        <el-input 
+          :rows="5"
+          type="textarea"
+          v-model="formData.remark"
+          placeholder="请输入备注"
+          clearable
         />
       </el-form-item>
     </el-form>
@@ -50,7 +60,11 @@ const props = defineProps<{
   record: any
   action: 'add' | 'edit'
   title: string
-  parentName: string
+  parentInfo: {
+    id: number
+    layer: number
+    name: string
+  }
 }>();
 
 /** 表单数据 */
@@ -67,11 +81,11 @@ const formProps = ref<{
 });
 
 watch(() => props.record, (record) => {
-    if (record) {
+    if (record && props.action === 'edit') {
       //@ts-ignore
       formData.value = {
         ...pick(record, [
-          'name'
+          'name', 'remark'
         ])
       };
     }
@@ -100,11 +114,50 @@ const submit = () => {
 
     formProps.value.loading = true;
 
+    const otherPayload = {};
+    if (props.action === 'edit') {
+      /** 编辑状态 */
+      if (props.parentInfo) {
+        /** 编辑的是子集分类 */
+        Object.assign(otherPayload, {
+          /** 父级分类 */
+          parentId: props.parentInfo.id,
+          /** 根级分类 */
+          sampleTypeId: props.parentInfo.id,
+        });
+      } else {
+        /** 编辑的是根级分类 */
+        Object.assign(otherPayload, {
+          sampleTypeId: 0,
+          parentId: 0
+        });
+      }
+    } else if (props.action === 'add') {
+      /** 新增状态 */
+      if (props.parentInfo) {
+        /** 增加的是子集分类（二级分类） */
+        Object.assign(otherPayload, {
+          /** 父级分类 */
+          parentId: props.parentInfo.id,
+          /** 根级分类 */
+          sampleTypeId: props.parentInfo.id,
+        });
+      } else {
+        /** 增加的是根级分类 */
+        Object.assign(otherPayload, {
+          sampleTypeId: 0,
+          parentId: 0
+        });
+      }
+    }
+
     const useApiFunc = props.action === 'edit' ? apis.updateSampleType({
       id: props.record?.id,
       ...formData.value,
+      ...otherPayload
     }) : apis.createSampleType({
       ...formData.value,
+      ...otherPayload
     });
 
     useApiFunc.then(res => {
