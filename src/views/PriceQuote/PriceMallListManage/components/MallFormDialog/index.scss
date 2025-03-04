@@ -25,9 +25,8 @@
 }
 
 .productDetectionsBox {
-  margin-top: 10px;
-  
-  button {
-    margin-bottom: 12px;  
+  &-editBtn {
+    margin-top: 8px;
+    margin-bottom: 12px;
   }
 }

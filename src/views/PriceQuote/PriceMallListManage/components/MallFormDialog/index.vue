@@ -39,6 +39,7 @@
       <el-form-item label="关联检测因子:" v-if="formData.type !== goodTypeEnum.OTHER">
         <div class="productDetectionsBox">
           <el-button 
+            class="productDetectionsBox-editBtn"
             type="primary" 
             plain
             size="small"
