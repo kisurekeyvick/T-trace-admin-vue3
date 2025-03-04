@@ -1,10 +1,11 @@
 export interface IFormData {
   name: string
   price: number
-  remark: string
-  detectionFactor: Array<{
+  description: string
+  productDetections: Array<{
     label: string
-    value: number
+    detectionId: number
+    count: number
   }>
   [key:string]: any
 }
@@ -18,15 +19,15 @@ export const getInitFormData = (): IFormData => {
     name: '',
     type: goodTypeEnum.COMMON,
     price: 0,
-    remark: '',
-    detectionFactor: []
+    description: '',
+    productDetections: []
   }
 }
 
 export const enum goodTypeEnum {
-  COMMON = 'COMMON',
-  PACKAGE = 'PACKAGE',
-  OTHER = 'OTHER'
+  COMMON = '0',
+  PACKAGE = '1',
+  OTHER = '2'
 }
 
 /**
@@ -36,7 +37,7 @@ export const enum goodTypeEnum {
  */
 export const goodsType = (): any => [
   { label: '通用', value: goodTypeEnum.COMMON, relationFactorMultiple: false },
-  { label: '套餐因子', value: goodTypeEnum.PACKAGE, relationFactorMultiple: true },
+  { label: '套餐', value: goodTypeEnum.PACKAGE, relationFactorMultiple: true },
   // 委外
   { label: '自定义', value: goodTypeEnum.OTHER, relationFactorMultiple: false },
 ]

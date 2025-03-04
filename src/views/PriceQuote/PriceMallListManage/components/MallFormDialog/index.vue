@@ -37,41 +37,53 @@
         </el-select>
       </el-form-item>
       <el-form-item label="关联检测因子:" v-if="formData.type !== goodTypeEnum.OTHER">
-        <div class="detectionFactor">
-          <div class="detectionFactor-selected">
-            <template v-for="(factor, index) in formData.detectionFactor" :key="factor.value">
-              <el-tag
-                class="factor-item"
-                type="success"
-                closable
-                @close="removeDetectionFactor(index)"
-              >
-                {{ factor.label }}
-              </el-tag>
-            </template>
-            <template v-if="formData.detectionFactor.length === 0">
-              <el-tag
-                class="factor-item"
-                type="danger"
-              >
-                暂未选择关联检测因子
-              </el-tag>
-              <!-- <el-empty :image-size="50" description="暂未选择关联检测因子" /> -->
-            </template>
-          </div>
-          <el-divider>
-            关联检测因子列表
-          </el-divider>
-          <div class="detectionFactor-list">
-            <template v-for="factor in listStore.detectionFactorList" :key="factor.id">
-              <el-tag
-                class="factor-item"
-                :type="detectionFactorSelectd(factor)"
-                @click="toggleSelectFactor(factor)"
-              >
-                {{ factor.name }}
-              </el-tag>
-            </template>
+        <div class="productDetectionsBox">
+          <el-table
+            :data="formData.productDetections"
+            size="small"
+            border
+            stripe
+            max-height="300px"
+          >
+            <el-table-column prop="label" label="因子">
+              <template #default="scope">
+                <span>{{ scope.row.label }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="count" label="数量" width="140">
+              <template #default="scope">
+                <el-input-number
+                  v-model="scope.row.count"
+                  :min="1"
+                  controls-position="right"
+                  placeholder="请输入数量"
+                  size="small"
+                  :style="{ width: '120px' }"
+                />
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" align="center" width="100">
+              <template #default="scope">
+                <el-button link type="danger" size="small" @click="removeDetectionFactor(scope.$index)">
+                  删除
+                </el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+
+          <div class="detectionFactor">
+            <p class="detectionFactor-title">因子列表</p>
+            <div class="detectionFactor-list">
+              <template v-for="factor in listStore.detectionFactorList" :key="factor.id">
+                <el-tag
+                  class="factor-item"
+                  :type="detectionFactorSelectd(factor)"
+                  @click="toggleSelectFactor(factor)"
+                >
+                  {{ factor.name }}
+                </el-tag>
+              </template>
+            </div>
           </div>
         </div>
       </el-form-item>
@@ -83,11 +95,11 @@
           placeholder="请输入价格"
         />
       </el-form-item>
-      <el-form-item label="备注:" prop="remark">
+      <el-form-item label="备注:" prop="description">
         <el-input 
           :rows="5"
           type="textarea"
-          v-model="formData.remark"
+          v-model="formData.description"
           placeholder="请输入备注"
           clearable
         />
@@ -171,7 +183,7 @@ const listStore = ref<{
  * @desc 商品类型发生变化
  */
 const handleGoodsTypeChange = (value: string) => {
-  formData.value.detectionFactor = [];
+  formData.value.productDetections = [];
   const target = goodsTypeOptions.value.find(item => item.value === value);
   if (target) {
     curGoodsTypeMultipleRef.value = target.relationFactorMultiple;
@@ -184,7 +196,7 @@ const handleGoodsTypeChange = (value: string) => {
  * @param factor 
  */
 const detectionFactorSelectd = (factor: IFactorItem) => {
-  const isSelect = formData.value.detectionFactor.some(i => i.value === factor.id);
+  const isSelect = formData.value.productDetections.some(i => i.detectionId === factor.id);
   return isSelect ? 'success' : 'info';
 }
 
@@ -194,22 +206,25 @@ const detectionFactorSelectd = (factor: IFactorItem) => {
  * @param factor 
  */
 const toggleSelectFactor = (factor: IFactorItem) => {
-  const index = formData.value.detectionFactor.findIndex(i => i.value === factor.id);
+  const index = formData.value.productDetections.findIndex(i => i.detectionId === factor.id);
   if (index > -1) {
     /** 选中了 */
-    formData.value.detectionFactor.splice(index, 1);
+    formData.value.productDetections.splice(index, 1);
   } else {
     /** 之前没有选中 */
     if (curGoodsTypeMultipleRef.value) {
       /** 允许多选 */
-      formData.value.detectionFactor.unshift({
-        label: factor.name, value: factor.id
+      formData.value.productDetections.unshift({
+        label: factor.name, 
+        detectionId: factor.id,
+        count: 1,
       });
     } else {
       /** 不允许多选，此时为单选 */
-      if (formData.value.detectionFactor.length === 0) {
-        formData.value.detectionFactor.unshift({
-          label: factor.name, value: factor.id
+      if (formData.value.productDetections.length === 0) {
+        formData.value.productDetections.unshift({
+          label: factor.name, detectionId: factor.id,
+          count: 1,
         });
       } else {
         message.warning('当前类型为单选状态，不可多选！');
@@ -223,7 +238,7 @@ const toggleSelectFactor = (factor: IFactorItem) => {
  * @desc 移除选中的检测因子
  */
 const removeDetectionFactor = (index: number) => {
-  formData.value.detectionFactor.splice(index, 1);
+  formData.value.productDetections.splice(index, 1);
 }
 
 /**
@@ -277,6 +292,7 @@ const loadBasicData = () => {
       detectionFactorApis.getDetectionFactorList({ pageNo: 1, pageSize: -1 })
     ]).then((res) => {
       const [detectionFactorListRes] = res;
+      debugger
       listStore.value = {
         detectionFactorList: detectionFactorListRes.list
       };
