@@ -38,6 +38,14 @@
       </el-form-item>
       <el-form-item label="关联检测因子:" v-if="formData.type !== goodTypeEnum.OTHER">
         <div class="productDetectionsBox">
+          <el-button 
+            type="primary" 
+            plain
+            size="small"
+            :icon="EditPen"  
+            @click="handleShowDetectionFactorDialog"
+          >添加因子</el-button>
+
           <el-table
             :data="formData.productDetections"
             size="small"
@@ -71,7 +79,7 @@
             </el-table-column>
           </el-table>
 
-          <div class="detectionFactor">
+          <!-- <div class="detectionFactor">
             <p class="detectionFactor-title">因子列表</p>
             <div class="detectionFactor-list">
               <template v-for="factor in listStore.detectionFactorList" :key="factor.id">
@@ -84,7 +92,7 @@
                 </el-tag>
               </template>
             </div>
-          </div>
+          </div> -->
         </div>
       </el-form-item>
       <el-form-item label="价格(元):" prop="price">
@@ -106,6 +114,17 @@
       </el-form-item>
     </el-form>
 
+    <template v-if="detectionFactorDialogProps.show">
+      <DetectionFactorDialog 
+        :title="detectionFactorDialogProps.title"
+        :detectionFactorList="listStore.detectionFactorList"
+        :selectedDetections="formData.productDetections"
+        :curGoodsTypeMultipleRef="curGoodsTypeMultipleRef"
+        @close="handleCloseDetectionFactorDialog"
+        @complete="handleCompleteDetectionFactorDialog"
+      />
+    </template>
+
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="cancel()">取消</el-button>
@@ -115,10 +134,12 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import * as apis from '@/api/quotedPrice/mallList/index';
 import * as detectionFactorApis from '@/api/data/detectionFactor/index';
 import type { FormInstance, FormRules } from 'element-plus';
 import { cloneDeep, omit, pick } from 'lodash-es';
+import DetectionFactorDialog from '@/views/PriceQuote/PriceMallListManage/components/DetectionFactorDialog/index.vue';
 import { getInitFormData, goodsType, goodTypeEnum } from './config';
 import type { IFormData, IFactorItem } from './config';
 import { ElMessage } from 'element-plus';
@@ -164,6 +185,14 @@ const listStore = ref<{
   detectionFactorList: [],
 });
 
+const detectionFactorDialogProps = ref<{
+  show: boolean
+  title: string
+}>({
+  show: false,
+  title: ''
+});
+
 /**
  * TODO:
  */
@@ -188,6 +217,31 @@ const handleGoodsTypeChange = (value: string) => {
   if (target) {
     curGoodsTypeMultipleRef.value = target.relationFactorMultiple;
   }
+}
+
+const handleShowDetectionFactorDialog = () => {
+  detectionFactorDialogProps.value = {
+    show: true,
+    title: `因子选择(${curGoodsTypeMultipleRef.value ? '多选' : '单选'})`
+  };
+}
+
+/**
+ * @function
+ * @desc 关闭因子选择弹窗
+ */
+const handleCloseDetectionFactorDialog = () => {
+  detectionFactorDialogProps.value.show = false;
+}
+
+/**
+ * @function
+ * @desc 完成因子选择弹窗
+ */
+const handleCompleteDetectionFactorDialog = (list) => {
+  handleCloseDetectionFactorDialog();
+
+  formData.value.productDetections = cloneDeep(list);
 }
 
 /**
@@ -292,7 +346,6 @@ const loadBasicData = () => {
       detectionFactorApis.getDetectionFactorList({ pageNo: 1, pageSize: -1 })
     ]).then((res) => {
       const [detectionFactorListRes] = res;
-      debugger
       listStore.value = {
         detectionFactorList: detectionFactorListRes.list
       };
