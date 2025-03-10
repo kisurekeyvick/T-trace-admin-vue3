@@ -61,7 +61,6 @@
         </template>
       </el-table-column>
       <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" />
-      <el-table-column align="left" width="100" label="价格(元)" prop="rmb" />
       <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
       <el-table-column 

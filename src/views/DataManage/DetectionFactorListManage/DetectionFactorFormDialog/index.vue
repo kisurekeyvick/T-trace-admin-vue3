@@ -70,13 +70,6 @@
             controls-position="right"
           />
       </el-form-item>
-      <el-form-item label="价格(元):" prop="rmb">
-        <el-input-number
-            v-model="formData.rmb"
-            :min="0"
-            controls-position="right"
-          />
-      </el-form-item>
       <el-form-item label="备注:" prop="remark">
         <el-input 
           :rows="5"

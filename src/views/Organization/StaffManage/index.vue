@@ -93,6 +93,7 @@
         </template>
       </el-table-column>
       <el-table-column align="left" label="工号" prop="code" />
+      <el-table-column align="left" label="账号" prop="account" />
       <el-table-column align="left" width="120" label="手机号" prop="phone" />
       <el-table-column align="left" min-width="200" label="邮箱" prop="email" />
       <el-table-column align="left" label="角色" prop="roleFormat" />

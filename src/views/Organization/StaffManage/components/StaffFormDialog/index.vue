@@ -32,6 +32,28 @@
           placeholder="请输入姓名"
         />
       </el-form-item>
+      <el-form-item label="账号:" prop="account">
+        <el-input 
+          v-model="formData.account"
+          maxlength="100"
+          show-word-limit
+          clearable
+          class="!w-350px"
+          placeholder="请输入姓名"
+        />
+      </el-form-item>
+      <el-form-item label="密码:" prop="password">
+        <el-input 
+          v-model="formData.password"
+          maxlength="100"
+          type="password"
+          show-word-limit
+          clearable
+          class="!w-350px"
+          placeholder="请输入密码"
+          show-password
+        />
+      </el-form-item>
       <el-form-item label="角色:" prop="roleId">
         <el-select 
           v-model="formData.roleId" 
@@ -60,8 +82,8 @@
           <el-option
             v-for="dict in certificationProps.options"
             :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
+            :label="dict.name"
+            :value="dict.id"
           />
         </el-select>
       </el-form-item>
@@ -247,6 +269,8 @@ const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入员工姓名', trigger: 'blur' }],
+  username: [{  required: true, message: '请输入账号', trigger: 'blur' }],
+  password: [{  required: true, message: '请输入密码', trigger: 'blur' }],
   roleId: [{  required: true, message: '请选择员工角色', trigger: 'blur' }],
   phone: [{  required: true, message: '请输入正确的手机号', trigger: 'blur', validator: validatePhone }],
   email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur', }],
@@ -298,7 +322,6 @@ const remoteSearchCertification = (query: string) => {
     };
     detectionFactorApis.getDetectionFactorList(payload).then(res => {
       const { list } = res;
-      debugger
       certificationProps.value.options = list;
     }).finally(() => {
       certificationProps.value.loading = false;
