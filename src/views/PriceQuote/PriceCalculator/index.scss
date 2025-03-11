@@ -1,3 +1,47 @@
 .elTagTaskItem {
   margin-right: 8px;
 }
+
+.tableListBox {
+  min-width: 800px;
+
+  table {
+    width: 100%;
+    position: relative;
+  }
+
+  .table-body {
+    .tableHead {
+      border: 1px solid #f0f0f0;
+      display: grid;
+      grid-template-columns: 80px 150px 150px 1fr 1fr 1fr 1fr 1fr;
+
+      span {
+        padding: 12px 12px;
+        font-size: 14px;
+        &:not(:last-child) {
+          border-right: 1px solid #f0f0f0;
+        }
+      }
+    }
+
+    .tableBody {
+      &-item {
+        display: grid;
+        grid-template-columns: 80px 150px 1fr;
+
+        span {
+          padding: 12px 12px;
+          font-size: 14px;
+          border-left: 1px solid #f0f0f0;
+          border-bottom: 1px solid #f0f0f0;
+        }
+
+        .tableBody-itemList {
+          display: grid;
+          grid-template-columns: 150px 1fr 1fr 1fr 1fr 1fr;
+        }
+      }
+    }
+  }
+}

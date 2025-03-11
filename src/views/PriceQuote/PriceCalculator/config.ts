@@ -29,3 +29,7 @@ export const getInitBaseFormData = (userInfo: any): IBaseFormData => {
     remark: '',
   }
 }
+
+export const getInitOtherFormData = () => {
+  return {}
+}
