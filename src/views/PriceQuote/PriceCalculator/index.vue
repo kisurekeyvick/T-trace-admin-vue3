@@ -3,6 +3,7 @@
     <ContentWrap>
       <!-- 右侧抽屉固定展示 -->
       <LeftForm 
+        :readable="false"
         @change="handleLeftFormChange"
       />
 
@@ -13,6 +14,7 @@
 
     <ContentWrap>
       <RightPanelForm 
+        :pannelData="pannelData"
         :showPanelName="showPanelName"
         @change="handleRightPanelFormChange"
       />
@@ -31,10 +33,9 @@ const message = useMessage();
 const showPanelName = ref<panelNameEnum | null>(null)
 
 /** 
- * 表单的一些参数信息
+ * 表单panel所需要的数据
  */
-/** 采样定位 */
-const pointOptions = ref<any[]>([])
+const pannelData = ref<any>(null);
 
 /**
  * @function
@@ -45,6 +46,7 @@ const handleLeftFormChange = (data: IChangePayload) => {
 
   if (action === payloadActionEnum.panelShow) {
     showPanelName.value = payload.panelName!;
+    pannelData.value = payload.pannelData;
   }
 }
 
@@ -55,7 +57,7 @@ const handleLeftFormChange = (data: IChangePayload) => {
 const handleRightPanelFormChange = (data: IChangePayload) => {
   const { action, payload } = data;
 
-  if (action === payloadActionEnum.panelChange) {
+  if (action === payloadActionEnum.rightPanelpositionUpdate) {
     /** 右侧表单发生变化 */
   }
 }

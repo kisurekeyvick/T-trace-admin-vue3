@@ -36,21 +36,32 @@ export const getInitOtherFormData = () => {
 }
 
 export enum panelNameEnum {
+  /** 检测因子大类 */
   category = 'category',
-  position = 'position'
+  /** 客户点位 */
+  position = 'position',
+  /** 检测因子表单 */
+  factor = 'factor'
 }
 
 export enum payloadActionEnum {
-  positionUpdate = 'positionUpdate',
-  priceUpdate = 'priceUpdate',
-  panelShow = 'panelShow',
-  panelChange = 'panelChange'
+  /** 【左侧表单】【选择客户】点位更新 */
+  positionUpdate = 'left_form_make_positionUpdate',
+  /** 【右侧panel表单】【客户点位】点位更新：点位重选/点位新增 */
+  rightPanelpositionUpdate = 'rightPanelpositionUpdate',
+  /** 【左侧表单】价格更新 */
+  priceUpdate = 'left_form_make_priceUpdate',
+  /** 【左侧表单】促使唤起右侧配置菜单展示 */
+  panelShow = 'left_form_make_panelShow',
+
+
 }
 
 export interface IChangePayload {
   action: payloadActionEnum
   payload: {
     panelName?: panelNameEnum | null
+    panelData?: any
     value?: any
     [key: string]: any
   }

@@ -139,7 +139,8 @@
         <div class="table-body">
           <div class="tableHead">
             <template v-for="(head, index) in tableData.tableHead" :key="index">
-              <span :class="[
+              <span
+              :class="[
                 index === 1 ? 'secondTh' : '',
                 index === 2 ? 'thirdTh' : '',
               ]">{{ head }}</span>
@@ -148,16 +149,76 @@
           <div class="tableBody">
             <template v-for="(tableFormItem, trIndex) in tableData.formlist" :key="tableFormItem.key">
               <div class="tableBody-item">
-                <span @click="handleTableItemClick(panelNameEnum.category)">{{ tableFormItem.category }}</span>
-                <span @click="handleTableItemClick(panelNameEnum.position)">{{ tableFormItem.position }}</span>
+                <span 
+                  @click="handleTableItemClick(panelNameEnum.category, {
+                    parentList: tableData.formlist,
+                    data: tableFormItem,
+                    index: trIndex,
+                    fields: 'category',
+                  })"
+                >
+                  {{ tableFormItem.category }}
+                </span>
+                <span 
+                  @click="handleTableItemClick(panelNameEnum.position, {
+                    parentList: tableData.formlist,
+                    data: tableFormItem,
+                    index: trIndex,
+                    fields: 'position',
+                    customInfo: baseFormData?.customerInfo?.customer
+                  })"
+                >
+                  {{ tableFormItem.position }}
+                </span>
                 <div>
                   <template v-for="(factorItem, tdIndex) in tableFormItem.list" :key="factorItem.key">
                     <div class="tableBody-itemList">
-                      <span>{{ factorItem.factor }}</span>
-                      <span>{{ factorItem.frequency }}</span>
-                      <span>{{ factorItem.pointCount }}</span>
-                      <span>{{ factorItem.cycle }}</span>
-                      <span>{{ factorItem.price }}</span>
+                      <span
+                        @click="handleTableItemClick(panelNameEnum.factor, {
+                          parentList: tableFormItem.list,
+                          data: factorItem,
+                          index: tdIndex,
+                          fields: 'factor',
+                        })"
+                      >
+                        {{ factorItem.factor }}
+                      </span>
+                      <span>
+                        <el-input-number
+                          class="formItemInputNumber"
+                          v-model="factorItem.frequency"
+                          :min="1"
+                          controls-position="right"
+                          size="small"
+                        />
+                      </span>
+                      <span>
+                        <el-input-number
+                          class="formItemInputNumber"
+                          v-model="factorItem.pointCount"
+                          :min="1"
+                          controls-position="right"
+                          size="small"
+                        />
+                      </span>
+                      <span>
+                        <el-input-number
+                          class="formItemInputNumber"
+                          v-model="factorItem.cycle"
+                          :min="1"
+                          controls-position="right"
+                          size="small"
+                        />
+                      </span>
+                      <span>
+                        <el-input-number
+                          class="formItemInputNumber"
+                          v-model="factorItem.price"
+                          :min="1"
+                          controls-position="right"
+                          size="small"
+                        />
+                      </span>
                       <span>{{ factorItem.total }}</span>
 
                       <div 
@@ -168,7 +229,8 @@
                           content="向下添加一行"
                           placement="top-start"
                         >
-                          <el-button type="success" size="small" :icon="Plus" circle 
+                          <el-button
+                            type="success" size="small" :icon="Plus" circle 
                             @click="handleAddRow({
                               type: 'td',
                               list: tableFormItem.list,
@@ -182,7 +244,8 @@
                             content="删除当前一行"
                             placement="top-start"
                           >
-                            <el-button type="danger" size="small" :icon="Delete" circle 
+                            <el-button
+                              type="danger" size="small" :icon="Delete" circle 
                               @click="handleDeleteRow({
                                 type: 'td',
                                 list: tableFormItem.list,
@@ -201,7 +264,8 @@
                     content="向下添加类别"
                     placement="top-start"
                   >
-                    <el-button type="success" size="small" :icon="Plus" circle 
+                    <el-button
+                      type="success" size="small" :icon="Plus" circle 
                       @click="handleAddRow({
                         type: 'tr',
                         list: tableData.formlist,
@@ -214,7 +278,8 @@
                     content="删除当前类别"
                     placement="top-start"
                   >
-                    <el-button type="danger" size="small" :icon="Delete" circle 
+                    <el-button
+                      type="danger" size="small" :icon="Delete" circle 
                       @click="handleDeleteRow({
                         type: 'tr',
                         list: tableData.formlist,
@@ -336,11 +401,12 @@ const chooseGoodsProps = ref<{
 /**
  * table项点击，展开右侧panel
  */
-const handleTableItemClick = (panelName: panelNameEnum) => {
+const handleTableItemClick = (panelName: panelNameEnum, panelData: any) => {
   const payload: IChangePayload = {
     action: payloadActionEnum.panelShow,
     payload: {
-      panelName
+      panelName,
+      panelData
     }
   };
 
@@ -423,13 +489,13 @@ const handleCloseChooseCustomer = () => {
       const options = JSON.parse(choosedCustomerValue.pointLocation);
       pointOptions.value = options;
 
-      const payload: IChangePayload = {
-        action: payloadActionEnum.positionUpdate,
-        payload: {
-          value: cloneDeep(options)
-        }
-      };
-      emit('change', payload);
+      // const payload: IChangePayload = {
+      //   action: payloadActionEnum.positionUpdate,
+      //   payload: {
+      //     value: cloneDeep(choosedCustomerValue)
+      //   }
+      // };
+      // emit('change', payload);
     } catch (error) {}
   }  
 

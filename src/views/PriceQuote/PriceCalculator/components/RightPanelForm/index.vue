@@ -2,12 +2,14 @@
   <div class="RightConfigForm">
     <template v-if="showPanelName === panelNameEnum.category">
       <RightPanelCategoryForm 
+        :pannelData="pannelData"
         @change="handleFormChange"
       />
     </template>
 
     <template v-if="showPanelName === panelNameEnum.position">
       <RightPanelPositionForm 
+        :pannelData="pannelData"
         @change="handleFormChange"
       />
     </template>
@@ -17,20 +19,22 @@
 import RightPanelCategoryForm from '@/views/PriceQuote/PriceCalculator/components/RightPanelCategoryForm/index.vue';
 import RightPanelPositionForm from '@/views/PriceQuote/PriceCalculator/components/RightPanelPositionForm/index.vue';
 import { panelNameEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
+import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 
 /** emit事件 */
 const emit = defineEmits(['change']);
 
 /** 传递的参数 */
 const props = defineProps<{
-  showPanelName: string
+  showPanelName: string | null
+  pannelData: any
 }>();
 
 /**
  * @function
  * @desc panel表单发生变化
  */
-const handleFormChange = (payload) => {
+const handleFormChange = (payload: IChangePayload) => {
   emit('change', payload);
 }
 </script>

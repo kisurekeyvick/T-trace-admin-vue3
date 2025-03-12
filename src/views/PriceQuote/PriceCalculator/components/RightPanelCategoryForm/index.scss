@@ -1,0 +1,23 @@
+.RightPanelFormItem {
+  .title {
+    text-align: left;
+    border-bottom: 1px solid #f5f5f5;
+    padding: 12px;
+  }
+
+  .pointItem {
+    cursor: pointer;
+    padding: 10px 20px;
+    border-radius: 12px;
+    margin: 0 8px 8px 0;
+    background-color: #ddd;
+    color: #909399;
+    border: 1px solid #e9e9eb;
+
+    &.select {
+      background-color: #ecf5ff;
+      border-color: #d9ecff;
+      color: #409eff;
+    }
+  }
+}
