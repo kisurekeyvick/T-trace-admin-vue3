@@ -2,14 +2,14 @@
   <div class="RightConfigForm">
     <template v-if="showPanelName === panelNameEnum.category">
       <RightPanelCategoryForm 
-        :pannelData="pannelData"
+        :panelData="panelData"
         @change="handleFormChange"
       />
     </template>
 
     <template v-if="showPanelName === panelNameEnum.position">
       <RightPanelPositionForm 
-        :pannelData="pannelData"
+        :panelData="panelData"
         @change="handleFormChange"
       />
     </template>
@@ -27,7 +27,7 @@ const emit = defineEmits(['change']);
 /** 传递的参数 */
 const props = defineProps<{
   showPanelName: string | null
-  pannelData: any
+  panelData: any
 }>();
 
 /**

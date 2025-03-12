@@ -14,7 +14,7 @@
 
     <ContentWrap>
       <RightPanelForm 
-        :pannelData="pannelData"
+        :panelData="panelData"
         :showPanelName="showPanelName"
         @change="handleRightPanelFormChange"
       />
@@ -35,7 +35,7 @@ const showPanelName = ref<panelNameEnum | null>(null)
 /** 
  * 表单panel所需要的数据
  */
-const pannelData = ref<any>(null);
+const panelData = ref<any>(null);
 
 /**
  * @function
@@ -45,8 +45,9 @@ const handleLeftFormChange = (data: IChangePayload) => {
   const { action, payload } = data;
 
   if (action === payloadActionEnum.panelShow) {
+    debugger
     showPanelName.value = payload.panelName!;
-    pannelData.value = payload.pannelData;
+    panelData.value = payload.panelData;
   }
 }
 

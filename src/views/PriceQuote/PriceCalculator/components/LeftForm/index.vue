@@ -165,7 +165,6 @@
                     data: tableFormItem,
                     index: trIndex,
                     fields: 'position',
-                    customInfo: baseFormData?.customerInfo?.customer
                   })"
                 >
                   {{ tableFormItem.position }}
@@ -406,7 +405,12 @@ const handleTableItemClick = (panelName: panelNameEnum, panelData: any) => {
     action: payloadActionEnum.panelShow,
     payload: {
       panelName,
-      panelData
+      panelData: {
+        ...panelData,
+        ...panelName === panelNameEnum.position && {
+          customInfo: baseFormData?.customerInfo?.customer || null
+        }
+      }
     }
   };
 

@@ -1,13 +1,161 @@
 <template>
   <div class="RightPanelFormItem">
-    RightPanelPositionForm
+    <el-collapse v-model="activeName" accordion>
+      <el-collapse-item title="选择点位" name="1">
+        <template v-if="panelData?.customInfo">
+          <template v-if="pointsLocation.length > 0">
+            <div class="pointList">
+              <template v-for="point in pointsLocation" :key="point.uuid">
+                <span 
+                  class="pointItem"
+                  :class="[
+                    curSelectPoint && curSelectPoint.uuid === point.uuid ? 'select' : ''
+                  ]"
+                  @click="toggleSelect(point)"
+                >
+                  {{ point.label }}
+                </span>
+              </template>
+            </div>
+
+            <div class="footer">
+              <el-button type="primary" @click="handleComplete">提交配置</el-button>
+            </div>
+          </template>
+          <template v-else>
+            <el-empty description="当前客户没有配置点位" />
+          </template>
+        </template>
+        <template v-else>
+          <el-empty description="请选择客户，再选择点位" />
+        </template>
+      </el-collapse-item>
+      <el-collapse-item title="新增点位" name="2">
+        <div class="operation">
+          <el-form
+            ref="formRef"
+            :model="formData"
+            :rules="formRule"
+            label-width="90px"
+            label-position="top"
+          >
+            <el-form-item label="坐标名称:" prop="label">
+              <el-input 
+                v-model="formData.label"
+                maxlength="100"
+                show-word-limit
+              />
+            </el-form-item>
+            <el-form-item label="标注内容:" prop="content">
+              <el-input 
+                v-model="formData.content"
+                maxlength="500"
+                show-word-limit
+                :rows="6"
+                type="textarea"
+              />
+            </el-form-item>
+          </el-form>
+
+          <div class="operation-footer">
+            <el-button type="primary"  @click="handleAddPoint">
+              <Icon class="mr-5px" icon="ep:plus" />
+              添加点位
+            </el-button>
+          </div>
+        </div>
+      </el-collapse-item>
+    </el-collapse>
   </div>
 </template>
 <script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus';
+import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
+import { payloadActionEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
+import type { IFormData } from './config';
+import { initFormData } from './config'
+
+/** 传递的参数 */
+const props = defineProps<{
+  showPanelName: string
+  panelData: any
+}>();
+
+/** emit事件 */
+const emit = defineEmits(['change']);
+
+/** 点位 */
+const pointsLocation = ref<IFormData[]>([]);
+const curSelectPoint = ref<IFormData | null>(null);
+
+const activeName = ref<string>('')
+
+/** 表单数据 */
+const formRef = ref<FormInstance>();
+const formRule = reactive<FormRules<any>>({
+  label: [{  required: true, message: '请输入坐标名称', trigger: 'blur' }],
+});
+const formData = reactive<IFormData>({
+  ...initFormData()
+});
+
+watch(() => props.panelData, (panelData: any) => {
+  if (panelData) {
+    try {
+      pointsLocation.value = JSON.parse(panelData?.customInfo?.pointLocation || {});
+    } catch (error) {}
+  } else {
+    pointsLocation.value = [];
+  }
+}, { immediate: true });
+
+/**
+ * @function
+ * @desc toggle点位
+ * @param point 
+ */
+const toggleSelect = (point: IFormData) => {
+  if (curSelectPoint && curSelectPoint.value?.uuid === point.uuid) {
+    curSelectPoint.value = null;
+  } else {
+    curSelectPoint.value = point;
+  }
+}
+
+/**
+ * @function
+ * @desc 添加点位
+ */
+const handleAddPoint = () => {
+  formRef.value?.validate((valid) => {
+    if (!valid) {
+      return;
+    }
+
+    /**
+     * TODO: 接口调用
+     */
+    pointsLocation.value.unshift({...formData});
+  });
+}
+
+/**
+ * @function
+ * @desc 完成编辑
+ */
+const handleComplete = () => {
+  const payload: IChangePayload = {
+    action: payloadActionEnum.rightPanelpositionUpdate,
+    payload: {
+      value: curSelectPoint
+    }
+  };
+  emit('change', payload);
+}
 
 </script>
 <script lang="ts">
-export default { name: 'RightPanelPositionForm' };
+export default { name: 'RightPanelCategoryForm' };
 </script>
 <style lang="scss" scoped>
 @import url('./index.scss');
