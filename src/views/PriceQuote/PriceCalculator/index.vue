@@ -1,422 +1,65 @@
 <template>
-  <ContentWrap>
-    <el-divider content-position="left">
-      基本信息
-    </el-divider>
-
-    <div class="basic-form">
-      <el-form
-        ref="baseFormRef"
-        :model="baseFormData"
-        :rules="baseFormRule"
-        :inline="true"
-        :label-width="140"
-      >
-        <el-form-item label="客户:">
-          <template v-if="baseFormData?.customerInfo?.customer">
-            <el-tag 
-              class="elTagTaskItem"
-              type="success"
-              closable
-              @close="handleCloseCustomer()"
-            >{{ baseFormData?.customerInfo?.customer?.name }}</el-tag>
-          </template>
-
-          <span @click="handleChooseCustomer()">
-            <template v-if="baseFormData?.customerInfo?.customer">
-              <el-button type="info" :icon="EditPen" circle />
-            </template>
-            <template v-else>
-              <el-button type="info" :icon="Plus" circle />
-            </template>
-          </span>
-        </el-form-item>
-        <el-form-item label="业务员:">
-          <template v-if="baseFormData?.salesman">
-            <el-tag 
-              class="elTagTaskItem"
-              type="success"
-              closable
-              @close="handleDeleteSalesman()"
-            >{{ baseFormData?.salesman?.name }}</el-tag>
-          </template>
-
-          <span @click="handleShowChooseSalesman()">
-            <template v-if="baseFormData.salesman">
-              <el-button type="info" :icon="EditPen" circle />
-            </template>
-            <template v-else>
-              <el-button type="info" :icon="Plus" circle />
-            </template>
-          </span>
-        </el-form-item>
-
-        <!-- <el-form-item label="单据编号:" prop="receiptNum">
-          <el-input 
-            v-model="baseFormData.receiptNum"
-            maxlength="100"
-            show-word-limit
-            clearable
-            placeholder="请输入名称"
-            :style="{ width: '240px' }" 
-          />
-        </el-form-item> -->
-
-        <el-form-item label="报价日期:" prop="dateTime">
-          <el-date-picker
-            v-model="baseFormData.dateTime"
-            type="date"
-            placeholder="请选择日期"
-            :style="{ width: '240px' }" 
-          />
-        </el-form-item>
-        <el-form-item label="报价名称:" prop="name">
-          <el-input 
-            v-model="baseFormData.name"
-            maxlength="100"
-            show-word-limit
-            clearable
-            placeholder="请输入名称"
-            :style="{ width: '240px' }" 
-          />
-        </el-form-item>
-        <el-form-item label="制单人:" prop="creator">
-          <el-input 
-            v-model="baseFormData.creator" 
-            disabled
-            :style="{ width: '240px' }" 
-          />
-        </el-form-item>
-
-
-        <el-form-item label="项目名称:" prop="receiptNum">
-          <el-input 
-            v-model="baseFormData.receiptNum"
-            maxlength="100"
-            show-word-limit
-            clearable
-            placeholder="请输入名称"
-            :style="{ width: '240px' }" 
-          />
-        </el-form-item>
-      </el-form>
-    </div>
-
-    <template v-if="chooseCustomerProps.show">
-      <ChooseCustomerDialog 
-        :title="chooseCustomerProps.title"
-        :choosedCustomer="chooseCustomerProps.choosedCustomer"
-        @close="handleCloseChooseCustomer"
-        @complete="handleCompleteChooseCustomer"
+  <div class="PriceCalculator">
+    <ContentWrap>
+      <!-- 右侧抽屉固定展示 -->
+      <LeftForm 
+        @change="handleLeftFormChange"
       />
-    </template>
 
-    <template v-if="chooseSalesmanProps.show">
-      <ChooseStaffDialog 
-        :title="chooseSalesmanProps.title"
-        :choosedPersonList="chooseSalesmanProps.choosedPersonList"
-        :min="1"
-        :max="1"
-        @close="handleCloseChooseSalesman"
-        @complete="handleCompleteChooseSalesman"
-      />
-    </template>
-
-    <template v-if="chooseGoodsProps.show">
-      <ChooseGoodsDialog 
-        :title="chooseGoodsProps.title"
-        :choosedGoodsList="chooseGoodsProps.choosedGoodsList"
-        :min="1"
-        :max="Infinity"
-        @close="handleCloseChooseGoods"
-        @complete="handleCompleteChooseGoods"
-      />
-    </template>
-
-    <el-divider content-position="left">
-      检测因子
-    </el-divider>
-
-    <div class="tableListBox">
-      <div class="table-body">
-        <div class="tableHead">
-          <template v-for="(head, index) in tableData.tableHead" :key="index">
-            <span :class="[
-              index === 1 ? 'secondTh' : '',
-              index === 2 ? 'thirdTh' : '',
-            ]">{{ head }}</span>
-          </template>
-        </div>
-        <div class="tableBody">
-          <template v-for="tableFormItem in tableData.formlist" :key="tableFormItem.key">
-            <div class="tableBody-item">
-              <span>{{ tableFormItem.category }}</span>
-              <span>{{ tableFormItem.position }}</span>
-              <div>
-                <template v-for="factorItem in tableFormItem.list" :key="factorItem.key">
-                  <div class="tableBody-itemList">
-                    <span>{{ factorItem.factor }}</span>
-                    <span>{{ factorItem.frequency }}</span>
-                    <span>{{ factorItem.pointCount }}</span>
-                    <span>{{ factorItem.cycle }}</span>
-                    <span>{{ factorItem.price }}</span>
-                    <span>{{ factorItem.total }}</span>
-                  </div>
-                </template>
-              </div>
-            </div>
-          </template>
-        </div>
+      <div>
+        优惠后总计
       </div>
-    </div>
-    
-    <!-- 右侧抽屉固定展示 -->
+    </ContentWrap>
 
-    <el-divider content-position="left">
-      其他费用
-    </el-divider>
-    <el-form
-      ref="otherFormRef"
-      :model="otherFormData"
-      :rules="otherFormRule"
-      :label-width="140"
-    >
-      <el-form-item label="检测费:" prop="receiptNum">
-        <el-input-number 
-          v-model="otherFormData.num" 
-          :precision="2" 
-          :step="0.1" 
-          :min="0" 
-          controls-position="right"
-        />
-      </el-form-item>
-      <el-form-item label="优惠后检测费:" prop="receiptNum">
-        <el-input-number 
-          v-model="otherFormData.num" 
-          :precision="2" 
-          :step="0.1" 
-          :min="0" 
-          controls-position="right"
-        />
-      </el-form-item>
-      <el-form-item label="人工差旅费:" prop="receiptNum">
-        <el-input-number 
-          v-model="otherFormData.num" 
-          :precision="2" 
-          :step="0.1" 
-          :min="0" 
-          controls-position="right"
-        />
-      </el-form-item>
-      <el-form-item label="专家评审费:" prop="receiptNum">
-        <el-input-number 
-          v-model="otherFormData.num" 
-          :precision="2" 
-          :step="0.1" 
-          :min="0" 
-          controls-position="right"
-        />
-      </el-form-item>
-      <el-form-item label="报告编制费:" prop="receiptNum">
-        <el-input-number 
-          v-model="otherFormData.num" 
-          :precision="2" 
-          :step="0.1" 
-          :min="0" 
-          controls-position="right"
-        />
-      </el-form-item>
-      <el-form-item label="税收管理费（6%）:" prop="receiptNum">
-        <el-input-number 
-          v-model="otherFormData.num" 
-          :precision="2" 
-          :step="0.1" 
-          :min="0" 
-          controls-position="right"
-        />
-      </el-form-item>
-    </el-form>
-
-    <div>
-      优惠后总计
-    </div>
-  </ContentWrap>
+    <ContentWrap>
+      <RightPanelForm 
+        :showPanelName="showPanelName"
+        @change="handleRightPanelFormChange"
+      />
+    </ContentWrap>
+  </div>
 </template>
 <script lang="ts" setup>
-import type { FormInstance, FormRules } from 'element-plus';
-import { useUserStore } from '@/store/modules/user';
-import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
-import { cloneDeep } from 'lodash-es';
-import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
-import ChooseCustomerDialog from '@/views/Task/LaunchTask/components/ChooseCustomerDialog/index.vue';
-import ChooseGoodsDialog from '@/views/PriceQuote/PriceCalculator/components/ChooseGoodsDialog/index.vue';
-import { getInitBaseFormData, getInitOtherFormData } from './config'; 
-import type { IBaseFormData } from './config';
+import LeftForm from './components/LeftForm/index.vue';
+import { panelNameEnum, payloadActionEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
+import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
+import RightPanelForm from './components/RightPanelForm/index.vue';
 
 const message = useMessage();
-const userStore = useUserStore()
 
-/** 基础表单配置 */
-const baseFormRef = ref<FormInstance>();
-const baseFormData = reactive<IBaseFormData>(getInitBaseFormData(userStore.getUser));
-const baseFormRule = reactive<FormRules<any>>({
-  receiptNum: [{  required: true, message: '请输入单据编号', trigger: 'blur' }],
-  dateTime: [{  required: true, message: '请选择报价日期', trigger: 'blur' }],
-  name: [{  required: true, message: '请输入报价名称', trigger: 'blur' }],
-});
+/** 右侧展示的表单 */
+const showPanelName = ref<panelNameEnum | null>(null)
 
-const tableData = ref<{
-  tableHead: string[]
-  formlist: any[]
-}>({
-  tableHead: ['类别', '点位', '监测因子', '频次', '点位数', '周期', '单价','总价（元）'],
-  formlist: [
-    { 
-      key: '1', category: 'category', position: 'position',
-      list: [
-        { key: '1-1', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-        { key: '1-3', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-        { key: '1-4', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-        { key: '1-5', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-        { key: '1-6', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-      ]
-    },
-    { 
-      key: '2', category: 'category2', position: 'position2',
-      list: [
-        { key: '2-1', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-        { key: '2-3', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-        { key: '2-4', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-        { key: '2-5', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-        { key: '2-6', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-      ]
-    },
-  ]
-});
-
-/** 其他费用 */
-const otherFormRef = ref<FormInstance>();
-const otherFormData = reactive<any>(getInitOtherFormData());
-const otherFormRule = reactive<FormRules<any>>({});
-
-/** 选择客户弹窗 */
-const chooseCustomerProps = ref<{
-  show: boolean
-  title: string
-  choosedCustomer: any,
-}>({
-  show: false,
-  title: '',
-  choosedCustomer: null,
-})
-
-/** 选择采样员弹窗 */
-const chooseSalesmanProps = ref<{
-  show: boolean
-  title: string
-  choosedPersonList: any[],
-}>({
-  show: false,
-  title: '',
-  choosedPersonList: [],
-});
-
-/** 选择商品弹窗 */
-const chooseGoodsProps = ref<{
-  show: boolean
-  title: string
-  choosedGoodsList: any[],
-}>({
-  show: false,
-  title: '',
-  choosedGoodsList: [],
-});
+/** 
+ * 表单的一些参数信息
+ */
+/** 采样定位 */
+const pointOptions = ref<any[]>([])
 
 /**
  * @function
- * @desc 清空选择的客户
+ * @desc 左侧表单配置发生变化
  */
-const handleCloseCustomer = () => {
-  baseFormData.customerInfo = {};
+const handleLeftFormChange = (data: IChangePayload) => {
+  const { action, payload } = data;
+
+  if (action === payloadActionEnum.panelShow) {
+    showPanelName.value = payload.panelName!;
+  }
 }
 
 /**
  * @function
- * @desc 选择客户
+ * @desc 右侧表单发生变化
  */
-const handleChooseCustomer = () => {
-  chooseCustomerProps.value = {
-    show: true,
-    title: '客户选择',
-    choosedCustomer: cloneDeep(baseFormData.customerInfo)
-  };
+const handleRightPanelFormChange = (data: IChangePayload) => {
+  const { action, payload } = data;
+
+  if (action === payloadActionEnum.panelChange) {
+    /** 右侧表单发生变化 */
+  }
 }
 
-/**
- * @function
- * @desc 关闭选择客户
- */
-const handleCloseChooseCustomer = () => {
-  chooseCustomerProps.value.show = false;
-}
-
-/**
- * @function
- * @desc 完成客户选择
- */
- const handleCompleteChooseCustomer = (choosedCustomerValue) => {
-  handleCloseChooseCustomer();
-
-  baseFormData.customerInfo = {
-    customer: cloneDeep(choosedCustomerValue)
-  };
-}
-
-/**
- * @function
- * @desc 打开人员选择
- */
-const handleShowChooseSalesman = () => {
-  chooseSalesmanProps.value = {
-    show: true,
-    title: '业务人员选择',
-    choosedPersonList: baseFormData.salesman ? [cloneDeep(baseFormData.salesman)] : [],
-  };
-}
-
-/**
- * @function
- * @desc 删除业务员
- */
-const handleDeleteSalesman = () => {
-  baseFormData.salesman = null
-}
-
-/**
- * @function
- * @desc 取消选择业务员
- */
-const handleCloseChooseSalesman = () => {
-  chooseSalesmanProps.value.show = false;
-}
-
-/**
- * @function
- * @desc 完成业务人员选择
- */
-const handleCompleteChooseSalesman = (list) => {
-  handleCloseChooseSalesman();
-
-  baseFormData.salesman = list[0];
-}
-
-const handleCloseChooseGoods = () => {
-  chooseGoodsProps.value.show = false;
-}
-
-const handleCompleteChooseGoods = () => {
-  handleCloseChooseGoods();
-}
 </script>
 <style lang="scss" scoped>
 @import url('./index.scss');

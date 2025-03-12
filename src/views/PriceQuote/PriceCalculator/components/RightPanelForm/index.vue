@@ -1,0 +1,42 @@
+<template>
+  <div class="RightConfigForm">
+    <template v-if="showPanelName === panelNameEnum.category">
+      <RightPanelCategoryForm 
+        @change="handleFormChange"
+      />
+    </template>
+
+    <template v-if="showPanelName === panelNameEnum.position">
+      <RightPanelPositionForm 
+        @change="handleFormChange"
+      />
+    </template>
+  </div>
+</template>
+<script lang="ts" setup>
+import RightPanelCategoryForm from '@/views/PriceQuote/PriceCalculator/components/RightPanelCategoryForm/index.vue';
+import RightPanelPositionForm from '@/views/PriceQuote/PriceCalculator/components/RightPanelPositionForm/index.vue';
+import { panelNameEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
+
+/** emit事件 */
+const emit = defineEmits(['change']);
+
+/** 传递的参数 */
+const props = defineProps<{
+  showPanelName: string
+}>();
+
+/**
+ * @function
+ * @desc panel表单发生变化
+ */
+const handleFormChange = (payload) => {
+  emit('change', payload);
+}
+</script>
+<script lang="ts">
+export default { name: 'RightPanelForm' };
+</script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>

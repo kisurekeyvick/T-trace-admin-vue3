@@ -1,0 +1,70 @@
+.elTagTaskItem {
+  margin-right: 8px;
+}
+
+.tableListBox {
+  min-width: 800px;
+  padding-right: 70px;
+
+  table {
+    width: 100%;
+    position: relative;
+  }
+
+  .table-body {
+    .tableHead {
+      border: 1px solid #f0f0f0;
+      display: grid;
+      grid-template-columns: 80px 150px 150px 1fr 1fr 1fr 1fr 1fr;
+
+      span {
+        padding: 12px 12px;
+        font-size: 14px;
+        &:not(:last-child) {
+          border-right: 1px solid #f0f0f0;
+        }
+      }
+    }
+
+    .tableBody {
+      &-item {
+        display: grid;
+        grid-template-columns: 80px 150px 1fr;
+        border-right: 1px solid #f0f0f0;
+        cursor: pointer;
+        position: relative;
+
+        & > span:hover {
+          background-color: #f0f0f0;
+        }
+
+        span {
+          padding: 12px 12px;
+          font-size: 14px;
+          border-left: 1px solid #f0f0f0;
+          border-bottom: 1px solid #f0f0f0;
+        }
+
+        .tableBody-itemList {
+          display: grid;
+          grid-template-columns: 150px 1fr 1fr 1fr 1fr 1fr;
+          position: relative;
+        }
+
+        .tableBody-itemOperation {
+          position: absolute;
+          right: -70px;
+          top: 50%;
+          transform: translate(0, -50%);
+          opacity: 0;
+        }
+
+        .tableBody-itemList:hover {
+          .tableBody-itemOperation {
+            opacity: 1;
+          }
+        }
+      }
+    }
+  }
+}
