@@ -5,6 +5,7 @@
 .tableListBox {
   min-width: 800px;
   padding-right: 70px;
+  padding-left: 24px;
 
   table {
     width: 100%;
@@ -51,17 +52,47 @@
           position: relative;
         }
 
-        .tableBody-itemOperation {
+        .tableBody-factorOperation {
           position: absolute;
           right: -70px;
           top: 50%;
           transform: translate(0, -50%);
           opacity: 0;
+          transition: all 0.5s;
         }
 
         .tableBody-itemList:hover {
-          .tableBody-itemOperation {
+          background-color: rgba(0, 0, 0, 0.15);
+
+          .tableBody-factorOperation {
             opacity: 1;
+          }
+        }
+
+        .tableBody-rowOperation {
+          position: absolute;
+          left: -48px;
+          top: -12px;
+          width: auto;
+          padding: 12px;
+          border-radius: 2px 2px 0 0;
+          transition: all 0.5s;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          opacity: 0;
+
+          button {
+            margin: 0 0 8px 0;
+          }
+        }
+
+        &:hover {
+          background-color: rgba(0, 0, 0, 0.1);
+
+          .tableBody-rowOperation {
+            opacity: 1;  
           }
         }
       }

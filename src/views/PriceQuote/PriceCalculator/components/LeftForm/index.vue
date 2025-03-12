@@ -146,12 +146,12 @@
             </template>
           </div>
           <div class="tableBody">
-            <template v-for="tableFormItem in tableData.formlist" :key="tableFormItem.key">
+            <template v-for="(tableFormItem, trIndex) in tableData.formlist" :key="tableFormItem.key">
               <div class="tableBody-item">
                 <span @click="handleTableItemClick(panelNameEnum.category)">{{ tableFormItem.category }}</span>
                 <span @click="handleTableItemClick(panelNameEnum.position)">{{ tableFormItem.position }}</span>
                 <div>
-                  <template v-for="factorItem in tableFormItem.list" :key="factorItem.key">
+                  <template v-for="(factorItem, tdIndex) in tableFormItem.list" :key="factorItem.key">
                     <div class="tableBody-itemList">
                       <span>{{ factorItem.factor }}</span>
                       <span>{{ factorItem.frequency }}</span>
@@ -160,24 +160,67 @@
                       <span>{{ factorItem.price }}</span>
                       <span>{{ factorItem.total }}</span>
 
-                      <div class="tableBody-itemOperation">
+                      <div 
+                        class="tableBody-factorOperation"
+                        v-if="tableFormItem.list.length > 1"
+                      >
                         <el-tooltip
                           effect="dark"
                           content="向下添加一行"
                           placement="top-start"
                         >
-                          <el-button type="success" size="small" :icon="Plus" circle />
+                          <el-button type="success" size="small" :icon="Plus" circle 
+                            @click="handleAddRow({
+                              type: 'td',
+                              list: tableFormItem.list,
+                              index: tdIndex
+                            })"
+                          />
                         </el-tooltip>
                         <el-tooltip
                           effect="dark"
                           content="删除当前一行"
                           placement="top-start"
                         >
-                          <el-button type="danger" size="small" :icon="Delete" circle />
+                          <el-button type="danger" size="small" :icon="Delete" circle 
+                            @click="handleDeleteRow({
+                              type: 'td',
+                              list: tableFormItem.list,
+                              index: tdIndex
+                            })"
+                          />
                         </el-tooltip>
                       </div>
                     </div>
                   </template>
+                </div>
+                <div class="tableBody-rowOperation">
+                  <el-tooltip
+                    effect="dark"
+                    content="向下添加类别"
+                    placement="top-start"
+                  >
+                    <el-button type="success" size="small" :icon="Plus" circle 
+                      @click="handleAddRow({
+                        type: 'tr',
+                        list: tableData.formlist,
+                        index: trIndex
+                      })"
+                    />
+                  </el-tooltip>
+                  <el-tooltip
+                    effect="dark"
+                    content="删除当前类别"
+                    placement="top-start"
+                  >
+                    <el-button type="danger" size="small" :icon="Delete" circle 
+                      @click="handleDeleteRow({
+                        type: 'tr',
+                        list: tableData.formlist,
+                        index: trIndex
+                      })"
+                    />
+                  </el-tooltip>
                 </div>
               </div>
             </template>
@@ -194,7 +237,8 @@ import { cloneDeep } from 'lodash-es';
 import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Task/LaunchTask/components/ChooseCustomerDialog/index.vue';
 import ChooseGoodsDialog from '@/views/PriceQuote/PriceCalculator/components/ChooseGoodsDialog/index.vue';
-import { getInitBaseFormData, getInitOtherFormData, panelNameEnum, payloadActionEnum } from './config';
+import { getInitBaseFormData, getInitOtherFormData, panelNameEnum, 
+  payloadActionEnum, buildTdData, buildTrData } from './config';
 import type { IBaseFormData, IChangePayload } from './config';
 
 const message = useMessage();
@@ -301,6 +345,42 @@ const handleTableItemClick = (panelName: panelNameEnum) => {
 
   emit('change', payload);
 }
+
+/**
+ * @function
+ * @desc 添加一行
+ */
+const handleAddRow = (payload: {
+  type: 'td' | 'tr',
+  list: any[]
+  index: number
+}) => {
+  const { list, index, type } = payload;
+  if (type === 'td') {
+    list.splice(index + 1, 0, buildTdData());
+  } else if (type === 'tr') {
+    list.splice(index + 1, 0, buildTrData());
+  }
+}
+
+/**
+ * @function
+ * @desc 删除一行
+ */
+const handleDeleteRow = (payload: {
+  type: 'td' | 'tr',
+  list: any[]
+  index: number
+}) => {
+  const { list, index, type } = payload;
+  if (type === 'td' && list.length <= 1) {
+    message.warning('不可删除');
+    return;
+  }
+
+  list.splice(index, 1);
+}
+
 
 /**
  * @function
