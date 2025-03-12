@@ -162,7 +162,6 @@
 
                       <div 
                         class="tableBody-factorOperation"
-                        v-if="tableFormItem.list.length > 1"
                       >
                         <el-tooltip
                           effect="dark"
@@ -177,19 +176,21 @@
                             })"
                           />
                         </el-tooltip>
-                        <el-tooltip
-                          effect="dark"
-                          content="删除当前一行"
-                          placement="top-start"
-                        >
-                          <el-button type="danger" size="small" :icon="Delete" circle 
-                            @click="handleDeleteRow({
-                              type: 'td',
-                              list: tableFormItem.list,
-                              index: tdIndex
-                            })"
-                          />
-                        </el-tooltip>
+                        <template v-if="tableFormItem.list.length > 1">
+                          <el-tooltip
+                            effect="dark"
+                            content="删除当前一行"
+                            placement="top-start"
+                          >
+                            <el-button type="danger" size="small" :icon="Delete" circle 
+                              @click="handleDeleteRow({
+                                type: 'td',
+                                list: tableFormItem.list,
+                                index: tdIndex
+                              })"
+                            />
+                          </el-tooltip>
+                        </template>
                       </div>
                     </div>
                   </template>
