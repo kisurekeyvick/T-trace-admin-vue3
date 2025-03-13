@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import { generateUUID } from '@/utils'
+import { number } from 'vue-types';
 
 export interface IBaseFormData {
   receiptNum: string
@@ -31,8 +32,25 @@ export const getInitBaseFormData = (userInfo: any): IBaseFormData => {
   }
 }
 
-export const getInitOtherFormData = () => {
-  return {}
+export interface IOtherFormData {
+  testingCost: number
+  discountsTestingCost: number
+  laborTravel: number
+  expertReviewCost: number
+  reportPreparationCost: number
+  taxAdministrationCost: number
+  [key:string]: any
+};
+
+export const getInitOtherFormData = (): IOtherFormData => {
+  return {
+    testingCost: 0,
+    discountsTestingCost: 0,
+    laborTravel: 0,
+    expertReviewCost: 0,
+    reportPreparationCost: 0,
+    taxAdministrationCost: 0,
+  }
 }
 
 export enum panelNameEnum {

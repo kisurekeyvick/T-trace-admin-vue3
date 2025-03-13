@@ -131,3 +131,22 @@
     }
   }
 }
+
+.otheFormItemInputNumber {
+  border-bottom: 1px solid #dcdfe6;
+
+  ::v-deep {
+    .el-input-number__decrease,
+    .el-input-number__increase {
+      display: none;
+    }
+
+    .el-input__wrapper {
+      box-shadow: none;
+      // border-bottom: 1px solid #dcdfe6;
+      background-color: transparent;
+      border-radius: 0;
+      padding: 0;
+    }
+  }
+}

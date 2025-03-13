@@ -9,47 +9,108 @@
           :model="baseFormData"
           :rules="baseFormRule"
           :inline="true"
-          :label-width="140"
+          :label-width="100"
         >
-          <el-form-item label="客户:">
-            <template v-if="baseFormData?.customerInfo?.customer">
-              <el-tag 
-                class="elTagTaskItem"
-                type="success"
-                closable
-                @close="handleCloseCustomer()"
-              >{{ baseFormData?.customerInfo?.customer?.name }}</el-tag>
-            </template>
-
-            <span @click="handleChooseCustomer()">
+        <el-row :gutter="24">
+          <el-col :span="6">
+            <el-form-item label="客户:">
               <template v-if="baseFormData?.customerInfo?.customer">
-                <el-button type="info" :icon="EditPen" circle />
+                <el-tag 
+                  class="elTagTaskItem"
+                  type="success"
+                  closable
+                  @close="handleCloseCustomer()"
+                >{{ baseFormData?.customerInfo?.customer?.name }}</el-tag>
               </template>
-              <template v-else>
-                <el-button type="info" :icon="Plus" circle />
-              </template>
-            </span>
-          </el-form-item>
-          <el-form-item label="业务员:">
-            <template v-if="baseFormData?.salesman">
-              <el-tag 
-                class="elTagTaskItem"
-                type="success"
-                closable
-                @close="handleDeleteSalesman()"
-              >{{ baseFormData?.salesman?.name }}</el-tag>
-            </template>
 
-            <span @click="handleShowChooseSalesman()">
-              <template v-if="baseFormData.salesman">
-                <el-button type="info" :icon="EditPen" circle />
+              <span @click="handleChooseCustomer()">
+                <template v-if="baseFormData?.customerInfo?.customer">
+                  <el-button type="info" :icon="EditPen" circle />
+                </template>
+                <template v-else>
+                  <el-button type="info" :icon="Plus" circle />
+                </template>
+              </span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="地址:">
+              <span></span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="联系人:">
+              <span></span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="传真:">
+              <span></span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="电话:">
+              <span></span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="邮箱:">
+              <span></span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="业务员:">
+              <template v-if="baseFormData?.salesman">
+                <el-tag 
+                  class="elTagTaskItem"
+                  type="success"
+                  closable
+                  @close="handleDeleteSalesman()"
+                >{{ baseFormData?.salesman?.name }}</el-tag>
               </template>
-              <template v-else>
-                <el-button type="info" :icon="Plus" circle />
-              </template>
-            </span>
-          </el-form-item>
 
+              <span @click="handleShowChooseSalesman()">
+                <template v-if="baseFormData.salesman">
+                  <el-button type="info" :icon="EditPen" circle />
+                </template>
+                <template v-else>
+                  <el-button type="info" :icon="Plus" circle />
+                </template>
+              </span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="报价日期:" prop="dateTime">
+              <el-date-picker
+                v-model="baseFormData.dateTime"
+                type="date"
+                placeholder="请选择日期"
+                :style="{ width: '180px' }" 
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="制单人:" prop="creator">
+              <el-input 
+                v-model="baseFormData.creator" 
+                disabled
+                :style="{ width: '180px' }" 
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="项目名称:" prop="name">
+              <el-input 
+                v-model="baseFormData.name"
+                maxlength="100"
+                show-word-limit
+                clearable
+                placeholder="请输入名称"
+                :style="{ width: '180px' }" 
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
           <!-- <el-form-item label="单据编号:" prop="receiptNum">
             <el-input 
               v-model="baseFormData.receiptNum"
@@ -57,18 +118,11 @@
               show-word-limit
               clearable
               placeholder="请输入名称"
-              :style="{ width: '240px' }" 
+              :style="{ width: '180px' }" 
             />
           </el-form-item> -->
 
-          <el-form-item label="报价日期:" prop="dateTime">
-            <el-date-picker
-              v-model="baseFormData.dateTime"
-              type="date"
-              placeholder="请选择日期"
-              :style="{ width: '240px' }" 
-            />
-          </el-form-item>
+          
           <!-- <el-form-item label="报价名称:" prop="name">
             <el-input 
               v-model="baseFormData.name"
@@ -76,28 +130,9 @@
               show-word-limit
               clearable
               placeholder="请输入名称"
-              :style="{ width: '240px' }" 
+              :style="{ width: '180px' }" 
             />
           </el-form-item> -->
-          <el-form-item label="制单人:" prop="creator">
-            <el-input 
-              v-model="baseFormData.creator" 
-              disabled
-              :style="{ width: '240px' }" 
-            />
-          </el-form-item>
-
-
-          <el-form-item label="项目名称:" prop="name">
-            <el-input 
-              v-model="baseFormData.name"
-              maxlength="100"
-              show-word-limit
-              clearable
-              placeholder="请输入名称"
-              :style="{ width: '240px' }" 
-            />
-          </el-form-item>
         </el-form>
       </div>
 
@@ -291,6 +326,65 @@
           </div>
         </div>
       </div>
+
+      <el-divider content-position="left">
+        其他费用
+      </el-divider>
+      <el-form
+        ref="otherFormRef"
+        :model="otherFormData"
+        :rules="otherFormRule"
+        :label-width="140"
+      >
+        <el-form-item label="检测费:" prop="testingCost">
+          <el-input-number
+            class="otheFormItemInputNumber"
+            v-model="otherFormData.testingCost"
+            :min="0"
+            controls-position="right"
+            size="small"
+          />
+        </el-form-item>
+        <el-form-item label="优惠后检测费:" prop="discountsTestingCost">
+          <p>{{ otherFormData.discountsTestingCost }}</p>
+        </el-form-item>
+        <el-form-item label="人工差旅费:" prop="laborTravel">
+          <el-input-number
+            class="otheFormItemInputNumber"
+            v-model="otherFormData.laborTravel"
+            :min="0"
+            controls-position="right"
+            size="small"
+          />
+        </el-form-item>
+        <el-form-item label="专家评审费:" prop="expertReviewCost">
+          <el-input-number
+            class="otheFormItemInputNumber"
+            v-model="otherFormData.expertReviewCost"
+            :min="0"
+            controls-position="right"
+            size="small"
+          />
+        </el-form-item>
+        <el-form-item label="报告编制费:" prop="reportPreparationCost">
+          <el-input-number
+            class="otheFormItemInputNumber"
+            v-model="otherFormData.reportPreparationCost"
+            :min="0"
+            controls-position="right"
+            size="small"
+          />
+        </el-form-item>
+        <el-form-item label="税收管理费（6%）:" prop="taxAdministrationCost">
+          <el-input-number
+            class="otheFormItemInputNumber"
+            v-model="otherFormData.taxAdministrationCost"
+            :min="0"
+            controls-position="right"
+            size="small"
+          />
+        </el-form-item>
+      </el-form>
   </div>
 </template>
 <script lang="ts" setup>
