@@ -1,8 +1,8 @@
 .PriceCalculator {
   display: grid;
-  grid-template-columns: 1fr 350px;
+  grid-template-columns: 1fr 300px;
   grid-gap: 12px;
-  min-width: 1550px;
+  min-width: 1400px;
 
   ::v-deep {
     .el-card__body {

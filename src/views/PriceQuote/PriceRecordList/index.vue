@@ -142,7 +142,7 @@ const resetQuery = () => {
  * @desc 试算价格
  */
 const handleAdd = () => {
-  router.push('/quotedPrice/priceCalculator');
+  router.push('/quotedPrice/priceCalculator?action=add');
 }
 
 /** 查询列表 */

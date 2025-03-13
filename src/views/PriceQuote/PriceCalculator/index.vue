@@ -24,16 +24,21 @@
   </div>
 </template>
 <script lang="ts" setup>
+import { useRouter } from 'vue-router';
 import LeftForm from './components/LeftForm/index.vue';
 import { panelNameEnum, payloadActionEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import RightPanelForm from './components/RightPanelForm/index.vue';
 
 const message = useMessage();
+const router = useRouter();
 
 /** 实例 */
 const LeftFormRef = ref<any>(null);
 const RightPanelFormRef = ref(null);
+
+/** 新增/编辑 */
+const actionRef = ref<string>('add');
 
 /** 右侧展示的表单 */
 const showPanelName = ref<panelNameEnum | null>(null)
@@ -87,6 +92,23 @@ const handleRightPanelFormChange = (data: IChangePayload) => {
   }
 }
 
+/**
+ * @function
+ * @desc 加载详情数据
+ */
+const laodDetail = () => {
+  if (actionRef.value === 'add') {
+    return;
+  }
+}
+
+onMounted(() => {
+  const { query } = router.currentRoute.value;
+  const { action } = query as any;
+  actionRef.value = action || 'add';
+
+  laodDetail();
+})
 </script>
 <style lang="scss" scoped>
 @import url('./index.scss');
