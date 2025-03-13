@@ -37,6 +37,7 @@ import * as sampleApis from '@/api/data/sampleType/index';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import { payloadActionEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import { ElTree } from 'element-plus';
+import { formatSampleTypeList } from './config';
 import type { ISampleTreeItem } from './config';
 import { cloneDeep } from 'lodash-es';
 
@@ -109,10 +110,7 @@ const loadSampleTree = () => {
 
   sampleApis.getSampleTypeList(payload).then(res => {
     if (Array.isArray(res.list)) {
-      treeData.value = res.list.map(item => ({
-        ...item,
-        label: item.name
-      }));
+      treeData.value = formatSampleTypeList(res.list);
     }
 
     loading.value = false;
@@ -132,7 +130,7 @@ const handleComplete = () => {
       value: cloneDeep(selectTree.value)
     }
   };
-  debugger
+  
   emit('change', payload);
 }
 

@@ -335,7 +335,7 @@ const tableData = ref<{
   tableHead: string[]
   formlist: any[]
 }>({
-  tableHead: ['类别', '点位', '监测因子', '频次', '点位数', '周期', '单价','总价（元）'],
+  tableHead: ['类别', '点位', '监测因子', '频次', '点位数', '周期', '单价(元)','总价(元)'],
   formlist: [buildTrData()]
 });
 
