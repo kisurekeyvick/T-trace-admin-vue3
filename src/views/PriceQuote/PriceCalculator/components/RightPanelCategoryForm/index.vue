@@ -52,6 +52,7 @@ const emit = defineEmits(['change']);
 
 const loading = ref(true);
 
+const activeName = ref<string>('');
 /** tree数据 */
 const treeData = ref<ISampleTreeItem[]>([]);
 /** 关键词过滤 */

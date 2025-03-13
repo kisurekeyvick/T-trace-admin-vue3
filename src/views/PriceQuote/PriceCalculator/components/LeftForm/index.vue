@@ -582,12 +582,30 @@ const onUpdateCategory = (payload: {
   }
 }
 
+/**
+ * @function
+ * @desc 更新因子
+ */
+const onUpdateFactor = (payload: {
+  source: any
+  value: IPositionFormData
+}) => {
+  const { source, value } = payload;
+  const { index, fields } = source;
+  const targetFormItem = tableData.value.formlist[index];
+
+  if (fields === 'factor' && targetFormItem) {
+    targetFormItem['factor'] = value;
+  }
+}
+
 /** 
  * @desc 向外暴露方法
  */
 defineExpose({
   'onUpdatePosition': onUpdatePosition,
-  'onUpdateCategory': onUpdateCategory
+  'onUpdateCategory': onUpdateCategory,
+  'onUpdateFactor': onUpdateFactor
 })
 </script>
 <script lang="ts">

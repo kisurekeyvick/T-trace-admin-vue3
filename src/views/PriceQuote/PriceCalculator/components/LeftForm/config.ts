@@ -49,8 +49,10 @@ export enum payloadActionEnum {
   positionUpdate = 'left_form_make_positionUpdate',
   /** 【右侧panel表单】【客户点位】点位更新：点位重选/点位新增 */
   rightPanelpositionUpdate = 'rightPanelpositionUpdate',
-  /** 【右侧panel表单】【类别】类别更新：类别重选/类别新增 */
+  /** 【右侧panel表单】【类别】类别更新：类别重选 */
   rightPanelCategoryUpdate = 'rightPanelCategoryUpdate',
+  /** 【右侧panel表单】【检测因子】检测因子更新：检测因子重选 */
+  rightPanelFactorUpdate = 'rightPanelFactorUpdate',
   /** 【左侧表单】价格更新 */
   priceUpdate = 'left_form_make_priceUpdate',
   /** 【左侧表单】促使唤起右侧配置菜单展示 */

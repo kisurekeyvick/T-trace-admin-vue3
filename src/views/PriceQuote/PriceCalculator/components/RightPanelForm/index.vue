@@ -13,11 +13,19 @@
         @change="handleFormChange"
       />
     </template>
+
+    <template v-if="showPanelName === panelNameEnum.factor">
+      <RightPanelFactorForm 
+        :panelData="panelData"
+        @change="handleFormChange"
+      />
+    </template>
   </div>
 </template>
 <script lang="ts" setup>
 import RightPanelCategoryForm from '@/views/PriceQuote/PriceCalculator/components/RightPanelCategoryForm/index.vue';
 import RightPanelPositionForm from '@/views/PriceQuote/PriceCalculator/components/RightPanelPositionForm/index.vue';
+import RightPanelFactorForm from '@/views/PriceQuote/PriceCalculator/components/RightPanelFactorForm/index.vue';
 import { panelNameEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 

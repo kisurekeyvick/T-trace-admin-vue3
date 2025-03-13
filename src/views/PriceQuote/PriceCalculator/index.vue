@@ -77,6 +77,13 @@ const handleRightPanelFormChange = (data: IChangePayload) => {
       value: payload.value
     };
     LeftFormRef.value && LeftFormRef.value.onUpdateCategory(data);
+  } else if (action === payloadActionEnum.rightPanelFactorUpdate) {
+    /** 因子发生变化 */
+    const data = {
+      source: panelData.value,
+      value: payload.value
+    };
+    LeftFormRef.value && LeftFormRef.value.onUpdateCategory(data);
   }
 }
 
