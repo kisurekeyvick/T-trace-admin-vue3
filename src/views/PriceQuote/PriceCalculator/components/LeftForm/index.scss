@@ -1,3 +1,13 @@
+@keyframes striped-flow {
+  0% {
+      background-position: -100%
+  }
+
+  to {
+      background-position: 100%
+  }
+}
+
 .elTagTaskItem {
   margin-right: 8px;
 }
@@ -56,7 +66,12 @@
           text-align: center;
 
           &.active {
-            border: 1px solid #409eff;
+            border: 1px solid #87bff7;
+            background-color: rgba(197, 211, 245, 0.6);
+            animation-duration: 20s;
+            animation: striped-flow 15s linear infinite;
+            background-image: linear-gradient(45deg,rgba(255, 255, 255, 0.1) 25%,transparent 25%,transparent 50%,rgba(255, 255, 255, 0.1) 50%,rgba(255, 255, 255, 0.1) 75%,transparent 75%,transparent);
+            background-size: 50px 50px;
           }
         }
 
