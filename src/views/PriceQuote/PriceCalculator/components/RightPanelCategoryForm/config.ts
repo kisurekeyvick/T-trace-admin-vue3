@@ -1,18 +1,8 @@
 import { generateUUID } from '@/utils';
 
-export interface IFormData {
-  content: string
-  label: string
-  uuid: string
-  location: object
+export interface ISampleTreeItem {
+  id: number
+  name: string
+  children: Array<ISampleTreeItem>
+  [key: string]: any
 }
-
-export const initFormData = (): IFormData => {
-  return {
-    uuid: generateUUID(),
-    label: '',
-    content: '',
-    location: {}
-  }
-}
-

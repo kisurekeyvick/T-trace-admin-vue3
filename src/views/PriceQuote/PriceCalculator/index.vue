@@ -4,6 +4,7 @@
       <!-- 右侧抽屉固定展示 -->
       <LeftForm 
         :readable="false"
+        ref="LeftFormRef"
         @change="handleLeftFormChange"
       />
 
@@ -14,6 +15,7 @@
 
     <ContentWrap>
       <RightPanelForm 
+        ref="RightPanelFormRef"
         :panelData="panelData"
         :showPanelName="showPanelName"
         @change="handleRightPanelFormChange"
@@ -28,6 +30,10 @@ import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/componen
 import RightPanelForm from './components/RightPanelForm/index.vue';
 
 const message = useMessage();
+
+/** 实例 */
+const LeftFormRef = ref<any>(null);
+const RightPanelFormRef = ref(null);
 
 /** 右侧展示的表单 */
 const showPanelName = ref<panelNameEnum | null>(null)
@@ -45,7 +51,6 @@ const handleLeftFormChange = (data: IChangePayload) => {
   const { action, payload } = data;
 
   if (action === payloadActionEnum.panelShow) {
-    debugger
     showPanelName.value = payload.panelName!;
     panelData.value = payload.panelData;
   }
@@ -60,6 +65,18 @@ const handleRightPanelFormChange = (data: IChangePayload) => {
 
   if (action === payloadActionEnum.rightPanelpositionUpdate) {
     /** 右侧表单发生变化 */
+    const data = {
+      source: panelData.value,
+      value: payload.value
+    };
+    LeftFormRef.value && LeftFormRef.value.onUpdatePosition(data);
+  } else if (action === payloadActionEnum.rightPanelCategoryUpdate) {
+    /** 分类发生变化 */
+    const data = {
+      source: panelData.value,
+      value: payload.value
+    };
+    LeftFormRef.value && LeftFormRef.value.onUpdateCategory(data);
   }
 }
 

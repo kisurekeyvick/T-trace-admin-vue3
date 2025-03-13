@@ -1,13 +1,13 @@
 import { generateUUID } from '@/utils';
 
-export interface IFormData {
+export interface IPositionFormData {
   content: string
   label: string
   uuid: string
   location: object
 }
 
-export const initFormData = (): IFormData => {
+export const initFormData = (): IPositionFormData => {
   return {
     uuid: generateUUID(),
     label: '',

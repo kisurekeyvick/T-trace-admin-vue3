@@ -21,6 +21,8 @@
       span {
         padding: 12px 12px;
         font-size: 14px;
+        text-align: center;
+
         &:not(:last-child) {
           border-right: 1px solid #f0f0f0;
         }
@@ -44,12 +46,31 @@
           font-size: 14px;
           border-left: 1px solid #f0f0f0;
           border-bottom: 1px solid #f0f0f0;
+          text-align: center;
         }
 
         .tableBody-itemList {
           display: grid;
           grid-template-columns: 150px 1fr 1fr 1fr 1fr 1fr;
           position: relative;
+        }
+
+        .formItemInputNumber {
+          margin: -12px;
+
+          ::v-deep {
+            .el-input-number__decrease,
+            .el-input-number__increase {
+              display: none;
+            }
+
+            .el-input__wrapper {
+              box-shadow: none;
+              border-bottom: 1px solid #dcdfe6;
+              background-color: transparent;
+              border-radius: 0;
+            }
+          }
         }
 
         .tableBody-factorOperation {

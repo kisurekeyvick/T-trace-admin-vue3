@@ -31,39 +31,44 @@
         </template>
       </el-collapse-item>
       <el-collapse-item title="新增点位" name="2">
-        <div class="operation">
-          <el-form
-            ref="formRef"
-            :model="formData"
-            :rules="formRule"
-            label-width="90px"
-            label-position="top"
-          >
-            <el-form-item label="坐标名称:" prop="label">
-              <el-input 
-                v-model="formData.label"
-                maxlength="100"
-                show-word-limit
-              />
-            </el-form-item>
-            <el-form-item label="标注内容:" prop="content">
-              <el-input 
-                v-model="formData.content"
-                maxlength="500"
-                show-word-limit
-                :rows="6"
-                type="textarea"
-              />
-            </el-form-item>
-          </el-form>
+        <template v-if="panelData?.customInfo">
+          <div class="operation">
+            <el-form
+              ref="formRef"
+              :model="formData"
+              :rules="formRule"
+              label-width="90px"
+              label-position="top"
+            >
+              <el-form-item label="坐标名称:" prop="label">
+                <el-input 
+                  v-model="formData.label"
+                  maxlength="100"
+                  show-word-limit
+                />
+              </el-form-item>
+              <el-form-item label="标注内容:" prop="content">
+                <el-input 
+                  v-model="formData.content"
+                  maxlength="500"
+                  show-word-limit
+                  :rows="6"
+                  type="textarea"
+                />
+              </el-form-item>
+            </el-form>
 
-          <div class="operation-footer">
-            <el-button type="primary"  @click="handleAddPoint">
-              <Icon class="mr-5px" icon="ep:plus" />
-              添加点位
-            </el-button>
+            <div class="operation-footer">
+              <el-button type="primary"  @click="handleAddPoint">
+                <Icon class="mr-5px" icon="ep:plus" />
+                添加点位
+              </el-button>
+            </div>
           </div>
-        </div>
+        </template>
+        <template v-else>
+          <el-empty description="请选择客户，再新增点位" />
+        </template>
       </el-collapse-item>
     </el-collapse>
   </div>
@@ -72,8 +77,9 @@
 import type { FormInstance, FormRules } from 'element-plus';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import { payloadActionEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
-import type { IFormData } from './config';
+import type { IPositionFormData } from './config';
 import { initFormData } from './config'
+import { cloneDeep } from 'lodash-es';
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -81,28 +87,37 @@ const props = defineProps<{
   panelData: any
 }>();
 
+const message = useMessage();
+
 /** emit事件 */
 const emit = defineEmits(['change']);
 
 /** 点位 */
-const pointsLocation = ref<IFormData[]>([]);
-const curSelectPoint = ref<IFormData | null>(null);
+const pointsLocation = ref<IPositionFormData[]>([]);
+const curSelectPoint = ref<IPositionFormData | null>(null);
 
-const activeName = ref<string>('')
+const activeName = ref<string>('');
 
 /** 表单数据 */
 const formRef = ref<FormInstance>();
 const formRule = reactive<FormRules<any>>({
   label: [{  required: true, message: '请输入坐标名称', trigger: 'blur' }],
 });
-const formData = reactive<IFormData>({
+const formData = reactive<IPositionFormData>({
   ...initFormData()
 });
 
 watch(() => props.panelData, (panelData: any) => {
   if (panelData) {
     try {
-      pointsLocation.value = JSON.parse(panelData?.customInfo?.pointLocation || {});
+      pointsLocation.value = JSON.parse(panelData?.customInfo?.pointLocation || '[]');
+      console.log('panelData', panelData);
+
+      if (panelData?.data?.position) {
+        curSelectPoint.value = cloneDeep(panelData?.data?.position);
+      } else {
+        curSelectPoint.value = null;
+      }
     } catch (error) {}
   } else {
     pointsLocation.value = [];
@@ -114,7 +129,7 @@ watch(() => props.panelData, (panelData: any) => {
  * @desc toggle点位
  * @param point 
  */
-const toggleSelect = (point: IFormData) => {
+const toggleSelect = (point: IPositionFormData) => {
   if (curSelectPoint && curSelectPoint.value?.uuid === point.uuid) {
     curSelectPoint.value = null;
   } else {
@@ -136,6 +151,9 @@ const handleAddPoint = () => {
      * TODO: 接口调用
      */
     pointsLocation.value.unshift({...formData});
+    /** 表单数据重置 */
+    message.success('新增成功');
+    formRef.value?.resetFields();
   });
 }
 
@@ -150,6 +168,7 @@ const handleComplete = () => {
       value: curSelectPoint
     }
   };
+  
   emit('change', payload);
 }
 

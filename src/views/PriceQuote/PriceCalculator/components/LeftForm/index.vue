@@ -151,30 +151,27 @@
               <div class="tableBody-item">
                 <span 
                   @click="handleTableItemClick(panelNameEnum.category, {
-                    parentList: tableData.formlist,
                     data: tableFormItem,
                     index: trIndex,
                     fields: 'category',
                   })"
                 >
-                  {{ tableFormItem.category }}
+                  {{ tableFormItem.category?.label || '-' }}
                 </span>
                 <span 
                   @click="handleTableItemClick(panelNameEnum.position, {
-                    parentList: tableData.formlist,
                     data: tableFormItem,
                     index: trIndex,
                     fields: 'position',
                   })"
                 >
-                  {{ tableFormItem.position }}
+                  {{ tableFormItem?.position?.label || '-' }}
                 </span>
                 <div>
                   <template v-for="(factorItem, tdIndex) in tableFormItem.list" :key="factorItem.key">
                     <div class="tableBody-itemList">
                       <span
                         @click="handleTableItemClick(panelNameEnum.factor, {
-                          parentList: tableFormItem.list,
                           data: factorItem,
                           index: tdIndex,
                           fields: 'factor',
@@ -272,20 +269,22 @@
                       })"
                     />
                   </el-tooltip>
-                  <el-tooltip
-                    effect="dark"
-                    content="删除当前类别"
-                    placement="top-start"
-                  >
-                    <el-button
-                      type="danger" size="small" :icon="Delete" circle 
-                      @click="handleDeleteRow({
-                        type: 'tr',
-                        list: tableData.formlist,
-                        index: trIndex
-                      })"
-                    />
-                  </el-tooltip>
+                  <template v-if="tableData.formlist.length > 1">
+                    <el-tooltip
+                      effect="dark"
+                      content="删除当前类别"
+                      placement="top-start"
+                    >
+                      <el-button
+                        type="danger" size="small" :icon="Delete" circle 
+                        @click="handleDeleteRow({
+                          type: 'tr',
+                          list: tableData.formlist,
+                          index: trIndex
+                        })"
+                      />
+                    </el-tooltip>
+                  </template>
                 </div>
               </div>
             </template>
@@ -299,9 +298,11 @@ import type { FormInstance, FormRules } from 'element-plus';
 import { useUserStore } from '@/store/modules/user';
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import { cloneDeep } from 'lodash-es';
+import { ElNotification } from 'element-plus'
 import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Task/LaunchTask/components/ChooseCustomerDialog/index.vue';
 import ChooseGoodsDialog from '@/views/PriceQuote/PriceCalculator/components/ChooseGoodsDialog/index.vue';
+import type { IPositionFormData } from '@/views/PriceQuote/PriceCalculator/components/RightPanelPositionForm/config';
 import { getInitBaseFormData, getInitOtherFormData, panelNameEnum, 
   payloadActionEnum, buildTdData, buildTrData } from './config';
 import type { IBaseFormData, IChangePayload } from './config';
@@ -335,28 +336,7 @@ const tableData = ref<{
   formlist: any[]
 }>({
   tableHead: ['类别', '点位', '监测因子', '频次', '点位数', '周期', '单价','总价（元）'],
-  formlist: [
-    { 
-      key: '1', category: 'category', position: 'position',
-      list: [
-        { key: '1-1', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-        { key: '1-3', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-        { key: '1-4', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-        { key: '1-5', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-        { key: '1-6', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-      ]
-    },
-    { 
-      key: '2', category: 'category2', position: 'position2',
-      list: [
-        { key: '2-1', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-        { key: '2-3', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-        { key: '2-4', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-        { key: '2-5', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-        { key: '2-6', factor: 'factor', frequency: 4, pointCount: 2, cycle: 3, price: 33, total: 528  },
-      ]
-    },
-  ]
+  formlist: [buildTrData()]
 });
 
 /** 其他费用 */
@@ -413,6 +393,20 @@ const handleTableItemClick = (panelName: panelNameEnum, panelData: any) => {
       }
     }
   };
+
+  if (panelData.fields === 'category') {
+    /** 分类不能随意更改 */
+    const rowData = tableData.value.formlist[panelData.index];
+    const childHadEdit = rowData.list.some(item => item.factor);
+    if (childHadEdit) {
+      ElNotification.warning({
+        title: '提示',
+        message: '已存在因子，不可随意更改类型',
+        type: 'warning',
+      });
+      return;
+    }
+  }
 
   emit('change', payload);
 }
@@ -553,6 +547,48 @@ const handleCloseChooseGoods = () => {
 const handleCompleteChooseGoods = () => {
   handleCloseChooseGoods();
 }
+
+/**
+ * @function
+ * @desc 更新采样点位数据
+ */
+const onUpdatePosition = (payload: {
+  source: any
+  value: IPositionFormData
+}) => {
+  const { source, value } = payload;
+  const { index, fields } = source;
+  const targetFormItem = tableData.value.formlist[index];
+
+  if (fields === 'position' && targetFormItem) {
+    targetFormItem['position'] = value;
+  }
+}
+
+/**
+ * @function
+ * @desc 更新分类
+ */
+const onUpdateCategory = (payload: {
+  source: any
+  value: IPositionFormData
+}) => {
+  const { source, value } = payload;
+  const { index, fields } = source;
+  const targetFormItem = tableData.value.formlist[index];
+
+  if (fields === 'category' && targetFormItem) {
+    targetFormItem['category'] = value;
+  }
+}
+
+/** 
+ * @desc 向外暴露方法
+ */
+defineExpose({
+  'onUpdatePosition': onUpdatePosition,
+  'onUpdateCategory': onUpdateCategory
+})
 </script>
 <script lang="ts">
 export default { name: 'LeftForm' };

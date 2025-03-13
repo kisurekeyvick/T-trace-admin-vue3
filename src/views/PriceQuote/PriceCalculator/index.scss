@@ -2,6 +2,7 @@
   display: grid;
   grid-template-columns: 1fr 350px;
   grid-gap: 12px;
+  min-width: 1550px;
 
   ::v-deep {
     .el-card__body {
