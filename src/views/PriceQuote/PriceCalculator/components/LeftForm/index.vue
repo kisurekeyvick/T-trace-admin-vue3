@@ -401,6 +401,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus';
 import { useUserStore } from '@/store/modules/user';
+import { usePriceStore } from '@/store/modules/price';
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import { cloneDeep } from 'lodash-es';
 import { ElNotification } from 'element-plus'
@@ -414,6 +415,8 @@ import type { IBaseFormData, IChangePayload, activeTableItemInfo } from './confi
 
 const message = useMessage();
 const userStore = useUserStore()
+/** price Store */
+const priceStore = usePriceStore();
 
 /** emit事件 */
 const emit = defineEmits(['change']);
@@ -580,6 +583,7 @@ const handleDeleteRow = (payload: {
  */
 const handleCloseCustomer = () => {
   baseFormData.customerInfo = {};
+  priceStore.updateCustomerToRightPanel(null);
 }
 
 /**
@@ -627,6 +631,9 @@ const handleCloseChooseCustomer = () => {
   baseFormData.customerInfo = {
     customer: cloneDeep(choosedCustomerValue)
   };
+
+  /** 向右侧panel表单推送更新的客户信息 */
+  priceStore.updateCustomerToRightPanel(cloneDeep(choosedCustomerValue))
 }
 
 /**

@@ -2,32 +2,27 @@
   <div class="RightPanelFormItem">
     <el-collapse v-model="activeName" accordion>
       <el-collapse-item title="选择点位" name="1">
-        <template v-if="panelData?.customInfo">
-          <template v-if="pointsLocation.length > 0">
-            <div class="pointList">
-              <template v-for="point in pointsLocation" :key="point.uuid">
-                <span 
-                  class="pointItem"
-                  :class="[
-                    curSelectPoint && curSelectPoint.uuid === point.uuid ? 'select' : ''
-                  ]"
-                  @click="toggleSelect(point)"
-                >
-                  {{ point.label }}
-                </span>
-              </template>
-            </div>
+        <template v-if="pointsLocation.length > 0">
+          <div class="pointList">
+            <template v-for="point in pointsLocation" :key="point.uuid">
+              <span 
+                class="pointItem"
+                :class="[
+                  curSelectPoint && curSelectPoint.uuid === point.uuid ? 'select' : ''
+                ]"
+                @click="toggleSelect(point)"
+              >
+                {{ point.label }}
+              </span>
+            </template>
+          </div>
 
-            <div class="footer">
-              <el-button type="primary" @click="handleComplete">提交配置</el-button>
-            </div>
-          </template>
-          <template v-else>
-            <el-empty description="当前客户没有配置点位" />
-          </template>
+          <div class="footer">
+            <el-button type="primary" @click="handleComplete">提交配置</el-button>
+          </div>
         </template>
         <template v-else>
-          <el-empty description="请选择客户，再选择点位" />
+          <el-empty description="请确保选择客户，以及客户是否配置采样点位" />
         </template>
       </el-collapse-item>
       <el-collapse-item title="新增点位" name="2">
@@ -74,6 +69,7 @@
   </div>
 </template>
 <script lang="ts" setup>
+import { usePriceStore } from '@/store/modules/price';
 import type { FormInstance, FormRules } from 'element-plus';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import { payloadActionEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
@@ -88,6 +84,7 @@ const props = defineProps<{
 }>();
 
 const message = useMessage();
+const priceStore = usePriceStore();
 
 /** emit事件 */
 const emit = defineEmits(['change']);
@@ -123,6 +120,22 @@ watch(() => props.panelData, (panelData: any) => {
     pointsLocation.value = [];
   }
 }, { immediate: true });
+
+
+
+watch(() => priceStore.customerInRightPanel, (customerInfo) => {
+  if (customerInfo) {
+    pointsLocation.value = [];
+    try {
+      nextTick(() => {
+      const nextPointsLocation = JSON.parse(customerInfo?.pointLocation || '[]');
+      pointsLocation.value = cloneDeep(nextPointsLocation);
+    })
+    } catch (error) {}
+  } else {
+    pointsLocation.value = [];
+  }
+})
 
 /**
  * @function
