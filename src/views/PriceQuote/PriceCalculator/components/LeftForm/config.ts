@@ -34,6 +34,7 @@ export const getInitBaseFormData = (userInfo: any): IBaseFormData => {
 
 export interface IOtherFormData {
   testingCost: number
+  discount: number
   discountsTestingCost: number
   laborTravel: number
   expertReviewCost: number
@@ -45,6 +46,7 @@ export interface IOtherFormData {
 export const getInitOtherFormData = (): IOtherFormData => {
   return {
     testingCost: 0,
+    discount: 0,
     discountsTestingCost: 0,
     laborTravel: 0,
     expertReviewCost: 0,
@@ -94,11 +96,11 @@ export const buildTdData = () => {
   return {
     key: generateUUID(),
     factor: undefined,
-    frequency: 0,
-    pointCount: 0,
-    cycle: 0,
-    price: 0,
-    total: 0
+    frequency: 1,
+    pointCount: 1,
+    cycle: 1,
+    price: 1,
+    total: 1
   }
 }
 
@@ -109,6 +111,29 @@ export const buildTrData = () => {
     position: undefined,
     list: [ buildTdData() ]
   }
+}
+
+export const buildInitFormListData = () => {
+  return [
+    {
+      key: generateUUID(),
+      category: undefined,
+      position: undefined,
+      list: [ buildTdData(), buildTdData() ]
+    },
+    {
+      key: generateUUID(),
+      category: undefined,
+      position: undefined,
+      list: [ buildTdData(), buildTdData() ]
+    },
+    {
+      key: generateUUID(),
+      category: undefined,
+      position: undefined,
+      list: [ buildTdData(), buildTdData() ]
+    }
+  ]
 }
 
 export interface activeTableItemInfo {

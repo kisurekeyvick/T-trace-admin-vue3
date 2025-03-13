@@ -1,34 +1,17 @@
 <template>
-  <div>
-    <el-card shadow="never">
-      <el-skeleton :loading="false" animated>
-        <el-row :gutter="16" justify="space-between">
-          <el-col :xl="12" :lg="12" :md="12" :sm="24" :xs="24">
-            <div class="flex items-center">
-              <el-avatar :src="avatar" :size="70" class="mr-16px">
-                <img src="@/assets/imgs/avatar.png" alt="" />
-              </el-avatar>
-              <div>
-                <div class="text-20px">
-                  {{ t('workplace.welcome') }} {{ username }} {{ t('workplace.happyDay') }}
-                </div>
-                
-              </div>
-            </div>
-          </el-col>
-        </el-row>
-      </el-skeleton>
-    </el-card>
-  </div>
+  <ContentWrap>
+    <el-collapse v-model="activeName" accordion>
+      <el-collapse-item title="配置报价参数" name="1">
+        <ConfigPriceParamsForm />
+      </el-collapse-item>
+    </el-collapse>
+  </ContentWrap>
 </template>
 <script lang="ts" setup>
-import { set } from 'lodash-es'
-import { useUserStore } from '@/store/modules/user'
+import ConfigPriceParamsForm from './components/ConfigPriceParamsForm/index.vue';
 
-defineOptions({ name: 'Home' })
+const loading = ref(true);
+const activeName = ref<string>('');
 
-const { t } = useI18n()
-const userStore = useUserStore()
-const avatar = userStore.getUser.avatar
-const username = userStore.getUser.nickname
+
 </script>

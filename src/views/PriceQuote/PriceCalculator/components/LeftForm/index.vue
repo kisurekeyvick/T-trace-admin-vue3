@@ -356,6 +356,15 @@
             size="small"
           />
         </el-form-item>
+        <el-form-item label="折扣系数:" prop="discount">
+          <el-input-number
+            class="otheFormItemInputNumber"
+            v-model="otherFormData.discount"
+            :min="0"
+            controls-position="right"
+            size="small"
+          />
+        </el-form-item>
         <el-form-item label="优惠后检测费:" prop="discountsTestingCost">
           <p>{{ otherFormData.discountsTestingCost }}</p>
         </el-form-item>
@@ -410,7 +419,7 @@ import ChooseCustomerDialog from '@/views/Task/LaunchTask/components/ChooseCusto
 import ChooseGoodsDialog from '@/views/PriceQuote/PriceCalculator/components/ChooseGoodsDialog/index.vue';
 import type { IPositionFormData } from '@/views/PriceQuote/PriceCalculator/components/RightPanelPositionForm/config';
 import { getInitBaseFormData, getInitOtherFormData, panelNameEnum, 
-  payloadActionEnum, buildTdData, buildTrData } from './config';
+  payloadActionEnum, buildTdData, buildTrData, buildInitFormListData } from './config';
 import type { IBaseFormData, IChangePayload, activeTableItemInfo } from './config';
 
 const message = useMessage();
@@ -447,7 +456,7 @@ const tableData = ref<{
   formlist: any[]
 }>({
   tableHead: ['类别', '点位', '监测因子', '频次', '点位数', '周期', '单价(元)','总价(元)'],
-  formlist: [buildTrData()]
+  formlist: buildInitFormListData()
 });
 
 /** 其他费用 */
