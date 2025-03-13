@@ -9,56 +9,58 @@
           :model="baseFormData"
           :rules="baseFormRule"
           :inline="true"
-          :label-width="100"
+          :label-width="90"
         >
-        <el-row :gutter="24">
-          <el-col :span="6">
+        <el-row :gutter="6">
+          <el-col :span="8">
             <el-form-item label="客户:">
-              <template v-if="baseFormData?.customerInfo?.customer">
-                <el-tag 
-                  class="elTagTaskItem"
-                  type="success"
-                  closable
-                  @close="handleCloseCustomer()"
-                >{{ baseFormData?.customerInfo?.customer?.name }}</el-tag>
-              </template>
-
-              <span @click="handleChooseCustomer()">
+              <div class="">
                 <template v-if="baseFormData?.customerInfo?.customer">
-                  <el-button type="info" :icon="EditPen" circle />
+                  <el-tag 
+                    class="elTagTaskItem"
+                    type="success"
+                    closable
+                    @close="handleCloseCustomer()"
+                  >{{ baseFormData?.customerInfo?.customer?.name }}</el-tag>
                 </template>
-                <template v-else>
-                  <el-button type="info" :icon="Plus" circle />
-                </template>
-              </span>
+
+                <span @click="handleChooseCustomer()">
+                  <template v-if="baseFormData?.customerInfo?.customer">
+                    <el-button type="info" :icon="EditPen" circle />
+                  </template>
+                  <template v-else>
+                    <el-button type="info" :icon="Plus" circle />
+                  </template>
+                </span>
+              </div>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="地址:">
-              <span></span>
+              <span class="formBorderBottom"></span>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="联系人:">
-              <span></span>
+              <span class="formBorderBottom"></span>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="传真:">
-              <span></span>
+              <span class="formBorderBottom"></span>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="电话:">
-              <span></span>
+              <span class="formBorderBottom"></span>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="邮箱:">
-              <span></span>
+              <span class="formBorderBottom"></span>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="业务员:">
               <template v-if="baseFormData?.salesman">
                 <el-tag 
@@ -79,7 +81,7 @@
               </span>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="报价日期:" prop="dateTime">
               <el-date-picker
                 v-model="baseFormData.dateTime"
@@ -89,16 +91,16 @@
               />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="制单人:" prop="creator">
               <el-input 
                 v-model="baseFormData.creator" 
                 disabled
-                :style="{ width: '180px' }" 
+                
               />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="项目名称:" prop="name">
               <el-input 
                 v-model="baseFormData.name"
@@ -106,7 +108,7 @@
                 show-word-limit
                 clearable
                 placeholder="请输入名称"
-                :style="{ width: '180px' }" 
+                
               />
             </el-form-item>
           </el-col>
@@ -118,7 +120,7 @@
               show-word-limit
               clearable
               placeholder="请输入名称"
-              :style="{ width: '180px' }" 
+              
             />
           </el-form-item> -->
 
@@ -130,7 +132,7 @@
               show-word-limit
               clearable
               placeholder="请输入名称"
-              :style="{ width: '180px' }" 
+              
             />
           </el-form-item> -->
         </el-form>
@@ -185,6 +187,9 @@
             <template v-for="(tableFormItem, trIndex) in tableData.formlist" :key="tableFormItem.key">
               <div class="tableBody-item">
                 <span 
+                  :class="[
+                    isTableItemActive({ key: tableFormItem.key, fields: 'category'}) ? 'active' : ''
+                  ]"
                   @click="handleTableItemClick(panelNameEnum.category, {
                     data: tableFormItem,
                     index: trIndex,
@@ -194,6 +199,9 @@
                   {{ tableFormItem.category?.label || '-' }}
                 </span>
                 <span 
+                  :class="[
+                    isTableItemActive({ key: tableFormItem.key, fields: 'position'}) ? 'active' : ''
+                  ]"
                   @click="handleTableItemClick(panelNameEnum.position, {
                     data: tableFormItem,
                     index: trIndex,
@@ -206,6 +214,9 @@
                   <template v-for="(factorItem, tdIndex) in tableFormItem.list" :key="factorItem.key">
                     <div class="tableBody-itemList">
                       <span
+                        :class="[
+                          isTableItemActive({ key: factorItem.key, fields: 'factor'}) ? 'active' : ''
+                        ]"
                         @click="handleTableItemClick(panelNameEnum.factor, {
                           data: factorItem,
                           index: tdIndex,
@@ -399,7 +410,7 @@ import ChooseGoodsDialog from '@/views/PriceQuote/PriceCalculator/components/Cho
 import type { IPositionFormData } from '@/views/PriceQuote/PriceCalculator/components/RightPanelPositionForm/config';
 import { getInitBaseFormData, getInitOtherFormData, panelNameEnum, 
   payloadActionEnum, buildTdData, buildTrData } from './config';
-import type { IBaseFormData, IChangePayload } from './config';
+import type { IBaseFormData, IChangePayload, activeTableItemInfo } from './config';
 
 const message = useMessage();
 const userStore = useUserStore()
@@ -421,8 +432,11 @@ const baseFormRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入报价名称', trigger: 'blur' }],
 });
 
+/** 处于编辑状态的table内容项 */
+const activeTableItem = ref<activeTableItemInfo | null>(null);
+
 /** 采样定位 */
-const pointOptions = ref<any[]>([])
+// const pointOptions = ref<any[]>([])
 
 /** table数据 */
 const tableData = ref<{
@@ -475,6 +489,12 @@ const chooseGoodsProps = ref<{
  * table项点击，展开右侧panel
  */
 const handleTableItemClick = (panelName: panelNameEnum, panelData: any) => {
+  /** 更新活跃中的tableItem */
+  activeTableItem.value = {
+    key: panelData.data.key,
+    fields: panelData.fields
+  };
+
   const payload: IChangePayload = {
     action: payloadActionEnum.panelShow,
     payload: {
@@ -503,6 +523,19 @@ const handleTableItemClick = (panelName: panelNameEnum, panelData: any) => {
   }
 
   emit('change', payload);
+}
+
+/**
+ * @function
+ * @desc 判断是否处于活跃状态
+ */
+const isTableItemActive = (activeTableItemInfo: activeTableItemInfo) => {
+  if (!activeTableItem.value) {
+    return false;
+  }
+
+  const { key, fields } = activeTableItem.value;
+  return activeTableItemInfo.key === key && activeTableItemInfo.fields === fields;
 }
 
 /**
@@ -576,20 +609,20 @@ const handleCloseChooseCustomer = () => {
  const handleCompleteChooseCustomer = (choosedCustomerValue) => {
   handleCloseChooseCustomer();
 
-  if (choosedCustomerValue.pointLocation) {
-    try {
-      const options = JSON.parse(choosedCustomerValue.pointLocation);
-      pointOptions.value = options;
+  // if (choosedCustomerValue.pointLocation) {
+  //   try {
+  //     const options = JSON.parse(choosedCustomerValue.pointLocation);
+  //     pointOptions.value = options;
 
-      // const payload: IChangePayload = {
-      //   action: payloadActionEnum.positionUpdate,
-      //   payload: {
-      //     value: cloneDeep(choosedCustomerValue)
-      //   }
-      // };
-      // emit('change', payload);
-    } catch (error) {}
-  }  
+  //     const payload: IChangePayload = {
+  //       action: payloadActionEnum.positionUpdate,
+  //       payload: {
+  //         value: cloneDeep(choosedCustomerValue)
+  //       }
+  //     };
+  //     emit('change', payload);
+  //   } catch (error) {}
+  // }  
 
   baseFormData.customerInfo = {
     customer: cloneDeep(choosedCustomerValue)

@@ -2,6 +2,13 @@
   margin-right: 8px;
 }
 
+.formBorderBottom {
+  border-bottom: 1px solid #dcdfe6;
+  display: inline-block;
+  min-width: 180px;
+  min-height: 30px;
+}
+
 .tableListBox {
   min-width: 800px;
   padding-right: 70px;
@@ -47,6 +54,10 @@
           border-left: 1px solid #f0f0f0;
           border-bottom: 1px solid #f0f0f0;
           text-align: center;
+
+          &.active {
+            border: 1px solid #409eff;
+          }
         }
 
         .tableBody-itemList {

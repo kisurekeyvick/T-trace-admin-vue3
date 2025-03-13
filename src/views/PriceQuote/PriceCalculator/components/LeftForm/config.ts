@@ -110,3 +110,9 @@ export const buildTrData = () => {
     list: [ buildTdData() ]
   }
 }
+
+export interface activeTableItemInfo {
+  key: string; 
+  fields: string
+  [key: string]: any
+}
