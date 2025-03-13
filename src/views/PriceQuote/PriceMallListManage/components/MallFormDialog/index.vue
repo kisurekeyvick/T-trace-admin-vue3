@@ -22,7 +22,7 @@
           :style="{ width: '300px' }"
         />
       </el-form-item>
-      <el-form-item label="类型:" prop="type">
+      <!-- <el-form-item label="类型:" prop="type">
         <el-select
             v-model="formData.type"
             @change="handleGoodsTypeChange"
@@ -35,19 +35,29 @@
               :value="item.value"
             />
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="关联检测因子:" v-if="formData.type !== goodTypeEnum.OTHER">
         <div class="productDetectionsBox">
+          <template v-for="(detection, index) in formData.productDetections" :key="detection.id">
+            <el-tag 
+              class="elTagTaskItem"
+              type="success"
+              closable
+              @close="removeDetectionFactor(index)"
+            >{{ detection.label }}</el-tag>
+          </template>
+
           <el-button 
             class="productDetectionsBox-editBtn"
             type="primary" 
             plain
             size="small"
             :icon="EditPen"  
+            circle
             @click="handleShowDetectionFactorDialog"
-          >添加因子</el-button>
+          />
 
-          <el-table
+          <!-- <el-table
             :data="formData.productDetections"
             size="small"
             border
@@ -59,18 +69,6 @@
                 <span>{{ scope.row.label }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="count" label="数量" width="140">
-              <template #default="scope">
-                <el-input-number
-                  v-model="scope.row.count"
-                  :min="1"
-                  controls-position="right"
-                  placeholder="请输入数量"
-                  size="small"
-                  :style="{ width: '120px' }"
-                />
-              </template>
-            </el-table-column>
             <el-table-column label="操作" align="center" width="100">
               <template #default="scope">
                 <el-button link type="danger" size="small" @click="removeDetectionFactor(scope.$index)">
@@ -78,22 +76,7 @@
                 </el-button>
               </template>
             </el-table-column>
-          </el-table>
-
-          <!-- <div class="detectionFactor">
-            <p class="detectionFactor-title">因子列表</p>
-            <div class="detectionFactor-list">
-              <template v-for="factor in listStore.detectionFactorList" :key="factor.id">
-                <el-tag
-                  class="factor-item"
-                  :type="detectionFactorSelectd(factor)"
-                  @click="toggleSelectFactor(factor)"
-                >
-                  {{ factor.name }}
-                </el-tag>
-              </template>
-            </div>
-          </div> -->
+          </el-table> -->
         </div>
       </el-form-item>
       <el-form-item label="价格(元):" prop="price">
