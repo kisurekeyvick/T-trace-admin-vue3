@@ -21,6 +21,10 @@
     </div>
 
     <div class="footer">
+      <el-button @click="handleCancel">取消</el-button>
+      <el-button type="primary" @click="handleSave('draft')">保存草稿</el-button>
+      <el-button type="primary" @click="handleSave">提交</el-button>
+
       <div class="footer-price">
         本单报价金额（元）：
         <span class="price-value">{{ priceFormat(0) }}</span>
@@ -111,6 +115,19 @@ const laodDetail = () => {
   /** TODO:加载表单数据 */
   const formData = {};
   LeftFormRef.value && LeftFormRef.value.onInitFormData(formData);
+}
+
+/**
+ * @function
+ * @desc 保存
+ */
+const handleSave = (status?: string) => {
+  if (!LeftFormRef.value) {
+    return;
+  }
+
+  const formData = LeftFormRef.value.onGetFormData();
+  /** TODO: 接口请求 */
 }
 
 onMounted(() => {

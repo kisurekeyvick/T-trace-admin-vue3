@@ -750,6 +750,14 @@ const onInitFormData = (formData) => {
   
 }
 
+/**
+ * @function
+ * @desc 获取表单数据，用于接口调用
+ */
+const onGetFormData = () => {
+
+}
+
 /** 
  * @desc 向外暴露方法
  */
@@ -757,7 +765,8 @@ defineExpose({
   'onUpdatePosition': onUpdatePosition,
   'onUpdateCategory': onUpdateCategory,
   'onUpdateFactor': onUpdateFactor,
-  'onInitFormData': onInitFormData
+  'onInitFormData': onInitFormData,
+  'onGetFormData': onGetFormData
 })
 </script>
 <script lang="ts">
