@@ -22,8 +22,8 @@
 
     <div class="footer">
       <el-button @click="handleCancel">取消</el-button>
-      <el-button type="primary" @click="handleSave('draft')">保存草稿</el-button>
-      <el-button type="primary" @click="handleSave">提交</el-button>
+      <el-button type="primary" class="big-btn" @click="handleSave">提交</el-button>
+      <el-button type="primary" plain @click="handleSave('draft')">保存草稿</el-button>
 
       <div class="footer-price">
         本单报价金额（元）：
