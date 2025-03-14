@@ -74,28 +74,24 @@ const detectionFactorSelectd = (factor: IFactorItem) => {
  */
 const toggleSelectFactor = (factor: IFactorItem) => {
   const index = productDetections.value.findIndex(i => i.detectionId === factor.id);
+
   if (index > -1) {
-    /** 选中了 */
+    /** 之前选择过，再次点击，取消选中 */
     productDetections.value.splice(index, 1);
   } else {
-    /** 之前没有选中 */
-    if (props.curGoodsTypeMultipleRef) {
-      /** 允许多选 */
-      productDetections.value.unshift({
+    const DetectionItem = {
         label: factor.name, 
         detectionId: factor.id,
         count: 1,
-      });
+    };
+    
+    /** 之前没有选中过 */
+    if (props.curGoodsTypeMultipleRef) {
+      /** 允许多选 */
+      productDetections.value.unshift(DetectionItem);
     } else {
       /** 不允许多选，此时为单选 */
-      if (productDetections.value.length === 0) {
-        productDetections.value.unshift({
-          label: factor.name, detectionId: factor.id,
-          count: 1,
-        });
-      } else {
-        message.warning('当前类型为单选状态，不可多选！');
-      }
+      productDetections.value = [DetectionItem];
     }
   }
 }
@@ -105,6 +101,11 @@ const cancel = () => {
 }
 
 const submit = () => {
+  if (productDetections.value.length === 0) {
+    message.warning('请选择因子');
+    return;
+  }
+
   emit('complete', cloneDeep(productDetections.value));
 }
 </script>

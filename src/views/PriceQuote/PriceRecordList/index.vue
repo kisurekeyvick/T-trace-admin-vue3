@@ -69,7 +69,7 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="报价名称" prop="name" />
+      <el-table-column align="left" fixed width="150" label="项目名称" prop="name" />
       <el-table-column align="left" width="150" label="报价单号" prop="name" />
       <el-table-column align="left" width="150" label="客户" prop="name" />
       <el-table-column align="left" width="150" label="制单人" prop="name" />
@@ -84,6 +84,12 @@
         width="200"
       >
         <template #default="scope">
+          <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
+            编辑
+          </el-button>
+          <el-button link type="success" size="small" @click="handleCopy(scope.row)">
+            复制
+          </el-button>
           <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
             删除
           </el-button>
@@ -173,6 +179,22 @@ const handleDelete = async (record) => {
       getList();
     });
   } catch {}
+}
+
+/**
+ * @function
+ * @desc 编辑报价单
+ */
+const handleEdit = (record) => {
+  router.push(`/quotedPrice/priceCalculator?action=edit&formId=${record.id}`);
+}
+
+/**
+ * @function
+ * @desc 复制报价单
+ */
+const handleCopy = (record) => {
+  router.push(`/quotedPrice/priceCalculator?action=add&formId=${record.id}`);
 }
 
 /** 初始化 **/

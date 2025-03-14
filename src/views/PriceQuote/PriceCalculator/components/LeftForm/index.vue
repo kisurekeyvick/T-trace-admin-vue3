@@ -742,13 +742,22 @@ const onUpdateFactor = (payload: {
   }
 }
 
+/**
+ * @function
+ * @desc 初始化表单数据
+ */
+const onInitFormData = (formData) => {
+  
+}
+
 /** 
  * @desc 向外暴露方法
  */
 defineExpose({
   'onUpdatePosition': onUpdatePosition,
   'onUpdateCategory': onUpdateCategory,
-  'onUpdateFactor': onUpdateFactor
+  'onUpdateFactor': onUpdateFactor,
+  'onInitFormData': onInitFormData
 })
 </script>
 <script lang="ts">

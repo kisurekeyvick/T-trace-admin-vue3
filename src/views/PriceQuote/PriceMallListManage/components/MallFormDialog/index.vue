@@ -12,16 +12,6 @@
       v-loading="formProps.loading"
       :label-width="140"
     >
-      <el-form-item label="名称:" prop="name">
-        <el-input 
-          v-model="formData.name"
-          maxlength="100"
-          show-word-limit
-          clearable
-          placeholder="请输入名称"
-          :style="{ width: '300px' }"
-        />
-      </el-form-item>
       <!-- <el-form-item label="类型:" prop="type">
         <el-select
             v-model="formData.type"
@@ -36,7 +26,7 @@
             />
         </el-select>
       </el-form-item> -->
-      <el-form-item label="关联检测因子:" v-if="formData.type !== goodTypeEnum.OTHER">
+      <el-form-item label="关联检测因子:" v-if="formData.type !== goodTypeEnum.OTHER" required>
         <div class="productDetectionsBox">
           <template v-for="(detection, index) in formData.productDetections" :key="detection.id">
             <el-tag 
@@ -56,29 +46,18 @@
             circle
             @click="handleShowDetectionFactorDialog"
           />
-
-          <!-- <el-table
-            :data="formData.productDetections"
-            size="small"
-            border
-            stripe
-            max-height="300px"
-          >
-            <el-table-column prop="label" label="因子">
-              <template #default="scope">
-                <span>{{ scope.row.label }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" align="center" width="100">
-              <template #default="scope">
-                <el-button link type="danger" size="small" @click="removeDetectionFactor(scope.$index)">
-                  删除
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table> -->
         </div>
       </el-form-item>
+      <!-- <el-form-item label="名称:" prop="name">
+        <el-input 
+          v-model="formData.name"
+          maxlength="100"
+          show-word-limit
+          clearable
+          placeholder="请输入名称"
+          :style="{ width: '300px' }"
+        />
+      </el-form-item> -->
       <el-form-item label="价格(元):" prop="price">
         <el-input-number
           v-model="formData.price"

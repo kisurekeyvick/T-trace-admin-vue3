@@ -1,26 +1,31 @@
 <template>
   <div class="PriceCalculator">
-    <ContentWrap>
-      <!-- 右侧抽屉固定展示 -->
-      <LeftForm 
-        :readable="false"
-        ref="LeftFormRef"
-        @change="handleLeftFormChange"
-      />
+    <div class="PriceForm">
+      <ContentWrap>
+        <!-- 右侧抽屉固定展示 -->
+        <LeftForm 
+          :readable="false"
+          ref="LeftFormRef"
+          @change="handleLeftFormChange"
+        />
+      </ContentWrap>
 
-      <div>
-        优惠后总计
+      <ContentWrap>
+        <RightPanelForm 
+          ref="RightPanelFormRef"
+          :panelData="panelData"
+          :showPanelName="showPanelName"
+          @change="handleRightPanelFormChange"
+        />
+      </ContentWrap>
+    </div>
+
+    <div class="footer">
+      <div class="footer-price">
+        本单报价金额（元）：
+        <span class="price-value">{{ priceFormat(0) }}</span>
       </div>
-    </ContentWrap>
-
-    <ContentWrap>
-      <RightPanelForm 
-        ref="RightPanelFormRef"
-        :panelData="panelData"
-        :showPanelName="showPanelName"
-        @change="handleRightPanelFormChange"
-      />
-    </ContentWrap>
+    </div>
   </div>
 </template>
 <script lang="ts" setup>
@@ -29,6 +34,7 @@ import LeftForm from './components/LeftForm/index.vue';
 import { panelNameEnum, payloadActionEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import RightPanelForm from './components/RightPanelForm/index.vue';
+import { priceFormat } from './config';
 
 const message = useMessage();
 const router = useRouter();
@@ -39,6 +45,7 @@ const RightPanelFormRef = ref(null);
 
 /** 新增/编辑 */
 const actionRef = ref<string>('add');
+const formIdRef = ref<string>('');
 
 /** 右侧展示的表单 */
 const showPanelName = ref<panelNameEnum | null>(null)
@@ -97,14 +104,19 @@ const handleRightPanelFormChange = (data: IChangePayload) => {
  * @desc 加载详情数据
  */
 const laodDetail = () => {
-  if (actionRef.value === 'add') {
+  if (!formIdRef.value) {
     return;
   }
+
+  /** TODO:加载表单数据 */
+  const formData = {};
+  LeftFormRef.value && LeftFormRef.value.onInitFormData(formData);
 }
 
 onMounted(() => {
   const { query } = router.currentRoute.value;
-  const { action } = query as any;
+  const { action, formId } = query as any;
+  formIdRef.value = formId || '';
   actionRef.value = action || 'add';
 
   laodDetail();
