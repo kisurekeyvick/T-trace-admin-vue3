@@ -26,7 +26,7 @@
         </template>
       </el-collapse-item>
       <el-collapse-item title="新增点位" name="2">
-        <template v-if="panelData?.customInfo">
+        <template v-if="cacheCustomInfo">
           <div class="operation">
             <el-form
               ref="formRef"
@@ -53,10 +53,12 @@
               </el-form-item>
             </el-form>
 
-            <div class="operation-footer">
+            <div class="footer">
+              <el-button type="primary"  @click="handleResetPoint">
+                重置
+              </el-button>
               <el-button type="primary"  @click="handleAddPoint">
-                <Icon class="mr-5px" icon="ep:plus" />
-                添加点位
+                保存
               </el-button>
             </div>
           </div>
@@ -89,6 +91,9 @@ const priceStore = usePriceStore();
 /** emit事件 */
 const emit = defineEmits(['change']);
 
+/** 缓存的客户信息 */
+const cacheCustomInfo = ref<any>(null);
+
 /** 点位 */
 const pointsLocation = ref<IPositionFormData[]>([]);
 const curSelectPoint = ref<IPositionFormData | null>(null);
@@ -107,6 +112,9 @@ const formData = reactive<IPositionFormData>({
 watch(() => props.panelData, (panelData: any) => {
   if (panelData) {
     try {
+      /** 缓存客户信息 */
+      cacheCustomInfo.value = panelData?.customInfo || null;
+      /** 更新点位数据 */
       pointsLocation.value = JSON.parse(panelData?.customInfo?.pointLocation || '[]');
       console.log('panelData', panelData);
 
@@ -124,13 +132,16 @@ watch(() => props.panelData, (panelData: any) => {
 
 
 watch(() => priceStore.customerInRightPanel, (customerInfo) => {
+  /** 缓存客户信息 */
+  cacheCustomInfo.value = cloneDeep(customerInfo || null);
+
   if (customerInfo) {
     pointsLocation.value = [];
     try {
       nextTick(() => {
-      const nextPointsLocation = JSON.parse(customerInfo?.pointLocation || '[]');
-      pointsLocation.value = cloneDeep(nextPointsLocation);
-    })
+        const nextPointsLocation = JSON.parse(customerInfo?.pointLocation || '[]');
+        pointsLocation.value = cloneDeep(nextPointsLocation);
+      })
     } catch (error) {}
   } else {
     pointsLocation.value = [];
@@ -148,6 +159,14 @@ const toggleSelect = (point: IPositionFormData) => {
   } else {
     curSelectPoint.value = point;
   }
+}
+
+/**
+ * @function
+ * @desc 重置点位
+ */
+const handleResetPoint = () => {
+  formRef.value?.resetFields();
 }
 
 /**

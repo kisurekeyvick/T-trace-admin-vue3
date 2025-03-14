@@ -16,7 +16,15 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
+      <el-form-item label="分类:" prop="category">
+        <el-tree-select
+          v-model="queryParams.category"
+          :data="categoryOptions"
+          :render-after-expand="false"
+          style="width: 240px"
+        />
+      </el-form-item>
+      <!-- <el-form-item label="创建时间" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
           type="datetimerange"
@@ -25,7 +33,7 @@
           end-placeholder="结束时间"
           format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
+      </el-form-item> -->
       
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
@@ -38,7 +46,7 @@
         </el-button>
         <el-button @click="handleAdd">
           <Icon class="mr-5px" icon="ep:plus" />
-          新增检测因子
+          新增
         </el-button>
       </el-form-item>
     </el-form>
@@ -52,8 +60,9 @@
       :width="1400"
     >
       <el-table-column align="left" fixed width="150" label="因子名称" prop="name" />
+      <el-table-column align="left" label="分类" prop="category" />
       <el-table-column align="left" label="关联介质" prop="mediumsFormat" />
-      <el-table-column align="left" min-width="220" label="关联仪器类型" prop="instrumentMiddleCategoriesList">
+      <el-table-column align="left" min-width="220" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
         <template #default="scope">
           <template v-for="(item, index) in scope.row.instrumentMiddleCategoriesList" :key="item.value + '_' + index">
             <el-tag class="elTag" effect="plain" type="primary">{{ item.label }}</el-tag>
@@ -96,6 +105,7 @@
         :title="factorFormDialogProps.title"
         :mediumOptions="mediumOptions"
         :instrumentTypeOptions="instrumentTypeOptions"
+        :categoryOptions="categoryOptions"
         @close="handleCloseFactorFormDialog "
         @complete="handleCompleteFactorFormDialog"
       />
@@ -105,9 +115,11 @@
 <script lang="ts" setup>
 import * as apis from '@/api/data/detectionFactor/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
+import * as SampleTypeApis from '@/api/data/sampleType/index';
 import DetectionFactorFormDialog from './DetectionFactorFormDialog/index.vue';
 import dayjs from 'dayjs';
 import { cloneDeep, omit, pick } from 'lodash-es';
+import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import type { IListItem } from './config';
 const message = useMessage();
 
@@ -118,6 +130,7 @@ const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
   name: '',
+  category: '',
   createTime: undefined,
 })
 const queryFormRef = ref() // 搜索的表单
@@ -125,6 +138,8 @@ const queryFormRef = ref() // 搜索的表单
 /** 选项 */
 const instrumentTypeOptions = ref<any[]>([])
 const mediumOptions = ref<any[]>([])
+/** 分类 */
+const categoryOptions = ref<any>([])
 
 const factorFormDialogProps = ref<{
   show: boolean
@@ -262,14 +277,21 @@ const loadDictData = () => {
     pageSize: 50
   };
 
+  const sampleTypePayload = {
+    pageNo: 1,
+    pageSize: -1
+  };
+
   return new Promise((resolve, reject) => {
     Promise.all([
       DictDataApi.getDictDataPage(instrumentPayload),
-      DictDataApi.getDictDataPage(mediumPayload)
+      DictDataApi.getDictDataPage(mediumPayload),
+      SampleTypeApis.getSampleTypeList(sampleTypePayload)
     ]).then(res => {
-      const [instrumentRes, mediumRes] = res;
+      const [instrumentRes, mediumRes, sampleTypeRes] = res;
       instrumentTypeOptions.value = instrumentRes.list;
       mediumOptions.value = mediumRes.list;
+      categoryOptions.value = formatSampleTypeTree(sampleTypeRes.list);
 
       resolve('');
     });

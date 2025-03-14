@@ -88,7 +88,6 @@
 import * as apis from '@/api/data/sampleType/index';
 import dayjs from 'dayjs';
 import SampleTypeFormDialog from '@/views/DataManage/SampleTypeListManage/components/SampleTypeFormDialog/index.vue';
-import { initList } from './config';
 import type { IListItem } from './config';
 const message = useMessage();
 

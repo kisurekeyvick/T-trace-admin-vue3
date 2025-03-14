@@ -19,6 +19,14 @@
           show-word-limit
         />
       </el-form-item>
+      <el-form-item label="分类:" prop="category">
+        <el-tree-select
+          v-model="formData.category"
+          :data="categoryOptions"
+          :render-after-expand="false"
+          style="width: 240px"
+        />
+      </el-form-item>
       <el-form-item label="关联介质:" prop="mediums">
         <el-select v-model="formData.mediums" clearable placeholder="请选择">
           <el-option
@@ -29,7 +37,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="关联仪器类型:" prop="instrumentMiddleCategories">
+      <el-form-item label="关联采样仪类型:" prop="instrumentMiddleCategories">
         <el-select v-model="formData.instrumentMiddleCategories" 
           multiple
           clearable placeholder="请选择">
@@ -42,7 +50,7 @@
         </el-select>
       </el-form-item>
       <!-- TODO: :required="true"  -->
-      <el-form-item label="填报表单:" prop="formJson" class="formJsonItemControl">
+      <!-- <el-form-item label="填报表单:" prop="formJson" class="formJsonItemControl">
         <el-input v-model="formData.formJson" class="hiddenInput" />
 
         <div class="formJsonBox">
@@ -61,8 +69,7 @@
             </span>
           </template>
         </div>
-        
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="采样时长(分钟):" prop="duration">
         <el-input-number
             v-model="formData.duration"
@@ -110,6 +117,7 @@ const props = defineProps<{
   title: string
   mediumOptions: any[]
   instrumentTypeOptions: any[]
+  categoryOptions: any[]
 }>();
 
 const dialogVisible = ref(true);

@@ -256,7 +256,7 @@ import * as PrefabricateTaskApis from '@/api/task/prefabricateTask/index';
 import * as apis from '@/api/task/launchTask/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as StaffApis from '@/api/organization/staff/index';
-import * as sampleTypeApis from '@/api/data/sampleType/index';
+import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { Plus, Delete, Flag } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
@@ -264,9 +264,9 @@ import { ElMessage, ElMessageBox, ElNotification } from 'element-plus';
 import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
 import ChooseTaskDialog from '@/views/Task/LaunchTask/components/ChooseTaskDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Task/LaunchTask/components/ChooseCustomerDialog/index.vue';
+import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import { initFormData, initCustomerInfo, buildSampleListByFrequency, buildTask,
-  formatRequestTaskList, formatSampleTypeTree
-} from './config';
+  formatRequestTaskList } from './config';
 import type { IOptions, IFormData } from './config';
 import { cloneDeep, omit, pick } from 'lodash-es';
 
@@ -570,7 +570,7 @@ const loadSampleTypeList = () => {
     pageSize: -1
   };
 
-  sampleTypeApis.getSampleTypeList(payload).then(res => {
+  SampleTypeApis.getSampleTypeList(payload).then(res => {
     sampleTypeOptions.value = formatSampleTypeTree(res.list);
   });
 }
