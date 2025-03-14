@@ -2,51 +2,189 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="1300"
+    width="1200"
     @close="cancel()"
   >
     <el-form
       ref="formRef"
       :model="formData"
       :rules="formRule"
+      :label-width="100"
       v-loading="formProps.loading"
     >
-      <el-form-item label="企业名称:" prop="name">
-        <el-input 
-          v-model="formData.name"
-          maxlength="150"
-          show-word-limit
-        />
-      </el-form-item>
-      <el-form-item label="联系人" prop="contacts">
-        <el-input 
-          v-model="formData.contacts"
-        />
-      </el-form-item>
-      <el-form-item label="联系电话" prop="phone">
-        <el-input 
-          v-model="formData.phone"
-        />
-      </el-form-item>
-      <el-form-item label="地址" prop="address">
-        <el-input 
-          :rows="3"
-          type="textarea"
-          v-model="formData.address"
-        />
-      </el-form-item>
-      <el-form-item label="采样点位" prop="pointLocation">
-        <AMapSelect
-          :data="formData.pointLocation"
-          :canSearch="true"
-          :canTool="true"
-          width="100%"
-          height="700px"
-          @mapInit="handleMapInit"
-          @change="handleAMapChange"
-          ref="AMapRef"
-        />
-      </el-form-item>
+      <el-row :gutter="24">
+        <el-col :span="8">
+          <el-form-item label="企业名称:" prop="name">
+            <el-input 
+              v-model="formData.name"
+              maxlength="150"
+              show-word-limit
+              clearable
+              placeholder="请输入"
+            />
+          </el-form-item>
+        </el-col>
+
+        <el-col :span="8">
+          <el-form-item label="联系人:" prop="contacts">
+            <el-input 
+              v-model="formData.contacts"
+              clearable
+              placeholder="请输入"
+            />
+          </el-form-item>
+        </el-col>
+
+        <el-col :span="8">
+          <el-form-item label="传真:" prop="fax">
+            <el-input 
+              v-model="formData.fax"
+              clearable
+              placeholder="请输入"
+            />
+          </el-form-item>
+        </el-col>
+
+        <el-col :span="8">
+          <el-form-item label="联系电话:" prop="phone">
+            <el-input 
+              v-model="formData.phone"
+              clearable
+              placeholder="请输入"
+            />
+          </el-form-item>
+        </el-col>
+
+        <el-col :span="8">
+          <el-form-item label="邮箱:" prop="email">
+            <el-input 
+              v-model="formData.email"
+              clearable
+              placeholder="请输入"
+            />
+          </el-form-item>
+        </el-col>
+
+        <el-col :span="24">
+          <el-form-item label="地址:" prop="address">
+            <el-input 
+              :rows="3"
+              type="textarea"
+              placeholder="请输入"
+              v-model="formData.address"
+              clearable
+            />
+          </el-form-item>
+        </el-col>
+
+        <el-col :span="24">
+          <el-form-item label="采样点位:" prop="pointLocation">
+            <div class="pointLocationBox">
+              <div class="pointLocationBox-btnList">
+                <el-button
+                    type="primary" size="small" :icon="Plus" circle 
+                    @click="handleAddPoint"
+                  />
+              </div>
+
+              <div class="pointLocationBox-tableBox" v-if="formData.pointLocation.length > 0">
+                <el-table
+                  :data="formData.pointLocation"
+                  stripe 
+                  border
+                  height="350"
+                  style="width: 100%"
+                >
+                  <el-table-column align="left" fixed width="250" label="坐标名称" prop="label">
+                    <template #default="scope">
+                      <el-input 
+                        v-model="scope.row.label"
+                        maxlength="100"
+                        show-word-limit
+                      />
+                    </template>
+                  </el-table-column>
+
+                  <el-table-column align="left" label="标注内容" prop="content">
+                    <template #default="scope">
+                      <el-input 
+                        v-model="scope.row.content"
+                        maxlength="500"
+                        show-word-limit
+                        :rows="1"
+                        type="textarea"
+                      />
+                    </template>
+                  </el-table-column>
+
+                  <el-table-column fixed="right" 
+                    label="操作" align="center" 
+                    prop="type" width="100"
+                  >
+                    <template #default="scope">
+                      <el-tooltip
+                        effect="dark"
+                        content="删除"
+                        placement="top-start"
+                      >
+                        <el-button
+                          type="danger" size="small" :icon="Delete" circle 
+                          @click="handleDeletePoint(scope.$index)"
+                        />
+                      </el-tooltip>
+                    </template>
+                  </el-table-column>
+                </el-table>
+              </div>
+            </div>
+
+            <!-- <AMapSelect
+              :data="formData.pointLocation"
+              :canSearch="true"
+              :canTool="true"
+              width="100%"
+              height="700px"
+              @mapInit="handleMapInit"
+              @change="handleAMapChange"
+              ref="AMapRef"
+            /> -->
+          </el-form-item>
+        </el-col>
+      </el-row>
+
+      <el-divider content-position="left">
+        其他信息
+      </el-divider>
+      <el-row :gutter="24">
+        <el-col :span="8">
+          <el-form-item label="纳税识别号:" prop="nssbh">
+            <el-input 
+              v-model="formData.nssbh"
+              clearable
+              placeholder="请输入"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="银行开户信息:" prop="bank">
+            <el-input 
+              v-model="formData.bank"
+              clearable
+              placeholder="请输入"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="银行卡号:" prop="bankcard">
+            <el-input 
+              v-model="formData.bankcard"
+              clearable
+              placeholder="请输入"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+
       <!-- <el-form-item label="类型" prop="type">
         <el-select v-model="formData.type" clearable placeholder="请选择">
           <el-option
@@ -77,11 +215,11 @@ import { getInitFormData } from './config';
 import type { IFormData } from './config';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import { ElMessage } from 'element-plus';
-import { Plus } from '@element-plus/icons-vue';
+import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import AMapSelect from '@/components/AMap/index.vue';
 import type { IPointLocation } from '@/components/AMap/config';
 import type { UploadProps } from 'element-plus';
-import { validatePhone } from './config';
+import { validatePhone, validateEmail, initPointFormData } from './config';
 
 const message = useMessage();
 
@@ -108,6 +246,7 @@ const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入企业名称', trigger: 'blur' }],
   contacts: [{  required: true, message: '请输入联系人', trigger: 'blur' }],
   phone: [{  required: true, message: '请输入正确的联系人手机号', trigger: 'blur', validator: validatePhone }],
+  email: [{  required: false, message: '请输入正确的邮箱地址', trigger: ['blur'], validator: validateEmail }],
   address: [{  required: true, message: '请输入地址', trigger: 'blur' }],
   // pointLocation: [{  required: true, message: '请选择', trigger: 'blur' }],
 });
@@ -152,6 +291,22 @@ const handleMapInit = () => {
  */
 const handleAMapChange = (data: IPointLocation[]) => {
   // formData.value.pointLocation = data;
+}
+
+/**
+ * @function
+ * @desc 新增点位
+ */
+const handleAddPoint = () => {
+  formData.value.pointLocation.unshift(initPointFormData());
+}
+
+/**
+ * @function
+ * @desc 删除点位
+ */
+const handleDeletePoint = (index: number) => {
+  formData.value.pointLocation.splice(index, 1);
 }
 
 /**
