@@ -130,6 +130,14 @@ const handleSave = (status?: string) => {
   /** TODO: 接口请求 */
 }
 
+/**
+ * @function
+ * @desc 取消
+ */
+const handleCancel = () => {
+  router.push('/quotedPrice/priceRecordList');
+}
+
 onMounted(() => {
   const { query } = router.currentRoute.value;
   const { action, formId } = query as any;
