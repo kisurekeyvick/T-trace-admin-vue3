@@ -13,19 +13,31 @@
         >
         <el-row :gutter="6">
           <el-col :span="8">
+            <el-form-item label="项目名称:" prop="name">
+              <el-input 
+                v-model="baseFormData.name"
+                maxlength="100"
+                show-word-limit
+                clearable
+                placeholder="请输入名称"
+                
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
             <el-form-item label="客户:">
               <div class="">
-                <template v-if="baseFormData?.customerInfo?.customer">
+                <template v-if="customerInfo">
                   <el-tag 
                     class="elTagTaskItem"
                     type="success"
                     closable
                     @close="handleCloseCustomer()"
-                  >{{ baseFormData?.customerInfo?.customer?.name }}</el-tag>
+                  >{{ customerInfo?.name }}</el-tag>
                 </template>
 
                 <span @click="handleChooseCustomer()">
-                  <template v-if="baseFormData?.customerInfo?.customer">
+                  <template v-if="customerInfo">
                     <el-button type="info" :icon="EditPen" circle />
                   </template>
                   <template v-else>
@@ -36,13 +48,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="地址:">
-              <span class="formBorderBottom"></span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
             <el-form-item label="联系人:">
-              <span class="formBorderBottom"></span>
+              <span class="formBorderBottom">{{ customerInfo?.contacts }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -52,12 +59,17 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="电话:">
-              <span class="formBorderBottom"></span>
+              <span class="formBorderBottom">{{ customerInfo?.phone }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="邮箱:">
-              <span class="formBorderBottom"></span>
+              <span class="formBorderBottom">{{ customerInfo?.email }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="客户地址:" class="formItemBlock">
+              <span class="formBorderBottom formAddress">{{ customerInfo?.address }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -100,18 +112,7 @@
               />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
-            <el-form-item label="项目名称:" prop="name">
-              <el-input 
-                v-model="baseFormData.name"
-                maxlength="100"
-                show-word-limit
-                clearable
-                placeholder="请输入名称"
-                
-              />
-            </el-form-item>
-          </el-col>
+          
         </el-row>
           <!-- <el-form-item label="单据编号:" prop="receiptNum">
             <el-input 
@@ -495,6 +496,14 @@ const chooseGoodsProps = ref<{
   show: false,
   title: '',
   choosedGoodsList: [],
+});
+
+const customerInfo = computed(() => {
+  if (baseFormData?.customerInfo?.customer) {
+    return baseFormData?.customerInfo?.customer;
+  } else {
+    return null;
+  }
 });
 
 /**

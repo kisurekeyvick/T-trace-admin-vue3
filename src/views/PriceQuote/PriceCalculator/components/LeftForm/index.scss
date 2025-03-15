@@ -19,6 +19,14 @@
   min-height: 30px;
 }
 
+.formItemBlock {
+  display: flex;
+
+  .formAddress {
+    width: 60%;
+  }  
+}
+
 .tableListBox {
   min-width: 800px;
   padding-right: 70px;
