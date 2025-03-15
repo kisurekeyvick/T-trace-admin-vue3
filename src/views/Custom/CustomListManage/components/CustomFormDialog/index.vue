@@ -157,16 +157,7 @@
       </el-divider>
       <el-row :gutter="24">
         <el-col :span="8">
-          <el-form-item label="纳税识别号:" prop="nssbh">
-            <el-input 
-              v-model="formData.nssbh"
-              clearable
-              placeholder="请输入"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="银行开户信息:" prop="bank">
+          <el-form-item label="开票单位名称:" prop="bank">
             <el-input 
               v-model="formData.bank"
               clearable
@@ -175,9 +166,36 @@
           </el-form-item>
         </el-col>
         <el-col :span="8">
-          <el-form-item label="银行卡号:" prop="bankcard">
+          <el-form-item label="开票税号:" prop="bank">
             <el-input 
-              v-model="formData.bankcard"
+              v-model="formData.bank"
+              clearable
+              placeholder="请输入"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="开票单位地址:" prop="bank">
+            <el-input 
+              v-model="formData.bank"
+              clearable
+              placeholder="请输入"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="开票开户银行:" prop="bank">
+            <el-input 
+              v-model="formData.bank"
+              clearable
+              placeholder="请输入"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="开票银行账户:" prop="bank">
+            <el-input 
+              v-model="formData.bank"
               clearable
               placeholder="请输入"
             />
