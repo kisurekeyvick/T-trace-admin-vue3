@@ -36,6 +36,12 @@ export default ({command, mode}: ConfigEnv): UserConfig => {
                     changeOrigin: true,
                     rewrite: (path) => path.replace(new RegExp(`^/masapi`), '/masapi'),
                 },
+                '/t-trace-api': {
+                    target: env.VITE_DEV_API_URL,
+                    ws: false,
+                    changeOrigin: true,
+                    rewrite: (path) => path.replace(new RegExp(`^/t-trace-api`), '/t-trace-api'),
+                },
             },
         },
         // 项目使用的vite插件。 单独提取到build/vite/plugin中管理

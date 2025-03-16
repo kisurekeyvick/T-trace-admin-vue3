@@ -53,9 +53,9 @@
     >
       <!-- <el-table-column align="left" fixed width="150" label="名称" prop="name" /> -->
       <!-- <el-table-column align="left" min-width="100" label="种类" prop="typeFormat" /> -->
-      <el-table-column align="left" label="检测因子" prop="factor" />
+      <el-table-column align="left" label="检测因子" prop="name" />
       <el-table-column align="left" label="价格(元)" prop="price" />
-      <el-table-column align="left" label="备注" prop="remark" />
+      <el-table-column align="left" label="备注" prop="description" />
       <el-table-column 
         fixed="right" 
         label="操作" 

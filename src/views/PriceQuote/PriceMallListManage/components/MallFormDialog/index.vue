@@ -174,13 +174,13 @@ const detectionFactorDialogProps = ref<{
  * @function
  * @desc 商品类型发生变化
  */
-const handleGoodsTypeChange = (value: string) => {
-  formData.value.productDetections = [];
-  const target = goodsTypeOptions.value.find(item => item.value === value);
-  if (target) {
-    curGoodsTypeMultipleRef.value = target.relationFactorMultiple;
-  }
-}
+// const handleGoodsTypeChange = (value: string) => {
+//   formData.value.productDetections = [];
+//   const target = goodsTypeOptions.value.find(item => item.value === value);
+//   if (target) {
+//     curGoodsTypeMultipleRef.value = target.relationFactorMultiple;
+//   }
+// }
 
 const handleShowDetectionFactorDialog = () => {
   detectionFactorDialogProps.value = {
@@ -204,6 +204,17 @@ const handleCloseDetectionFactorDialog = () => {
 const handleCompleteDetectionFactorDialog = (list) => {
   handleCloseDetectionFactorDialog();
 
+  /**
+   * TODO:目前只有通用类型，没有因子套餐概念
+   */
+  if (Array.isArray(list) && list.length > 0) {
+    const factorItem = list[0];
+    const { label } = factorItem;
+    Object.assign(formData.value, {
+      name: label,
+    });
+  }
+
   formData.value.productDetections = cloneDeep(list);
 }
 
@@ -212,43 +223,43 @@ const handleCompleteDetectionFactorDialog = (list) => {
  * @desc 判断是否选中因子
  * @param factor 
  */
-const detectionFactorSelectd = (factor: IFactorItem) => {
-  const isSelect = formData.value.productDetections.some(i => i.detectionId === factor.id);
-  return isSelect ? 'success' : 'info';
-}
+// const detectionFactorSelectd = (factor: IFactorItem) => {
+//   const isSelect = formData.value.productDetections.some(i => i.detectionId === factor.id);
+//   return isSelect ? 'success' : 'info';
+// }
 
 /**
  * @function
  * @desc toggle选中因子
  * @param factor 
  */
-const toggleSelectFactor = (factor: IFactorItem) => {
-  const index = formData.value.productDetections.findIndex(i => i.detectionId === factor.id);
-  if (index > -1) {
-    /** 选中了 */
-    formData.value.productDetections.splice(index, 1);
-  } else {
-    /** 之前没有选中 */
-    if (curGoodsTypeMultipleRef.value) {
-      /** 允许多选 */
-      formData.value.productDetections.unshift({
-        label: factor.name, 
-        detectionId: factor.id,
-        count: 1,
-      });
-    } else {
-      /** 不允许多选，此时为单选 */
-      if (formData.value.productDetections.length === 0) {
-        formData.value.productDetections.unshift({
-          label: factor.name, detectionId: factor.id,
-          count: 1,
-        });
-      } else {
-        message.warning('当前类型为单选状态，不可多选！');
-      }
-    }
-  }
-}
+// const toggleSelectFactor = (factor: IFactorItem) => {
+//   const index = formData.value.productDetections.findIndex(i => i.detectionId === factor.id);
+//   if (index > -1) {
+//     /** 选中了 */
+//     formData.value.productDetections.splice(index, 1);
+//   } else {
+//     /** 之前没有选中 */
+//     if (curGoodsTypeMultipleRef.value) {
+//       /** 允许多选 */
+//       formData.value.productDetections.unshift({
+//         label: factor.name, 
+//         detectionId: factor.id,
+//         count: 1,
+//       });
+//     } else {
+//       /** 不允许多选，此时为单选 */
+//       if (formData.value.productDetections.length === 0) {
+//         formData.value.productDetections.unshift({
+//           label: factor.name, detectionId: factor.id,
+//           count: 1,
+//         });
+//       } else {
+//         message.warning('当前类型为单选状态，不可多选！');
+//       }
+//     }
+//   }
+// }
 
 /**
  * @function
@@ -277,11 +288,17 @@ const submit = () => {
     }
 
     formProps.value.loading = true;
+    const { productDetections } = formData.value;
+    const payload = {
+      ...pick(formData.value, ['name', 'price', 'description']),
+      productDetections
+    };
+
     const useApiFunc = props.action === 'edit' ? apis.updateMall({
       id: props.record?.id,
-      ...formData.value,
+      ...payload,
     }) : apis.createMall({
-      ...formData.value,
+      ...payload,
     });
 
     useApiFunc.then(res => {

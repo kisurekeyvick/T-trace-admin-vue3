@@ -25,9 +25,9 @@ export const getInitFormData = (): IFormData => {
 }
 
 export const enum goodTypeEnum {
-  COMMON = '0',
-  PACKAGE = '1',
-  OTHER = '2'
+  COMMON = 0,
+  PACKAGE = 1,
+  OTHER = 2
 }
 
 /**

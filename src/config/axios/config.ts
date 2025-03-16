@@ -6,6 +6,10 @@ const useBaseUrlPrefix = () => {
   }
 }
 
+const useDEVBaseUrl = () => {
+  return useBaseUrlPrefix() + import.meta.env.VITE_DEV_API_URL;
+}
+
 const config: {
   base_url: string
   result_code: number | string
@@ -33,4 +37,4 @@ const config: {
   default_headers: 'application/json'
 }
 
-export { config }
+export { config, useBaseUrlPrefix, useDEVBaseUrl }

@@ -76,6 +76,16 @@ service.interceptors.request.use(
         config.url = config.url + '?' + paramsStr
       }
     }
+
+    //@ts-ignore
+    if (config?.useBaseUrl) {
+      return {
+        ...config,
+        //@ts-ignore
+        baseURL: config?.useBaseUrl
+      };
+    }
+    
     return config
   },
   (error: AxiosError) => {
