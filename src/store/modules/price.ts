@@ -7,8 +7,20 @@ export const usePriceStore = defineStore('price', () => {
     customerInRightPanel.value = pushData;
   }
 
+  /**
+   * @function
+   * @desc 更新store内存上的客户采样点位
+   * @param pointLocation 
+   */
+  function updateCustomerRightPanelByPosition(pointLocation: string) {
+    if (customerInRightPanel.value) {
+      customerInRightPanel.value.pointLocation = pointLocation;
+    }
+  }
+
   return {
     customerInRightPanel,
     updateCustomerToRightPanel,
+    updateCustomerRightPanelByPosition
   }
 })

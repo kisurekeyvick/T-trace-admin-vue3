@@ -36,9 +36,9 @@
         </el-col>
 
         <el-col :span="8">
-          <el-form-item label="传真:" prop="fax">
+          <el-form-item label="传真:" prop="facsimile">
             <el-input 
-              v-model="formData.fax"
+              v-model="formData.facsimile"
               clearable
               placeholder="请输入"
             />
@@ -157,45 +157,45 @@
       </el-divider>
       <el-row :gutter="24">
         <el-col :span="8">
-          <el-form-item label="开票单位名称:" prop="bank">
+          <el-form-item label="开票单位名称:" prop="invoiceCompanyName">
             <el-input 
-              v-model="formData.bank"
+              v-model="formData.invoiceCompanyName"
               clearable
               placeholder="请输入"
             />
           </el-form-item>
         </el-col>
         <el-col :span="8">
-          <el-form-item label="开票税号:" prop="bank">
+          <el-form-item label="开票税号:" prop="invoiceTax">
             <el-input 
-              v-model="formData.bank"
+              v-model="formData.invoiceTax"
               clearable
               placeholder="请输入"
             />
           </el-form-item>
         </el-col>
         <el-col :span="8">
-          <el-form-item label="开票单位地址:" prop="bank">
+          <el-form-item label="开票单位地址:" prop="invoiceCompanyAddress">
             <el-input 
-              v-model="formData.bank"
+              v-model="formData.invoiceCompanyAddress"
               clearable
               placeholder="请输入"
             />
           </el-form-item>
         </el-col>
         <el-col :span="8">
-          <el-form-item label="开票开户银行:" prop="bank">
+          <el-form-item label="开票开户银行:" prop="invoiceBank">
             <el-input 
-              v-model="formData.bank"
+              v-model="formData.invoiceBank"
               clearable
               placeholder="请输入"
             />
           </el-form-item>
         </el-col>
         <el-col :span="8">
-          <el-form-item label="开票银行账户:" prop="bank">
+          <el-form-item label="开票银行账户:" prop="invoiceBankAccount">
             <el-input 
-              v-model="formData.bank"
+              v-model="formData.invoiceBankAccount"
               clearable
               placeholder="请输入"
             />
@@ -274,13 +274,18 @@ const formProps = ref<{
   loading: false
 });
 
-watch(() => props.record, (record) => {
+watch(() => props.record, (record: any) => {
     if (record) {
+      // 'pointLocation'
       //@ts-ignore
       formData.value = {
         ...pick(record, [
-          'name', 'contacts', 'phone', 'address', 'pointLocation'
-        ])
+          'name', 'contacts', 'phone', 'address',
+          'facsimile', 'email', 'invoiceCompanyName',
+          'invoiceTax', 'invoiceCompanyAddress', 'invoiceBank',
+          'invoiceBankAccount'
+        ]),
+        pointLocation: JSON.parse(record?.pointLocation || '[]')
       };
     }
 }, { immediate: true })
@@ -289,19 +294,19 @@ watch(() => props.record, (record) => {
  * @function
  * @desc 地图初始化，编辑状态下，则自动定位
  */
-const handleMapInit = () => {
-  if (props.action === 'edit' && props.record.pointLocation) {
-    const pointLocationList = JSON.parse(props.record.pointLocation);
+// const handleMapInit = () => {
+//   if (props.action === 'edit' && props.record.pointLocation) {
+//     const pointLocationList = JSON.parse(props.record.pointLocation);
 
-    if (Array.isArray(pointLocationList) && pointLocationList.length > 0) {
-      const { lng, lat } = pointLocationList[0].location;
-      AMapRef.value.setMapMarkerList({
-        positionList: pointLocationList,
-        center: { lng, lat }
-      });
-    }
-  }
-}
+//     if (Array.isArray(pointLocationList) && pointLocationList.length > 0) {
+//       const { lng, lat } = pointLocationList[0].location;
+//       AMapRef.value.setMapMarkerList({
+//         positionList: pointLocationList,
+//         center: { lng, lat }
+//       });
+//     }
+//   }
+// }
 
 /**
  * @function
@@ -345,7 +350,8 @@ const submit = () => {
       return;
     }
 
-    const pointLocation = AMapRef.value.getMapPointLocation();
+    const { pointLocation } = formData.value
+    // const pointLocation = AMapRef.value.getMapPointLocation();
     if (pointLocation.length === 0) {
       message.warning('请至少配置一个采样点位');
       return;

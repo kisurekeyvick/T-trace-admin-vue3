@@ -71,6 +71,7 @@
   </div>
 </template>
 <script lang="ts" setup>
+import * as customApis from '@/api/custom/customList/index';
 import { usePriceStore } from '@/store/modules/price';
 import type { FormInstance, FormRules } from 'element-plus';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
@@ -179,13 +180,21 @@ const handleAddPoint = () => {
       return;
     }
 
-    /**
-     * TODO: 接口调用
-     */
-    pointsLocation.value.unshift({...formData});
-    /** 表单数据重置 */
-    message.success('新增成功');
-    formRef.value?.resetFields();
+    const nextPointsLocation = cloneDeep(pointsLocation.value);
+    nextPointsLocation.unshift({...formData});
+    const pointLocationStr = JSON.stringify(nextPointsLocation);
+    priceStore.updateCustomerRightPanelByPosition(pointLocationStr);
+    const payload = {
+      id: cacheCustomInfo?.value?.id,
+      pointLocation: pointLocationStr
+    };
+    customApis.updateCustomer(payload).then(res => {
+      /** 更新store内存上的客户采样点位 */
+      priceStore.updateCustomerRightPanelByPosition(pointLocationStr);
+      /** 表单数据重置 */
+      message.success('新增成功');
+      formRef.value?.resetFields();
+    });
   });
 }
 

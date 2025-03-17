@@ -22,8 +22,13 @@ export interface IFormData {
   pointLocation: IPositionFormData[]
   type: string
   location: string
-  fax: string
+  facsimile: string
   email: string
+  invoiceCompanyName: string
+  invoiceTax: string
+  invoiceCompanyAddress: string
+  invoiceBank: string
+  invoiceBankAccount: string
   [key:string]: any
 }
 
@@ -40,11 +45,23 @@ export const getInitFormData = (): IFormData => {
     pointLocation: [initPointFormData()],
     type: '',
     location: '',
-    fax: '',
-    email: ''
+    facsimile: '',
+    email: '',
+    invoiceCompanyName: '',
+    invoiceTax: '',
+    invoiceCompanyAddress: '',
+    invoiceBank: '',
+    invoiceBankAccount: '',
   }
 }
 
+/**
+ * @function
+ * @desc 校验手机号
+ * @param rule 
+ * @param value 
+ * @param callback 
+ */
 export const validatePhone = (rule, value, callback) => {
   const reg = /^1[3-9]\d{9}$/;
   if (value === '') {
@@ -56,6 +73,13 @@ export const validatePhone = (rule, value, callback) => {
   }
 }
 
+/**
+ * @function
+ * @desc 校验邮箱
+ * @param rule 
+ * @param value 
+ * @param callback 
+ */
 export const validateEmail = (rule, value, callback) => {
   const reg = /^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z]{2,4})+$/;
   if (value === '') {
@@ -67,7 +91,14 @@ export const validateEmail = (rule, value, callback) => {
   }
 }
 
-export const validateFax = (rule, value, callback) => {
+/**
+ * @function
+ * @desc 校验传真
+ * @param rule 
+ * @param value 
+ * @param callback 
+ */
+export const validateFacsimile = (rule, value, callback) => {
   const reg = /^\+?\d{1,3}[-.\s]?\(?\d{1,3}\)?[-.\s]?\d{1,4}[-.\s]?\d{1,4}[-.\s]?\d{1,9}$/;
   if (value === '') {
     callback();
