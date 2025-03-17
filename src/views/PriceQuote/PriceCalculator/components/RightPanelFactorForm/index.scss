@@ -1,0 +1,46 @@
+.factorBox {
+  .selected-factor {
+    border-bottom: 1px solid #f5f5f5;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    padding-bottom: 12px;
+  } 
+}
+
+.factorBox-treeList {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.factorBox-tag {
+  margin: 0 4px 12px 0;
+  cursor: pointer;
+  font-size: 12px;
+
+  &:hover,
+  &.select {
+    color: #409eff;
+    background-color: #ecf5ff;
+    border-color: #d9ecff;
+  }
+
+  .factorBox-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.factorBox-pagination {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.footer {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

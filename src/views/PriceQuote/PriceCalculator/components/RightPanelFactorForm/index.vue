@@ -3,12 +3,38 @@
     <el-collapse v-model="activeName" accordion>
       <el-collapse-item title="选择因子" name="1">
         <div class="factorBox" v-loading="loading">
+          <div class="selected-factor" v-if="selectFactor">
+            当前选择因子：
+            <el-tag  
+              closable
+              type="success"
+              @close="handleCancelFactor()"
+            >
+              <span class="factorBox-item">
+                {{ selectFactor.name }}
+                <el-divider direction="vertical" />
+                {{ selectFactor.price }}元
+              </span>
+            </el-tag>
+          </div>
+
           <div class="factorBox-treeList">
             <template v-for="factorItem in list" :key="factorItem.id">
-              <el-tag type='info'>
-                <el-icon><ShoppingCart /></el-icon>
-                {{ factorItem.name }} | 
-                {{ factorItem.price }}元
+              <el-tag 
+                type='info' 
+                class="factorBox-tag"
+                :class="[
+                  selectFactor?.id === factorItem.id ? 'select' : ''
+                ]"
+                @click="handleSelectFactor(factorItem)"
+              >
+                <span class="factorBox-item">
+                  {{ factorItem.name }}
+                  <el-divider direction="vertical" />
+                  {{ factorItem.price }}元
+                  <!-- <el-divider direction="vertical" />
+                  <el-icon><ShoppingCart /></el-icon> -->
+                </span>
               </el-tag>
             </template>
           </div>
@@ -16,6 +42,8 @@
           <div class="factorBox-pagination">
             <!-- 分页 -->
             <Pagination
+              :background="false"
+              size="small" layout="prev, pager, next"
               v-model:limit="queryParams.pageSize"
               v-model:page="queryParams.pageNo"
               :total="total"
@@ -58,11 +86,11 @@ const queryParams = reactive<any>({
   name: '',
   type: '',
 });
-const total = ref(0) // 列表的总页数
-const list = ref<any[]>([
-  { name: 'AA', price: 33, id: 1 },
-  { name: 'BB', price: 43, id: 2 }
-]) // 列表的数据
+const total = ref(20) // 列表的总页数
+const ddd = Array(300).fill('').map((i: any, index) => {
+  return { name: `AA-${index}`, price: 33, id: index };
+})
+const list = ref<any[]>(ddd) // 列表的数据
 
 watch(() => props.panelData, (panelData: any) => {
   if (panelData) {
@@ -74,6 +102,22 @@ watch(() => props.panelData, (panelData: any) => {
     }
   }
 }, { immediate: true });
+
+/**
+ * @function
+ * @desc 
+ */
+const handleSelectFactor = (factor: any) => {
+  selectFactor.value = factor;
+}
+
+/**
+ * @function
+ * @desc 取消选择因子
+ */
+const handleCancelFactor = () => {
+  selectFactor.value = null;
+}
 
 /**
  * @function
@@ -101,7 +145,7 @@ const getList = async () => {
  */
 const handleComplete = () => {
   const payload: IChangePayload = {
-    action: payloadActionEnum.rightPanelCategoryUpdate,
+    action: payloadActionEnum.rightPanelFactorUpdate,
     payload: {
       value: cloneDeep(selectFactor.value)
     }

@@ -220,11 +220,12 @@
                         ]"
                         @click="handleTableItemClick(panelNameEnum.factor, {
                           data: factorItem,
+                          parentIndex: trIndex,
                           index: tdIndex,
                           fields: 'factor',
                         })"
                       >
-                        {{ factorItem.factor }}
+                        {{ factorItem?.factor?.name }}
                       </span>
                       <span>
                         <el-input-number
@@ -743,11 +744,11 @@ const onUpdateFactor = (payload: {
   value: IPositionFormData
 }) => {
   const { source, value } = payload;
-  const { index, fields } = source;
-  const targetFormItem = tableData.value.formlist[index];
+  const { index, fields, parentIndex } = source;
+  const targetFormItem = tableData.value.formlist[parentIndex];
 
   if (fields === 'factor' && targetFormItem) {
-    targetFormItem['factor'] = value;
+    targetFormItem['list'][index]['factor'] = value;
   }
 }
 

@@ -81,25 +81,25 @@ const handleRightPanelFormChange = (data: IChangePayload) => {
 
   if (action === payloadActionEnum.rightPanelpositionUpdate) {
     /** 右侧表单发生变化 */
-    const data = {
+    const nextData = {
       source: panelData.value,
       value: payload.value
     };
-    LeftFormRef.value && LeftFormRef.value.onUpdatePosition(data);
+    LeftFormRef.value && LeftFormRef.value.onUpdatePosition(nextData);
   } else if (action === payloadActionEnum.rightPanelCategoryUpdate) {
     /** 分类发生变化 */
-    const data = {
+    const nextData = {
       source: panelData.value,
       value: payload.value
     };
-    LeftFormRef.value && LeftFormRef.value.onUpdateCategory(data);
+    LeftFormRef.value && LeftFormRef.value.onUpdateCategory(nextData);
   } else if (action === payloadActionEnum.rightPanelFactorUpdate) {
     /** 因子发生变化 */
-    const data = {
+    const nextData = {
       source: panelData.value,
       value: payload.value
     };
-    LeftFormRef.value && LeftFormRef.value.onUpdateCategory(data);
+    LeftFormRef.value && LeftFormRef.value.onUpdateFactor(nextData);
   }
 }
 
