@@ -113,12 +113,9 @@ const formData = reactive<IPositionFormData>({
 watch(() => props.panelData, (panelData: any) => {
   if (panelData) {
     try {
-      /** 缓存客户信息 */
-      cacheCustomInfo.value = panelData?.customInfo || null;
       /** 更新点位数据 */
       pointsLocation.value = JSON.parse(panelData?.customInfo?.pointLocation || '[]');
       console.log('panelData', panelData);
-
       if (panelData?.data?.position) {
         curSelectPoint.value = cloneDeep(panelData?.data?.position);
       } else {
@@ -208,7 +205,7 @@ const handleComplete = () => {
   const payload: IChangePayload = {
     action: payloadActionEnum.rightPanelpositionUpdate,
     payload: {
-      value: curSelectPoint
+      value: cloneDeep(curSelectPoint.value)
     }
   };
   

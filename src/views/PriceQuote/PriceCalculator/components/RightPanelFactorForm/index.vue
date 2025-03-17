@@ -4,7 +4,23 @@
       <el-collapse-item title="选择因子" name="1">
         <div class="factorBox" v-loading="loading">
           <div class="factorBox-treeList">
+            <template v-for="factorItem in list" :key="factorItem.id">
+              <el-tag type='info'>
+                <el-icon><ShoppingCart /></el-icon>
+                {{ factorItem.name }} | 
+                {{ factorItem.price }}元
+              </el-tag>
+            </template>
+          </div>
 
+          <div class="factorBox-pagination">
+            <!-- 分页 -->
+            <Pagination
+              v-model:limit="queryParams.pageSize"
+              v-model:page="queryParams.pageNo"
+              :total="total"
+              @pagination="getList"
+            />
           </div>
 
           <div class="footer">
@@ -16,8 +32,10 @@
   </div>
 </template>
 <script lang="ts" setup>
+import { ShoppingCart } from '@element-plus/icons-vue';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import { payloadActionEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
+import * as mallApis from '@/api/quotedPrice/mallList/index';
 import { cloneDeep } from 'lodash-es';
 
 /** 传递的参数 */
@@ -33,6 +51,18 @@ const loading = ref(true);
 const activeName = ref<string>('');
 /** 选择的因子 */
 const selectFactor = ref<any>(null);
+/** 查询参数 */
+const queryParams = reactive<any>({
+  pageNo: 1,
+  pageSize: 30,
+  name: '',
+  type: '',
+});
+const total = ref(0) // 列表的总页数
+const list = ref<any[]>([
+  { name: 'AA', price: 33, id: 1 },
+  { name: 'BB', price: 43, id: 2 }
+]) // 列表的数据
 
 watch(() => props.panelData, (panelData: any) => {
   if (panelData) {
@@ -45,8 +75,22 @@ watch(() => props.panelData, (panelData: any) => {
   }
 }, { immediate: true });
 
-const loadFactorList = () => {
+/**
+ * @function
+ * @desc 查询列表
+ */
+const getList = async () => {
   loading.value = true;
+
+  const payload = {
+    ...queryParams,
+  }
+
+  const { list: dataList, total: totalValue } = await mallApis.getMallList(payload).finally(() => {
+    loading.value = false
+  });
+  list.value = dataList;
+  total.value = totalValue;
 
   loading.value = false;
 }
@@ -68,7 +112,7 @@ const handleComplete = () => {
 
 /** 初始化 **/
 onMounted(() => {
-  loadFactorList();
+  getList();
 })
 </script>
 <script lang="ts">
