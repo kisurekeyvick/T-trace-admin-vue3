@@ -3,7 +3,7 @@ import { generateUUID } from '@/utils';
 export interface IPositionFormData {
   content: string
   label: string
-  uuid: SVGStringList
+  uuid: string
 }
 
 export const initFormData = (): IPositionFormData => {
