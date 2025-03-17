@@ -69,13 +69,15 @@
       :data="list"
       :width="1400"
     >
+      <el-table-column align="left" fixed width="150" label="报价单号" prop="id" />
       <el-table-column align="left" fixed width="150" label="项目名称" prop="name" />
-      <el-table-column align="left" width="150" label="报价单号" prop="name" />
-      <el-table-column align="left" width="150" label="客户" prop="name" />
+      <el-table-column align="left" width="150" label="客户" prop="customerName" />
+      <el-table-column align="left" min-width="150" label="报价金额(元)" prop="totalPrice" />
+      <el-table-column align="left" width="150" label="联系人" prop="contact" />
+      <el-table-column align="left" width="150" label="电话" prop="phone" />
       <el-table-column align="left" width="150" label="制单人" prop="name" />
-      <el-table-column align="left" min-width="150" label="报价金额" prop="quotePrice" />
       <el-table-column align="left" min-width="150" label="状态" prop="status" />
-      <el-table-column align="left" min-width="200" label="创建时间" prop="quotePrice" />
+      <el-table-column align="left" min-width="200" label="创建时间" prop="createTimeFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -86,6 +88,9 @@
         <template #default="scope">
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
             编辑
+          </el-button>
+          <el-button link type="primary" size="small" @click="handleDownload(scope.row)">
+            下载
           </el-button>
           <el-button link type="success" size="small" @click="handleCopy(scope.row)">
             复制
@@ -110,8 +115,10 @@
 import { onMounted, ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import * as apis from '@/api/quotedPrice/record/index';
+import { priceFormat } from '@/views/PriceQuote/PriceCalculator/config';
 import { getRecordAbnormalOptions } from './config';
 import type { IListItem, IOptions } from './config';
+import dayjs from 'dayjs';
 
 const message = useMessage();
 const router = useRouter();
@@ -161,7 +168,14 @@ const getList = async () => {
   const { list: dataList, total: totalValue } = await apis.getQuotePriceRecordList(payload).finally(() => {
     loading.value = false
   });
-  list.value = dataList;
+  list.value = dataList.map(item => {
+    const { createTime, totalPrice } = item;
+    return {
+      ...item,
+      createTimeFormat: dayjs(createTime).format('YYYY-MM-DD HH:mm:ss'),
+      totalPriceFormat: totalPrice ? priceFormat(totalPrice) : totalPrice
+    }
+  });
   total.value = totalValue;
 }
 
@@ -195,6 +209,14 @@ const handleEdit = (record) => {
  */
 const handleCopy = (record) => {
   router.push(`/quotedPrice/priceCalculator?action=add&formId=${record.id}`);
+}
+
+/**
+ * @function
+ * @desc 下载报价单
+ */
+const handleDownload = (record) => {
+
 }
 
 /** 初始化 **/
