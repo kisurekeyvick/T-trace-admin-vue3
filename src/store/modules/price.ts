@@ -1,5 +1,6 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
+import { cloneDeep } from 'lodash-es';
 
 export const usePriceStore = defineStore('price', () => {
   const customerInRightPanel = ref<any>(null)
@@ -15,6 +16,7 @@ export const usePriceStore = defineStore('price', () => {
   function updateCustomerRightPanelByPosition(pointLocation: string) {
     if (customerInRightPanel.value) {
       customerInRightPanel.value.pointLocation = pointLocation;
+      customerInRightPanel.value = cloneDeep(customerInRightPanel.value);
     }
   }
 

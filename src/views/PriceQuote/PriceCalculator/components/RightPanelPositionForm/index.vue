@@ -147,7 +147,7 @@ watch(() => priceStore.customerInRightPanel, (customerInfo) => {
   } else {
     pointsLocation.value = [];
   }
-})
+}, { immediate: true })
 
 /**
  * @function
@@ -189,11 +189,13 @@ const handleAddPoint = () => {
       pointLocation: pointLocationStr
     };
     customApis.updateCustomer(payload).then(res => {
-      /** 更新store内存上的客户采样点位 */
-      priceStore.updateCustomerRightPanelByPosition(pointLocationStr);
-      /** 表单数据重置 */
-      message.success('新增成功');
-      formRef.value?.resetFields();
+      if (res) {
+        /** 更新store内存上的客户采样点位 */
+        priceStore.updateCustomerRightPanelByPosition(pointLocationStr);
+        /** 表单数据重置 */
+        message.success('新增成功');
+        formRef.value?.resetFields();
+      }
     });
   });
 }
