@@ -1,13 +1,29 @@
 import request from '@/config/axios';
 import { getRefreshToken } from '@/utils/auth';
 import { getParamsToQuery } from '@/utils/common';
+import { useDEVBaseUrl } from '@/config/axios/config';
 
-/** 【报价管理】【采样仪器配置】分页 */
+/** 【报价管理】【报价单】分页 */
 export const getQuotePriceRecordList = (params: any) => {
-  return request.get({ url: 'trace/quotePrice/page', params })
+  return request.get({ url: 'trace/business/page', params, useBaseUrl: useDEVBaseUrl() })
 }
 
-/** 【报价管理】【采样仪器配置】删除仪器 */
+/** 【报价管理】【报价单】详情 */
+export const getQuotePriceDetail = (params: any) => {
+  return request.get({ url: 'trace/business/get', params, useBaseUrl: useDEVBaseUrl() })
+}
+
+/** 【报价管理】【报价单】删除 */
 export const deleteQuotePriceRecord = (id: number) => {
-  return request.delete({ url: 'trace/quotePrice/delete?id=' + id })
+  return request.delete({ url: 'trace/business/delete?id=' + id, useBaseUrl: useDEVBaseUrl() })
+}
+
+/** 【报价管理】【报价单】新增 */
+export const createQuotePrice = (data: any) => {
+  return request.post({ url: 'trace/business/create', data, useBaseUrl: useDEVBaseUrl() })
+}
+
+/** 【报价管理】【报价单】更新 */
+export const updateQuotePrice = (data: any) => {
+  return request.put({ url: 'trace/business/udpate', data, useBaseUrl: useDEVBaseUrl() })
 }
