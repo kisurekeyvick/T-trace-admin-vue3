@@ -68,7 +68,7 @@
                 class="table-head_tagItem"
                 closable
                 @close="handleCloseSelectPerson(index)"
-              >{{ selectPerson?.name }}</el-tag>
+              >{{ selectPerson?.nickname }}</el-tag>
           </template>
         </template>
         <template v-else>
@@ -99,12 +99,27 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column align="left" label="工号" prop="code" />
-        <el-table-column align="left" width="120" label="手机号" prop="phone" />
-        <el-table-column align="left" min-width="200" label="邮箱" prop="email" />
-        <el-table-column align="left" label="角色" prop="roleFormat" />
-        <el-table-column align="left" label="资质" prop="certification" />
-        <el-table-column align="left" width="80" label="状态" prop="statusFormat" />
+        <el-table-column align="left" label="用户编号" prop="id" />
+        <el-table-column
+          label="用户名称"
+          align="center"
+          prop="username"
+          :show-overflow-tooltip="true"
+        />
+        <el-table-column
+          label="用户昵称"
+          align="center"
+          prop="nickname"
+          :show-overflow-tooltip="true"
+        />
+        <el-table-column
+          label="部门"
+          align="center"
+          key="deptName"
+          prop="deptName"
+          :show-overflow-tooltip="true"
+        />
+        <el-table-column label="手机号码" align="center" prop="mobile" width="120" />
       </el-table>
 
       <!-- 分页 -->
@@ -125,11 +140,11 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/organization/staff/index';
+import * as apis from '@/api/system/user/index';
 import dayjs from 'dayjs';
 import { ElTable } from 'element-plus';
 import defaultUserAvatar from '@/assets/imgs/defaultUserAvatar.png';
-import { cloneDeep, pick } from 'lodash-es';
+import { pick } from 'lodash-es';
 const message = useMessage();
 
 /** 表单数据 */
@@ -163,24 +178,6 @@ const roleOptions = ref<Array<{ label: string; value: string }>>([]);
 
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
-
-/** 人员表单上传 */
-const importProps = ref<{
-  show: boolean
-}>({ show: false });
-
-/** 员工表单弹窗 */
-const staffFormProps = ref<{
-  show: boolean
-  record: any
-  title: string
-  action: 'add' | 'edit'
-}>({
-  show: false,
-  record: null,
-  title: '',
-  action: 'add'
-});
 
 /**
  * @desc table多选
@@ -220,7 +217,7 @@ const getList = async () => {
         code, name, roleId, 
         status: 0
       };
-      const { list: dataList, total: totalValue } = await apis.getStaffList(payload);
+      const { list: dataList, total: totalValue } = await apis.getUserPage(payload);
       
       list.value = dataList.map(item => {
         const roleTarget = roleOptions.value.find(i => i.value === item.roleId);
@@ -263,20 +260,20 @@ const resetQuery = () => {
  * @function
  * @desc 加载角色列表
  */
-const loadRoleList = () => {
-  return new Promise((resolve, reject) => {
-    apis.getUserRole().then(res => {
-      const { list } = res;
-      const result = (list || []).map(item => ({
-        label: item.name,
-        value: item.id //item.code
-      }));
-      roleOptions.value = result;
+// const loadRoleList = () => {
+//   return new Promise((resolve, reject) => {
+//     apis.getUserRole().then(res => {
+//       const { list } = res;
+//       const result = (list || []).map(item => ({
+//         label: item.name,
+//         value: item.id //item.code
+//       }));
+//       roleOptions.value = result;
 
-      resolve('');
-    });
-  });
-}
+//       resolve('');
+//     });
+//   });
+// }
 
 /**
  * @function
@@ -307,10 +304,8 @@ const initRowSelection = () => {
 
 /** 初始化 **/
 onMounted(() => {
-  loadRoleList().then(() => {
-    getList().then(() => {
-      initRowSelection();
-    });
+  getList().then(() => {
+    initRowSelection();
   });
 })
 </script>

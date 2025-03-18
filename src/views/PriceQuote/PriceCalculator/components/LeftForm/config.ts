@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import { generateUUID } from '@/utils'
-import { number } from 'vue-types';
+import Decimal from 'decimal.js';
 import { omit, pick } from 'lodash-es';
 
 export interface IBaseFormData {
@@ -193,7 +193,7 @@ export const getCalcluatorPriceInfo = ({
   const vatPrice = otherPrice * vat * 0.01;
 
   /** 第三步，计算总价 */
-  const totalPrice = otherPrice + vatPrice;
+  const totalPrice = new Decimal(otherPrice).add(new Decimal(vatPrice));
 
   return {
     formList,
