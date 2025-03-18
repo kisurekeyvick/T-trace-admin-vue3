@@ -221,6 +221,6 @@ const handleDownload = (record) => {
 
 /** 初始化 **/
 onMounted(() => {
-  // getList();
+  getList();
 })
 </script>

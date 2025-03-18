@@ -6,43 +6,44 @@
       :rules="formRule"
       :label-width="140"
     >
-      <el-form-item label="检测费:" prop="testingCost">
+      <el-form-item label="检测费(元):" prop="detectPrice">
         <el-input-number
           class="otheFormItemInputNumber"
-          v-model="formData.testingCost"
+          v-model="formData.detectPrice"
           :min="0"
           controls-position="right"
         />
       </el-form-item>
-      <el-form-item label="人工差旅费:" prop="laborTravel">
+      <el-form-item label="人工差旅费(元):" prop="travelPrice">
         <el-input-number
           class="otheFormItemInputNumber"
-          v-model="formData.laborTravel"
+          v-model="formData.travelPrice"
           :min="0"
           controls-position="right"
         />
       </el-form-item>
-      <el-form-item label="专家评审费:" prop="expertReviewCost">
+      <el-form-item label="专家评审费(元):" prop="expertReviewPrice">
         <el-input-number
           class="otheFormItemInputNumber"
-          v-model="formData.expertReviewCost"
+          v-model="formData.expertReviewPrice"
           :min="0"
           controls-position="right"
         />
       </el-form-item>
-      <el-form-item label="报告编制费:" prop="reportPreparationCost">
+      <el-form-item label="报告编制费(元):" prop="reportCompilationPrice">
         <el-input-number
           class="otheFormItemInputNumber"
-          v-model="formData.reportPreparationCost"
+          v-model="formData.reportCompilationPrice"
           :min="0"
           controls-position="right"
         />
       </el-form-item>
-      <el-form-item label="税收管理费（6%）:" prop="taxAdministrationCost">
+      <el-form-item label="税收管理费(%):" prop="vat">
         <el-input-number
           class="otheFormItemInputNumber"
-          v-model="formData.taxAdministrationCost"
+          v-model="formData.vat"
           :min="0"
+          :precision="0"
           controls-position="right"
         />
       </el-form-item>

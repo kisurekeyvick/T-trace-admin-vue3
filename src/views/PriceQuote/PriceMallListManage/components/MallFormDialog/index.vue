@@ -28,14 +28,22 @@
       </el-form-item> -->
       <el-form-item label="关联检测因子:" v-if="formData.type !== goodTypeEnum.OTHER" required>
         <div class="detectionFactorsBox">
-          <template v-for="(detection, index) in formData.detectionFactors" :key="detection.id">
+          <template v-if="formData.name">
+            <el-tag 
+              class="elTagTaskItem"
+              type="success"
+              closable
+              @close="removeDetectionFactor"
+            >{{ formData.name }}</el-tag>
+          </template>
+          <!-- <template v-for="(detection, index) in formData.detectionFactors" :key="detection.id">
             <el-tag 
               class="elTagTaskItem"
               type="success"
               closable
               @close="removeDetectionFactor(index)"
             >{{ detection.label }}</el-tag>
-          </template>
+          </template> -->
 
           <el-button 
             class="detectionFactorsBox-editBtn"
@@ -156,17 +164,24 @@ const detectionFactorDialogProps = ref<{
   title: ''
 });
 
- watch(() => props.record, (record: any) => {
-    if (record) {
+/**
+ * @function
+ * @desc 加载详情
+ */
+const loadDetail = () => {
+  const { id } = props.record;
+  apis.getMallDetail({ id }).then(res => {
+    if (res) {
       //@ts-ignore
       formData.value = {
-        ...pick(record, [
+        ...pick(res, [
           'name', 'description', 'detectionFactors',
           'price', 'type', 
         ]),
-      };
+      }
     }
-}, { immediate: true })
+  });
+}
 
 /**
  * @function
@@ -212,8 +227,10 @@ const handleCompleteDetectionFactorDialog = (list) => {
       name: label,
     });
   }
-
-  formData.value.detectionFactors = cloneDeep(list);
+  
+  formData.value.detectionFactors = cloneDeep(list.map(item => ({
+    ...omit(item, ['label'])
+  })));
 }
 
 /**
@@ -264,6 +281,15 @@ const handleCompleteDetectionFactorDialog = (list) => {
  * @desc 移除选中的检测因子
  */
 const removeDetectionFactor = (index: number) => {
+  formData.value.name = '';
+  formData.value.detectionFactors = [];
+}
+
+/**
+ * @function
+ * @desc 移除选中的检测因子
+ */
+const removeDetectionFactorByIndex = (index: number) => {
   formData.value.detectionFactors.splice(index, 1);
 }
 
@@ -333,9 +359,11 @@ const loadBasicData = () => {
 }
 
 onMounted(() => {
-  loadBasicData().then(() => {
+  // loadBasicData().then(() => {
 
-  });
+  // });
+
+  loadDetail();
 })
 </script>
 <script lang="ts">

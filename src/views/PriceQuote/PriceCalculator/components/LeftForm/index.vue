@@ -49,12 +49,12 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="联系人:">
-              <span class="formBorderBottom">{{ customerInfo?.contacts }}</span>
+              <span class="formBorderBottom">{{ customerInfo?.contact }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="传真:">
-              <span class="formBorderBottom">{{ customerInfo?.facsimile }}</span>
+              <span class="formBorderBottom">{{ customerInfo?.fax }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -69,7 +69,7 @@
           </el-col>
           <el-col :span="24">
             <el-form-item label="客户地址:" class="formItemBlock">
-              <span class="formBorderBottom formAddress">{{ customerInfo?.address }}</span>
+              <span class="formBorderBottom formAddress">{{ customerInfo?.location }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -108,11 +108,16 @@
               <el-input 
                 v-model="baseFormData.creator" 
                 disabled
-                
               />
             </el-form-item>
           </el-col>
-          
+          <!-- <el-form-item label="备注:" prop="description">
+            <el-input
+              type='textarea'
+              rows="4"
+              v-model="otherFormData.description"
+            />
+          </el-form-item> -->
         </el-row>
           <!-- <el-form-item label="单据编号:" prop="receiptNum">
             <el-input 
@@ -171,21 +176,21 @@
       </template>
 
       <el-divider content-position="left">
-        检测因子
+        检测费用
       </el-divider>
       <div class="tableListBox">
         <div class="table-body">
           <div class="tableHead">
             <template v-for="(head, index) in tableData.tableHead" :key="index">
               <span
-              :class="[
-                index === 1 ? 'secondTh' : '',
-                index === 2 ? 'thirdTh' : '',
-              ]">{{ head }}</span>
+                :class="[
+                  index === 1 ? 'secondTh' : '',
+                  index === 2 ? 'thirdTh' : '',
+                ]">{{ head }}</span>
             </template>
           </div>
           <div class="tableBody">
-            <template v-for="(tableFormItem, trIndex) in tableData.formlist" :key="tableFormItem.key">
+            <template v-for="(tableFormItem, trIndex) in tableData.formList" :key="tableFormItem.key">
               <div class="tableBody-item">
                 <span 
                   :class="[
@@ -209,7 +214,7 @@
                     fields: 'position',
                   })"
                 >
-                  {{ tableFormItem?.position?.label || '-' }}
+                  {{ tableFormItem?.pointName || '-' }}
                 </span>
                 <div>
                   <template v-for="(factorItem, tdIndex) in tableFormItem.list" :key="factorItem.key">
@@ -225,7 +230,7 @@
                           fields: 'factor',
                         })"
                       >
-                        {{ factorItem?.factor?.name }}
+                        {{ factorItem?.productName }}
                       </span>
                       <span>
                         <el-input-number
@@ -234,36 +239,40 @@
                           :min="1"
                           controls-position="right"
                           size="small"
+                          @change="factorItemPriceChange"
                         />
                       </span>
                       <span>
                         <el-input-number
                           class="formItemInputNumber"
-                          v-model="factorItem.pointCount"
+                          v-model="factorItem.points"
                           :min="1"
                           controls-position="right"
                           size="small"
+                          @change="factorItemPriceChange"
                         />
                       </span>
                       <span>
                         <el-input-number
                           class="formItemInputNumber"
-                          v-model="factorItem.cycle"
+                          v-model="factorItem.period"
                           :min="1"
                           controls-position="right"
                           size="small"
+                          @change="factorItemPriceChange"
                         />
                       </span>
                       <span>
                         <el-input-number
                           class="formItemInputNumber"
-                          v-model="factorItem.price"
+                          v-model="factorItem.productPrice"
                           :min="1"
                           controls-position="right"
                           size="small"
+                          disabled
                         />
                       </span>
-                      <span>{{ factorItem.total }}</span>
+                      <span>{{ factorItem.businessPrice }}</span>
 
                       <div 
                         class="tableBody-factorOperation"
@@ -312,12 +321,12 @@
                       type="success" size="small" :icon="Plus" circle 
                       @click="handleAddRow({
                         type: 'tr',
-                        list: tableData.formlist,
+                        list: tableData.formList,
                         index: trIndex
                       })"
                     />
                   </el-tooltip>
-                  <template v-if="tableData.formlist.length > 1">
+                  <template v-if="tableData.formList.length > 1">
                     <el-tooltip
                       effect="dark"
                       content="删除当前类别"
@@ -327,7 +336,7 @@
                         type="danger" size="small" :icon="Delete" circle 
                         @click="handleDeleteRow({
                           type: 'tr',
-                          list: tableData.formlist,
+                          list: tableData.formList,
                           index: trIndex
                         })"
                       />
@@ -349,61 +358,69 @@
         :rules="otherFormRule"
         :label-width="140"
       >
-        <el-form-item label="检测费:" prop="testingCost">
+        <el-form-item label="检测费:" prop="detectPrice">
           <el-input-number
             class="otheFormItemInputNumber"
-            v-model="otherFormData.testingCost"
+            v-model="otherFormData.detectPrice"
             :min="0"
             controls-position="right"
             size="small"
           />
         </el-form-item>
-        <el-form-item label="折扣系数:" prop="discount">
+        <el-form-item label="折扣系数:" prop="discountPercent">
           <el-input-number
             class="otheFormItemInputNumber"
-            v-model="otherFormData.discount"
+            v-model="otherFormData.discountPercent"
             :min="0"
             controls-position="right"
             size="small"
           />
         </el-form-item>
-        <el-form-item label="优惠后检测费:" prop="discountsTestingCost">
+        <el-form-item label="优惠后检测费(元):" prop="discountsTestingCost">
           <p>{{ otherFormData.discountsTestingCost }}</p>
         </el-form-item>
-        <el-form-item label="人工差旅费:" prop="laborTravel">
+        <el-form-item label="人工差旅费(元):" prop="travelPrice">
           <el-input-number
             class="otheFormItemInputNumber"
-            v-model="otherFormData.laborTravel"
+            v-model="otherFormData.travelPrice"
             :min="0"
             controls-position="right"
             size="small"
           />
         </el-form-item>
-        <el-form-item label="专家评审费:" prop="expertReviewCost">
+        <el-form-item label="专家评审费(元):" prop="expertReviewPrice">
           <el-input-number
             class="otheFormItemInputNumber"
-            v-model="otherFormData.expertReviewCost"
+            v-model="otherFormData.expertReviewPrice"
             :min="0"
             controls-position="right"
             size="small"
           />
         </el-form-item>
-        <el-form-item label="报告编制费:" prop="reportPreparationCost">
+        <el-form-item label="报告编制费(元):" prop="reportCompilationPrice">
           <el-input-number
             class="otheFormItemInputNumber"
-            v-model="otherFormData.reportPreparationCost"
+            v-model="otherFormData.reportCompilationPrice"
             :min="0"
             controls-position="right"
             size="small"
           />
         </el-form-item>
-        <el-form-item label="税收管理费（6%）:" prop="taxAdministrationCost">
+        <el-form-item label="税收管理费(%):" prop="vat">
           <el-input-number
             class="otheFormItemInputNumber"
-            v-model="otherFormData.taxAdministrationCost"
+            v-model="otherFormData.vat"
             :min="0"
             controls-position="right"
             size="small"
+          />
+        </el-form-item>
+
+        <el-form-item label="备注:" prop="remark">
+          <el-input
+            type='textarea'
+            rows="4"
+            v-model="otherFormData.remark"
           />
         </el-form-item>
       </el-form>
@@ -414,14 +431,17 @@ import type { FormInstance, FormRules } from 'element-plus';
 import { useUserStore } from '@/store/modules/user';
 import { usePriceStore } from '@/store/modules/price';
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
-import { cloneDeep } from 'lodash-es';
+import { cloneDeep, debounce } from 'lodash-es';
 import { ElNotification } from 'element-plus'
 import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Task/LaunchTask/components/ChooseCustomerDialog/index.vue';
 import ChooseGoodsDialog from '@/views/PriceQuote/PriceCalculator/components/ChooseGoodsDialog/index.vue';
 import type { IPositionFormData } from '@/views/PriceQuote/PriceCalculator/components/RightPanelPositionForm/config';
+import type { ISampleTreeItem } from '@/views/PriceQuote/PriceCalculator/components/RightPanelCategoryForm/config';
 import { getInitBaseFormData, getInitOtherFormData, panelNameEnum, 
-  payloadActionEnum, buildTdData, buildTrData, buildInitFormListData } from './config';
+  payloadActionEnum, buildTdData, buildTrData, buildInitFormListData,
+  buildRequestFormData, buildResponseFormData
+} from './config';
 import type { IBaseFormData, IChangePayload, activeTableItemInfo } from './config';
 
 const message = useMessage();
@@ -455,10 +475,10 @@ const activeTableItem = ref<activeTableItemInfo | null>(null);
 /** table数据 */
 const tableData = ref<{
   tableHead: string[]
-  formlist: any[]
+  formList: any[]
 }>({
   tableHead: ['类别', '点位', '监测因子', '频次', '点位数', '周期', '单价(元)','总价(元)'],
-  formlist: buildInitFormListData()
+  formList: buildInitFormListData()
 });
 
 /** 其他费用 */
@@ -532,7 +552,7 @@ const handleTableItemClick = (panelName: panelNameEnum, panelData: any) => {
 
   if (panelData.fields === 'category') {
     /** 分类不能随意更改 */
-    const rowData = tableData.value.formlist[panelData.index];
+    const rowData = tableData.value.formList[panelData.index];
     const childHadEdit = rowData.list.some(item => item.factor);
     if (childHadEdit) {
       ElNotification.warning({
@@ -646,9 +666,14 @@ const handleCloseChooseCustomer = () => {
   //     emit('change', payload);
   //   } catch (error) {}
   // }  
-
+  const backUpData = cloneDeep(choosedCustomerValue);
+  Object.assign(backUpData, {
+    contact: backUpData.contacts,
+    fax: backUpData.facsimile,
+    location: backUpData.address
+  });
   baseFormData.customerInfo = {
-    customer: cloneDeep(choosedCustomerValue)
+    customer: backUpData
   };
 
   /** 向右侧panel表单推送更新的客户信息 */
@@ -711,9 +736,13 @@ const onUpdatePosition = (payload: {
 }) => {
   const { source, value } = payload;
   const { index, fields } = source;
-  const targetFormItem = tableData.value.formlist[index];
+  const targetFormItem = tableData.value.formList[index];
 
   if (fields === 'position' && targetFormItem) {
+    Object.assign(targetFormItem, {
+      pointId: value.uuid,
+      pointName: value.label,
+    });
     targetFormItem['position'] = value;
   }
 }
@@ -724,13 +753,17 @@ const onUpdatePosition = (payload: {
  */
 const onUpdateCategory = (payload: {
   source: any
-  value: IPositionFormData
+  value: ISampleTreeItem
 }) => {
   const { source, value } = payload;
   const { index, fields } = source;
-  const targetFormItem = tableData.value.formlist[index];
+  const targetFormItem = tableData.value.formList[index];
 
   if (fields === 'category' && targetFormItem) {
+    Object.assign(targetFormItem, {
+      categoryId: value.id,
+      categoryName: value.label,
+    });
     targetFormItem['category'] = value;
   }
 }
@@ -745,14 +778,17 @@ const onUpdateFactor = (payload: {
 }) => {
   const { source, value } = payload;
   const { index, fields, parentIndex } = source;
-  const targetFormItem = tableData.value.formlist[parentIndex];
+  const targetFormItem = tableData.value.formList[parentIndex];
 
   if (fields === 'factor' && targetFormItem) {
-    const { price } = value as any;
+    const { price, id, name } = value as any;
     const source = targetFormItem['list'][index];
+    debugger
     Object.assign(source, {
+      'productId': id,
+      'productName': name,
       'factor': value,
-      'price': price
+      'productPrice': price
     });
 
     nextTick(() => {
@@ -763,10 +799,50 @@ const onUpdateFactor = (payload: {
 
 /**
  * @function
+ * @desc 基于数量变价重新计算价格
+ */
+const factorItemPriceChange = debounce(() => {
+  launchCalcluatorPrice();
+}, 200);
+
+/**
+ * @function
  * @desc 发起价格计算
  */
 const launchCalcluatorPrice = () => {
+  console.log('触发价格更新')
 
+  /** 第一步，更新tableData.formlist 价格 */
+  console.log('tableData.value.formlist', tableData.value.formList)
+
+  const priceList: number[] = [];
+  tableData.value.formList.forEach(item => {
+    const { list } = item;
+    if (Array.isArray(list) && list.length > 0) {
+      list.forEach(listItem => {
+        const { frequency, points, period, productPrice, productId } = listItem;
+        if (productId) {
+          const businessPrice = frequency * points * period * productPrice;
+          listItem['businessPrice'] = businessPrice;
+          priceList.unshift(businessPrice);
+        }
+      });
+    }
+  })
+
+  /** 第二步，更新总价 */
+
+
+  /** 第三步，推送总价 */
+  const totalPrice = priceList.reduce((pre, cur) => { pre += cur ; return pre }, 0);
+  const payload: IChangePayload = {
+    action: payloadActionEnum.priceUpdate,
+    payload: {
+      panelName: null,
+      value: totalPrice
+    }
+  };
+  emit('change', payload);
 }
 
 /**
@@ -774,7 +850,7 @@ const launchCalcluatorPrice = () => {
  * @desc 初始化表单数据
  */
 const onInitFormData = (formData) => {
-  
+  // buildRequestFormData
 }
 
 /**
@@ -782,7 +858,7 @@ const onInitFormData = (formData) => {
  * @desc 获取表单数据，用于接口调用
  */
 const onGetFormData = () => {
-
+  // buildResponseFormData
 }
 
 /** 

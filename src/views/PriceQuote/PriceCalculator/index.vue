@@ -27,7 +27,7 @@
 
       <div class="footer-price">
         本单报价金额（元）：
-        <span class="price-value">{{ priceFormat(0) }}</span>
+        <span class="price-value">{{ priceFormat(finalPrice) }}</span>
       </div>
     </div>
   </div>
@@ -59,6 +59,9 @@ const showPanelName = ref<panelNameEnum | null>(null)
  */
 const panelData = ref<any>(null);
 
+/** 最终金额 */
+const finalPrice = ref<number>(0);
+
 /**
  * @function
  * @desc 左侧表单配置发生变化
@@ -69,6 +72,9 @@ const handleLeftFormChange = (data: IChangePayload) => {
   if (action === payloadActionEnum.panelShow) {
     showPanelName.value = payload.panelName!;
     panelData.value = payload.panelData;
+  } else if (action === payloadActionEnum.priceUpdate) {
+    /** 报价发生变化 */
+    finalPrice.value = payload.value || 0;
   }
 }
 

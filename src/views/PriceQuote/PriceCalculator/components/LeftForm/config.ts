@@ -33,25 +33,27 @@ export const getInitBaseFormData = (userInfo: any): IBaseFormData => {
 }
 
 export interface IOtherFormData {
-  testingCost: number
-  discount: number
+  detectPrice: number
+  discountPercent: number
   discountsTestingCost: number
-  laborTravel: number
-  expertReviewCost: number
-  reportPreparationCost: number
-  taxAdministrationCost: number
+  travelPrice: number
+  expertReviewPrice: number
+  reportCompilationPrice: number
+  vat: number
+  remark: string
   [key:string]: any
 };
 
 export const getInitOtherFormData = (): IOtherFormData => {
   return {
-    testingCost: 0,
-    discount: 0,
+    detectPrice: 0,
+    discountPercent: 0,
     discountsTestingCost: 0,
-    laborTravel: 0,
-    expertReviewCost: 0,
-    reportPreparationCost: 0,
-    taxAdministrationCost: 0,
+    travelPrice: 0,
+    expertReviewPrice: 0,
+    reportCompilationPrice: 0,
+    vat: 0,
+    remark: '',
   }
 }
 
@@ -65,6 +67,7 @@ export enum panelNameEnum {
 }
 
 export enum payloadActionEnum {
+  /** 价格发生变化 */
   /** 【左侧表单】【选择客户】点位更新 */
   positionUpdate = 'left_form_make_positionUpdate',
   /** 【右侧panel表单】【客户点位】点位更新：点位重选/点位新增 */
@@ -95,20 +98,32 @@ export interface IChangePayload {
 export const buildTdData = () => {
   return {
     key: generateUUID(),
+    /** 因子信息 */
     factor: undefined,
+    productId: '',
+    productName: '',
+    /** 其他参数 */
     frequency: 1,
-    pointCount: 1,
-    cycle: 1,
-    price: 1,
-    total: 1
+    points: 1,
+    period: 1,
+    productPrice: 1,
+    /** 总价 */
+    businessPrice: 0
   }
 }
 
 export const buildTrData = () => {
   return {
     key: generateUUID(),
+    /** 类型 */
     category: undefined,
+    categoryId: '',
+    categoryName: '',
+    /** 点位 */
     position: undefined,
+    pointId: '',
+    pointName: '',
+
     list: [ buildTdData() ]
   }
 }
@@ -140,4 +155,20 @@ export interface activeTableItemInfo {
   key: string; 
   fields: string
   [key: string]: any
+}
+
+/**
+ * @function
+ * @desc 构建请求接口的表单数据
+ */
+export const buildRequestFormData = () => {
+
+}
+
+/**
+ * @function
+ * @desc 构建返回接口的表单数据
+ */
+export const buildResponseFormData = () => {
+
 }

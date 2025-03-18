@@ -4,6 +4,7 @@ export interface IPositionFormData {
   content: string
   label: string
   uuid: string
+  [key: string]: any
 }
 
 export const initFormData = (): IPositionFormData => {

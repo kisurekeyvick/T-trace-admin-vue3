@@ -10,7 +10,7 @@ export const createMall = (data: any) => {
 
 /** 【报价管理】【价格配置】更新因子套餐 */
 export const updateMall = (data: any) => {
-  return request.put({ url: 'trace/product/create', data, useBaseUrl: useDEVBaseUrl() })
+  return request.put({ url: 'trace/product/update', data, useBaseUrl: useDEVBaseUrl() })
 }
 
 /** 【报价管理】【价格配置】分页 */
