@@ -80,7 +80,7 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="报价单号" prop="id" />
+      <el-table-column align="left" fixed width="200" label="报价单号" prop="no" />
       <el-table-column align="left" fixed width="150" label="项目名称" prop="name" />
       <el-table-column align="left" width="150" label="客户" prop="customerName" />
       <el-table-column align="left" min-width="150" label="报价金额(元)" prop="totalPrice" />
@@ -127,8 +127,10 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import { onMounted, ref, reactive } from 'vue';
+import { ElMessage } from 'element-plus'
+import { h, onMounted, ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import download from '@/utils/download';
 import * as apis from '@/api/quotedPrice/record/index';
 import { priceFormat } from '@/views/PriceQuote/PriceCalculator/config';
 import { getRecordAbnormalOptions, recordStatusList } from './config';
@@ -245,8 +247,25 @@ const handleCopy = (record) => {
  * @function
  * @desc 下载报价单
  */
-const handleDownload = (record) => {
+const handleDownload = async (record) => {
+  const payload = {
+    pageNo: 1,
+    pageSize: 10,
+    no: record.no
+  };
 
+  const messageInstance = ElMessage({
+    message: h('p', { style: 'line-height: 1; font-size: 14px' }, [
+      h('span', null, '文件正在下载中......'),
+    ]),
+    duration: 0
+  });
+
+  const response = await apis.exportQuotePrice(payload).finally(() => {
+    messageInstance.close();
+  });
+  const filename = decodeURI(response.info.headers['content-disposition'].split('filename=')[1]);
+  download.excel(response.data, filename);
 }
 
 /** 初始化 **/
