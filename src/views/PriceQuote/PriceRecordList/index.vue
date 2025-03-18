@@ -17,7 +17,7 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="制单人" prop="creator">
+      <!-- <el-form-item label="制单人" prop="creator">
         <el-input
           v-model="queryParams.creator"
           class="!w-240px"
@@ -25,18 +25,18 @@
           placeholder="请输入制单人"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="客户" prop="customer">
+      </el-form-item> -->
+      <el-form-item label="客户" prop="customerName">
         <el-input
-          v-model="queryParams.customer"
+          v-model="queryParams.customerName"
           class="!w-240px"
           clearable
           placeholder="请输入客户"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="状态" prop="type">
-        <el-select v-model="queryParams.type" clearable class="!w-240px" placeholder="请选择">
+      <el-form-item label="报价单状态" prop="status">
+        <el-select v-model="queryParams.status" clearable class="!w-240px" placeholder="请选择">
           <el-option
             v-for="dict in recordAbnormalOptions"
             :key="dict.value"
@@ -44,6 +44,17 @@
             :value="dict.value"
           />
         </el-select>
+      </el-form-item>
+      <el-form-item label="报价时间" prop="time">
+        <el-date-picker
+          v-model="queryParams.time"
+          type="datetimerange"
+          start-placeholder="请选择开始时间"
+          end-placeholder="请选择结束时间"
+          format="YYYY-MM-DD HH:mm:ss"
+          date-format="YYYY/MM/DD ddd"
+          time-format="A hh:mm:ss"
+        />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
@@ -76,7 +87,11 @@
       <el-table-column align="left" width="150" label="联系人" prop="contact" />
       <el-table-column align="left" width="150" label="电话" prop="phone" />
       <el-table-column align="left" width="150" label="制单人" prop="ownerUserName" />
-      <el-table-column align="left" min-width="150" label="状态" prop="status" />
+      <el-table-column align="left" min-width="150" label="状态" prop="statusFormat">
+        <template #default="scope">
+          <el-tag :type="scope.row.statusTagType">{{ scope.row.statusFormat }}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column align="left" min-width="200" label="创建时间" prop="createTimeFormat" />
       <el-table-column 
         fixed="right" 
@@ -116,9 +131,10 @@ import { onMounted, ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import * as apis from '@/api/quotedPrice/record/index';
 import { priceFormat } from '@/views/PriceQuote/PriceCalculator/config';
-import { getRecordAbnormalOptions } from './config';
+import { getRecordAbnormalOptions, recordStatusList } from './config';
 import type { IListItem, IOptions } from './config';
 import dayjs from 'dayjs';
+import { omit } from 'lodash-es';
 
 const message = useMessage();
 const router = useRouter();
@@ -130,8 +146,10 @@ const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
   name: '',
+  time: [],
   creator: '',
-  customer: '',
+  customerName: '',
+  status: undefined
 });
 
 const queryFormRef = ref() // 搜索的表单
@@ -160,11 +178,21 @@ const handleAdd = () => {
 
 /** 查询列表 */
 const getList = async () => {
-  loading.value = true
+  loading.value = true;
+
+  const timePayload = {}
+  if (Array.isArray(queryParams.time) && queryParams.time.length > 0) {
+    const [start, end] = queryParams.time;
+    Object.assign(timePayload, {
+      startTime: dayjs(new Date(start)).format('YYYY-MM-DD HH:mm:ss'),
+      endTime: dayjs(new Date(end)).format('YYYY-MM-DD HH:mm:ss'),
+    });
+  }
 
   const payload = {
-    ...queryParams,
-  }
+    ...omit(queryParams, ['time']),
+    ...timePayload
+  };
   const { list: dataList, total: totalValue } = await apis.getQuotePriceRecordList(payload).finally(() => {
     loading.value = false
   });
@@ -173,7 +201,9 @@ const getList = async () => {
     return {
       ...item,
       createTimeFormat: dayjs(createTime).format('YYYY-MM-DD HH:mm:ss'),
-      totalPriceFormat: totalPrice ? priceFormat(totalPrice) : totalPrice
+      totalPriceFormat: totalPrice ? priceFormat(totalPrice) : totalPrice,
+      statusFormat: recordStatusList[item.status]['label'],
+      statusTagType: recordStatusList[item.status]['tagType']
     }
   });
   total.value = totalValue;
