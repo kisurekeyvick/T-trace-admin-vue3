@@ -451,7 +451,8 @@ import type { IPositionFormData } from '@/views/PriceQuote/PriceCalculator/compo
 import type { ISampleTreeItem } from '@/views/PriceQuote/PriceCalculator/components/RightPanelCategoryForm/config';
 import { getInitBaseFormData, getInitOtherFormData, panelNameEnum, 
   payloadActionEnum, buildTdData, buildTrData, buildInitFormListData,
-  buildRequestFormData, buildResponseFormData, getCalcluatorPriceInfo
+  buildRequestFormData, buildResponseFormData, getCalcluatorPriceInfo,
+  loadCustomerById, validTableFormList
 } from './config';
 import type { IBaseFormData, IChangePayload, activeTableItemInfo,
   IOtherFormData
@@ -843,6 +844,17 @@ const onInitFormData = (resData) => {
   Object.assign(otherFormData, { ...otherFormDataValue });
   tableData.value.formList = formList;
   
+  /** 加载客户信息数据 */
+  const customerPayload = {
+    name: baseFormDataValue.customerInfo.name
+  }
+  loadCustomerById(customerPayload).then(res => {
+    baseFormData.customerInfo = res;
+
+    /** 向右侧panel表单推送更新的客户信息 */
+    priceStore.updateCustomerToRightPanel(cloneDeep(res));
+  });
+
   nextTick(() => {
     launchCalcluatorPrice();
   });
@@ -860,7 +872,7 @@ const validFormData = () => {
         return;
       }
 
-      otherFormRef?.value?.validate().then(otherRes => {
+      otherFormRef?.value?.validate().then(async (otherRes) => {
         if (!otherRes) {
           resolve(false);
           return;
@@ -872,6 +884,7 @@ const validFormData = () => {
             title: '提示',
             message: '请选择客户',
             type: 'warning',
+            duration: 1000 * 30
           });
 
           isValid = false;
@@ -882,6 +895,19 @@ const validFormData = () => {
             title: '提示',
             message: '请选择业务员',
             type: 'warning',
+            duration: 1000 * 30
+          });
+
+          isValid = false;
+        }
+
+        const isFormListValid = await validTableFormList(cloneDeep(tableData.value.formList));
+        if (!isFormListValid) {
+          ElNotification.warning({
+            title: '提示',
+            message: '请完善 "检测费用" 列表配置，存在漏配置的 "类别"、"点位"、"检测因子"',
+            type: 'warning',
+            duration: 1000 * 30
           });
 
           isValid = false;
@@ -900,7 +926,7 @@ const validFormData = () => {
 const onGetFormData = async () => {
   const isValid = await validFormData();
   if (!isValid) {
-    return;
+    return Promise.reject('');
   }
 
   const finalFormData = buildResponseFormData({

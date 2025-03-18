@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import { generateUUID } from '@/utils'
 import Decimal from 'decimal.js';
+import * as cusomerApis from '@/api/custom/customList/index';
 import { omit, pick } from 'lodash-es';
 
 export interface IBaseFormData {
@@ -155,6 +156,48 @@ export interface activeTableItemInfo {
   [key: string]: any
 }
 
+/**
+ * @function
+ * @desc 校验table的因子是否符合规范
+ * @param formList 
+ */
+export const validTableFormList = (formList: Array<ReturnType<typeof buildTrData>>): Promise<boolean> => {
+  const firstLayerValid = formList.every(item => item.categoryId && item.pointId);
+  const secondLayerValid = formList.every(item => {
+    return item.list.every(listItem => listItem.productId);
+  });
+  const boolVal = firstLayerValid && secondLayerValid;
+  return Promise.resolve(boolVal);
+}
+
+/**
+ * @function
+ * @desc 通过客户id加载客户信息
+ * @returns 
+ */
+export const loadCustomerById = (payload: any) => {
+  /**
+   * TODO: 不知道客户名称是否唯一
+   */
+  return new Promise((resolve, reject) => {
+    cusomerApis.getCustomerList({
+      ...payload,
+      pageNo: 1,
+      pageSize: 10,
+    }).then(res => {
+      if (Array.isArray(res.list) && res.list.length > 0) {
+        resolve(res.list[0]);
+      }
+    })
+  });
+}
+
+/**
+ * @function
+ * @desc 计算价格
+ * @param param0 
+ * @returns 
+ */
 export const getCalcluatorPriceInfo = ({
   formList,
   otherFormData
@@ -165,7 +208,7 @@ export const getCalcluatorPriceInfo = ({
   /** 第一步，更新tableData.formlist 价格 */
   const priceList: number[] = [];
   formList.forEach(item => {
-    const { list } = item;
+    const { list } = item;                                                            
     if (Array.isArray(list) && list.length > 0) {
       list.forEach(listItem => {
         const { frequency, points, period, productPrice, productId } = listItem;
