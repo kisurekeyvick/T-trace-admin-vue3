@@ -365,15 +365,17 @@
             :min="0"
             controls-position="right"
             size="small"
+            disabled
             @change="formItemPriceChange"
           />
         </el-form-item>
-        <el-form-item label="折扣系数:" prop="discountPercent">
+        <el-form-item label="折扣系数(%):" prop="discountPercent">
           <el-input-number
             class="otheFormItemInputNumber"
             v-model="otherFormData.discountPercent"
             :min="0"
-            :max="10"
+            :max="100"
+            :precision="2"
             controls-position="right"
             size="small"
             @change="formItemPriceChange"
@@ -417,6 +419,8 @@
             class="otheFormItemInputNumber"
             v-model="otherFormData.vat"
             :min="0"
+            :max="100"
+            :precision="2"
             controls-position="right"
             size="small"
             @change="formItemPriceChange"

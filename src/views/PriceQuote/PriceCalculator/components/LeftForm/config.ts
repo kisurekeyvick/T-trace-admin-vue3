@@ -177,20 +177,23 @@ export const getCalcluatorPriceInfo = ({
       });
     }
   });
+  const detectPrice = priceList.reduce((pre, cur) => { pre += cur ; return pre }, 0);
 
   /** 第二步，更新其他费用 */
-  const { detectPrice, discountPercent,
+  const { discountPercent,
     travelPrice, expertReviewPrice, reportCompilationPrice,
     vat
   } = otherFormData;
-  const discountsTestingCost = detectPrice * discountPercent * 0.1;
-  otherFormData.discountsTestingCost = discountsTestingCost;
+  const discountsTestingCost = detectPrice * discountPercent * 0.01;
+  Object.assign(otherFormData, {
+    discountsTestingCost,
+    detectPrice
+  });
   const otherPrice = discountsTestingCost + travelPrice + expertReviewPrice + reportCompilationPrice;
   const vatPrice = otherPrice * vat * 0.01;
-  priceList.unshift(otherPrice, vatPrice);
 
   /** 第三步，计算总价 */
-  const totalPrice = priceList.reduce((pre, cur) => { pre += cur ; return pre }, 0);
+  const totalPrice = otherPrice + vatPrice;
 
   return {
     formList,
@@ -277,7 +280,7 @@ export const buildRequestFormData = (resData: any) => {
       'expertReviewPrice', 'reportCompilationPrice', 'vat',
       'remark'
     ]),
-    discountsTestingCost: detectPrice * discountPercent * 0.1
+    discountsTestingCost: detectPrice * discountPercent * 0.01
   };
   
   return {
