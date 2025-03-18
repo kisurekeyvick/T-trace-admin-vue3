@@ -76,7 +76,8 @@
     "web-storage-cache": "^1.1.1",
     "xml-js": "^1.6.11",
     "exceljs": "^4.3.0",
-    "file-saver": "^2.0.5"
+    "file-saver": "^2.0.5",
+    "decimal.js": "10.5.0"
   },
   "devDependencies": {
     "@amap/amap-jsapi-types": "^0.0.15",
