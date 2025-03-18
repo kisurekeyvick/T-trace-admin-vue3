@@ -186,7 +186,12 @@ export const loadCustomerById = (payload: any) => {
       pageSize: 10,
     }).then(res => {
       if (Array.isArray(res.list) && res.list.length > 0) {
-        resolve(res.list[0]);
+        const customerInfo = res.list[0];
+        const { contacts: contact, facsimile: fax, address: location } = customerInfo;
+        resolve({
+          ...customerInfo,
+          contact, fax, location
+        });
       }
     })
   });

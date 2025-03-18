@@ -636,7 +636,7 @@ const handleDeleteRow = (payload: {
  * @desc 清空选择的客户
  */
 const handleCloseCustomer = () => {
-  baseFormData.customerInfo = {};
+  baseFormData.customerInfo = null;
   priceStore.updateCustomerToRightPanel(null);
 }
 
