@@ -13,6 +13,17 @@ export interface IBaseFormData {
   [key:string]: any
 }
 
+export interface IOtherFormData {
+  detectPrice: number
+  discountPercent: number
+  discountsTestingCost: number
+  travelPrice: number
+  expertReviewPrice: number
+  reportCompilationPrice: number
+  vat: number
+  remark: string
+  [key: string]: any
+}
 
 /**
  * @desc 初始化表单数据
@@ -31,18 +42,6 @@ export const getInitBaseFormData = (userInfo: any): IBaseFormData => {
     remark: '',
   }
 }
-
-export interface IOtherFormData {
-  detectPrice: number
-  discountPercent: number
-  discountsTestingCost: number
-  travelPrice: number
-  expertReviewPrice: number
-  reportCompilationPrice: number
-  vat: number
-  remark: string
-  [key:string]: any
-};
 
 export const getInitOtherFormData = (): IOtherFormData => {
   return {
@@ -155,6 +154,50 @@ export interface activeTableItemInfo {
   key: string; 
   fields: string
   [key: string]: any
+}
+
+export const getCalcluatorPriceInfo = ({
+  formList,
+  otherFormData
+}: {
+  formList: any[]
+  otherFormData: IOtherFormData
+}) => {
+  /** 第一步，更新tableData.formlist 价格 */
+  const priceList: number[] = [];
+  formList.forEach(item => {
+    const { list } = item;
+    if (Array.isArray(list) && list.length > 0) {
+      list.forEach(listItem => {
+        const { frequency, points, period, productPrice, productId } = listItem;
+        if (productId) {
+          const businessPrice = frequency * points * period * productPrice;
+          listItem['businessPrice'] = businessPrice;
+          priceList.unshift(businessPrice);
+        }
+      });
+    }
+  });
+
+  /** 第二步，更新其他费用 */
+  const { detectPrice, discountPercent,
+    travelPrice, expertReviewPrice, reportCompilationPrice,
+    vat
+  } = otherFormData;
+  const discountsTestingCost = detectPrice * discountPercent * 0.1;
+  otherFormData.discountsTestingCost = discountsTestingCost;
+  const otherPrice = discountsTestingCost + travelPrice + expertReviewPrice + reportCompilationPrice;
+  const vatPrice = otherPrice * vat * 0.01;
+  priceList.unshift(otherPrice, vatPrice);
+
+  /** 第三步，计算总价 */
+  const totalPrice = priceList.reduce((pre, cur) => { pre += cur ; return pre }, 0);
+
+  return {
+    formList,
+    totalPrice,
+    discountsTestingCost
+  }
 }
 
 /**

@@ -103,14 +103,14 @@
               />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <!-- <el-col :span="8">
             <el-form-item label="制单人:" prop="creator">
               <el-input 
                 v-model="baseFormData.creator" 
                 disabled
               />
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <!-- <el-form-item label="备注:" prop="description">
             <el-input
               type='textarea'
@@ -239,7 +239,7 @@
                           :min="1"
                           controls-position="right"
                           size="small"
-                          @change="factorItemPriceChange"
+                          @change="formItemPriceChange"
                         />
                       </span>
                       <span>
@@ -249,7 +249,7 @@
                           :min="1"
                           controls-position="right"
                           size="small"
-                          @change="factorItemPriceChange"
+                          @change="formItemPriceChange"
                         />
                       </span>
                       <span>
@@ -259,7 +259,7 @@
                           :min="1"
                           controls-position="right"
                           size="small"
-                          @change="factorItemPriceChange"
+                          @change="formItemPriceChange"
                         />
                       </span>
                       <span>
@@ -365,6 +365,7 @@
             :min="0"
             controls-position="right"
             size="small"
+            @change="formItemPriceChange"
           />
         </el-form-item>
         <el-form-item label="折扣系数:" prop="discountPercent">
@@ -372,12 +373,14 @@
             class="otheFormItemInputNumber"
             v-model="otherFormData.discountPercent"
             :min="0"
+            :max="10"
             controls-position="right"
             size="small"
+            @change="formItemPriceChange"
           />
         </el-form-item>
         <el-form-item label="优惠后检测费(元):" prop="discountsTestingCost">
-          <p>{{ otherFormData.discountsTestingCost }}</p>
+          <p class="yellow-weight">{{ otherFormData.discountsTestingCost }}</p>
         </el-form-item>
         <el-form-item label="人工差旅费(元):" prop="travelPrice">
           <el-input-number
@@ -386,6 +389,7 @@
             :min="0"
             controls-position="right"
             size="small"
+            @change="formItemPriceChange"
           />
         </el-form-item>
         <el-form-item label="专家评审费(元):" prop="expertReviewPrice">
@@ -395,6 +399,7 @@
             :min="0"
             controls-position="right"
             size="small"
+            @change="formItemPriceChange"
           />
         </el-form-item>
         <el-form-item label="报告编制费(元):" prop="reportCompilationPrice">
@@ -404,6 +409,7 @@
             :min="0"
             controls-position="right"
             size="small"
+            @change="formItemPriceChange"
           />
         </el-form-item>
         <el-form-item label="税收管理费(%):" prop="vat">
@@ -413,6 +419,7 @@
             :min="0"
             controls-position="right"
             size="small"
+            @change="formItemPriceChange"
           />
         </el-form-item>
 
@@ -440,9 +447,11 @@ import type { IPositionFormData } from '@/views/PriceQuote/PriceCalculator/compo
 import type { ISampleTreeItem } from '@/views/PriceQuote/PriceCalculator/components/RightPanelCategoryForm/config';
 import { getInitBaseFormData, getInitOtherFormData, panelNameEnum, 
   payloadActionEnum, buildTdData, buildTrData, buildInitFormListData,
-  buildRequestFormData, buildResponseFormData
+  buildRequestFormData, buildResponseFormData, getCalcluatorPriceInfo
 } from './config';
-import type { IBaseFormData, IChangePayload, activeTableItemInfo } from './config';
+import type { IBaseFormData, IChangePayload, activeTableItemInfo,
+  IOtherFormData
+} from './config';
 
 const message = useMessage();
 const userStore = useUserStore()
@@ -469,9 +478,6 @@ const baseFormRule = reactive<FormRules<any>>({
 /** 处于编辑状态的table内容项 */
 const activeTableItem = ref<activeTableItemInfo | null>(null);
 
-/** 采样定位 */
-// const pointOptions = ref<any[]>([])
-
 /** table数据 */
 const tableData = ref<{
   tableHead: string[]
@@ -483,7 +489,7 @@ const tableData = ref<{
 
 /** 其他费用 */
 const otherFormRef = ref<FormInstance>();
-const otherFormData = reactive<any>(getInitOtherFormData());
+const otherFormData = reactive<IOtherFormData>(getInitOtherFormData());
 const otherFormRule = reactive<FormRules<any>>({});
 
 /** 选择客户弹窗 */
@@ -550,19 +556,19 @@ const handleTableItemClick = (panelName: panelNameEnum, panelData: any) => {
     }
   };
 
-  if (panelData.fields === 'category') {
-    /** 分类不能随意更改 */
-    const rowData = tableData.value.formList[panelData.index];
-    const childHadEdit = rowData.list.some(item => item.factor);
-    if (childHadEdit) {
-      ElNotification.warning({
-        title: '提示',
-        message: '已存在因子，不可随意更改类型',
-        type: 'warning',
-      });
-      return;
-    }
-  }
+  // if (panelData.fields === 'category') {
+  //   /** 分类不能随意更改 */
+  //   const rowData = tableData.value.formList[panelData.index];
+  //   const childHadEdit = rowData.list.some(item => item.factor);
+  //   if (childHadEdit) {
+  //     ElNotification.warning({
+  //       title: '提示',
+  //       message: '已存在因子，不可随意更改类型',
+  //       type: 'warning',
+  //     });
+  //     return;
+  //   }
+  // }
 
   emit('change', payload);
 }
@@ -613,6 +619,10 @@ const handleDeleteRow = (payload: {
   }
 
   list.splice(index, 1);
+
+  nextTick(() => {
+    launchCalcluatorPrice();
+  });
 }
 
 
@@ -652,20 +662,6 @@ const handleCloseChooseCustomer = () => {
  const handleCompleteChooseCustomer = (choosedCustomerValue) => {
   handleCloseChooseCustomer();
 
-  // if (choosedCustomerValue.pointLocation) {
-  //   try {
-  //     const options = JSON.parse(choosedCustomerValue.pointLocation);
-  //     pointOptions.value = options;
-
-  //     const payload: IChangePayload = {
-  //       action: payloadActionEnum.positionUpdate,
-  //       payload: {
-  //         value: cloneDeep(choosedCustomerValue)
-  //       }
-  //     };
-  //     emit('change', payload);
-  //   } catch (error) {}
-  // }  
   const backUpData = cloneDeep(choosedCustomerValue);
   Object.assign(backUpData, {
     contact: backUpData.contacts,
@@ -783,7 +779,7 @@ const onUpdateFactor = (payload: {
   if (fields === 'factor' && targetFormItem) {
     const { price, id, name } = value as any;
     const source = targetFormItem['list'][index];
-    debugger
+
     Object.assign(source, {
       'productId': id,
       'productName': name,
@@ -801,7 +797,7 @@ const onUpdateFactor = (payload: {
  * @function
  * @desc 基于数量变价重新计算价格
  */
-const factorItemPriceChange = debounce(() => {
+const formItemPriceChange = debounce(() => {
   launchCalcluatorPrice();
 }, 200);
 
@@ -812,29 +808,47 @@ const factorItemPriceChange = debounce(() => {
 const launchCalcluatorPrice = () => {
   console.log('触发价格更新')
 
-  /** 第一步，更新tableData.formlist 价格 */
-  console.log('tableData.value.formlist', tableData.value.formList)
+  const {  
+    formList, totalPrice, discountsTestingCost
+  } = getCalcluatorPriceInfo({
+    formList: tableData.value.formList,
+    otherFormData: otherFormData
+  });
 
-  const priceList: number[] = [];
-  tableData.value.formList.forEach(item => {
-    const { list } = item;
-    if (Array.isArray(list) && list.length > 0) {
-      list.forEach(listItem => {
-        const { frequency, points, period, productPrice, productId } = listItem;
-        if (productId) {
-          const businessPrice = frequency * points * period * productPrice;
-          listItem['businessPrice'] = businessPrice;
-          priceList.unshift(businessPrice);
-        }
-      });
-    }
-  })
+  tableData.value.formList = formList;
+  otherFormData.discountsTestingCost = discountsTestingCost;
 
-  /** 第二步，更新总价 */
+  // /** 第一步，更新tableData.formlist 价格 */
+  // console.log('tableData.value.formlist', tableData.value.formList)
 
+  // const priceList: number[] = [];
+  // tableData.value.formList.forEach(item => {
+  //   const { list } = item;
+  //   if (Array.isArray(list) && list.length > 0) {
+  //     list.forEach(listItem => {
+  //       const { frequency, points, period, productPrice, productId } = listItem;
+  //       if (productId) {
+  //         const businessPrice = frequency * points * period * productPrice;
+  //         listItem['businessPrice'] = businessPrice;
+  //         priceList.unshift(businessPrice);
+  //       }
+  //     });
+  //   }
+  // })
 
-  /** 第三步，推送总价 */
-  const totalPrice = priceList.reduce((pre, cur) => { pre += cur ; return pre }, 0);
+  // /** 第二步，更新其他费用 */
+  // const { detectPrice, discountPercent,
+  //   travelPrice, expertReviewPrice, reportCompilationPrice,
+  //   vat
+  // } = otherFormData;
+  // const discountsTestingCost = detectPrice * discountPercent * 0.1;
+  // otherFormData.discountsTestingCost = discountsTestingCost;
+  // const otherPrice = discountsTestingCost + travelPrice + expertReviewPrice + reportCompilationPrice;
+  // const vatPrice = otherPrice * vat * 0.01;
+  // priceList.unshift(otherPrice, vatPrice);
+
+  // /** 第三步，推送总价 */
+  // const totalPrice = priceList.reduce((pre, cur) => { pre += cur ; return pre }, 0);
   const payload: IChangePayload = {
     action: payloadActionEnum.priceUpdate,
     payload: {
@@ -855,9 +869,59 @@ const onInitFormData = (formData) => {
 
 /**
  * @function
+ * @desc 表单校验
+ */
+const validFormData = () => {
+  return new Promise(async (resolve, reject) => {
+    baseFormRef?.value?.validate().then(baseRes => {
+      if (!baseRes) {
+        resolve(false);
+        return;
+      }
+
+      otherFormRef?.value?.validate().then(otherRes => {
+        if (!otherRes) {
+          resolve(false);
+          return;
+        }
+
+        let isValid: boolean = false;
+        if (!customerInfo) {
+          ElNotification.warning({
+            title: '提示',
+            message: '请选择客户',
+            type: 'warning',
+          });
+
+          isValid = false;
+        }
+
+        if (!baseFormData?.salesman) {
+          ElNotification.warning({
+            title: '提示',
+            message: '请选择业务员',
+            type: 'warning',
+          });
+
+          isValid = false;
+        }
+
+        resolve(isValid);
+      });
+    });
+  })
+}
+
+/**
+ * @function
  * @desc 获取表单数据，用于接口调用
  */
-const onGetFormData = () => {
+const onGetFormData = async () => {
+  const isValid = await validFormData();
+  if (!isValid) {
+    return;
+  }
+
   // buildResponseFormData
 }
 
