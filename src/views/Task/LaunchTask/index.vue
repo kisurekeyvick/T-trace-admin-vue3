@@ -536,7 +536,6 @@ const submit = () => {
       ...pick(formData, ['name', 'remark', 'customerId']),
       tasks
     };
-    debugger
     const useApi = formDetail.value ? apis.updateTaskProject(payload) : apis.createTaskProject(payload);
 
     useApi.then(res => {

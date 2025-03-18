@@ -1,15 +1,15 @@
 import dayjs from 'dayjs';
 import { generateUUID } from '@/utils'
 import { number } from 'vue-types';
+import { omit, pick } from 'lodash-es';
 
 export interface IBaseFormData {
   receiptNum: string
-  dateTime: any
+  // dateTime: any
   name: string
   creator: string
   salesman: any
   customerInfo: any
-  remark: string
   [key:string]: any
 }
 
@@ -34,12 +34,11 @@ export const getInitBaseFormData = (userInfo: any): IBaseFormData => {
 
   return {
     receiptNum: '',
-    dateTime: dayjs(),
+    // dateTime: dayjs(),
     name: '',
     creator: nickname,
     salesman: null,
-    customerInfo: {},
-    remark: '',
+    customerInfo: null,
   }
 }
 
@@ -204,14 +203,127 @@ export const getCalcluatorPriceInfo = ({
  * @function
  * @desc 构建请求接口的表单数据
  */
-export const buildRequestFormData = () => {
+export const buildRequestFormData = (resData: any) => {
+  /** 基础信息 */
+  const baseFormData = {
+    name: resData.name,
+    customerInfo: {
+      id: resData.customerId,
+      name: resData.customerName,
+      ...pick(resData, [
+        'contact', 'fax', 'phone', 'email', 'location',
+      ]),
+    },
+    salesman: {
+      'id': resData.ownerUserId,
+      'name': resData.ownerUserName,
+      'nickname': resData.ownerUserName
+    }
+  };
 
+  /** 检测因子费用 */
+  const formListObj = {};
+  const formList: any[] = [];
+  resData.products.map(item => {
+    return {
+      key: `${item.pointId}-${item.categoryId}`,
+      ...item,
+    }
+  }).forEach(item => {
+    const { key } = item;
+
+    const factorInfo = {
+      key: item.id,
+      factor: {
+        'id': item.productId,
+        'name': item.productName,
+      },
+      ...pick(item, [
+        'frequency', 'points', 'period', 'productPrice', 'totalPrice',
+        'productName', 'productId'
+      ])
+    }
+
+    if (formListObj[key]) {
+      formListObj[key]['list'].push(factorInfo);
+    } else {
+      formListObj[key] = {
+        ...pick(item, ['pointId', 'pointName', 'categoryId', 'categoryName']),
+        position: {
+          'uuid': item.pointId,
+          'label': item.pointName
+        },
+        category: {
+          'id': item.categoryId,
+          'label': item.categoryName
+        },
+        list: [factorInfo]
+      }
+    }
+  });
+  Object.keys(formListObj).forEach(key => {
+    const dataItem: any = formListObj[key];
+    formList.push({
+      key: generateUUID(),
+      ...dataItem
+    });
+  });
+
+  /** 其他费用 */
+  const { detectPrice, discountPercent } = resData;
+  const otherFormData = {
+    ...pick(resData, [
+      'detectPrice', 'discountPercent', 'travelPrice',
+      'expertReviewPrice', 'reportCompilationPrice', 'vat',
+      'remark'
+    ]),
+    discountsTestingCost: detectPrice * discountPercent * 0.1
+  };
+  
+  return {
+    baseFormData,
+    otherFormData,
+    formList
+  }
 }
 
 /**
  * @function
  * @desc 构建返回接口的表单数据
  */
-export const buildResponseFormData = () => {
+export const buildResponseFormData = ({
+  baseFormData, otherFormData, formList
+}: {
+  baseFormData: IBaseFormData, 
+  otherFormData: IOtherFormData, 
+  formList: Array<ReturnType<typeof buildTrData>>
+}) => {
+  const { customerInfo, salesman } = baseFormData;
+  const products: any[] = [];
 
+  formList.forEach(formItem => {
+    const { list } = formItem;
+    list.forEach(listItem => {
+      products.unshift({
+        ...pick(formItem, ['categoryId', 'categoryName', 'pointId', 'pointName']),
+        ...omit(listItem, ['factor', 'key'])
+      });
+    });
+  });
+
+  return {
+    /** 基础信息 */
+    ...omit(baseFormData, ['customerInfo', 'salesman']),
+    ownerUserId: salesman.id,
+    ownerUserName: salesman.nickname,
+    customerId: customerInfo.id,
+    customerName: customerInfo.name,
+    ...pick(customerInfo, [
+      'contact', 'fax', 'phone', 'email', 'location'
+    ]),
+    /** 因子费用 */
+    products,
+    /** 其他费用信息 */
+    ...omit(otherFormData, ['discountsTestingCost'])
+  }
 }

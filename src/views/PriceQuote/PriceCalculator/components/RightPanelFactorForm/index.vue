@@ -92,7 +92,6 @@ const list = ref<any[]>([]) // 列表的数据
 watch(() => props.panelData, (panelData: any) => {
   if (panelData) {
     if (panelData?.data?.factor) {
-      debugger
       selectFactor.value = cloneDeep(panelData?.data?.factor);
     } else {
       selectFactor.value = null;

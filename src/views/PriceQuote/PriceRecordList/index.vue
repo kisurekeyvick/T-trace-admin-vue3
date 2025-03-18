@@ -75,7 +75,7 @@
       <el-table-column align="left" min-width="150" label="报价金额(元)" prop="totalPrice" />
       <el-table-column align="left" width="150" label="联系人" prop="contact" />
       <el-table-column align="left" width="150" label="电话" prop="phone" />
-      <el-table-column align="left" width="150" label="制单人" prop="name" />
+      <el-table-column align="left" width="150" label="制单人" prop="ownerUserName" />
       <el-table-column align="left" min-width="150" label="状态" prop="status" />
       <el-table-column align="left" min-width="200" label="创建时间" prop="createTimeFormat" />
       <el-table-column 

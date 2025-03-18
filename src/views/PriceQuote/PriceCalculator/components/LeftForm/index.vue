@@ -80,7 +80,7 @@
                   type="success"
                   closable
                   @close="handleDeleteSalesman()"
-                >{{ baseFormData?.salesman?.name }}</el-tag>
+                >{{ baseFormData?.salesman?.nickname }}</el-tag>
               </template>
 
               <span @click="handleShowChooseSalesman()">
@@ -93,7 +93,7 @@
               </span>
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <!-- <el-col :span="8">
             <el-form-item label="报价日期:" prop="dateTime">
               <el-date-picker
                 v-model="baseFormData.dateTime"
@@ -102,7 +102,7 @@
                 :style="{ width: '180px' }" 
               />
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <!-- <el-col :span="8">
             <el-form-item label="制单人:" prop="creator">
               <el-input 
@@ -438,7 +438,7 @@ import type { FormInstance, FormRules } from 'element-plus';
 import { useUserStore } from '@/store/modules/user';
 import { usePriceStore } from '@/store/modules/price';
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
-import { cloneDeep, debounce } from 'lodash-es';
+import { cloneDeep, debounce, pick } from 'lodash-es';
 import { ElNotification } from 'element-plus'
 import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Task/LaunchTask/components/ChooseCustomerDialog/index.vue';
@@ -483,7 +483,7 @@ const tableData = ref<{
   tableHead: string[]
   formList: any[]
 }>({
-  tableHead: ['类别', '点位', '监测因子', '频次', '点位数', '周期', '单价(元)','总价(元)'],
+  tableHead: ['类别', '点位', '检测因子', '频次', '点位数', '周期', '单价(元)','总价(元)'],
   formList: buildInitFormListData()
 });
 
@@ -526,8 +526,8 @@ const chooseGoodsProps = ref<{
 });
 
 const customerInfo = computed(() => {
-  if (baseFormData?.customerInfo?.customer) {
-    return baseFormData?.customerInfo?.customer;
+  if (baseFormData?.customerInfo) {
+    return baseFormData?.customerInfo;
   } else {
     return null;
   }
@@ -550,7 +550,7 @@ const handleTableItemClick = (panelName: panelNameEnum, panelData: any) => {
       panelData: {
         ...panelData,
         ...panelName === panelNameEnum.position && {
-          customInfo: baseFormData?.customerInfo?.customer || null
+          customInfo: baseFormData?.customer || null
         }
       }
     }
@@ -668,9 +668,7 @@ const handleCloseChooseCustomer = () => {
     fax: backUpData.facsimile,
     location: backUpData.address
   });
-  baseFormData.customerInfo = {
-    customer: backUpData
-  };
+  baseFormData.customerInfo = backUpData;
 
   /** 向右侧panel表单推送更新的客户信息 */
   priceStore.updateCustomerToRightPanel(cloneDeep(choosedCustomerValue))
@@ -711,7 +709,11 @@ const handleCloseChooseSalesman = () => {
 const handleCompleteChooseSalesman = (list) => {
   handleCloseChooseSalesman();
 
-  baseFormData.salesman = list[0];
+  const salesman = list[0];
+  baseFormData.salesman = {
+    ...pick(salesman, ['deptId', 'deptName', 'id', 'name']),
+    nickname: salesman.nickname || salesman.name,
+  };
 }
 
 const handleCloseChooseGoods = () => {
@@ -806,8 +808,6 @@ const formItemPriceChange = debounce(() => {
  * @desc 发起价格计算
  */
 const launchCalcluatorPrice = () => {
-  console.log('触发价格更新')
-
   const {  
     formList, totalPrice, discountsTestingCost
   } = getCalcluatorPriceInfo({
@@ -818,37 +818,6 @@ const launchCalcluatorPrice = () => {
   tableData.value.formList = formList;
   otherFormData.discountsTestingCost = discountsTestingCost;
 
-  // /** 第一步，更新tableData.formlist 价格 */
-  // console.log('tableData.value.formlist', tableData.value.formList)
-
-  // const priceList: number[] = [];
-  // tableData.value.formList.forEach(item => {
-  //   const { list } = item;
-  //   if (Array.isArray(list) && list.length > 0) {
-  //     list.forEach(listItem => {
-  //       const { frequency, points, period, productPrice, productId } = listItem;
-  //       if (productId) {
-  //         const businessPrice = frequency * points * period * productPrice;
-  //         listItem['businessPrice'] = businessPrice;
-  //         priceList.unshift(businessPrice);
-  //       }
-  //     });
-  //   }
-  // })
-
-  // /** 第二步，更新其他费用 */
-  // const { detectPrice, discountPercent,
-  //   travelPrice, expertReviewPrice, reportCompilationPrice,
-  //   vat
-  // } = otherFormData;
-  // const discountsTestingCost = detectPrice * discountPercent * 0.1;
-  // otherFormData.discountsTestingCost = discountsTestingCost;
-  // const otherPrice = discountsTestingCost + travelPrice + expertReviewPrice + reportCompilationPrice;
-  // const vatPrice = otherPrice * vat * 0.01;
-  // priceList.unshift(otherPrice, vatPrice);
-
-  // /** 第三步，推送总价 */
-  // const totalPrice = priceList.reduce((pre, cur) => { pre += cur ; return pre }, 0);
   const payload: IChangePayload = {
     action: payloadActionEnum.priceUpdate,
     payload: {
@@ -863,8 +832,16 @@ const launchCalcluatorPrice = () => {
  * @function
  * @desc 初始化表单数据
  */
-const onInitFormData = (formData) => {
-  // buildRequestFormData
+const onInitFormData = (resData) => {
+  const { baseFormData: baseFormDataValue, 
+    otherFormData: otherFormDataValue, formList } = buildRequestFormData(resData);
+  Object.assign(baseFormData, { ...baseFormDataValue });
+  Object.assign(otherFormData, { ...otherFormDataValue });
+  tableData.value.formList = formList;
+  
+  nextTick(() => {
+    launchCalcluatorPrice();
+  });
 }
 
 /**
@@ -885,7 +862,7 @@ const validFormData = () => {
           return;
         }
 
-        let isValid: boolean = false;
+        let isValid: boolean = true;
         if (!customerInfo) {
           ElNotification.warning({
             title: '提示',
@@ -922,7 +899,13 @@ const onGetFormData = async () => {
     return;
   }
 
-  // buildResponseFormData
+  const finalFormData = buildResponseFormData({
+    baseFormData,
+    formList: tableData.value.formList as any,
+    otherFormData
+  });
+
+  return finalFormData;
 }
 
 /** 

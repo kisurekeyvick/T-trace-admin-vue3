@@ -34,6 +34,7 @@
 </template>
 <script lang="ts" setup>
 import { useRouter } from 'vue-router';
+import * as apis from '@/api/quotedPrice/record/index';
 import LeftForm from './components/LeftForm/index.vue';
 import { panelNameEnum, payloadActionEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
@@ -119,21 +120,29 @@ const laodDetail = () => {
   }
 
   /** TODO:加载表单数据 */
-  const formData = {};
-  LeftFormRef.value && LeftFormRef.value.onInitFormData(formData);
+  apis.getQuotePriceDetail({ id: formIdRef.value }).then(res => {
+    if (res) {
+      LeftFormRef.value && LeftFormRef.value.onInitFormData(res);
+    }
+  });
 }
 
 /**
  * @function
  * @desc 保存
  */
-const handleSave = (status?: string) => {
+const handleSave = async (status?: string) => {
   if (!LeftFormRef.value) {
     return;
   }
 
-  const formData = LeftFormRef.value.onGetFormData();
-  /** TODO: 接口请求 */
+  const formData = await LeftFormRef.value.onGetFormData();
+  apis.createQuotePrice(formData).then(res => {
+    if (res) {
+      message.success('保存成功');
+      handleCancel();
+    }
+  })
 }
 
 /**
