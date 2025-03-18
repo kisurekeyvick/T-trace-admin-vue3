@@ -27,8 +27,8 @@
         </el-select>
       </el-form-item> -->
       <el-form-item label="关联检测因子:" v-if="formData.type !== goodTypeEnum.OTHER" required>
-        <div class="productDetectionsBox">
-          <template v-for="(detection, index) in formData.productDetections" :key="detection.id">
+        <div class="detectionFactorsBox">
+          <template v-for="(detection, index) in formData.detectionFactors" :key="detection.id">
             <el-tag 
               class="elTagTaskItem"
               type="success"
@@ -38,7 +38,7 @@
           </template>
 
           <el-button 
-            class="productDetectionsBox-editBtn"
+            class="detectionFactorsBox-editBtn"
             type="primary" 
             plain
             size="small"
@@ -81,7 +81,7 @@
       <DetectionFactorDialog 
         :title="detectionFactorDialogProps.title"
         :detectionFactorList="listStore.detectionFactorList"
-        :selectedDetections="formData.productDetections"
+        :selectedDetections="formData.detectionFactors"
         :curGoodsTypeMultipleRef="curGoodsTypeMultipleRef"
         @close="handleCloseDetectionFactorDialog"
         @complete="handleCompleteDetectionFactorDialog"
@@ -156,15 +156,13 @@ const detectionFactorDialogProps = ref<{
   title: ''
 });
 
-/**
- * TODO:
- */
  watch(() => props.record, (record: any) => {
     if (record) {
       //@ts-ignore
       formData.value = {
         ...pick(record, [
-          'name',
+          'name', 'description', 'detectionFactors',
+          'price', 'type', 
         ]),
       };
     }
@@ -175,7 +173,7 @@ const detectionFactorDialogProps = ref<{
  * @desc 商品类型发生变化
  */
 // const handleGoodsTypeChange = (value: string) => {
-//   formData.value.productDetections = [];
+//   formData.value.detectionFactors = [];
 //   const target = goodsTypeOptions.value.find(item => item.value === value);
 //   if (target) {
 //     curGoodsTypeMultipleRef.value = target.relationFactorMultiple;
@@ -215,7 +213,7 @@ const handleCompleteDetectionFactorDialog = (list) => {
     });
   }
 
-  formData.value.productDetections = cloneDeep(list);
+  formData.value.detectionFactors = cloneDeep(list);
 }
 
 /**
@@ -224,7 +222,7 @@ const handleCompleteDetectionFactorDialog = (list) => {
  * @param factor 
  */
 // const detectionFactorSelectd = (factor: IFactorItem) => {
-//   const isSelect = formData.value.productDetections.some(i => i.detectionId === factor.id);
+//   const isSelect = formData.value.detectionFactors.some(i => i.detectionId === factor.id);
 //   return isSelect ? 'success' : 'info';
 // }
 
@@ -234,23 +232,23 @@ const handleCompleteDetectionFactorDialog = (list) => {
  * @param factor 
  */
 // const toggleSelectFactor = (factor: IFactorItem) => {
-//   const index = formData.value.productDetections.findIndex(i => i.detectionId === factor.id);
+//   const index = formData.value.detectionFactors.findIndex(i => i.detectionId === factor.id);
 //   if (index > -1) {
 //     /** 选中了 */
-//     formData.value.productDetections.splice(index, 1);
+//     formData.value.detectionFactors.splice(index, 1);
 //   } else {
 //     /** 之前没有选中 */
 //     if (curGoodsTypeMultipleRef.value) {
 //       /** 允许多选 */
-//       formData.value.productDetections.unshift({
+//       formData.value.detectionFactors.unshift({
 //         label: factor.name, 
 //         detectionId: factor.id,
 //         count: 1,
 //       });
 //     } else {
 //       /** 不允许多选，此时为单选 */
-//       if (formData.value.productDetections.length === 0) {
-//         formData.value.productDetections.unshift({
+//       if (formData.value.detectionFactors.length === 0) {
+//         formData.value.detectionFactors.unshift({
 //           label: factor.name, detectionId: factor.id,
 //           count: 1,
 //         });
@@ -266,7 +264,7 @@ const handleCompleteDetectionFactorDialog = (list) => {
  * @desc 移除选中的检测因子
  */
 const removeDetectionFactor = (index: number) => {
-  formData.value.productDetections.splice(index, 1);
+  formData.value.detectionFactors.splice(index, 1);
 }
 
 /**
@@ -288,10 +286,10 @@ const submit = () => {
     }
 
     formProps.value.loading = true;
-    const { productDetections } = formData.value;
+    const { detectionFactors } = formData.value;
     const payload = {
-      ...pick(formData.value, ['name', 'price', 'description']),
-      productDetections
+      ...pick(formData.value, ['name', 'price', 'description', 'type']),
+      detectionFactors
     };
 
     const useApiFunc = props.action === 'edit' ? apis.updateMall({

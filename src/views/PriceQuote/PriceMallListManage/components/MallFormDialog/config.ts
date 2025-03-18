@@ -2,7 +2,7 @@ export interface IFormData {
   name: string
   price: number
   description: string
-  productDetections: Array<{
+  detectionFactors: Array<{
     label: string
     detectionId: number
     count: number
@@ -20,7 +20,7 @@ export const getInitFormData = (): IFormData => {
     type: goodTypeEnum.COMMON,
     price: 0,
     description: '',
-    productDetections: []
+    detectionFactors: []
   }
 }
 

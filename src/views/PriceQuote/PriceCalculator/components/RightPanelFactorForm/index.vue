@@ -87,10 +87,7 @@ const queryParams = reactive<any>({
   type: '',
 });
 const total = ref(20) // 列表的总页数
-const ddd = Array(300).fill('').map((i: any, index) => {
-  return { name: `AA-${index}`, price: 33, id: index };
-})
-const list = ref<any[]>(ddd) // 列表的数据
+const list = ref<any[]>([]) // 列表的数据
 
 watch(() => props.panelData, (panelData: any) => {
   if (panelData) {

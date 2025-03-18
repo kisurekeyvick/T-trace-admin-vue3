@@ -240,8 +240,8 @@ const loadDictData = () => {
 
 /** 初始化 **/
 onMounted(() => {
-  // loadDictData().then(() => {
-  //   getList();
-  // });
+  loadDictData().then(() => {
+    getList();
+  });
 })
 </script>

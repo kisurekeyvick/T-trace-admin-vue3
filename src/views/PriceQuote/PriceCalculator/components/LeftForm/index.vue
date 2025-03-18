@@ -748,8 +748,25 @@ const onUpdateFactor = (payload: {
   const targetFormItem = tableData.value.formlist[parentIndex];
 
   if (fields === 'factor' && targetFormItem) {
-    targetFormItem['list'][index]['factor'] = value;
+    const { price } = value as any;
+    const source = targetFormItem['list'][index];
+    Object.assign(source, {
+      'factor': value,
+      'price': price
+    });
+
+    nextTick(() => {
+      launchCalcluatorPrice();
+    });
   }
+}
+
+/**
+ * @function
+ * @desc 发起价格计算
+ */
+const launchCalcluatorPrice = () => {
+
 }
 
 /**
