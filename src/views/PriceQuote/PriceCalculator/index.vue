@@ -22,7 +22,7 @@
 
     <div class="footer">
       <el-button @click="handleCancel">取消</el-button>
-      <el-button type="primary" class="big-btn" @click="handleSave">提交</el-button>
+      <el-button type="primary" class="big-btn" @click="handleSave()">提交</el-button>
       <el-button type="primary" plain @click="handleSave('draft')">保存草稿</el-button>
 
       <div class="footer-price">
@@ -137,7 +137,13 @@ const handleSave = async (status?: string) => {
   }
 
   const formData = await LeftFormRef.value.onGetFormData();
-  apis.createQuotePrice(formData).then(res => {
+  const useApi = actionRef.value === 'add' ? 
+    apis.createQuotePrice(formData) : 
+    apis.updateQuotePrice({
+      ...formData,
+      id: formIdRef.value
+    });
+  useApi.then(res => {
     if (res) {
       message.success('保存成功');
       handleCancel();

@@ -25,5 +25,5 @@ export const createQuotePrice = (data: any) => {
 
 /** 【报价管理】【报价单】更新 */
 export const updateQuotePrice = (data: any) => {
-  return request.put({ url: 'trace/business/udpate', data, useBaseUrl: useDEVBaseUrl() })
+  return request.put({ url: 'trace/business/update', data, useBaseUrl: useDEVBaseUrl() })
 }
