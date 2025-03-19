@@ -1,5 +1,5 @@
 <template>
-  <div class="ConfigPriceParamsForm">
+  <div class="ConfigPriceParamsForm" v-loading="loading">
     <el-form
       ref="formRef"
       :model="formData"
@@ -35,20 +35,26 @@
           class="otheFormItemInputNumber"
           v-model="formData.vat"
           :min="0"
-          :precision="0"
+          :step="0.01"
+          :precision="2"
           controls-position="right"
         />
       </el-form-item>
     </el-form>
 
     <div class="operation-footer">
-      <el-button type="primary"  @click="handleSave">
+      <el-button @click="handleCancel">
+        取消
+      </el-button>
+
+      <el-button type="primary" @click="handleSave">
         保存
       </el-button>
     </div>
   </div>
 </template>
 <script lang="ts" setup>
+import * as apis from '@/api/quotedPrice/config/index';
 import { usePriceStore } from '@/store/modules/price';
 import type { FormInstance, FormRules } from 'element-plus';
 import type { IPositionFormData } from './config';
@@ -59,7 +65,11 @@ import { cloneDeep } from 'lodash-es';
 const props = defineProps<{
 }>();
 
+/** 消息 */
 const message = useMessage();
+
+/** 是否处于加载中 */
+const loading = ref<boolean>(false);
 
 /** 表单数据 */
 const formRef = ref<FormInstance>();
@@ -68,7 +78,6 @@ const formRule = reactive<FormRules<any>>({
 const formData = reactive<IPositionFormData>({
   ...initFormData()
 });
-
 
 /**
  * @function
@@ -80,15 +89,47 @@ const handleSave = () => {
       return;
     }
 
-    /**
-     * TODO: 接口调用
-     */
+    loading.value = true;
+    const useApi = formData.id ? apis.updateQuotePriceConfig({
+      ...formData
+    }) : apis.createQuotePriceConfig({
+      ...formData
+    });
 
-    /** 表单数据重置 */
-    message.success('新增成功');
-    formRef.value?.resetFields();
+    useApi.then(res => {
+      if (res) {
+        message.success('新增成功');
+      }
+    }).finally(() => {
+      loading.value = false;
+    })
   });
 }
+
+const handleCancel = () => {
+  loadFormDetail();
+}
+
+/**
+ * @function
+ * @desc 加载表单数据详情
+ */
+const loadFormDetail = () => {
+  loading.value = true;
+  apis.getQuotePriceDetail().then(res => {
+    if (res) {
+      Object.assign(formData, {
+        ...res
+      });
+    }
+  }).finally(() => {
+    loading.value = false;
+  });
+}
+
+onMounted(() => {
+  loadFormDetail();
+})
 </script>
 <script lang="ts">
 export default { name: 'ConfigPriceParamsForm' };

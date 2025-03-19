@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import { generateUUID } from '@/utils'
 import Decimal from 'decimal.js';
-import * as cusomerApis from '@/api/custom/customList/index';
+import * as CusomerApis from '@/api/custom/customList/index';
 import { omit, pick } from 'lodash-es';
 
 export interface IBaseFormData {
@@ -177,7 +177,7 @@ export const validTableFormList = (formList: Array<ReturnType<typeof buildTrData
  */
 export const loadCustomerById = (payload: any) => {
   return new Promise((resolve, reject) => {
-    cusomerApis.getCustomerDetail({
+    CusomerApis.getCustomerDetail({
       ...payload,
     }).then(res => {
       if (res) {

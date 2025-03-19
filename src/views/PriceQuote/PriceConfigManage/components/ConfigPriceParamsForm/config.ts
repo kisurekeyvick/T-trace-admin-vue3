@@ -1,18 +1,19 @@
 import { generateUUID } from '@/utils';
 
 export interface IPositionFormData {
-  content: string
-  label: string
-  uuid: string
-  location: object
+  id?: number
+  travelPrice: number
+  expertReviewPrice: number
+  reportCompilationPrice: number
+  vat: number
 }
 
 export const initFormData = (): IPositionFormData => {
   return {
-    uuid: generateUUID(),
-    label: '',
-    content: '',
-    location: {}
+    travelPrice: 0,
+    expertReviewPrice: 0,
+    reportCompilationPrice: 0,
+    vat: 0,
   }
 }
 

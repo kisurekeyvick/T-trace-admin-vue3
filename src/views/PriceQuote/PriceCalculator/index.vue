@@ -35,6 +35,8 @@
 <script lang="ts" setup>
 import { useRouter } from 'vue-router';
 import * as apis from '@/api/quotedPrice/record/index';
+import * as QuotedPriceConfigApis from '@/api/quotedPrice/config/index';
+import { pick } from 'lodash-es';
 import LeftForm from './components/LeftForm/index.vue';
 import { panelNameEnum, payloadActionEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
@@ -129,6 +131,28 @@ const laodDetail = () => {
 
 /**
  * @function
+ * @desc 新增情况下，加载默认报价单配置项
+ */
+const loadQuotedPriceConfig = () => {
+  if (actionRef.value !== 'add') {
+    return;
+  }
+
+  return new Promise((resolve, reject) => {
+    QuotedPriceConfigApis.getQuotePriceDetail().then(res => {
+      if (res) {
+        const formData = pick(res, [
+            'travelPrice', 'expertReviewPrice', 'reportCompilationPrice', 'vat'
+          ]);
+
+        LeftFormRef.value && LeftFormRef.value.onInitOtherFormData(formData);
+      }
+    });
+  });
+}
+
+/**
+ * @function
  * @desc 保存
  */
 const handleSave = async (status?: string) => {
@@ -166,6 +190,7 @@ onMounted(() => {
   actionRef.value = action || 'add';
 
   laodDetail();
+  loadQuotedPriceConfig();
 })
 </script>
 <style lang="scss" scoped>

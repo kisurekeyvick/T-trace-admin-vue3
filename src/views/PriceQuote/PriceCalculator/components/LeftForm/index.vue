@@ -363,6 +363,7 @@
             class="otheFormItemInputNumber"
             v-model="otherFormData.detectPrice"
             :min="0"
+            :step="0.01"
             controls-position="right"
             size="small"
             disabled
@@ -375,6 +376,7 @@
             v-model="otherFormData.discountPercent"
             :min="0"
             :max="100"
+            :step="0.01"
             :precision="2"
             controls-position="right"
             size="small"
@@ -389,6 +391,7 @@
             class="otheFormItemInputNumber"
             v-model="otherFormData.travelPrice"
             :min="0"
+            :step="0.01"
             controls-position="right"
             size="small"
             @change="formItemPriceChange"
@@ -399,6 +402,7 @@
             class="otheFormItemInputNumber"
             v-model="otherFormData.expertReviewPrice"
             :min="0"
+            :step="0.01"
             controls-position="right"
             size="small"
             @change="formItemPriceChange"
@@ -409,6 +413,7 @@
             class="otheFormItemInputNumber"
             v-model="otherFormData.reportCompilationPrice"
             :min="0"
+            :step="0.01"
             controls-position="right"
             size="small"
             @change="formItemPriceChange"
@@ -420,6 +425,7 @@
             v-model="otherFormData.vat"
             :min="0"
             :max="100"
+            :step="0.01"
             :precision="2"
             controls-position="right"
             size="small"
@@ -862,6 +868,20 @@ const onInitFormData = (resData) => {
 
 /**
  * @function
+ * @desc 初始化其他费用表单数据
+ */
+const onInitOtherFormData = (resFormData) => {
+  Object.assign(otherFormData, {
+    ...resFormData
+  });
+
+  nextTick(() => {
+    launchCalcluatorPrice();
+  });
+}
+
+/**
+ * @function
  * @desc 表单校验
  */
 const validFormData = () => {
@@ -946,6 +966,7 @@ defineExpose({
   'onUpdateCategory': onUpdateCategory,
   'onUpdateFactor': onUpdateFactor,
   'onInitFormData': onInitFormData,
+  'onInitOtherFormData': onInitOtherFormData,
   'onGetFormData': onGetFormData
 })
 </script>
