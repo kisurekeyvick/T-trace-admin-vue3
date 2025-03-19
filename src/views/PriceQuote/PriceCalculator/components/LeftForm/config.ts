@@ -176,17 +176,12 @@ export const validTableFormList = (formList: Array<ReturnType<typeof buildTrData
  * @returns 
  */
 export const loadCustomerById = (payload: any) => {
-  /**
-   * TODO: 不知道客户名称是否唯一
-   */
   return new Promise((resolve, reject) => {
-    cusomerApis.getCustomerList({
+    cusomerApis.getCustomerDetail({
       ...payload,
-      pageNo: 1,
-      pageSize: 10,
     }).then(res => {
-      if (Array.isArray(res.list) && res.list.length > 0) {
-        const customerInfo = res.list[0];
+      if (res) {
+        const customerInfo = res;
         const { contacts: contact, facsimile: fax, address: location } = customerInfo;
         resolve({
           ...customerInfo,

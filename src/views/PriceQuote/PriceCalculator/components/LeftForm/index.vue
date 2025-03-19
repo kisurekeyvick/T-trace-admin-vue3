@@ -846,7 +846,7 @@ const onInitFormData = (resData) => {
   
   /** 加载客户信息数据 */
   const customerPayload = {
-    name: baseFormDataValue.customerInfo.name
+    id: baseFormDataValue.customerInfo.id
   }
   loadCustomerById(customerPayload).then(res => {
     baseFormData.customerInfo = res;

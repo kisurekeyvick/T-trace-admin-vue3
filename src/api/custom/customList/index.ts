@@ -22,6 +22,11 @@ export const getCustomerImportTemplate = (params: any = {}) => {
   return request.download({ url: 'trace/customer/getImportTemplate', params })
 }
 
+/** 【客户管理】【客户配置】客户详情 */
+export const getCustomerDetail = (params: any) => {
+  return request.get({ url: 'trace/customer/get', params })
+}
+
 /** 【客户管理】【客户配置】删除客户 */
 export const deleteCustomer = (id: number) => {
   return request.delete({ url: 'trace/customer/delete?id=' + id })
