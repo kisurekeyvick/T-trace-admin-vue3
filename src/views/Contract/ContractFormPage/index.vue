@@ -2,14 +2,20 @@
   <ContentWrap>
     <ContractForm 
       :title="title"
+      :readable="false"
+      ref="formRef"
     />
+
+    <div class="footer">
+      <el-button @click="handleCancel">取消</el-button>
+      <el-button type="primary" class="big-btn" @click="handleSave()">提交</el-button>
+    </div>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
 import { useRouter } from 'vue-router';
 import * as apis from '@/api/contract/contractList/index';
 import ContractForm from '@/views/Contract/ContractFormPage/components/ContractForm/index.vue';
-import dayjs from 'dayjs';
 import { buildTitle } from './config';
 
 const message = useMessage();
@@ -19,6 +25,9 @@ const router = useRouter();
 const actionRef = ref<string>('add');
 const formIdRef = ref<string>('');
 const title = ref<string>('');
+
+/** 实例 */
+const formRef = ref<any>(null);
 
 /**
  * @function
@@ -32,19 +41,33 @@ const handleCancel = () => {
  * @function
  * @desc 加载详情数据
  */
- const laodDetail = () => {
+const laodDetail = () => {
   if (!formIdRef.value) {
     return;
   }
 
   apis.getContractDetail({ id: formIdRef.value }).then(res => {
     if (res) {
-      debugger
       // LeftFormRef.value && LeftFormRef.value.onInitFormData(res);
     }
   });
 }
 
+/**
+ * @function
+ * @desc 保存
+ */
+const handleSave = async (status?: string = '') => {
+  console.log('formRef?.value', formRef?.value)
+
+  const formData = await formRef?.value.onGetFormData();
+  apis.createContract(formData).then(res => {
+    if (res) {
+      message.success('保存成功');
+      this.handleCancel();
+    }
+  });
+}
 
 onMounted(() => {
   const { query } = router.currentRoute.value;

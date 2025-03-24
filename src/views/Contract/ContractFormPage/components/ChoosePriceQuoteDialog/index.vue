@@ -133,6 +133,7 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   name: '',
+  customerName: '',
   signContract: true,
   status: undefined
 })

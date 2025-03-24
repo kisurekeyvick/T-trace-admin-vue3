@@ -10,7 +10,7 @@
         ref="formRef"
         :model="formData"
         :rules="formRule"
-        :label-width="90"
+        :label-width="100"
       >
         <el-row :gutter="6">
           <el-col :span="8">
@@ -37,26 +37,36 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="合同单位:" prop="customerName">
-              <span>{{ formData.customerName }}</span>
+            <el-form-item label="合同单位:" >
+              <span class="formBorderBottom">{{ businessInfo?.customerName }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="联系人:" prop="contact">
+              <span class="formBorderBottom">{{ businessInfo?.contact }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="联系方式:" prop="phone">
+              <span class="formBorderBottom">{{ businessInfo?.phone }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="业务员:" prop="ownerUserId">
+              <span class="formBorderBottom">{{ businessInfo?.ownerUserName }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="项目名称:" prop="name">
               <el-input 
-              v-model="formData.name" 
+                v-model="formData.name" 
                 placeholder="请输入"
               />
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="业务员:" prop="ownerUserId">
-              <span>{{ formData.ownerUserId }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
             <el-form-item label="项目所在地:" prop="location">
-              <span>{{ formData.location }}</span>
+              <span class="formBorderBottom">{{ businessInfo?.location }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -74,23 +84,30 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="联系人:" prop="contact">
-              <span>{{ formData.contact }}</span>
+            <el-form-item label="合同周期:" prop="time">
+              <el-date-picker
+                v-model="formData.time"
+                type="daterange"
+                start-placeholder="合同开始时间"
+                end-placeholder="合同结束时间"
+                format="YYYY-MM-DD HH:mm:ss"
+                date-format="YYYY/MM/DD ddd"
+                time-format="A hh:mm:ss"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="联系方式:" prop="phone">
-              <span>{{ formData.phone }}</span>
+            <el-form-item label="合同金额(元):" prop="phone">
+              <span class="formBorderBottom price-value">{{ businessInfo?.totalPrice }}</span>
             </el-form-item>
           </el-col>
-          
         </el-row>
         <el-row :gutter="6">
           <el-col :span="24">
             <el-form-item label="备注:" prop="remark">
               <el-input
                 type='textarea'
-                rows="4"
+                :rows="4"
                 v-model="formData.remark"
               />
             </el-form-item>
@@ -110,10 +127,10 @@
   </div>
 </template>
 <script lang="ts" setup>
-import type { FormInstance, FormRules } from 'element-plus';
+import { dayjs, type FormInstance, type FormRules } from 'element-plus';
 import { getProjectTypeOptions } from '@/views/Contract/ContractListManage/config';
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
-import { cloneDeep, debounce, pick } from 'lodash-es';
+import { cloneDeep, debounce, omit, pick } from 'lodash-es';
 import ChoosePriceQuoteDialog from '@/views/Contract/ContractFormPage/components/ChoosePriceQuoteDialog/index.vue';
 import { getInitFormData } from './config';
 import { IFormData } from './config';
@@ -128,6 +145,8 @@ const props = defineProps<{
 const projectTypeOptions = ref<any[]>(getProjectTypeOptions());
 /** 关联订单 */
 const businessInfo = ref<any>(null);
+
+const message = useMessage();
 
 /** 选择订单弹窗 */
 const chooseBusinessProps  = ref<{
@@ -146,6 +165,7 @@ const formData = reactive<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   projectCategory: [{  required: true, message: '请选择项目类别', trigger: 'blur' }],
   name: [{  required: true, message: '请输入项目名称', trigger: 'blur' }],
+  time: [{  required: true, message: '请选择时间', trigger: 'blur' }],
 });
 
 /**
@@ -184,6 +204,42 @@ const handleCompletePriceOrder = (businessInfoValue) => {
   handleClosePriceOrder();
   businessInfo.value = cloneDeep(businessInfoValue);
 }
+
+/**
+ * @function
+ * @desc 获取表单数据
+ */
+const onGetFormData = () => {
+  if (!businessInfo) {
+    message.warning('请选择关联订单');
+    return Promise.reject();
+  }
+
+  return new Promise((resolve, reject) => {
+    formRef.value?.validate().then(res => {
+      const { time } = formData;
+      const [ start, end ] = time;
+      const payload = {
+        ...omit(formData, ['time']),
+        startTime: dayjs(start).format('YYYY-MM-DD HH:mm'),
+        endTime: dayjs(end).format('YYYY-MM-DD HH:mm'),
+        ...pick(businessInfo.value, [
+          'customerId', 'customerName', 'location',
+          'ownerUserId', 'ownerUserName', 'contact', 
+          'phone', 'totalPrice',
+        ]),
+        businessId: businessInfo['id'],
+        orderDate: dayjs().format('YYYY-MM-DD HH:mm')
+      };
+      
+      resolve(payload);
+    })
+  });
+}
+
+defineExpose({
+  'onGetFormData': onGetFormData
+})
 
 </script>
 <script lang="ts">
