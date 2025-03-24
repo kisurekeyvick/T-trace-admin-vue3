@@ -21,11 +21,11 @@
                     class="elTagTaskItem"
                     type="success"
                     closable
-                    @close="handleCloseQuotedPrice()"
+                    @close="handleClearPriceOrder()"
                   >{{ businessInfo?.name }}</el-tag>
                 </template>
 
-                <span @click="handleChooseQuotedPrice()">
+                <span @click="handleChoosePriceOrder()">
                   <template v-if="businessInfo">
                     <el-button type="info" :icon="EditPen" circle />
                   </template>
@@ -98,6 +98,15 @@
         </el-row>
       </el-form>
     </div>
+
+    <template v-if="chooseBusinessProps.show">
+      <ChoosePriceQuoteDialog 
+        :title="chooseBusinessProps.title"
+        :choosedBusiness="chooseBusinessProps.choosedBusiness"
+        @close="handleClosePriceOrder"
+        @complete="handleCompletePriceOrder"
+      />
+    </template>
   </div>
 </template>
 <script lang="ts" setup>
@@ -105,6 +114,7 @@ import type { FormInstance, FormRules } from 'element-plus';
 import { getProjectTypeOptions } from '@/views/Contract/ContractListManage/config';
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import { cloneDeep, debounce, pick } from 'lodash-es';
+import ChoosePriceQuoteDialog from '@/views/Contract/ContractFormPage/components/ChoosePriceQuoteDialog/index.vue';
 import { getInitFormData } from './config';
 import { IFormData } from './config';
 
@@ -142,7 +152,7 @@ const formRule = reactive<FormRules<any>>({
  * @function
  * @desc 清空选择的订单
  */
-const handleCloseQuotedPrice = () => {
+const handleClearPriceOrder = () => {
   businessInfo.value = null;
 }
 
@@ -150,7 +160,7 @@ const handleCloseQuotedPrice = () => {
  * @function
  * @desc 选择订单
  */
-const handleChooseQuotedPrice = () => {
+const handleChoosePriceOrder = () => {
   chooseBusinessProps.value = {
     show: true,
     title: '订单选择',
@@ -162,8 +172,17 @@ const handleChooseQuotedPrice = () => {
  * @function
  * @desc 关闭选择订单
  */
-const handleCloseChooseCustomer = () => {
+const handleClosePriceOrder = () => {
   chooseBusinessProps.value.show = false;
+}
+
+/**
+ * @function
+ * @desc 完成选择报价单
+ */
+const handleCompletePriceOrder = (businessInfoValue) => {
+  handleClosePriceOrder();
+  businessInfo.value = cloneDeep(businessInfoValue);
 }
 
 </script>

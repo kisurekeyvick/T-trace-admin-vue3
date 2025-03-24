@@ -34,6 +34,7 @@
 </template>
 <script lang="ts" setup>
 import { useRouter } from 'vue-router';
+import { usePriceStore } from '@/store/modules/price';
 import * as apis from '@/api/quotedPrice/record/index';
 import * as QuotedPriceConfigApis from '@/api/quotedPrice/config/index';
 import { pick } from 'lodash-es';
@@ -45,6 +46,9 @@ import { priceFormat } from './config';
 
 const message = useMessage();
 const router = useRouter();
+
+/** price Store */
+const priceStore = usePriceStore();
 
 /** 实例 */
 const LeftFormRef = ref<any>(null);
@@ -191,6 +195,9 @@ onMounted(() => {
 
   laodDetail();
   loadQuotedPriceConfig();
+
+  /** 重置store */
+  priceStore.updateCustomerToRightPanel(null);
 })
 </script>
 <style lang="scss" scoped>

@@ -146,7 +146,7 @@ import { ElTable } from 'element-plus';
 import type { IListItem, IOptions } from '@/views/Custom/CustomListManage/config';
 const message = useMessage();
 
-/** 表单数据 */
+/** 弹窗是否展示 */
 const dialogVisible = ref<boolean>(true);
 
 const loading = ref(true) // 列表的加载中
@@ -194,8 +194,7 @@ const pointLocationProps = ref<{
 
 watch(() => props.choosedCustomer, (choosedCustomer) => {
   if (choosedCustomer) {
-    choosedCustomer.value = choosedCustomer;
-    console.log('choosedCustomer.value', choosedCustomer.value)
+    selectedCustomer.value = choosedCustomer;
   }
 }, { immediate: true })
 
@@ -208,7 +207,7 @@ const getList = async () => {
     };
     const { list: dataList, total: totalValue } = await apis.getCustomerList(payload);
     list.value = dataList.map((item, index) => {
-      if (props.choosedCustomer && props.choosedCustomer.id === item.id) {
+      if (selectedCustomer.value && selectedCustomer.value.id === item.id) {
         radio.value = index;
       }
 
