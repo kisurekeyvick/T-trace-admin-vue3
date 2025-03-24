@@ -1,0 +1,243 @@
+<template>
+  <ContentWrap>
+    <!-- 搜索工作栏 -->
+    <el-form
+      ref="queryFormRef"
+      :inline="true"
+      :model="queryParams"
+      class="-mb-15px"
+      label-width="100px"
+    >
+      <el-form-item label="合同编号" prop="no">
+        <el-input
+          v-model="queryParams.no"
+          class="!w-240px"
+          clearable
+          placeholder="请输入合同编号"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="合同名称" prop="name">
+        <el-input
+          v-model="queryParams.name"
+          class="!w-240px"
+          clearable
+          placeholder="请输入合同名称"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="合同状态" prop="status">
+        <el-select v-model="queryParams.status" clearable class="!w-240px" placeholder="请选择">
+          <el-option
+            v-for="dict in contractStatusOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="创建时间" prop="time">
+        <el-date-picker
+          v-model="queryParams.time"
+          type="datetimerange"
+          start-placeholder="请选择开始时间"
+          end-placeholder="请选择结束时间"
+          format="YYYY-MM-DD HH:mm:ss"
+          date-format="YYYY/MM/DD ddd"
+          time-format="A hh:mm:ss"
+        />
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" @click="handleQuery">
+          <Icon class="mr-5px" icon="ep:search" />
+          搜索
+        </el-button>
+        <el-button @click="resetQuery">
+          <Icon class="mr-5px" icon="ep:refresh" />
+          重置
+        </el-button>
+        <el-button @click="handleAdd">
+          <Icon class="mr-5px" icon="ep:plus" />
+          新增合同
+        </el-button>
+      </el-form-item>
+    </el-form>
+  </ContentWrap>
+
+  <!-- 列表 -->
+  <ContentWrap>
+    <el-table 
+      v-loading="loading"
+      :data="list"
+      :width="1400"
+    >
+      <el-table-column align="left" fixed width="200" label="合同编号" prop="no" />
+      <el-table-column align="left" fixed width="150" label="合同名称" prop="name" />
+      <el-table-column align="left" width="150" label="客户名称" prop="customerName" />
+      <el-table-column align="left" width="150" label="项目所在地" prop="location" />
+      <el-table-column align="left" label="项目类别" prop="projectCategory" />
+      <el-table-column align="left" width="150" label="关联订单" prop="businessName">
+        <template #default="scope">
+          <el-tag 
+            @click="navigatePriceOrderDetail(scope.row)">
+            {{ scope.row.businessName }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column align="left" label="合同状态" prop="statusFormat">
+        <template #default="scope">
+          <el-tag 
+            :type="scope.row.statusTag">
+            {{ scope.row.statusFormat }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column align="left" label="联系人" prop="contact" />
+      <el-table-column align="left" width="150" label="联系方式" prop="phone" />
+      <el-table-column align="left" width="150" label="业务员" prop="ownerUserName" />
+      <el-table-column align="left" width="150" label="签约日期" prop="orderDate" />
+      <el-table-column align="left" label="备注" prop="remark" />
+
+      <el-table-column align="left" width="150" label="合同金额(元)" prop="totalPrice" />
+      <el-table-column align="left" width="150" label="已回款金额(元)" prop="totalReceivablePrice" />
+      <el-table-column 
+        fixed="right" 
+        label="操作" 
+        align="center" 
+        prop="type"
+        width="150"
+      >
+        <template #default="scope">
+          <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
+            编辑
+          </el-button>
+          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
+            删除
+          </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <!-- 分页 -->
+    <Pagination
+      v-model:limit="queryParams.pageSize"
+      v-model:page="queryParams.pageNo"
+      :total="total"
+      @pagination="getList"
+    />
+  </ContentWrap>
+</template>
+<script lang="ts" setup>
+import { useRouter } from 'vue-router';
+import * as apis from '@/api/contract/contractList/index';
+import dayjs from 'dayjs';
+import { omit } from 'lodash-es';
+import { getContractStatusOptions, contractStatusList } from './config';
+import type { IListItem } from './config';
+
+const message = useMessage();
+const router = useRouter();
+
+const loading = ref(false) // 列表的加载中
+const total = ref(0) // 列表的总页数
+const list = ref<IListItem[]>([]) // 列表的数据
+const queryParams = reactive<any>({
+  pageNo: 1,
+  pageSize: 10,
+  no: '',
+  name: '',
+  time: [],
+  status: undefined
+});
+
+const queryFormRef = ref() // 搜索的表单
+/** 合同状态 */
+const contractStatusOptions = ref<any[]>(getContractStatusOptions());
+
+/** 搜索按钮操作 */
+const handleQuery = () => {
+  getList()
+}
+
+/** 重置按钮操作 */
+const resetQuery = () => {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/**
+ * @function
+ * @desc 跳转到订单详情
+ */
+const navigatePriceOrderDetail = (record: any) => {
+  router.push(`/quotedPrice/priceCalculator?action=view&formId=${record.businessId}`);
+}
+
+/** 查询列表 */
+const getList = async () => {
+  loading.value = true;
+
+  const timePayload = {}
+  if (Array.isArray(queryParams.time) && queryParams.time.length > 0) {
+    const [start, end] = queryParams.time;
+    Object.assign(timePayload, {
+      startTime: dayjs(new Date(start)).format('YYYY-MM-DD HH:mm:ss'),
+      endTime: dayjs(new Date(end)).format('YYYY-MM-DD HH:mm:ss'),
+    });
+  }
+
+  const payload = {
+    ...omit(queryParams, ['time']),
+    ...timePayload
+  };
+  const { list: dataList, total: totalValue } = await apis.getContractList(payload).finally(() => {
+    loading.value = false
+  });
+  list.value = dataList.map(item => {
+    const { status } = item;
+    return {
+      ...item,
+      statusFormat: contractStatusList[status]?.label || status,
+      statusTag: contractStatusList[status]?.tagType || 'info'
+    }
+  });
+  total.value = totalValue;
+}
+
+/**
+ * @function
+ * @desc 删除
+ */
+const handleDelete = async (record) => {
+  try {
+    // 删除的二次确认
+    await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
+    
+    apis.deleteContract(record.id).then(() => {
+      message.success('删除成功');
+      getList();
+    });
+  } catch {}
+}
+
+/**
+ * @function
+ * @desc 编辑报价单
+ */
+const handleEdit = (record) => {
+  router.push(`/contract/contractForm?action=edit&formId=${record.id}`);
+}
+
+/**
+ * @function
+ * @desc 新增合同
+ */
+const handleAdd = () => {
+  router.push(`/contract/contractForm?action=add`);
+}
+
+/** 初始化 **/
+onMounted(() => {
+  getList();
+})
+</script>

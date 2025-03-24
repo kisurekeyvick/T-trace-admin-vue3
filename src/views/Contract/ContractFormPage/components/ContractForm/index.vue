@@ -1,0 +1,175 @@
+<template>
+  <div class="ContractForm">
+    <p>{{ title }}</p>
+
+    <el-divider content-position="left">
+      基本信息
+    </el-divider>
+    <div class="basic-form">
+      <el-form
+        ref="formRef"
+        :model="formData"
+        :rules="formRule"
+        :label-width="90"
+      >
+        <el-row :gutter="6">
+          <el-col :span="8">
+            <el-form-item label="关联订单:" prop="name">
+              <div class="">
+                <template v-if="businessInfo">
+                  <el-tag 
+                    class="elTagTaskItem"
+                    type="success"
+                    closable
+                    @close="handleCloseQuotedPrice()"
+                  >{{ businessInfo?.name }}</el-tag>
+                </template>
+
+                <span @click="handleChooseQuotedPrice()">
+                  <template v-if="businessInfo">
+                    <el-button type="info" :icon="EditPen" circle />
+                  </template>
+                  <template v-else>
+                    <el-button type="info" :icon="Plus" circle />
+                  </template>
+                </span>
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="合同单位:" prop="customerName">
+              <span>{{ formData.customerName }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="项目名称:" prop="name">
+              <el-input 
+              v-model="formData.name" 
+                placeholder="请输入"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="业务员:" prop="ownerUserId">
+              <span>{{ formData.ownerUserId }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="项目所在地:" prop="location">
+              <span>{{ formData.location }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="项目类别:" prop="projectCategory">
+              <el-select 
+                v-model="formData.projectCategory" 
+                clearable class="!w-240px" placeholder="请选择">
+                <el-option
+                  v-for="dict in projectTypeOptions"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="联系人:" prop="contact">
+              <span>{{ formData.contact }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="联系方式:" prop="phone">
+              <span>{{ formData.phone }}</span>
+            </el-form-item>
+          </el-col>
+          
+        </el-row>
+        <el-row :gutter="6">
+          <el-col :span="24">
+            <el-form-item label="备注:" prop="remark">
+              <el-input
+                type='textarea'
+                rows="4"
+                v-model="formData.remark"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+    </div>
+  </div>
+</template>
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus';
+import { getProjectTypeOptions } from '@/views/Contract/ContractListManage/config';
+import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
+import { cloneDeep, debounce, pick } from 'lodash-es';
+import { getInitFormData } from './config';
+import { IFormData } from './config';
+
+/** 传递的参数 */
+const props = defineProps<{
+  readable: boolean
+  title: string
+}>();
+
+/** 项目类别 */
+const projectTypeOptions = ref<any[]>(getProjectTypeOptions());
+/** 关联订单 */
+const businessInfo = ref<any>(null);
+
+/** 选择订单弹窗 */
+const chooseBusinessProps  = ref<{
+  show: boolean
+  title: string
+  choosedBusiness: any,
+}>({
+  show: false,
+  title: '',
+  choosedBusiness: null,
+})
+
+/** 表单配置 */
+const formRef = ref<FormInstance>();
+const formData = reactive<IFormData>(getInitFormData());
+const formRule = reactive<FormRules<any>>({
+  projectCategory: [{  required: true, message: '请选择项目类别', trigger: 'blur' }],
+  name: [{  required: true, message: '请输入项目名称', trigger: 'blur' }],
+});
+
+/**
+ * @function
+ * @desc 清空选择的订单
+ */
+const handleCloseQuotedPrice = () => {
+  businessInfo.value = null;
+}
+
+/**
+ * @function
+ * @desc 选择订单
+ */
+const handleChooseQuotedPrice = () => {
+  chooseBusinessProps.value = {
+    show: true,
+    title: '订单选择',
+    choosedBusiness: cloneDeep(businessInfo.value)
+  };
+}
+
+/**
+ * @function
+ * @desc 关闭选择订单
+ */
+const handleCloseChooseCustomer = () => {
+  chooseBusinessProps.value.show = false;
+}
+
+</script>
+<script lang="ts">
+export default { name: 'ContractForm' };
+</script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>
