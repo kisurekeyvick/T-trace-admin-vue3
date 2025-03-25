@@ -458,7 +458,7 @@ import type { ISampleTreeItem } from '@/views/PriceQuote/PriceCalculator/compone
 import { getInitBaseFormData, getInitOtherFormData, panelNameEnum, 
   payloadActionEnum, buildTdData, buildTrData, buildInitFormListData,
   buildRequestFormData, buildResponseFormData, getCalcluatorPriceInfo,
-  loadCustomerById, validTableFormList
+  loadCustomerById, validTableFormList, getDecimalValue
 } from './config';
 import type { IBaseFormData, IChangePayload, activeTableItemInfo,
   IOtherFormData

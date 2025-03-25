@@ -26,6 +26,12 @@ export interface IOtherFormData {
   [key: string]: any
 }
 
+export const getDecimalValue = (priceValue: number) => {
+  const value = new Decimal(priceValue).add(new Decimal(0));
+  console.log('value', value)
+  return new Decimal(priceValue).add(new Decimal(0));
+}
+
 /**
  * @desc 初始化表单数据
  * @returns 
@@ -237,11 +243,12 @@ export const getCalcluatorPriceInfo = ({
 
   /** 第三步，计算总价 */
   const totalPrice = new Decimal(otherPrice).add(new Decimal(vatPrice));
+  const testingCost = new Decimal(discountsTestingCost).add(new Decimal(0));
 
   return {
     formList,
     totalPrice,
-    discountsTestingCost
+    discountsTestingCost: testingCost.toFixed(2)
   }
 }
 

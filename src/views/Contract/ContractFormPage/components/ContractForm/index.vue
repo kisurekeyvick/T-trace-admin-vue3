@@ -1,6 +1,8 @@
 <template>
   <div class="ContractForm">
-    <p>{{ title }}</p>
+    <p class="ContractForm-title" v-if="title">
+      {{ title }}
+    </p>
 
     <el-divider content-position="left">
       基本信息
@@ -127,12 +129,13 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { dayjs, type FormInstance, type FormRules } from 'element-plus';
+import dayjs from 'dayjs';
+import { type FormInstance, type FormRules } from 'element-plus';
 import { getProjectTypeOptions } from '@/views/Contract/ContractListManage/config';
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import { cloneDeep, debounce, omit, pick } from 'lodash-es';
 import ChoosePriceQuoteDialog from '@/views/Contract/ContractFormPage/components/ChoosePriceQuoteDialog/index.vue';
-import { getInitFormData } from './config';
+import { getInitFormData, formatResponeData } from './config';
 import { IFormData } from './config';
 
 /** 传递的参数 */
@@ -221,15 +224,15 @@ const onGetFormData = () => {
       const [ start, end ] = time;
       const payload = {
         ...omit(formData, ['time']),
-        startTime: dayjs(start).format('YYYY-MM-DD HH:mm'),
-        endTime: dayjs(end).format('YYYY-MM-DD HH:mm'),
+        startTime: dayjs(start).format('YYYY-MM-DD HH:mm:ss'),
+        endTime: dayjs(end).format('YYYY-MM-DD HH:mm:ss'),
         ...pick(businessInfo.value, [
           'customerId', 'customerName', 'location',
           'ownerUserId', 'ownerUserName', 'contact', 
           'phone', 'totalPrice',
         ]),
         businessId: businessInfo['id'],
-        orderDate: dayjs().format('YYYY-MM-DD HH:mm')
+        orderDate: dayjs().format('YYYY-MM-DD HH:mm:ss')
       };
       
       resolve(payload);
@@ -237,8 +240,21 @@ const onGetFormData = () => {
   });
 }
 
+/**
+ * @function
+ * @desc 初始化表单数据
+ */
+const onInitFormData = (resData: any) => {
+  const { nextFormData, nextBusinessInfo } = formatResponeData(resData);
+  Object.assign(formData, {
+    ...nextFormData
+  });
+  businessInfo.value = nextBusinessInfo;
+}
+
 defineExpose({
-  'onGetFormData': onGetFormData
+  'onGetFormData': onGetFormData,
+  'onInitFormData': onInitFormData
 })
 
 </script>

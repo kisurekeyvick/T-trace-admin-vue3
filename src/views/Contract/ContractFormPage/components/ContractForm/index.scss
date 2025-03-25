@@ -1,3 +1,29 @@
+@keyframes striped-flow {
+  0% {
+      background-position: -100%
+  }
+
+  to {
+      background-position: 100%
+  }
+}
+
+.ContractForm {
+  &-title {
+    text-align: center;
+    padding: 12px;
+    margin: -20px -20px 20px -20px;
+    font-size: 18px;
+    font-weight: 600;
+    background-color: rgba(197, 211, 245, 0.6);
+    animation-duration: 100s;
+    animation: striped-flow 100s linear infinite;
+    background-image: linear-gradient(45deg,rgba(255, 255, 255, 0.1) 25%,transparent 25%,transparent 50%,rgba(255, 255, 255, 0.1) 50%,rgba(255, 255, 255, 0.1) 75%,transparent 75%,transparent);
+    background-size: 50px 50px;
+    color: #333;
+  }
+}
+
 .elTagTaskItem {
   margin-right: 8px;
 }

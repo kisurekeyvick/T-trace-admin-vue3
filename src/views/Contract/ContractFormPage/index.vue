@@ -13,10 +13,12 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
+import dayjs from 'dayjs';
 import { useRouter } from 'vue-router';
 import * as apis from '@/api/contract/contractList/index';
 import ContractForm from '@/views/Contract/ContractFormPage/components/ContractForm/index.vue';
 import { buildTitle } from './config';
+import { cloneDeep, omit } from 'lodash-es';
 
 const message = useMessage();
 const router = useRouter();
@@ -25,6 +27,9 @@ const router = useRouter();
 const actionRef = ref<string>('add');
 const formIdRef = ref<string>('');
 const title = ref<string>('');
+
+/** 缓存当前的合同详情数据 */
+const cahceHistoryContract = ref<any>(null);
 
 /** 实例 */
 const formRef = ref<any>(null);
@@ -48,7 +53,8 @@ const laodDetail = () => {
 
   apis.getContractDetail({ id: formIdRef.value }).then(res => {
     if (res) {
-      // LeftFormRef.value && LeftFormRef.value.onInitFormData(res);
+      cahceHistoryContract.value = cloneDeep(res);
+      formRef.value && formRef.value.onInitFormData(res);
     }
   });
 }
@@ -57,14 +63,21 @@ const laodDetail = () => {
  * @function
  * @desc 保存
  */
-const handleSave = async (status?: string = '') => {
+const handleSave = async (status?: string) => {
   console.log('formRef?.value', formRef?.value)
 
   const formData = await formRef?.value.onGetFormData();
-  apis.createContract(formData).then(res => {
+  const useApi = actionRef.value === 'add' ? 
+    apis.createContract(formData) : 
+    apis.updateContract({
+      ...omit(formData, ['orderDate']),
+      orderDate: cahceHistoryContract.value.orderDate ? cahceHistoryContract.value.orderDate : dayjs().format('YYYY-MM-DD'),
+      id: formIdRef.value
+    });
+  useApi.then(res => {
     if (res) {
       message.success('保存成功');
-      this.handleCancel();
+      handleCancel();
     }
   });
 }

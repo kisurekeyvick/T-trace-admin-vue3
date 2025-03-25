@@ -27,9 +27,29 @@
         />
       </el-form-item>
       <el-form-item label="合同状态" prop="status">
-        <el-select v-model="queryParams.status" clearable class="!w-240px" placeholder="请选择">
+        <el-select v-model="queryParams.status" clearable class="!w-240px" placeholder="请选择合同状态">
           <el-option
             v-for="dict in contractStatusOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="业务员" prop="ownerUserName">
+        <el-input
+          v-model="queryParams.ownerUserName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入业务员姓名"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="项目类别" prop="projectCategory">
+        <el-select 
+          v-model="queryParams.projectCategory" clearable class="!w-240px" placeholder="请选择项目类别">
+          <el-option
+            v-for="dict in projectTypeOptions"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -39,6 +59,17 @@
       <el-form-item label="创建时间" prop="time">
         <el-date-picker
           v-model="queryParams.time"
+          type="datetimerange"
+          start-placeholder="请选择开始时间"
+          end-placeholder="请选择结束时间"
+          format="YYYY-MM-DD HH:mm:ss"
+          date-format="YYYY/MM/DD ddd"
+          time-format="A hh:mm:ss"
+        />
+      </el-form-item>
+      <el-form-item label="合同周期" prop="rangeTime">
+        <el-date-picker
+          v-model="queryParams.rangeTime"
           type="datetimerange"
           start-placeholder="请选择开始时间"
           end-placeholder="请选择结束时间"
@@ -73,6 +104,7 @@
     >
       <el-table-column align="left" fixed width="200" label="合同编号" prop="no" />
       <el-table-column align="left" fixed width="150" label="合同名称" prop="name" />
+      <el-table-column align="left" fixed width="150" label="业务员" prop="ownerUserName" />
       <el-table-column align="left" width="150" label="客户名称" prop="customerName" />
       <el-table-column align="left" width="150" label="项目所在地" prop="location" />
       <el-table-column align="left" label="项目类别" prop="projectCategory" />
@@ -94,10 +126,8 @@
       </el-table-column>
       <el-table-column align="left" label="联系人" prop="contact" />
       <el-table-column align="left" width="150" label="联系方式" prop="phone" />
-      <el-table-column align="left" width="150" label="业务员" prop="ownerUserName" />
       <el-table-column align="left" width="150" label="签约日期" prop="orderDate" />
       <el-table-column align="left" label="备注" prop="remark" />
-
       <el-table-column align="left" width="150" label="合同金额(元)" prop="totalPrice" />
       <el-table-column align="left" width="150" label="已回款金额(元)" prop="totalReceivablePrice" />
       <el-table-column 
@@ -105,9 +135,15 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="150"
+        width="170"
       >
         <template #default="scope">
+          <el-button link type="primary" size="small" @click="handleUpload(scope.row)">
+            上传合同
+          </el-button>
+          <el-button link type="primary" size="small" @click="handleDownload(scope.row)">
+            下载
+          </el-button>
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
             编辑
           </el-button>
@@ -125,14 +161,26 @@
       :total="total"
       @pagination="getList"
     />
+
+    <template v-if="uploadContractProps.show">
+      <UploadContract 
+        :record="uploadContractProps.record"
+        :title="uploadContractProps.title"
+        @close="handleCloseUploadContract"
+        @complete="handleCompleteUploadContract"
+      />
+    </template>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
+import { ElMessage } from 'element-plus';
 import { useRouter } from 'vue-router';
 import * as apis from '@/api/contract/contractList/index';
 import dayjs from 'dayjs';
-import { omit } from 'lodash-es';
-import { getContractStatusOptions, contractStatusList } from './config';
+import download from '@/utils/download';
+import { cloneDeep, omit } from 'lodash-es';
+import UploadContract from './components/UploadContract/index.vue';
+import { getContractStatusOptions, contractStatusList, getProjectTypeOptions } from './config';
 import type { IListItem } from './config';
 
 const message = useMessage();
@@ -146,13 +194,29 @@ const queryParams = reactive<any>({
   pageSize: 10,
   no: '',
   name: '',
+  ownerUserName: '',
+  projectCategory: '',
   time: [],
+  rangeTime: [],
   status: undefined
 });
 
 const queryFormRef = ref() // 搜索的表单
 /** 合同状态 */
 const contractStatusOptions = ref<any[]>(getContractStatusOptions());
+/** 项目类别 */
+const projectTypeOptions = ref<any[]>(getProjectTypeOptions());
+
+/** 合同上传弹窗 */
+const uploadContractProps = ref<{
+  show: boolean
+  record: any
+  title: string
+}>({
+  show: false,
+  record: null,
+  title: ''
+})
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
@@ -234,6 +298,57 @@ const handleEdit = (record) => {
  */
 const handleAdd = () => {
   router.push(`/contract/contractForm?action=add`);
+}
+
+/**
+ * @function
+ * @desc 下载合同
+ */
+const handleDownload = async (record) => {
+  const messageInstance = ElMessage({
+    message: h('p', { style: 'line-height: 1; font-size: 14px' }, [
+      h('span', null, '文件正在下载中......'),
+    ]),
+    duration: 0
+  });
+
+  const payload = {
+    // todo:
+  }
+  const response = await apis.exportContract(payload).finally(() => {
+    messageInstance.close();
+  });
+  const filename = decodeURI(response.info.headers['content-disposition'].split('filename=')[1]);
+  download.word(response.data, filename);
+}
+
+/**
+ * @function
+ * @desc 合同上传
+ */
+const handleUpload = (record) => {
+  Object.assign(uploadContractProps.value, {
+    show: true,
+    record: cloneDeep(record),
+    title: `上传 "${record.name}" 合同文件`
+  })
+}
+
+/**
+ * @function
+ * @desc 取消上传
+ */
+const handleCloseUploadContract = () => {
+  uploadContractProps.value.show = false;
+}
+
+/**
+ * @function
+ * @desc 完成上传
+ */
+const handleCompleteUploadContract = () => {
+  handleCloseUploadContract();
+  handleQuery();
 }
 
 /** 初始化 **/
