@@ -1,13 +1,13 @@
 <template>
   <Dialog 
     v-model="dialogVisible" 
-    title="分类导入" 
+    :title="title" 
     width="600"
     @close="handleCancel()"
   >
     <div class="form-box">
       <el-form
-        ref="queryFormRef"
+        ref="formRef"
         :inline="true"
         :model="formData"
         :rules="formRule"
@@ -28,6 +28,7 @@
           ref="uploadRef"
           v-model:file-list="fileList"
           :action="importUrl"
+          :data="uploadProps.data"
           :auto-upload="false"
           :disabled="formLoading"
           :headers="uploadHeaders"
@@ -59,13 +60,13 @@
     </div>
 
     <template #footer>
-      <el-button @click="handleCancel">取 消</el-button>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="handleCancel()">取 消</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm()">确 定</el-button>
     </template>
   </Dialog>
 </template>
 <script lang="ts" setup>
-import { type FormInstance, type FormRules } from 'element-plus';
+import { dayjs, type FormInstance, type FormRules } from 'element-plus';
 import { UploadFilled } from '@element-plus/icons-vue';
 import download from '@/utils/download';
 import * as apis from '@/api/contract/contractList/index';
@@ -74,6 +75,12 @@ import { useDEVBaseUrl } from '@/config/axios/config';
 import { IFormData, getInitFormData } from './config';
 
 const message = useMessage();
+
+/** 传递的参数 */
+const props = defineProps<{
+  record: any
+  title: string
+}>();
 
 /** 表单配置 */
 const formRef = ref<FormInstance>();
@@ -91,6 +98,11 @@ const dialogVisible = ref(true);
 const formLoading = ref(false) // 表单的加载中
 const uploadRef = ref();
 const fileList = ref([])
+const uploadProps = ref<{
+  data: any
+}>({
+  data: {}
+})
 const importUrl = ref<string>(`${importUrlPrefix}/trace/contract/upload`);
 const uploadHeaders = ref({
   Authorization: 'Bearer ' + getAccessToken(),
@@ -176,10 +188,15 @@ const handleCancel = () => {
  * @desc 提交表单
  */
 const submitForm = () => {
-  /**
-   * TODO: 等待接口调用
-   */
   formRef.value?.validate().then(res => {
+    const orderDate = dayjs(formData.orderDate).format('YYYY-MM-DD');
+    uploadProps.value.data = {
+      id: props.record.id,
+      orderDate
+    };
+
+    importUrl.value = `${importUrl.value}?id=${props.record.id}&orderDate=${orderDate}`;
+
     uploadRef.value!.submit();
   })
 }

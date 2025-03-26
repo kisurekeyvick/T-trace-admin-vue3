@@ -142,7 +142,7 @@
             上传合同
           </el-button>
           <el-button link type="primary" size="small" @click="handleDownload(scope.row)">
-            下载
+            下载合同
           </el-button>
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
             编辑
