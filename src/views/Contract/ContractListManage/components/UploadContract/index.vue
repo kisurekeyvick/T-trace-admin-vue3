@@ -16,7 +16,7 @@
         <el-form-item label="合同签阅时间:" prop="orderDate">
           <el-date-picker
             v-model="formData.orderDate"
-            type="date"
+            type="datetime"
             placeholder="请选择时间"
           />
         </el-form-item>

@@ -152,12 +152,18 @@
         width="170"
       >
         <template #default="scope">
-          <el-button link type="primary" size="small" @click="handleUpload(scope.row)">
-            上传合同
-          </el-button>
-          <el-button link type="primary" size="small" @click="handleDownload(scope.row)">
-            下载合同
-          </el-button>
+          <template v-if="canShowUpload(scope.row)">
+            <el-button link type="primary" size="small" @click="handleUpload(scope.row)">
+              上传合同
+            </el-button>
+          </template>
+          
+          <template v-if="canShowDownlaod(scope.row)">
+            <el-button link type="primary" size="small" @click="handleDownload(scope.row)">
+              下载合同
+            </el-button>
+          </template>
+          
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
             编辑
           </el-button>
@@ -244,6 +250,27 @@ const handleQuery = () => {
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
+}
+
+/**
+ * @function
+ * @desc 是否能够下载合同
+ */
+const canShowDownlaod = (record: any) => {
+  const { status } = record;
+  const numStatus = Number(status);
+  return !([0, 10, 20, 25].includes(numStatus))
+}
+
+/**
+ * @function
+ * @desc 是否能够上传合同
+ *        草稿、审核退回  允合同上传
+ */
+const canShowUpload = (record: any) => {
+  const { status } = record;
+  const numStatus = Number(status);
+  return [0, 20].includes(numStatus);
 }
 
 /**
