@@ -73,10 +73,11 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="项目名称:" prop="name">
-              <el-input 
+              <!-- <el-input 
                 v-model="formData.name" 
                 placeholder="请输入"
-              />
+              /> -->
+              <span class="formBorderBottom">{{ formData?.name }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -232,6 +233,7 @@ const handleClosePriceOrder = () => {
 const handleCompletePriceOrder = (businessInfoValue) => {
   handleClosePriceOrder();
   businessInfo.value = cloneDeep(businessInfoValue);
+  formData.name = businessInfoValue.name;
 }
 
 /**
