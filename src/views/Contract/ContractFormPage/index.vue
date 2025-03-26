@@ -2,6 +2,7 @@
   <ContentWrap>
     <ContractForm 
       :title="title"
+      :action="actionRef"
       :readable="false"
       ref="formRef"
     />

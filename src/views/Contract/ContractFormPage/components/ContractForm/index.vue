@@ -12,9 +12,22 @@
         ref="formRef"
         :model="formData"
         :rules="formRule"
-        :label-width="100"
+        :label-width="110"
       >
-        <el-row :gutter="6">
+        <el-row :gutter="24">
+          <template v-if="action !== 'add' && contractInfo">
+            <el-col :span="8">
+              <el-form-item label="合同编号:" prop="no">
+                <span class="formBorderBottom">{{ contractInfo.no }}</span>
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="合同签约时间:" prop="orderDate">
+                <span class="formBorderBottom">{{ contractInfo.orderDateTime }}</span>
+              </el-form-item>
+            </el-col>
+          </template>
+
           <el-col :span="8">
             <el-form-item label="关联订单:" prop="name">
               <div class="">
@@ -99,6 +112,16 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
+            <el-form-item label="折扣率(%):" prop="discountPercent">
+              <span class="formBorderBottom price-value">{{ businessInfo?.discountPercent }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="人工差旅费(元):" prop="travelPrice">
+              <span class="formBorderBottom price-value">{{ businessInfo?.travelPrice }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
             <el-form-item label="合同金额(元):" prop="phone">
               <span class="formBorderBottom price-value">{{ businessInfo?.totalPrice }}</span>
             </el-form-item>
@@ -142,12 +165,15 @@ import { IFormData } from './config';
 const props = defineProps<{
   readable: boolean
   title: string
+  action: 'add' | 'edit' | 'view'
 }>();
 
 /** 项目类别 */
 const projectTypeOptions = ref<any[]>(getProjectTypeOptions());
-/** 关联订单 */
+/** 关联订单信息 */
 const businessInfo = ref<any>(null);
+/** 合同固定不变信息 */
+const contractInfo = ref<any>(null);
 
 const message = useMessage();
 
@@ -231,7 +257,8 @@ const onGetFormData = () => {
           'ownerUserId', 'ownerUserName', 'contact', 
           'phone', 'totalPrice',
         ]),
-        businessId: businessInfo['id'],
+        businessId: businessInfo.value['id'],
+        businessName: businessInfo.value['name'],
         orderDate: dayjs().format('YYYY-MM-DD HH:mm:ss')
       };
       
@@ -244,12 +271,13 @@ const onGetFormData = () => {
  * @function
  * @desc 初始化表单数据
  */
-const onInitFormData = (resData: any) => {
-  const { nextFormData, nextBusinessInfo } = formatResponeData(resData);
+const onInitFormData = async (resData: any) => {
+  const { nextFormData, nextBusinessInfo, nextContractInfo } = await formatResponeData(resData);
   Object.assign(formData, {
     ...nextFormData
   });
   businessInfo.value = nextBusinessInfo;
+  contractInfo.value = nextContractInfo;
 }
 
 defineExpose({

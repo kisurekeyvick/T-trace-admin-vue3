@@ -1,5 +1,6 @@
 import dayjs from "dayjs"
-import { pick } from "lodash-es"
+import { pick } from "lodash-es";
+import * as QuotedPriceApis from '@/api/quotedPrice/record/index';
 
 export interface IFormData {
   name: string
@@ -28,8 +29,8 @@ export const getInitFormData = () => {
  * @desc format接口返回的数据
  * @param resData 
  */
-export const formatResponeData = (resData: any) => {
-  const { endTime, startTime } = resData;
+export const formatResponeData = async (resData: any) => {
+  const { endTime, startTime, businessId } = resData;
   const nextFormData = {
     ...pick(resData, ['name', 'projectCategory', 'remark']),
   };
@@ -45,11 +46,32 @@ export const formatResponeData = (resData: any) => {
       'customerId', 'customerName', 'location',
       'ownerUserId', 'ownerUserName', 'contact', 
       'phone', 'totalPrice',
-    ])
+    ]),
+    id: resData['businessId'],
+    name: resData['businessName']
   };
 
-  return {
-    nextFormData,
-    nextBusinessInfo
+  /** 固定合同信息 */
+  const { orderDate } = resData;
+  const nextContractInfo = {
+    no: resData['no'],
+    orderDate: resData['orderDate'],
+    orderDateTime: orderDate ? dayjs(orderDate).format('YYYY-MM-DD') : orderDate
   }
+
+  /* 加载订单号信息 */
+  const priceOrderInfo = await QuotedPriceApis.getQuotePriceDetail({
+    id: businessId
+  });
+  Object.assign(nextBusinessInfo, {
+    ...pick(priceOrderInfo, [
+      'discountPercent', 'travelPrice'
+    ])
+  });
+
+  return Promise.resolve({
+    nextFormData,
+    nextBusinessInfo,
+    nextContractInfo
+  });
 }
