@@ -67,6 +67,7 @@
         :width="1400"
         ref="radioTableRef"
         row-key="id"
+        class="ChoosePriceQuoteDialogTable"
       >
         <el-table-column type="selection" fixed width="40">
           <template #default="scope">

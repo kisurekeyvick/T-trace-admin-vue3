@@ -1,0 +1,7 @@
+.ChoosePriceQuoteDialogTable {
+  ::v-deep {
+    .el-radio__label {
+      display: none;
+    }
+  }
+}
