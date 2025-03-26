@@ -74,6 +74,7 @@
     "vue-types": "^5.1.1",
     "vuedraggable": "^4.1.0",
     "web-storage-cache": "^1.1.1",
+    "vue3-signature": "^0.2.4",
     "xml-js": "^1.6.11",
     "exceljs": "^4.3.0",
     "file-saver": "^2.0.5",
