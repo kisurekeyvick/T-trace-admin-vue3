@@ -56,7 +56,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="创建时间" prop="time">
+      <el-form-item label="签约时间" prop="time">
         <el-date-picker
           v-model="queryParams.time"
           type="datetimerange"
@@ -67,7 +67,7 @@
           time-format="A hh:mm:ss"
         />
       </el-form-item>
-      <el-form-item label="合同周期" prop="rangeTime">
+      <!-- <el-form-item label="合同周期" prop="rangeTime">
         <el-date-picker
           v-model="queryParams.rangeTime"
           type="datetimerange"
@@ -77,7 +77,7 @@
           date-format="YYYY/MM/DD ddd"
           time-format="A hh:mm:ss"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
@@ -105,15 +105,30 @@
       <el-table-column align="left" fixed width="200" label="合同编号" prop="no" />
       <el-table-column align="left" fixed width="150" label="合同名称" prop="name" />
       <el-table-column align="left" fixed width="150" label="业务员" prop="ownerUserName" />
+      <el-table-column align="left" width="150" label="签约日期" prop="orderDateTime" />
       <el-table-column align="left" width="150" label="客户名称" prop="customerName" />
       <el-table-column align="left" width="150" label="项目所在地" prop="location" />
-      <el-table-column align="left" label="项目类别" prop="projectCategory" />
-      <el-table-column align="left" width="150" label="关联订单" prop="businessName">
+      <el-table-column align="left" width="100" label="项目类别" prop="projectCategory">
         <template #default="scope">
           <el-tag 
-            @click="navigatePriceOrderDetail(scope.row)">
-            {{ scope.row.businessName }}
+              class="relate-order">
+              {{ scope.row.projectCategoryFormat }}
           </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column align="left" width="200" label="关联订单" prop="businessName">
+        <template #default="scope">
+          <template v-if="scope.row.businessId">
+            <el-tag 
+              class="relate-order"
+              @click="navigatePriceOrderDetail(scope.row)">
+              <el-icon><Link /></el-icon>
+              {{ scope.row.businessName }}
+            </el-tag>
+          </template>
+          <template v-else>
+            无
+          </template>
         </template>
       </el-table-column>
       <el-table-column align="left" label="合同状态" prop="statusFormat">
@@ -126,10 +141,9 @@
       </el-table-column>
       <el-table-column align="left" label="联系人" prop="contact" />
       <el-table-column align="left" width="150" label="联系方式" prop="phone" />
-      <el-table-column align="left" width="150" label="签约日期" prop="orderDate" />
-      <el-table-column align="left" label="备注" prop="remark" />
       <el-table-column align="left" width="150" label="合同金额(元)" prop="totalPrice" />
       <el-table-column align="left" width="150" label="已回款金额(元)" prop="totalReceivablePrice" />
+      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -173,6 +187,7 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
+import { Link } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 import { useRouter } from 'vue-router';
 import * as apis from '@/api/contract/contractList/index';
@@ -180,7 +195,9 @@ import dayjs from 'dayjs';
 import download from '@/utils/download';
 import { cloneDeep, omit } from 'lodash-es';
 import UploadContract from './components/UploadContract/index.vue';
-import { getContractStatusOptions, contractStatusList, getProjectTypeOptions } from './config';
+import { getContractStatusOptions, contractStatusList, getProjectTypeOptions,
+  projectTypeList
+} from './config';
 import type { IListItem } from './config';
 
 const message = useMessage();
@@ -197,7 +214,7 @@ const queryParams = reactive<any>({
   ownerUserName: '',
   projectCategory: '',
   time: [],
-  rangeTime: [],
+  // rangeTime: [],
   status: undefined
 });
 
@@ -258,11 +275,13 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { status } = item;
+    const { status, orderDate, projectCategory } = item;
     return {
       ...item,
       statusFormat: contractStatusList[status]?.label || status,
-      statusTag: contractStatusList[status]?.tagType || 'info'
+      statusTag: contractStatusList[status]?.tagType || 'info',
+      orderDateTime: orderDate ? dayjs(orderDate).format('YYYY-MM-DD') : '无',
+      projectCategoryFormat: projectTypeList[projectCategory] || projectCategory
     }
   });
   total.value = totalValue;
@@ -356,3 +375,6 @@ onMounted(() => {
   getList();
 })
 </script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>

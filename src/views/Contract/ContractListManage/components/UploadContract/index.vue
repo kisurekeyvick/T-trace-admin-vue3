@@ -188,8 +188,13 @@ const handleCancel = () => {
  * @desc 提交表单
  */
 const submitForm = () => {
+  if (fileList.value.length === 0) {
+    message.warning('请选择合同文件进行上传');
+    return;
+  }
+
   formRef.value?.validate().then(res => {
-    const orderDate = dayjs(formData.orderDate).format('YYYY-MM-DD');
+    const orderDate = dayjs(formData.orderDate).format('YYYY-MM-DD HH:mm:ss');
     uploadProps.value.data = {
       id: props.record.id,
       orderDate
