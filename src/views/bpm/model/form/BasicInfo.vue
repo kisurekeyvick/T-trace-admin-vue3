@@ -131,8 +131,9 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import { UserVO } from '@/api/system/user'
-import { CategoryVO } from '@/api/bpm/category'
+import { UserVO } from '@/api/system/user';
+import { CategoryVO } from '@/api/bpm/category';
+import UserSelectForm from '@/components/UserSelectForm/index.vue';
 
 const props = defineProps({
   categoryList: {
@@ -249,7 +250,9 @@ defineExpose({
   validate
 })
 </script>
-
+<script lang="ts">
+export default { name: 'BasicInfo' };
+</script>
 <style lang="scss" scoped>
 .bg-gray-100 {
   background-color: #f5f7fa;

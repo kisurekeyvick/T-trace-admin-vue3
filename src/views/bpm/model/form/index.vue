@@ -219,6 +219,11 @@ const initData = async () => {
     formData.value.managerUserIds.push(userStore.getUser.id)
   }
 
+  /**
+   * TODO
+   */
+  // currentStep.value = 2
+
   // 获取表单列表
   formList.value = await FormApi.getFormSimpleList()
   // 获取分类列表

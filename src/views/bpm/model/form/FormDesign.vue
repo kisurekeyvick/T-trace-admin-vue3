@@ -127,3 +127,6 @@ defineExpose({
   validate
 })
 </script>
+<script lang="ts">
+export default { name: 'FormDesign' };
+</script>

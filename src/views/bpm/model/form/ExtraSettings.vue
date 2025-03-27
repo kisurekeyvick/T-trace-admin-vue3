@@ -364,3 +364,6 @@ watch(
   { immediate: true }
 )
 </script>
+<script lang="ts">
+export default { name: 'ExtraSettings' };
+</script>

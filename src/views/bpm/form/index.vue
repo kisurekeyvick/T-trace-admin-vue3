@@ -26,7 +26,7 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button plain type="primary" @click="openForm('add')">
+        <el-button plain type="primary" @click="openForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>

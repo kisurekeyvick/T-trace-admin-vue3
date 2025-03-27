@@ -35,4 +35,7 @@ const handleSuccess = (data?: any) => {
   }
 }
 </script>
+<script lang="ts">
+export default { name: 'SimpleModelDesign' };
+</script>
 <style lang="scss" scoped></style>

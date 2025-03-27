@@ -115,6 +115,9 @@ onBeforeUnmount(() => {
   }
 })
 </script>
+<script lang="ts">
+export default { name: 'BpmModelEditor' };
+</script>
 <style lang="scss">
 .process-panel__container {
   position: absolute;
