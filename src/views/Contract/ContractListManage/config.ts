@@ -49,3 +49,49 @@ export const getContractStatusOptions = () => {
     { label: '已结束', value: 60 },
   ]
 }
+
+/**
+ * @function
+ * @desc 是否能够下载合同
+ */
+export const canShowDownlaod = (record: any) => {
+  const { status, fileUrl } = record;
+  if (!fileUrl) {
+    return false;
+  }
+  const numStatus = Number(status);
+  return !([0, 10, 20, 25].includes(numStatus))
+}
+
+/**
+ * @function
+ * @desc 是否能够上传合同
+ *        草稿、审核退回  允合同上传
+ */
+export const canShowUpload = (record: any) => {
+  const { status } = record;
+  const numStatus = Number(status);
+  return [0, 20].includes(numStatus);
+}
+
+/**
+ * @function
+ * @desc 是否能够删除合同
+ *        草稿、审核退回  允合同删除
+ */
+export const canShowDelete = (record: any) => {
+  const { status } = record;
+  const numStatus = Number(status);
+  return [0, 20].includes(numStatus);
+}
+
+/**
+ * @function
+ * @desc 是否能够编辑合同
+ *        草稿、审核退回  允合同编辑
+ */
+export const canEdit = (record: any) => {
+  const { status } = record;
+  const numStatus = Number(status);
+  return [0, 20].includes(numStatus);
+}

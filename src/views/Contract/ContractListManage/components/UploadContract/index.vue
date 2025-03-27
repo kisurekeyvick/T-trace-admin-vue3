@@ -66,8 +66,10 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import { markRaw } from 'vue';
+import { ElMessageBox } from 'element-plus';
 import { dayjs, type FormInstance, type FormRules } from 'element-plus';
-import { UploadFilled } from '@element-plus/icons-vue';
+import { UploadFilled, Warning } from '@element-plus/icons-vue';
 import download from '@/utils/download';
 import * as apis from '@/api/contract/contractList/index';
 import { getAccessToken, getTenantId } from '@/utils/auth';
@@ -187,23 +189,39 @@ const handleCancel = () => {
  * @function
  * @desc 提交表单
  */
-const submitForm = () => {
+const submitForm = async () => {
   if (fileList.value.length === 0) {
     message.warning('请选择合同文件进行上传');
     return;
   }
 
-  formRef.value?.validate().then(res => {
-    const orderDate = dayjs(formData.orderDate).format('YYYY-MM-DD HH:mm:ss');
-    uploadProps.value.data = {
-      id: props.record.id,
-      orderDate
-    };
+  ElMessageBox({
+      title: '提示',
+      message: h('div', null, [
+        h('p', null, [
+          h('span', null, '请确认合同上传无误，'),
+          h('span', { style: 'color: red; font-weight: 600;' }, '一旦上传不可再次更改！'),
+          h('span', null, '若后续合同发生变动，可返回列表项，点击'),
+          h('span', { style: 'color: green; font-weight: 600;' }, '"申请合同修改"'),
+          h('span', null, '向上级进行审批，审批通过后允许合同重新上传'),
+        ]),
+      ]),
+      icon: markRaw(Warning),
+      type: 'warning'
+    }).then(() => {
+      formRef.value?.validate().then(res => {
+        const orderDate = dayjs(formData.orderDate).format('YYYY-MM-DD HH:mm:ss');
+        uploadProps.value.data = {
+          id: props.record.id,
+          orderDate
+        };
 
-    importUrl.value = `${importUrl.value}?id=${props.record.id}&orderDate=${orderDate}`;
+        importUrl.value = `${importUrl.value}?id=${props.record.id}&orderDate=${orderDate}`;
 
-    uploadRef.value!.submit();
-  })
+        uploadRef.value!.submit();
+      })
+    }).finally(() => {
+    });
 }
 
 </script>

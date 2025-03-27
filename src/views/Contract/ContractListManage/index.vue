@@ -164,12 +164,19 @@
             </el-button>
           </template>
           
-          <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
-            编辑
-          </el-button>
-          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
-            删除
-          </el-button>
+          <template v-if="canEdit(scope.row)">
+            <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
+              编辑
+            </el-button>
+          </template>
+
+          <template v-if="canShowDelete(scope.row)">
+            <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
+              删除
+            </el-button>
+          </template>
+
+          <el-button link type="success">查看</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -202,7 +209,7 @@ import download from '@/utils/download';
 import { cloneDeep, omit } from 'lodash-es';
 import UploadContract from './components/UploadContract/index.vue';
 import { getContractStatusOptions, contractStatusList, getProjectTypeOptions,
-  projectTypeList
+  projectTypeList, canShowDownlaod, canShowUpload, canShowDelete, canEdit
 } from './config';
 import type { IListItem } from './config';
 
@@ -250,30 +257,6 @@ const handleQuery = () => {
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
-}
-
-/**
- * @function
- * @desc 是否能够下载合同
- */
-const canShowDownlaod = (record: any) => {
-  const { status, fileUrl } = record;
-  if (!fileUrl) {
-    return false;
-  }
-  const numStatus = Number(status);
-  return !([0, 10, 20, 25].includes(numStatus))
-}
-
-/**
- * @function
- * @desc 是否能够上传合同
- *        草稿、审核退回  允合同上传
- */
-const canShowUpload = (record: any) => {
-  const { status } = record;
-  const numStatus = Number(status);
-  return [0, 20].includes(numStatus);
 }
 
 /**

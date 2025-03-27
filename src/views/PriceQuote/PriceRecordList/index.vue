@@ -101,18 +101,35 @@
         width="200"
       >
         <template #default="scope">
+          <el-button link type="success" size="small" @click="handleView(scope.row)">
+            查看
+          </el-button>
+
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
             编辑
           </el-button>
-          <el-button link type="primary" size="small" @click="handleDownload(scope.row)">
-            下载
-          </el-button>
-          <el-button link type="success" size="small" @click="handleCopy(scope.row)">
-            复制
-          </el-button>
-          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
-            删除
-          </el-button>
+          <template v-if="scope.row.status === 0">
+            <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
+              删除
+            </el-button>
+          </template>
+          
+          <el-dropdown>
+            <span class="el-dropdown-link">
+              更多
+              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+            </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="handleDownload(scope.row)">
+                  下载
+                </el-dropdown-item>
+                <el-dropdown-item  @click="handleCopy(scope.row)">
+                  复制
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </template>
       </el-table-column>
     </el-table>
@@ -127,7 +144,8 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus';
+import { ArrowDown } from '@element-plus/icons-vue';
 import { h, onMounted, ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import download from '@/utils/download';
@@ -229,6 +247,14 @@ const handleDelete = async (record) => {
 
 /**
  * @function
+ * @desc 查看报价单
+ */
+const handleView = (record) => {
+  router.push(`/quotedPrice/priceCalculator?action=view&formId=${record.id}`);
+}
+
+/**
+ * @function
  * @desc 编辑报价单
  */
 const handleEdit = (record) => {
@@ -273,3 +299,6 @@ onMounted(() => {
   getList();
 })
 </script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>

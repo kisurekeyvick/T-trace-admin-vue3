@@ -1,29 +1,51 @@
 <template>
   <div class="PriceCalculator">
-    <div class="PriceForm">
-      <ContentWrap>
-        <!-- 右侧抽屉固定展示 -->
-        <LeftForm 
-          :readable="false"
-          ref="LeftFormRef"
-          @change="handleLeftFormChange"
-        />
-      </ContentWrap>
+    <div 
+      class="PriceForm"
+      :class="[
+        readableRef ? 'readable': 'editable'
+      ]"
+    > 
+      <template v-if="readableRef">
+        <ContentWrap>
+          <!-- 右侧抽屉固定展示 -->
+          <LeftForm 
+            :readable="true"
+            ref="LeftFormRef"
+            @change="handleLeftFormChange"
+          />
+        </ContentWrap>
+      </template>
+      <template v-else>
+        <ContentWrap>
+          <!-- 右侧抽屉固定展示 -->
+          <LeftForm 
+            :readable="false"
+            ref="LeftFormRef"
+            @change="handleLeftFormChange"
+          />
+        </ContentWrap>
 
-      <ContentWrap>
-        <RightPanelForm 
-          ref="RightPanelFormRef"
-          :panelData="panelData"
-          :showPanelName="showPanelName"
-          @change="handleRightPanelFormChange"
-        />
-      </ContentWrap>
+        <ContentWrap>
+          <RightPanelForm 
+            ref="RightPanelFormRef"
+            :panelData="panelData"
+            :showPanelName="showPanelName"
+            @change="handleRightPanelFormChange"
+          />
+        </ContentWrap>
+      </template>
     </div>
 
     <div class="footer">
-      <el-button @click="handleCancel">取消</el-button>
-      <el-button type="primary" class="big-btn" @click="handleSave()">提交</el-button>
-      <el-button type="primary" plain @click="handleSave('draft')">保存草稿</el-button>
+      <template v-if="readableRef">
+        <el-button class="big-btn" type="primary" @click="handleCancel">返回</el-button>
+      </template>
+      <template v-else>
+        <el-button @click="handleCancel">取消</el-button>
+        <el-button type="primary" plain class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
+        <el-button type="primary" @click="handleSave('audit')">保存并提交</el-button>
+      </template>
 
       <div class="footer-price">
         本单报价金额（元）：
@@ -57,6 +79,7 @@ const RightPanelFormRef = ref(null);
 /** 新增/编辑 */
 const actionRef = ref<string>('add');
 const formIdRef = ref<string>('');
+const readableRef = ref<boolean>(false);
 
 /** 右侧展示的表单 */
 const showPanelName = ref<panelNameEnum | null>(null)
@@ -192,6 +215,7 @@ onMounted(() => {
   const { action, formId } = query as any;
   formIdRef.value = formId || '';
   actionRef.value = action || 'add';
+  readableRef.value = action === 'view';
 
   laodDetail();
   loadQuotedPriceConfig();

@@ -14,37 +14,46 @@
         <el-row :gutter="6">
           <el-col :span="8">
             <el-form-item label="项目名称:" prop="name">
-              <el-input 
-                v-model="baseFormData.name"
-                maxlength="100"
-                show-word-limit
-                clearable
-                placeholder="请输入名称"
-                
-              />
+              <template v-if="readable">
+                <span class="formBorderBottom">{{ baseFormData.name }}</span>
+              </template>
+              <template>
+                <el-input 
+                  v-model="baseFormData.name"
+                  maxlength="100"
+                  show-word-limit
+                  clearable
+                  placeholder="请输入名称"
+                />
+              </template>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="客户:">
-              <div class="">
-                <template v-if="customerInfo">
-                  <el-tag 
-                    class="elTagTaskItem"
-                    type="success"
-                    closable
-                    @close="handleCloseCustomer()"
-                  >{{ customerInfo?.name }}</el-tag>
-                </template>
-
-                <span @click="handleChooseCustomer()">
+              <template v-if="readable">
+                <span class="formBorderBottom">{{ customerInfo?.name }}</span>
+              </template>
+              <template v-else>
+                <div class="">
                   <template v-if="customerInfo">
-                    <el-button type="info" :icon="EditPen" circle />
+                    <el-tag 
+                      class="elTagTaskItem"
+                      type="success"
+                      closable
+                      @close="handleCloseCustomer()"
+                    >{{ customerInfo?.name }}</el-tag>
                   </template>
-                  <template v-else>
-                    <el-button type="info" :icon="Plus" circle />
-                  </template>
-                </span>
-              </div>
+
+                  <span @click="handleChooseCustomer()">
+                    <template v-if="customerInfo">
+                      <el-button type="info" :icon="EditPen" circle />
+                    </template>
+                    <template v-else>
+                      <el-button type="info" :icon="Plus" circle />
+                    </template>
+                  </span>
+                </div>
+              </template>
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -74,23 +83,29 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="业务员:">
-              <template v-if="baseFormData?.salesman">
-                <el-tag 
-                  class="elTagTaskItem"
-                  type="success"
-                  closable
-                  @close="handleDeleteSalesman()"
-                >{{ baseFormData?.salesman?.nickname }}</el-tag>
+              <template v-if="readable">
+                <!-- 查看状态 -->
+                <span class="formBorderBottom">{{ baseFormData?.salesman?.nickname }}</span>
               </template>
+              <template>
+                <template v-if="baseFormData?.salesman">
+                  <el-tag 
+                    class="elTagTaskItem"
+                    type="success"
+                    closable
+                    @close="handleDeleteSalesman()"
+                  >{{ baseFormData?.salesman?.nickname }}</el-tag>
+                </template>
 
-              <span @click="handleShowChooseSalesman()">
-                <template v-if="baseFormData.salesman">
-                  <el-button type="info" :icon="EditPen" circle />
-                </template>
-                <template v-else>
-                  <el-button type="info" :icon="Plus" circle />
-                </template>
-              </span>
+                <span @click="handleShowChooseSalesman()">
+                  <template v-if="baseFormData.salesman">
+                    <el-button type="info" :icon="EditPen" circle />
+                  </template>
+                  <template v-else>
+                    <el-button type="info" :icon="Plus" circle />
+                  </template>
+                </span>
+              </template>
             </el-form-item>
           </el-col>
           <!-- <el-col :span="8">
@@ -276,6 +291,7 @@
 
                       <div 
                         class="tableBody-factorOperation"
+                        v-if="!readable"
                       >
                         <el-tooltip
                           effect="dark"
@@ -311,7 +327,7 @@
                     </div>
                   </template>
                 </div>
-                <div class="tableBody-rowOperation">
+                <div class="tableBody-rowOperation" v-if="!readable">
                   <el-tooltip
                     effect="dark"
                     content="向下添加类别"
@@ -438,6 +454,7 @@
             type='textarea'
             rows="4"
             v-model="otherFormData.remark"
+            :readonly="readable"
           />
         </el-form-item>
       </el-form>
@@ -548,6 +565,10 @@ const customerInfo = computed(() => {
  * table项点击，展开右侧panel
  */
 const handleTableItemClick = (panelName: panelNameEnum, panelData: any) => {
+  if (props.readable) {
+    return;
+  }
+
   /** 更新活跃中的tableItem */
   activeTableItem.value = {
     key: panelData.data.key,

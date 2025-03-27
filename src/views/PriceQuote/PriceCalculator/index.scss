@@ -3,9 +3,16 @@
 
   .PriceForm {
     display: grid;
-    grid-template-columns: 1fr 300px;
     grid-gap: 12px;
     min-width: 1400px;
+
+    &.readable {
+      grid-template-columns: 1fr;
+    }   
+    
+    &.editable {
+      grid-template-columns: 1fr 300px;
+    }   
   
     ::v-deep {
       .el-card__body {
@@ -27,7 +34,7 @@
     justify-content: center;
 
     .big-btn {
-      width: 100px;
+      width: 120px;
     }
 
     &-price {

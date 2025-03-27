@@ -6,19 +6,30 @@
         @change="handleFormChange"
       />
     </template>
-
-    <template v-if="showPanelName === panelNameEnum.position">
+    <template v-else-if="showPanelName === panelNameEnum.position">
       <RightPanelPositionForm 
         :panelData="panelData"
         @change="handleFormChange"
       />
     </template>
-
-    <template v-if="showPanelName === panelNameEnum.factor">
+    <template v-else-if="showPanelName === panelNameEnum.factor">
       <RightPanelFactorForm 
         :panelData="panelData"
         @change="handleFormChange"
       />
+    </template>
+    <template v-else>
+      <el-empty>
+        <template #description>
+          <span class="empty-description">
+            点击 
+            <span class="weight">检测费用</span> 
+            中的
+            <span class="weight">类别、点位、检测因子</span>
+            即可展示对应选择内容
+          </span>  
+        </template>
+      </el-empty>
     </template>
   </div>
 </template>
