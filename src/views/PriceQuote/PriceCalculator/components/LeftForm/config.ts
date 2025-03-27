@@ -29,7 +29,7 @@ export interface IOtherFormData {
 export const getDecimalValue = (priceValue: number) => {
   const value = new Decimal(priceValue).add(new Decimal(0));
   console.log('value', value)
-  return new Decimal(priceValue).add(new Decimal(0));
+  return new Decimal(priceValue).add(new Decimal(0)).toString();
 }
 
 /**
@@ -242,13 +242,13 @@ export const getCalcluatorPriceInfo = ({
   const vatPrice = otherPrice * vat * 0.01;
 
   /** 第三步，计算总价 */
-  const totalPrice = new Decimal(otherPrice).add(new Decimal(vatPrice));
-  const testingCost = new Decimal(discountsTestingCost).add(new Decimal(0));
+  const totalPrice = new Decimal(otherPrice).add(new Decimal(vatPrice)).toFixed(2);
+  const testingCost = new Decimal(discountsTestingCost).add(new Decimal(0)).toFixed(2);
 
   return {
     formList,
     totalPrice,
-    discountsTestingCost: testingCost.toFixed(2)
+    discountsTestingCost: testingCost
   }
 }
 

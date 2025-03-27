@@ -257,7 +257,10 @@ const resetQuery = () => {
  * @desc 是否能够下载合同
  */
 const canShowDownlaod = (record: any) => {
-  const { status } = record;
+  const { status, fileUrl } = record;
+  if (!fileUrl) {
+    return false;
+  }
   const numStatus = Number(status);
   return !([0, 10, 20, 25].includes(numStatus))
 }
@@ -351,6 +354,11 @@ const handleAdd = () => {
  * @desc 下载合同
  */
 const handleDownload = async (record) => {
+  if (record.fileUrl) {
+    window.open(record.fileUrl);
+    return;
+  }
+
   const messageInstance = ElMessage({
     message: h('p', { style: 'line-height: 1; font-size: 14px' }, [
       h('span', null, '文件正在下载中......'),

@@ -61,3 +61,6 @@ onMounted(async () => {
   await getTree()
 })
 </script>
+<script lang="ts">
+export default { name: 'DeptTree' };
+</script>

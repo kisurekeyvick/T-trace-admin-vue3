@@ -31,7 +31,7 @@ export const contractStatusList = {
   '10': { label: '审核中', tagType: 'info', },
   '20': { label: '审核退回', tagType: 'danger', },
   '25': { label: '审核通过', tagType: 'success', },
-  '30': { label: '待执行', tagType: '', },
+  '30': { label: '待执行', tagType: 'primary', },
   '40': { label: '执行中(待开票)', tagType: 'warning', },
   '50': { label: '执行中(待收款)', tagType: 'warning', },
   '60': { label: '已结束', tagType: 'success', },
