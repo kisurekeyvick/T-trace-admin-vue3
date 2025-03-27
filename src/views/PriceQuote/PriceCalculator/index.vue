@@ -43,7 +43,9 @@
       </template>
       <template v-else>
         <el-button @click="handleCancel">取消</el-button>
-        <el-button type="primary" plain class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
+        <template v-if="formStatus === 0">
+          <el-button type="primary" plain class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
+        </template>
         <el-button type="primary" @click="handleSave('audit')">保存并提交</el-button>
       </template>
 
@@ -75,6 +77,7 @@ const priceStore = usePriceStore();
 /** 实例 */
 const LeftFormRef = ref<any>(null);
 const RightPanelFormRef = ref(null);
+const formStatus = ref<number>(0);
 
 /** 新增/编辑 */
 const actionRef = ref<string>('add');
@@ -148,9 +151,9 @@ const laodDetail = () => {
     return;
   }
 
-  /** TODO:加载表单数据 */
   apis.getQuotePriceDetail({ id: formIdRef.value }).then(res => {
     if (res) {
+      formStatus.value = res.status;
       LeftFormRef.value && LeftFormRef.value.onInitFormData(res);
     }
   });

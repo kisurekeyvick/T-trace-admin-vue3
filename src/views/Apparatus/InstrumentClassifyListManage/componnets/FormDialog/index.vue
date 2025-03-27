@@ -32,7 +32,11 @@
         </el-select>
       </el-form-item>
       <el-form-item label="仪器标签:" prop="tags">
-        <el-select v-model="formData.tags" clearable placeholder="请选择仪器标签">
+        <el-select 
+          v-model="formData.tags" 
+          filterable
+          clearable 
+          placeholder="请选择仪器标签">
           <el-option
             v-for="dict in tagsOptions"
             :key="dict.value"
@@ -122,5 +126,5 @@ onMounted(() => {
 export default { name: 'InstrumentClassifyFormDialog' };
 </script>
 <style lang="scss" scoped>
-@import './index.scss';
+@import url('./index.scss');
 </style>

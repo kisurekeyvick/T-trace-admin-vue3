@@ -461,12 +461,13 @@
   </div>
 </template>
 <script lang="ts" setup>
+import { h, markRaw } from 'vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import { useUserStore } from '@/store/modules/user';
 import { usePriceStore } from '@/store/modules/price';
-import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
+import { Plus, Delete, Flag, EditPen, Warning } from '@element-plus/icons-vue';
 import { cloneDeep, debounce, pick } from 'lodash-es';
-import { ElNotification } from 'element-plus'
+import { ElNotification, ElMessageBox } from 'element-plus'
 import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Task/LaunchTask/components/ChooseCustomerDialog/index.vue';
 import ChooseGoodsDialog from '@/views/PriceQuote/PriceCalculator/components/ChooseGoodsDialog/index.vue';
@@ -475,7 +476,7 @@ import type { ISampleTreeItem } from '@/views/PriceQuote/PriceCalculator/compone
 import { getInitBaseFormData, getInitOtherFormData, panelNameEnum, 
   payloadActionEnum, buildTdData, buildTrData, buildInitFormListData,
   buildRequestFormData, buildResponseFormData, getCalcluatorPriceInfo,
-  loadCustomerById, validTableFormList, getDecimalValue
+  loadCustomerById, validTableFormList
 } from './config';
 import type { IBaseFormData, IChangePayload, activeTableItemInfo,
   IOtherFormData
@@ -582,7 +583,7 @@ const handleTableItemClick = (panelName: panelNameEnum, panelData: any) => {
       panelData: {
         ...panelData,
         ...panelName === panelNameEnum.position && {
-          customInfo: baseFormData?.customer || null
+          customInfo: baseFormData?.customerInfo || null
         }
       }
     }
@@ -970,13 +971,38 @@ const onGetFormData = async () => {
     return Promise.reject('');
   }
 
-  const finalFormData = buildResponseFormData({
-    baseFormData,
-    formList: tableData.value.formList as any,
-    otherFormData
-  });
+  if (otherFormData.discountPercent < 70) {
+    return new Promise((resolve, reject) => {
+      ElMessageBox({
+        title: '提示',
+        message: h('div', null, [
+            h('p', null, [
+              h('span', null, '已低于正常价格，请确认是否继续提交审核？')
+            ]),
+        ]),
+        icon: markRaw(Warning),
+        type: 'warning'
+      }).then(() => {
+        const finalFormData = buildResponseFormData({
+          baseFormData,
+          formList: tableData.value.formList as any,
+          otherFormData
+        });
 
-  return finalFormData;
+        resolve(finalFormData);
+      }).catch(() => {
+        reject(null);
+      });
+    });
+  } else {
+    const finalFormData = buildResponseFormData({
+      baseFormData,
+      formList: tableData.value.formList as any,
+      otherFormData
+    });
+
+    return finalFormData;
+  }
 }
 
 /** 
