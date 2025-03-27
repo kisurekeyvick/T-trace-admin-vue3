@@ -162,8 +162,7 @@ onMounted(async () => {
   formData.value.name += '_copy'
 })
 </script>
-
-<style>
+<style lang="scss" scoped>
 .my-designer {
   ._fc-l,
   ._fc-m,

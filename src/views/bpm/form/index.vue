@@ -1,6 +1,4 @@
 <template>
-  <doc-alert title="审批接入（流程表单）" url="https://doc.iocoder.cn/bpm/use-bpm-form/" />
-
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form
@@ -28,7 +26,7 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button v-hasPermi="['bpm:form:create']" plain type="primary" @click="openForm">
+        <el-button plain type="primary" @click="openForm('add')">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
