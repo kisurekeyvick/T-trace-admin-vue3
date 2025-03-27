@@ -149,21 +149,11 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="170"
+        width="200"
       >
-        <template #default="scope">
-          <template v-if="canShowUpload(scope.row)">
-            <el-button link type="primary" size="small" @click="handleUpload(scope.row)">
-              上传合同
-            </el-button>
-          </template>
-          
-          <template v-if="canShowDownlaod(scope.row)">
-            <el-button link type="primary" size="small" @click="handleDownload(scope.row)">
-              下载合同
-            </el-button>
-          </template>
-          
+        <template #default="scope">  
+          <el-button link type="success" @click="handleView(scope.row)">查看</el-button>
+
           <template v-if="canEdit(scope.row)">
             <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
               编辑
@@ -176,7 +166,36 @@
             </el-button>
           </template>
 
-          <el-button link type="success">查看</el-button>
+          <el-dropdown>
+            <span class="el-dropdown-link">
+              更多
+              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+            </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <template v-if="canShowUpload(scope.row)">
+                  <el-dropdown-item @click="handleUpload(scope.row)">
+                    上传合同
+                  </el-dropdown-item>
+                </template>
+                <template v-if="canShowDownlaod(scope.row)">
+                  <el-dropdown-item  @click="handleDownload(scope.row)">
+                    下载合同
+                  </el-dropdown-item>
+                </template>
+                
+                <!-- <el-dropdown-item  @click="changeStatus(scope.row, 1)">
+                  更新为待审核
+                </el-dropdown-item>
+                <el-dropdown-item  @click="changeStatus(scope.row, 2)">
+                  更新为审核退回
+                </el-dropdown-item>
+                <el-dropdown-item  @click="changeStatus(scope.row, 3)">
+                  更新为审核通过
+                </el-dropdown-item> -->
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </template>
       </el-table-column>
     </el-table>
@@ -197,17 +216,27 @@
         @complete="handleCompleteUploadContract"
       />
     </template>
+
+    <template v-if="contractDetailProps.show">
+      <ContractDetailDrawer 
+        :record="contractDetailProps.record"
+        :title="contractDetailProps.title"
+        @close="handleCloseContractDetail"
+      />
+    </template>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
 import { Link } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
+import { ArrowDown } from '@element-plus/icons-vue';
 import { useRouter } from 'vue-router';
 import * as apis from '@/api/contract/contractList/index';
 import dayjs from 'dayjs';
 import download from '@/utils/download';
 import { cloneDeep, omit } from 'lodash-es';
-import UploadContract from './components/UploadContract/index.vue';
+import UploadContract from '@/views/Contract/ContractListManage//components/UploadContract/index.vue';
+import ContractDetailDrawer from '@/views/Contract/ContractListManage/components/ContractDetailDrawer/index.vue';
 import { getContractStatusOptions, contractStatusList, getProjectTypeOptions,
   projectTypeList, canShowDownlaod, canShowUpload, canShowDelete, canEdit
 } from './config';
@@ -239,6 +268,17 @@ const projectTypeOptions = ref<any[]>(getProjectTypeOptions());
 
 /** 合同上传弹窗 */
 const uploadContractProps = ref<{
+  show: boolean
+  record: any
+  title: string
+}>({
+  show: false,
+  record: null,
+  title: ''
+})
+
+/** 合同详情 */
+const contractDetailProps = ref<{
   show: boolean
   record: any
   title: string
@@ -318,6 +358,18 @@ const handleDelete = async (record) => {
 
 /**
  * @function
+ * @desc 查看合同
+ */
+const handleView = (record) => {
+  contractDetailProps.value = {
+    show: true,
+    record: cloneDeep(record),
+    title: `查看 "${record.name}" 详情`
+  };
+}
+
+/**
+ * @function
  * @desc 编辑报价单
  */
 const handleEdit = (record) => {
@@ -386,6 +438,14 @@ const handleCloseUploadContract = () => {
 const handleCompleteUploadContract = () => {
   handleCloseUploadContract();
   handleQuery();
+}
+
+/**
+ * @function
+ * @desc 关闭合同详情
+ */
+const handleCloseContractDetail = () => {
+  contractDetailProps.value.show = false;
 }
 
 /** 初始化 **/

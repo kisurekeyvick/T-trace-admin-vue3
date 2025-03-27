@@ -92,7 +92,7 @@
             </el-button>
           </template>
           <el-button link type="primary" size="small" @click="handleView(scope.row)">
-            详情
+            查看
           </el-button>
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
             修改

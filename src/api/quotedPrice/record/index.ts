@@ -30,7 +30,7 @@ export const updateQuotePrice = (data: any) => {
 
 /** 【报价管理】【报价单】状态更新 */
 export const updateQuotePriceStatus = (data: any) => {
-  return request.put({ url: 'trace/business/update', data, useBaseUrl: useDEVBaseUrl() })
+  return request.put({ url: 'trace/business/update-status', data, useBaseUrl: useDEVBaseUrl() })
 }
 
 /** 【报价管理】【报价单】导出 */

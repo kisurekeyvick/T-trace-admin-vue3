@@ -105,9 +105,13 @@
             查看
           </el-button>
 
-          <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
-            编辑
-          </el-button>
+          <template v-if="[0, 2].includes(scope.row.status)">
+            <!-- 草稿、审核退回下，可以编辑 -->
+            <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
+              编辑
+            </el-button>
+          </template>
+
           <template v-if="scope.row.status === 0">
             <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
               删除
@@ -287,7 +291,7 @@ const changeStatus = (record, statusValue) => {
     id: record.id,
     status: statusValue
   };
-  
+
   apis.updateQuotePriceStatus(payload).then(res => {
     message.success('状态更新成功');
     handleQuery();
