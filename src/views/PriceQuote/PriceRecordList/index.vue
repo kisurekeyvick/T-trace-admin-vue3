@@ -132,7 +132,7 @@
                   复制
                 </el-dropdown-item>
                 <el-dropdown-item  @click="changeStatus(scope.row, 1)">
-                  人工发起审核并自动通过(仅限测试)
+                  人工发起审核并自动通过(仅限测试阶段使用)
                 </el-dropdown-item>
               </el-dropdown-menu>
             </template>
