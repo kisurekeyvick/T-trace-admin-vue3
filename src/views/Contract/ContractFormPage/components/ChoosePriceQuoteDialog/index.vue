@@ -136,7 +136,8 @@ const queryParams = reactive({
   name: '',
   customerName: '',
   signContract: false,
-  status: undefined
+  /** 状态为3，代表通过审核通过 */
+  status: 3
 })
 
 const queryFormRef = ref() // 搜索的表单

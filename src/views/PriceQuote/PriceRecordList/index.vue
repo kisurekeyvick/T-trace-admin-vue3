@@ -132,13 +132,7 @@
                   复制
                 </el-dropdown-item>
                 <el-dropdown-item  @click="changeStatus(scope.row, 1)">
-                  更新为待审核
-                </el-dropdown-item>
-                <el-dropdown-item  @click="changeStatus(scope.row, 2)">
-                  更新为审核退回
-                </el-dropdown-item>
-                <el-dropdown-item  @click="changeStatus(scope.row, 3)">
-                  更新为审核通过
+                  人工发起审核并自动通过(仅限测试)
                 </el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -284,18 +278,25 @@ const handleCopy = (record) => {
 
 /**
  * @function
- * @desc 更新订单状态
+ * @desc 更新报价单状态
  */
 const changeStatus = (record, statusValue) => {
-  const payload = {
-    id: record.id,
-    status: statusValue
-  };
-
-  apis.updateQuotePriceStatus(payload).then(res => {
+  apis.submitQuotePrice({
+    id: record.id
+  }).then(res => {
     message.success('状态更新成功');
     handleQuery();
   })
+
+  // const payload = {
+  //   id: record.id,
+  //   status: statusValue
+  // };
+
+  // apis.updateQuotePriceStatus(payload).then(res => {
+  //   message.success('状态更新成功');
+  //   handleQuery();
+  // })
 }
 
 /**

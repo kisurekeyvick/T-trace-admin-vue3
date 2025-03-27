@@ -183,6 +183,9 @@
                     下载合同
                   </el-dropdown-item>
                 </template>
+                <el-dropdown-item  @click="changeStatus(scope.row, 1)">
+                  人工发起审核
+                </el-dropdown-item>
                 
                 <!-- <el-dropdown-item  @click="changeStatus(scope.row, 1)">
                   更新为待审核
@@ -304,7 +307,14 @@ const resetQuery = () => {
  * @desc 跳转到订单详情
  */
 const navigatePriceOrderDetail = (record: any) => {
-  router.push(`/quotedPrice/priceCalculator?action=view&formId=${record.businessId}`);
+  const path = router.resolve({ name: 'PriceCalculator', query: {
+    action: 'view',
+    formId: record.businessId
+  } }).href;
+
+  window.open(path, '_blank');
+
+  // router.push(`/quotedPrice/priceCalculator?action=view&formId=${record.businessId}`);
 }
 
 /** 查询列表 */
@@ -409,6 +419,17 @@ const handleDownload = async (record) => {
   });
   const filename = decodeURI(response.info.headers['content-disposition'].split('filename=')[1]);
   download.word(response.data, filename);
+}
+
+/**
+ * @function
+ * @desc 更新合同状态
+ */
+const changeStatus = (record) => {
+  apis.submitContract({ id: record.id }).then(res => {
+    message.success('状态更新成功');
+    handleQuery();
+  })
 }
 
 /**

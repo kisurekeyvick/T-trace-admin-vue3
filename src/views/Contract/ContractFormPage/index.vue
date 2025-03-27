@@ -10,7 +10,7 @@
     <div class="footer">
       <el-button @click="handleCancel">取消</el-button>
       <el-button type="primary" class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
-      <el-button type="primary" class="big-btn" @click="handleSave()">保存并发起审批</el-button>
+      <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button>
     </div>
   </ContentWrap>
 </template>
@@ -76,10 +76,24 @@ const handleSave = async (status?: string) => {
       orderDate: cahceHistoryContract.value.orderDate ? cahceHistoryContract.value.orderDate : dayjs().format('YYYY-MM-DD'),
       id: formIdRef.value
     });
+    
   useApi.then(res => {
     if (res) {
-      message.success('保存成功');
-      handleCancel();
+      if (res && status === 'audit') {
+        /** 保存之后，立即发起上级审核 */
+        apis.submitContract({
+          id: res
+        }).then(resData => {
+          if (resData) {
+            message.success('发起审核成功');
+            handleCancel();
+          }
+        });
+      } else {
+        /** 保存草稿 */
+        message.success('保存成功');
+        handleCancel();
+      }
     }
   });
 }

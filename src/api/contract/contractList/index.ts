@@ -28,7 +28,12 @@ export const deleteContract = (id: number) => {
   return request.delete({ url: 'trace/contract/delete?id=' + id, useBaseUrl: useDEVBaseUrl() })
 }
 
-/** TODO: 【合同管理】下载合同 */
+/** 【合同管理】提交合同，并发起审批 */
+export const submitContract = (data: any) => {
+  return request.put({ url: `trace/contract/submit?id=${data.id}`, data, useBaseUrl: useDEVBaseUrl() })
+}
+
+/** TODO: 【合同管理】下载合同 ----暂时不需要  */
 export const exportContract = (data: any) => {
   return request.download({ url: 'trace/contract/export', data, useBaseUrl: useDEVBaseUrl() })
 }

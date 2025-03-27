@@ -23,6 +23,11 @@ export const createQuotePrice = (data: any) => {
   return request.post({ url: 'trace/business/create', data, useBaseUrl: useDEVBaseUrl() })
 }
 
+/** 【报价管理】【报价单】发起审批 */
+export const submitQuotePrice = (data: any) => {
+  return request.put({ url: `trace/business/submit?id=${data.id}`, data, useBaseUrl: useDEVBaseUrl() })
+}
+
 /** 【报价管理】【报价单】更新 */
 export const updateQuotePrice = (data: any) => {
   return request.put({ url: 'trace/business/update', data, useBaseUrl: useDEVBaseUrl() })

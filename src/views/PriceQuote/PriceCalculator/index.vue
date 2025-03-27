@@ -39,7 +39,7 @@
 
     <div class="footer">
       <template v-if="readableRef">
-        <el-button class="big-btn" type="primary" @click="handleCancel">返回</el-button>
+        <el-button class="big-btn" type="primary" @click="handleCancel">返回报价记录</el-button>
       </template>
       <template v-else>
         <el-button @click="handleCancel">取消</el-button>
