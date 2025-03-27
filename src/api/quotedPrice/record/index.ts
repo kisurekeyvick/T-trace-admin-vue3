@@ -28,6 +28,11 @@ export const updateQuotePrice = (data: any) => {
   return request.put({ url: 'trace/business/update', data, useBaseUrl: useDEVBaseUrl() })
 }
 
+/** 【报价管理】【报价单】状态更新 */
+export const updateQuotePriceStatus = (data: any) => {
+  return request.put({ url: 'trace/business/update', data, useBaseUrl: useDEVBaseUrl() })
+}
+
 /** 【报价管理】【报价单】导出 */
 export const exportQuotePrice = (data: any) => {
   return request.download({ url: 'trace/business/export-excel', data, useBaseUrl: useDEVBaseUrl() })

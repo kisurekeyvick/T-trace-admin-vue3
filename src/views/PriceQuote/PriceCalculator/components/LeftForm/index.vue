@@ -17,7 +17,7 @@
               <template v-if="readable">
                 <span class="formBorderBottom">{{ baseFormData.name }}</span>
               </template>
-              <template>
+              <template v-else>
                 <el-input 
                   v-model="baseFormData.name"
                   maxlength="100"
@@ -87,7 +87,7 @@
                 <!-- 查看状态 -->
                 <span class="formBorderBottom">{{ baseFormData?.salesman?.nickname }}</span>
               </template>
-              <template>
+              <template v-else>
                 <template v-if="baseFormData?.salesman">
                   <el-tag 
                     class="elTagTaskItem"

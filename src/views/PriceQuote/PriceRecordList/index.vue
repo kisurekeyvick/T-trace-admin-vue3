@@ -127,6 +127,15 @@
                 <el-dropdown-item  @click="handleCopy(scope.row)">
                   复制
                 </el-dropdown-item>
+                <el-dropdown-item  @click="changeStatus(scope.row, 1)">
+                  更新为待审核
+                </el-dropdown-item>
+                <el-dropdown-item  @click="changeStatus(scope.row, 2)">
+                  更新为审核退回
+                </el-dropdown-item>
+                <el-dropdown-item  @click="changeStatus(scope.row, 3)">
+                  更新为审核通过
+                </el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -267,6 +276,22 @@ const handleEdit = (record) => {
  */
 const handleCopy = (record) => {
   router.push(`/quotedPrice/priceCalculator?action=add&formId=${record.id}`);
+}
+
+/**
+ * @function
+ * @desc 更新订单状态
+ */
+const changeStatus = (record, statusValue) => {
+  const payload = {
+    id: record.id,
+    status: statusValue
+  };
+  
+  apis.updateQuotePriceStatus(payload).then(res => {
+    message.success('状态更新成功');
+    handleQuery();
+  })
 }
 
 /**
