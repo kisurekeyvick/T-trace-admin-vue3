@@ -148,9 +148,9 @@
           :record="apparatusFormProps.record"
           :title="apparatusFormProps.title"
           :statusOptions="statusOptions"
-          :instrumentTypeOptions="instrumentTypeOptions"
-          :action="apparatusFormProps.action"
+          :deptOptions="deptOptions"
           :checkTypeOptions="checkTypeOptions"
+          :action="apparatusFormProps.action"
           @close="handleCancelApparatusForm"
           @complete="handleCompleteApparatusForm"
         />
@@ -374,16 +374,9 @@ const handleCompleteImport = () => {
     pageSize: 50
   };
 
-  const calibratorPayload = {
-    dictType: 'calibrator_instrument_type',
-    pageNo: 1,
-    pageSize: 50
-  };
-
   return new Promise((resolve, reject) => {
     Promise.all([
       DictDataApi.getDictDataPage(instrumentPayload),
-      DictDataApi.getDictDataPage(calibratorPayload),
       DeptApis.getDeptPage({
         pageNo: 1,
         pageSize: 100,

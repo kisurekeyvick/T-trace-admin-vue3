@@ -67,12 +67,14 @@
         />
       </el-form-item>
       
-      <el-form-item label="购置费用:" prop="charge">
-        <el-input 
-          v-model="formData.charge"
+      <el-form-item label="购置费用(元):" prop="charge">
+        <el-input-number 
+          v-model="formData.charge" 
           placeholder="请输入购置费用"
-          :formatter="(value) => `￥ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
-          :parser="(value) => value.replace(/\$\s?|(,*)/g, '')"
+          controls-position="right" 
+          :min="0"
+          :precision="2"
+          class="!w-240px" 
         />
       </el-form-item>
       
@@ -85,9 +87,45 @@
           format="YYYY-MM-DD HH:mm:ss"
         />
       </el-form-item>
+      
+      <el-form-item label="保管人员" prop="keeper">
+        <template v-if="keeperRef">
+            <el-tag 
+              class="elTagTaskItem"
+              type="success"
+              closable
+              @close="handleCloseKeeper()"
+            >{{ keeperRef?.nickname }}</el-tag>
+          </template>
 
-      <el-form-item label="使用科室" prop="department">
-        <el-tree-select 
+          <span @click="handleChooseKeeper()">
+            <template v-if="keeperRef">
+              <el-button type="info" :icon="EditPen" circle />
+            </template>
+            <template v-else>
+              <el-button type="info" :icon="Plus" circle />
+            </template>
+          </span>
+
+        <!-- <el-select 
+          v-model="formData.keeper" 
+          clearable placeholder="请选择保管人员">
+          <el-option
+            v-for="dict in keeperOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select> -->
+      </el-form-item>
+
+      <el-form-item label="使用科室" prop="department" v-if="keeperRef?.deptName">
+        <el-tag 
+            class="elTagTaskItem"
+            type="success"
+        >{{ keeperRef?.deptName }}</el-tag>
+        
+        <!-- <el-tree-select 
           v-model="formData.department"
           :data="deptOptions"
           clearable 
@@ -100,21 +138,18 @@
           class="!w-240px" 
           filterable
           placeholder="请选择"
-        />
-      </el-form-item>
-
-      <el-form-item label="保管人员" prop="keeper">
-        1
+          @change="handleDeptChange"
+        /> -->
       </el-form-item>
       
-      <el-form-item label="检定周期:" prop="vectifyCycle">
-        <el-input
-          v-model="formData.vectifyCycle"
+      <el-form-item label="检定周期(月):" prop="vectifyCycle">
+        <el-input-number 
+          v-model="formData.vectifyCycle" 
           placeholder="请输入检定周期"
-          type="number"
-        >
-          <template #append>月</template>
-        </el-input>
+          controls-position="right" 
+          class="!w-240px" 
+          :min="0"
+        />
       </el-form-item>
       
       <el-form-item label="房间号:" prop="roomNum">
@@ -212,14 +247,14 @@
       </el-form-item>
     </el-form>
 
-    <template v-if="chooseSalesmanProps.show">
+    <template v-if="chooseKeeperProps.show">
         <ChooseStaffDialog 
-          :title="chooseSalesmanProps.title"
-          :choosedPersonList="chooseSalesmanProps.choosedPersonList"
+          :title="chooseKeeperProps.title"
+          :choosedPersonList="chooseKeeperProps.choosedPersonList"
           :min="1"
           :max="1"
-          @close="handleCloseChooseStaff"
-          @complete="handleCompleteChooseStaff"
+          @close="handleCloseChooseKeeper"
+          @complete="handleCompleteChooseKeeper"
         />
       </template>
 
@@ -242,8 +277,7 @@ import { getInitFormData } from './config';
 import type { IFormData } from './config';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import { ElMessage } from 'element-plus';
-import { Plus } from '@element-plus/icons-vue';
-import type { UploadProps } from 'element-plus';
+import { Plus, EditPen } from '@element-plus/icons-vue';
 
 const message = useMessage();
 
@@ -253,15 +287,15 @@ const props = defineProps<{
   action: 'add' | 'edit'
   title: string
   instrumentTypeOptions: any[]
-  calibratorTypeOptions: any[]
   statusOptions: any[]
   checkTypeOptions: any[]
+  deptOptions: any[]
 }>();
 
 const dialogVisible = ref(true);
 
 /** 选择采样员弹窗 */
-const chooseSalesmanProps = ref<{
+const chooseKeeperProps = ref<{
   show: boolean
   title: string
   choosedPersonList: any[],
@@ -271,8 +305,8 @@ const chooseSalesmanProps = ref<{
   choosedPersonList: [],
 });
 
-/** 保管人员 */
-const keeperRef = ref<any>(null)
+/** 保管人员信息 */
+const keeperRef = ref<any>(null);
 
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
@@ -284,8 +318,8 @@ const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入仪器名称', trigger: 'blur' }],
   status: [{  required: true, message: '请选择仪器状态', trigger: 'blur' }],
   checkType: [{  required: true, message: '请选择检定属性', trigger: 'blur' }],
-  // middleCategory: [{  required: true, message: '请选择仪器类型', trigger: 'blur' }],
-  // calibrationInstrumentIds: [{  required: true, message: '请选择关联校准仪类型', trigger: 'blur' }],
+  // department: [{  required: true, message: '请选择部门', trigger: 'blur' }],
+  // keeper: [{  required: true, message: '请选择保管人员', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
@@ -309,32 +343,39 @@ watch(() => props.record, (record: any) => {
 
 /**
  * @function
+ * @desc 删除保管人员
+ */
+const handleCloseKeeper = () => {
+  keeperRef.value = null;
+}
+
+/**
+ * @function
  * @desc 打开人员选择
  */
-const handleShowChooseStaff = () => {
-  chooseSalesmanProps.value = {
+const handleChooseKeeper = () => {
+  chooseKeeperProps.value = {
     show: true,
     title: '保管人员选择',
-    choosedPersonList: [],
+    choosedPersonList: keeperRef.value ? [keeperRef.value] : [],
   };
 }
 
 /**
  * @function
- * @desc 取消选择业务员
+ * @desc 取消选择保管人员
  */
-const handleCloseChooseStaff = () => {
-  chooseSalesmanProps.value.show = false;
+const handleCloseChooseKeeper = () => {
+  chooseKeeperProps.value.show = false;
 }
 
 /**
  * @function
- * @desc 完成业务人员选择
+ * @desc 完成选择保管人员
  */
- const handleCompleteChooseStaff = (list) => {
-  handleCloseChooseStaff();
-
-  // const salesman = list[0];
+ const handleCompleteChooseKeeper = (list) => {
+  handleCloseChooseKeeper();
+  keeperRef.value = list[0];
 }
 
 /**
