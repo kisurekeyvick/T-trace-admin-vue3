@@ -1,9 +1,7 @@
 export interface IFormData {
-  name: string
-  specification: string,
-  no: any,
   maintainTime: any
-  content: string
+  maintainContent: string
+  remark: string
   [key:string]: any
 }
 
@@ -13,10 +11,8 @@ export interface IFormData {
  */
 export const getInitFormData = (): IFormData => {
   return {
-    name: '',
-    specification: '',
-    no: '',
     maintainTime: undefined,
-    content: '',
+    maintainContent: '',
+    remark: ''
   }
 }

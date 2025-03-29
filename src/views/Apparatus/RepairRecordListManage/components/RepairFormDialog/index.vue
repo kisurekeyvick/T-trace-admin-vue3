@@ -104,7 +104,8 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import { dayjs, type FormInstance, type FormRules } from 'element-plus';
+import dayjs from 'dayjs';
+import { type FormInstance, type FormRules } from 'element-plus';
 import * as apis from '@/api/apparatus/repair/index';
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import { cloneDeep, debounce, omit, pick } from 'lodash-es';
@@ -215,8 +216,6 @@ const handleCloseInstrumentChoose = () => {
  */
 const handleCompleteInstrumentChoose = (selectDeviceInfo) => {
   handleCloseInstrumentChoose();
-  console.log('selectDeviceInfo', selectDeviceInfo)
-  debugger
   deviceInfo.value = cloneDeep(selectDeviceInfo);
 }
 
