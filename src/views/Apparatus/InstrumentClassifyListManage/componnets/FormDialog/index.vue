@@ -9,7 +9,7 @@
       ref="formRef"
       :model="formData"
       :rules="formRule"
-      :label-width="130"
+      :label-width="90"
       v-loading="formProps.loading"
     >
       <el-form-item label="仪器名称:" prop="name">
@@ -21,8 +21,8 @@
           clearable
         />
       </el-form-item>
-      <el-form-item label="仪器分类:" prop="classify">
-        <el-select v-model="formData.classify" clearable placeholder="请选择仪器分类">
+      <el-form-item label="仪器分类:" prop="classification">
+        <el-select v-model="formData.classification" clearable placeholder="请选择仪器分类">
           <el-option
             v-for="dict in classifyOptions"
             :key="dict.value"
@@ -31,11 +31,12 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="仪器标签:" prop="tags">
+      <el-form-item label="仪器标签:" prop="labels">
         <el-select 
-          v-model="formData.tags" 
+          v-model="formData.labels" 
           filterable
           clearable 
+          multiple
           placeholder="请选择仪器标签">
           <el-option
             v-for="dict in tagsOptions"
@@ -67,6 +68,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus';
 import * as apis from '@/api/apparatus/classify/index';
+import { omit } from 'lodash-es';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
 
@@ -91,14 +93,25 @@ const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入仪器名称', trigger: 'blur' }],
-  classify: [{  required: true, message: '请选择仪器类型', trigger: 'blur' }],
-  tags: [{  required: true, message: '请选择仪器标签', trigger: 'blur' }],
+  classification: [{  required: true, message: '请选择仪器类型', trigger: 'blur' }],
+  labels: [{  required: true, message: '请选择仪器标签', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
 }>({
   loading: false
 });
+
+watch(() => props.record, (record: any) => {
+  if (record) {
+    const { labels } = record;
+    //@ts-ignore
+    formData.value = {
+      ...omit(record, ['labels']),
+      labels: labels.split(',')
+    }
+  }
+}, { immediate: true })
 
 /**
  * @function
@@ -114,7 +127,21 @@ const cancel = () => {
  */
 const submit = () => {
   formRef?.value?.validate().then(res => {
-    emit('complete');
+    const useApi = props.action === 'add' ? apis.createClassify({
+      ...omit(formData.value, ['labels']),
+      labels: formData.value.labels.join(','),
+    }) : apis.updateClassify({
+      ...omit(formData.value, ['labels']),
+      labels: formData.value.labels.join(','),
+      id: props.record.id
+    });
+
+    useApi.then(res => {
+      if (res) {
+        message.success('保存成功');
+        emit('complete');
+      }
+    });
   })
 }
 

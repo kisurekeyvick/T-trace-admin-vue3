@@ -62,7 +62,7 @@
           <el-tag 
             type="success" 
             closable
-            @close="handleCloseTask"
+            @close="handleCloseCustomer"
           >{{ selectedCustomer?.name }}</el-tag>
         </template>
         <template v-else>
@@ -198,6 +198,14 @@ watch(() => props.choosedCustomer, (choosedCustomer) => {
   }
 }, { immediate: true })
 
+/**
+ * @function
+ * @desc 删除选择的客户
+ */
+const handleCloseCustomer = () => {
+  selectedCustomer.value = null;
+}
+
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
@@ -237,7 +245,7 @@ const resetQuery = () => {
  * @function
  * @desc 显示/关闭 坐标弹窗
  */
-const togglePointLocation = (bool: boolean,  record: any) => {
+const togglePointLocation = (bool: boolean,  record?: any) => {
   if (bool) {
     const { pointLocation } = record;
     pointLocationProps.value = {
@@ -280,5 +288,5 @@ onMounted(() => {
 export default { name: 'ChooseCustomerDialog' };
 </script>
 <style lang="scss" scoped>
-@import './index.scss';
+@import url('./index.scss');
 </style>

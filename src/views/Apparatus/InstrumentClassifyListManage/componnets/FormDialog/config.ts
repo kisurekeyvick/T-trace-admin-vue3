@@ -1,7 +1,7 @@
 export interface IFormData {
   name: string
-  classify: string,
-  tags: undefined | any,
+  classification: string,
+  labels: undefined | any,
   remark: string
   [key:string]: any
 }
@@ -13,8 +13,8 @@ export interface IFormData {
 export const getInitFormData = (): IFormData => {
   return {
     name: '',
-    classify: '',
-    tags: undefined,
+    classification: '',
+    labels: undefined,
     remark: '',
   }
 }

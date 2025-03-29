@@ -1,11 +1,9 @@
 export interface IFormData {
-  name: string
-  specification: string,
-  no: any,
+  problemDescription: string
+  problemDiscoveryTime: any
+  maintenanceContent: string
+  maintenanceEndTime: any
   remark: string
-  findTime: any
-  content: string
-  finishTime: any
   [key:string]: any
 }
 
@@ -15,12 +13,10 @@ export interface IFormData {
  */
 export const getInitFormData = (): IFormData => {
   return {
-    name: '',
-    specification: '',
-    no: '',
-    remark: '',
-    findTime: undefined,
-    content: '',
-    finishTime: undefined
+    problemDescription: '',
+    problemDiscoveryTime: undefined,
+    maintenanceContent: '',
+    maintenanceEndTime: undefined,
+    remark: ''
   }
 }

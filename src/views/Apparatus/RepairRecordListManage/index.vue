@@ -16,18 +16,18 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="型号规格" prop="name">
+      <el-form-item label="型号规格" prop="modelNumber">
         <el-input
-          v-model="queryParams.name"
+          v-model="queryParams.modelNumber"
           class="!w-240px"
           clearable
           placeholder="请输入"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="仪器编号" prop="name">
+      <el-form-item label="仪器编号" prop="deviceCode">
         <el-input
-          v-model="queryParams.name"
+          v-model="queryParams.deviceCode"
           class="!w-240px"
           clearable
           placeholder="请输入"
@@ -61,25 +61,28 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" label="仪器名称" prop="classify" />
-      <el-table-column align="left" label="型号规格" prop="name" />
-      <el-table-column align="left" label="仪器编号" prop="tags" />
-      <el-table-column align="left" label="问题发现时间" prop="tags" />
-      <el-table-column align="left" label="问题描述" prop="tags" />
-      <el-table-column align="left" label="维修结束时间" prop="tags" />
-      <el-table-column align="left" label="维修内容" prop="tags" />
+      <el-table-column fixed align="left" label="仪器名称" prop="name" />
+      <el-table-column fixed align="left" label="型号规格" prop="modelNumber" />
+      <el-table-column fixed align="left" label="仪器编号" prop="deviceCode" />
+
+      <el-table-column align="left" width="150" label="问题发现时间" prop="problemDiscoveryTime" />
+      <el-table-column align="left" min-width="300" label="问题描述" prop="problemDescription" />
+      <el-table-column align="left" width="150" label="维修结束时间" prop="maintenanceEndTime" />
+      <el-table-column align="left" label="维修内容" prop="maintenanceContent" />
+      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
+      <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 
         align="center" 
         prop="type"
-        width="150"
+        width="120"
       >
         <template #default="scope">
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
             修改
           </el-button>
-          <el-button link type="primary" size="danger" @click="handleDelete(scope.row)">
+          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
             删除
           </el-button>
         </template>
@@ -107,7 +110,10 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/apparatus/classify/index';
+import { ElMessage } from 'element-plus';
+import * as apis from '@/api/apparatus/repair/index';
+import dayjs from 'dayjs';
+import download from '@/utils/download';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import RepairFormDialog from '@/views/Apparatus/RepairRecordListManage/components/RepairFormDialog/index.vue';
 import type { IListItem } from './config';
@@ -120,12 +126,12 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  /** 分类 */
-  classify: '',
-  /** 名称 */
+  /** 仪器名称 */
   name: '',
-  /** 标签 */
-  tags: []
+  /** 型号规格 */
+  modelNumber: '',
+  /** 仪器编号 */
+  deviceCode: []
 });
 const queryFormRef = ref();
 
@@ -154,11 +160,15 @@ const getList = async () => {
     const payload = {
       ...queryParams
     };
-    const data: IListItem[] = await apis.getClassifyList(payload);
-    list.value = data.map(item => ({
-      ...item,
-    }));
-    total.value = data.length;
+    const { list: dataList, total: totalValue } = await apis.getRepairList(payload);
+    list.value = dataList.map(item => {
+      const { createTime } = item;
+      return {
+        ...item,
+        createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD') : createTime
+      }
+    });
+    total.value = totalValue;
   } finally {
     loading.value = false
   }
@@ -174,8 +184,26 @@ const resetQuery = () => {
  * @function
  * @desc 导出维修记录
  */
-const handleExport = () => {
+const handleExport = async () => {
+  /** TODO： 导出优化 */
+  const payload = {
+    pageNo: 1,
+    pageSize: 100,
+    ...queryParams
+  };
 
+  const messageInstance = ElMessage({
+    message: h('p', { style: 'line-height: 1; font-size: 14px' }, [
+      h('span', null, '文件正在下载中......'),
+    ]),
+    duration: 0
+  });
+
+  const response = await apis.exportRepair(payload).finally(() => {
+    messageInstance.close();
+  });
+  const filename = decodeURI(response.info.headers['content-disposition'].split('filename=')[1]);
+  download.excel(response.data, filename);
 }
 
 /**
@@ -230,7 +258,7 @@ const handleDelete = async (record) => {
     // 删除的二次确认
     await message.confirm(`是否确认删除?`, '提示');
     
-    apis.deleteClassify(record.id).then(() => {
+    apis.deleteRepair(record.id).then(() => {
       message.success('删除成功');
       getList();
     });

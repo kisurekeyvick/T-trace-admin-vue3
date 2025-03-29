@@ -8,9 +8,9 @@
       class="-mb-15px"
       label-width="100px"
     >
-      <el-form-item label="型号规格" prop="deviceModel">
+      <el-form-item label="型号规格" prop="modelNumber">
         <el-input
-          v-model="queryParams.deviceModel"
+          v-model="queryParams.modelNumber"
           class="!w-240px"
           clearable
           placeholder="请输入"
@@ -98,9 +98,9 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" width="150" label="型号规格" prop="deviceModel" />
-      <el-table-column align="left" width="150" label="仪器名称" prop="name" />
-      <el-table-column align="left" width="150" label="仪器编号" prop="deviceCode" />
+      <el-table-column align="left" width="300" label="型号规格" prop="modelNumber" />
+      <el-table-column align="left" width="200" label="仪器名称" prop="name" />
+      <el-table-column align="left" width="150" label="仪器编号" prop="code" />
       <el-table-column align="left" width="150" label="检定有效期" prop="name" />
       <el-table-column align="left" width="150" label="期间核查时间" prop="name" />
       <el-table-column align="left" width="150" label="使用科室" prop="department" />
@@ -157,7 +157,7 @@
     </template>
 
     <template v-if="importProps.show">
-      <SamplerImportDialog 
+      <InstrumentImportDialog 
         @close="toggleShowImportDialog(false)"
         @complete="handleCompleteImport"
       />
@@ -165,13 +165,13 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/apparatus/sampler/index';
+import * as apis from '@/api/apparatus/instrument/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as DeptApis from '@/api/system/dept/index';
 import { handleTree } from '@/utils/tree';
 import dayjs from 'dayjs';
 import InstrumentFormDialog from '@/views/Apparatus/InstrumentListManage/components/InstrumentFormDialog/index.vue';
-import SamplerImportDialog from '@/views/Apparatus/InstrumentListManage/components/SamplerImportDialog/index.vue';
+import InstrumentImportDialog from '@/views/Apparatus/InstrumentListManage/components/InstrumentImportDialog/index.vue';
 import { cloneDeep, pick, omit } from 'lodash-es';
 import type { IListItem, IOptions } from './config';
 import { getStatusOptionsList, getCheckTypeOptionsList } from './config';
@@ -185,7 +185,7 @@ const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
   /** 型号规格 */
-  deviceModel: '',
+  modelNumber: '',
   /** 仪器名称 */
   name: '',
   /** 仪器编号 */
@@ -246,7 +246,7 @@ const getList = async () => {
       ...otherPayload,
       largeCategory: 1
     };
-    const { list: dataList, total: totalValue } = await apis.getSamplerList(payload);
+    const { list: dataList, total: totalValue } = await apis.getInstrumentList(payload);
     list.value = dataList.map(item => {
       const { status, middleCategory, checkType } = item;
       const statusTarget = statusOptions.value.find(i => i.value === status);
@@ -356,7 +356,7 @@ const handleCompleteImport = () => {
     // 删除的二次确认
     await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
     
-    apis.deleteSampler(record.id).then(() => {
+    apis.deleteInstrument(record.id).then(() => {
       message.success('删除成功');
       getList();
     });

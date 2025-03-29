@@ -205,8 +205,8 @@ const submitForm = () => {
 
 </script>
 <script lang="ts">
-export default { name: 'SamplerImportDialog' };
+export default { name: 'InstrumentImportDialog' };
 </script>
 <style lang="scss" scoped>
-@import './index.scss';
+@import url('./index.scss');
 </style>
