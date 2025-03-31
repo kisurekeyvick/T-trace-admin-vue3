@@ -7,44 +7,31 @@
       class="-mb-15px"
       label-width="68px"
     > 
-      <el-form-item label="项目名称" prop="projectName">
+      <el-form-item label="仪器名称" prop="name">
         <el-input
-          v-model="queryParams.projectName"
+          v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="使用人" prop="operator">
+      <el-form-item label="型号规格" prop="modelNumber">
         <el-input
-          v-model="queryParams.operator"
+          v-model="queryParams.modelNumber"
           class="!w-240px"
           clearable
           placeholder="请输入"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <!-- <el-form-item label="记录类型" prop="recordType">
-        <el-select 
-          v-model="queryParams.recordType" 
-          class="!w-240px" clearable placeholder="请选择">
-          <el-option
-            v-for="dict in recordTypeOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item> -->
-      <el-form-item label="使用时间" prop="operationTime">
-        <el-date-picker
-          v-model="queryParams.operationTime"
-          type="datetimerange"
-          class="!w-350px"
-          start-placeholder="开始时间"
-          end-placeholder="结束时间"
-          format="YYYY-MM-DD HH:mm:ss"
+      <el-form-item label="仪器编号" prop="deviceCode">
+        <el-input
+          v-model="queryParams.deviceCode"
+          class="!w-240px"
+          clearable
+          placeholder="请输入"
+          @keyup.enter="handleQuery"
         />
       </el-form-item>
       
@@ -57,6 +44,10 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
+        <el-button @click="handleExport">
+          <Icon class="mr-5px" icon="ep:download" />
+          导出
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -68,13 +59,20 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="项目名称" prop="projectName" />
-      <el-table-column align="left" label="样品编号" prop="hardwareCode" />
-      <!-- <el-table-column align="left" label="记录类型" prop="recordTypeFormat" /> -->
-      <el-table-column align="left" label="使用人" prop="operator" />
-      <el-table-column align="left" label="操作值" prop="operationValue" />
-      <el-table-column align="left" label="使用时间" prop="operationTimeFormat" />
-      <el-table-column align="left" label="操作结果" prop="operationResult" />
+      <el-table-column align="left" label="仪器名称" prop="name" />
+      <el-table-column align="left" label="型号规格" prop="modelNumber" />
+      <el-table-column align="left" label="仪器编号" prop="deviceCode" />
+
+      <el-table-column align="left" label="测试因子" prop="detectionFactor" />
+      <el-table-column align="left" label="样品编号" prop="sampleCodes" />
+      
+      <el-table-column align="left" label="使用时间" prop="useTimeFormat" />
+      <el-table-column align="left" label="使用地点" prop="useLocation" />
+      <el-table-column align="left" label="环境条件" prop="environmentCondition" />
+      
+      <el-table-column align="left" label="使用人" prop="userName" />
+      <el-table-column align="left" label="使用前" prop="useBefore" />
+      <el-table-column align="left" label="使用后" prop="useAfter" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -85,9 +83,6 @@
         <template #default="scope">
           <el-button link type="primary" size="small" @click="handleView(scope.row)">
             查看详情
-          </el-button>
-          <el-button link type="primary" size="danger" @click="handleDelete(scope.row)">
-            删除
           </el-button>
         </template>
       </el-table-column>
@@ -103,13 +98,12 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/metric/entity/index';
-import * as sampleApis from '@/api/sample/record/index';
-import * as recordApis from '@/api/apparatus/record/index';
+import * as apis from '@/api/apparatus/sampleUse/index';
 import dayjs from 'dayjs';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import type { IListItem } from './config';
 import { getRecordTypeOptions } from './config';
+
 const message = useMessage();
 
 const loading = ref(true) // 列表的加载中
@@ -118,16 +112,10 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  projectName: '',
-  operator: '',
-  // recordType: '',
   operationTime: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
-
-/** 记录类型 */
-// const recordTypeOptions = ref<Array<{ label: string; value: string }>>(getRecordTypeOptions());
 
 /** 查询列表 */
 const getList = async () => {
@@ -146,11 +134,15 @@ const getList = async () => {
       ...omit(queryParams, ['operationTime']),
       ...otherPayload
     };
-    const data: IListItem[] = await apis.getEntityList(payload);
-    list.value = data.map(item => ({
-      ...item,
-    }));
-    total.value = data.length;
+    const { list: dataList, total: totalValue } = await apis.getInstrumentUseList(payload);
+    list.value = dataList.map(item => {
+      const { useTime } = item;
+      return {
+        ...item,
+        useTimeFormat: useTime ? dayjs(useTime).format('YYYY-MM-DD') : useTime
+      }
+    });
+    total.value = totalValue;
   } finally {
     loading.value = false
   }
@@ -179,17 +171,17 @@ const handleView = (record) => {
  * @function
  * @desc 删除
  */
- const handleDelete = async (record) => {
-  try {
-    // 删除的二次确认
-    await message.confirm(`是否确认删除当前记录?`, '提示');
+// const handleDelete = async (record) => {
+//   try {
+//     // 删除的二次确认
+//     await message.confirm(`是否确认删除当前记录?`, '提示');
     
-    sampleApis.deleteSample(record.id).then(() => {
-      message.success('删除成功');
-      getList();
-    });
-  } catch {}
-}
+//     sampleApis.deleteSample(record.id).then(() => {
+//       message.success('删除成功');
+//       getList();
+//     });
+//   } catch {}
+// }
 
 /** 初始化 **/
 onMounted(() => {
