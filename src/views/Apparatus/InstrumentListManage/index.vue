@@ -110,7 +110,7 @@
       <el-table-column align="left" width="80" label="检定" prop="verificationAttributeFormat" />
 
       <!-- <el-table-column align="left" min-width="300" label="是否到期" prop="modelNumber" /> -->
-      
+
       <el-table-column align="left" min-width="100" label="仪器类型" prop="middleCategoryFormat" />
       <el-table-column align="left" min-width="100" label="设备状态" prop="status">
         <template #default="scope">
@@ -123,18 +123,32 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="200"
+        width="150"
       >
         <template #default="scope">
-          <el-button link type="success" size="small" @click="handlePrint(scope.row)">
-            打印仪器编码
-          </el-button>
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
             修改
           </el-button>
           <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
             删除
           </el-button>
+
+          <el-dropdown>
+            <span class="el-dropdown-link">
+              更多
+              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+            </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="handlePrint(scope.row)">
+                  打印仪器编码
+                </el-dropdown-item>
+                <el-dropdown-item @click="handleViewRecord(scope.row)">
+                  生涯
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </template>
       </el-table-column>
     </el-table>
@@ -305,6 +319,14 @@ const handlePrint = (record) => {
 
 /**
  * @function
+ * @desc 仪器的生涯
+ */
+const handleViewRecord = (record) => {
+
+}
+
+/**
+ * @function
  * @desc 编辑仪器
  */
 const handleEdit = (record) => {
@@ -401,3 +423,6 @@ onMounted(() => {
   });
 })
 </script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>

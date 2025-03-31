@@ -255,7 +255,7 @@ import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
 import { Plus, EditPen } from '@element-plus/icons-vue';
-import type { FormInstance, FormRules } from 'element-plus';
+import { dayjs, FormInstance, FormRules } from 'element-plus';
 import * as apis from '@/api/apparatus/instrument/index';
 import InstrumentClassifyChooseDialog from '@/views/Apparatus/InstrumentClassifyListManage/componnets/InstrumentClassifyChooseDialog/index.vue';
 import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
@@ -456,7 +456,7 @@ const submit = () => {
     }
 
     formProps.value.loading = true;
-    const { online } = formData.value;
+    const { online, purchaseTime, startUseTime } = formData.value;
     const { middleCategory, largeCategory, largeCategoryName } = instruClassifyRef.value;
     const { useDepartment, custodianUserIds } = keeperRef.value;
     const otherPayload = {};
@@ -467,15 +467,17 @@ const submit = () => {
       name: largeCategoryName,
       useDepartment,
       custodianUserIds,
-      smallCategory: ''
+      smallCategory: '',
+      purchaseTime: purchaseTime ? dayjs(purchaseTime).format('YYYY-MM-DD') : purchaseTime,
+      startUseTime: startUseTime ? dayjs(startUseTime).format('YYYY-MM-DD') : startUseTime,
     });
 
     const useApiFunc = props.action === 'edit' ? apis.updateInstrument({
       id: props.record?.id,
-      ...omit(formData.value, ['online']),
+      ...omit(formData.value, ['online', 'purchaseTime', 'startUseTime']),
       ...otherPayload,
     }) : apis.createInstrument({
-      ...omit(formData.value, ['online']),
+      ...omit(formData.value, ['online', 'purchaseTime', 'startUseTime']),
       ...otherPayload
     });
 
