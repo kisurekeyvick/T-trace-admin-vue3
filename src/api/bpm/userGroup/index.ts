@@ -1,4 +1,5 @@
 import request from '@/config/axios'
+import { useDEVBaseUrl } from '@/config/axios/config';
 
 export type UserGroupVO = {
   id: number
@@ -14,7 +15,8 @@ export type UserGroupVO = {
 export const createUserGroup = async (data: UserGroupVO) => {
   return await request.post({
     url: '/bpm/user-group/create',
-    data: data
+    data: data, 
+    useBaseUrl: useDEVBaseUrl()
   })
 }
 
@@ -22,26 +24,27 @@ export const createUserGroup = async (data: UserGroupVO) => {
 export const updateUserGroup = async (data: UserGroupVO) => {
   return await request.put({
     url: '/bpm/user-group/update',
-    data: data
+    data: data,
+    useBaseUrl: useDEVBaseUrl()
   })
 }
 
 // 删除用户组
 export const deleteUserGroup = async (id: number) => {
-  return await request.delete({ url: '/bpm/user-group/delete?id=' + id })
+  return await request.delete({ url: '/bpm/user-group/delete?id=' + id, useBaseUrl: useDEVBaseUrl() })
 }
 
 // 获得用户组
 export const getUserGroup = async (id: number) => {
-  return await request.get({ url: '/bpm/user-group/get?id=' + id })
+  return await request.get({ url: '/bpm/user-group/get?id=' + id, useBaseUrl: useDEVBaseUrl() })
 }
 
 // 获得用户组分页
 export const getUserGroupPage = async (params) => {
-  return await request.get({ url: '/bpm/user-group/page', params })
+  return await request.get({ url: '/bpm/user-group/page', params, useBaseUrl: useDEVBaseUrl() })
 }
 
 // 获取用户组精简信息列表
 export const getUserGroupSimpleList = async (): Promise<UserGroupVO[]> => {
-  return await request.get({ url: '/bpm/user-group/simple-list' })
+  return await request.get({ url: '/bpm/user-group/simple-list', useBaseUrl: useDEVBaseUrl() })
 }

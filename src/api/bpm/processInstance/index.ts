@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 import { ProcessDefinitionVO } from '@/api/bpm/model'
+import { useDEVBaseUrl } from '@/config/axios/config';
 import { NodeType, CandidateStrategy } from '@/components/SimpleProcessDesignerV2/src/consts'
 export type Task = {
   id: string
@@ -53,15 +54,15 @@ export type ApprovalNodeInfo = {
 }
 
 export const getProcessInstanceMyPage = async (params: any) => {
-  return await request.get({ url: '/bpm/process-instance/my-page', params })
+  return await request.get({ url: '/bpm/process-instance/my-page', params, useBaseUrl: useDEVBaseUrl() })
 }
 
 export const getProcessInstanceManagerPage = async (params: any) => {
-  return await request.get({ url: '/bpm/process-instance/manager-page', params })
+  return await request.get({ url: '/bpm/process-instance/manager-page', params, useBaseUrl: useDEVBaseUrl() })
 }
 
 export const createProcessInstance = async (data) => {
-  return await request.post({ url: '/bpm/process-instance/create', data: data })
+  return await request.post({ url: '/bpm/process-instance/create', data: data, useBaseUrl: useDEVBaseUrl() })
 }
 
 export const cancelProcessInstanceByStartUser = async (id: number, reason: string) => {
@@ -69,7 +70,7 @@ export const cancelProcessInstanceByStartUser = async (id: number, reason: strin
     id: id,
     reason: reason
   }
-  return await request.delete({ url: '/bpm/process-instance/cancel-by-start-user', data: data })
+  return await request.delete({ url: '/bpm/process-instance/cancel-by-start-user', data: data, useBaseUrl: useDEVBaseUrl() })
 }
 
 export const cancelProcessInstanceByAdmin = async (id: number, reason: string) => {
@@ -77,33 +78,33 @@ export const cancelProcessInstanceByAdmin = async (id: number, reason: string) =
     id: id,
     reason: reason
   }
-  return await request.delete({ url: '/bpm/process-instance/cancel-by-admin', data: data })
+  return await request.delete({ url: '/bpm/process-instance/cancel-by-admin', data: data, useBaseUrl: useDEVBaseUrl() })
 }
 
 export const getProcessInstance = async (id: string) => {
-  return await request.get({ url: '/bpm/process-instance/get?id=' + id })
+  return await request.get({ url: '/bpm/process-instance/get?id=' + id, useBaseUrl: useDEVBaseUrl() })
 }
 
 export const getProcessInstanceCopyPage = async (params: any) => {
-  return await request.get({ url: '/bpm/process-instance/copy/page', params })
+  return await request.get({ url: '/bpm/process-instance/copy/page', params, useBaseUrl: useDEVBaseUrl() })
 }
 
 // 获取审批详情
 export const getApprovalDetail = async (params: any) => {
-  return await request.get({ url: '/bpm/process-instance/get-approval-detail', params })
+  return await request.get({ url: '/bpm/process-instance/get-approval-detail', params, useBaseUrl: useDEVBaseUrl() })
 }
 
 // 获取下一个执行的流程节点
 export const getNextApprovalNodes = async (params: any) => {
-  return await request.get({ url: '/bpm/process-instance/get-next-approval-nodes', params })
+  return await request.get({ url: '/bpm/process-instance/get-next-approval-nodes', params, useBaseUrl: useDEVBaseUrl() })
 }
 
 // 获取表单字段权限
 export const getFormFieldsPermission = async (params: any) => {
-  return await request.get({ url: '/bpm/process-instance/get-form-fields-permission', params })
+  return await request.get({ url: '/bpm/process-instance/get-form-fields-permission', params, useBaseUrl: useDEVBaseUrl() })
 }
 
 // 获取流程实例的 BPMN 模型视图
 export const getProcessInstanceBpmnModelView = async (id: string) => {
-  return await request.get({ url: '/bpm/process-instance/get-bpmn-model-view?id=' + id })
+  return await request.get({ url: '/bpm/process-instance/get-bpmn-model-view?id=' + id, useBaseUrl: useDEVBaseUrl() })
 }
