@@ -159,7 +159,6 @@ const getList = async () => {
       ...queryParams
     };
     const { list: dataList, total: totalValue } = await apis.getMaintainList(payload);
-    debugger
     list.value = dataList.map(item => {
       const { createTime, maintainTime } = item;
       return {

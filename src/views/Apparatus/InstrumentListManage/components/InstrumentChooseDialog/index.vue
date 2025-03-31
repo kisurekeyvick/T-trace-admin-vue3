@@ -165,13 +165,13 @@ const statusOptions = ref<IOptions>(getStatusOptionsList());
 /** 检定选项 */
 const checkTypeOptions = ref<IOptions>(getCheckTypeOptionsList());
 
-const radio = ref('');
-const selectedInstrument = ref<any>(null);
-const radioTableRef = ref<InstanceType<typeof ElTable>>();
 /**
  * @function
  * @desc 单选
  */
+const radio = ref('');
+const selectedInstrument = ref<any>(null);
+const radioTableRef = ref<InstanceType<typeof ElTable>>();
 const handleRadioChange = (index, row) => {
   radio.value = index;
   selectedInstrument.value = cloneDeep(row);

@@ -1,15 +1,15 @@
 export interface IFormData {
-  name: string
-  remark: string
-  status: string
-  projectNature: string
-  forceOutboundCalibration: boolean
-  forceInboundCalibration: boolean
-  calibrationInstrumentIds: string
-  middleCategory: string
-  modelNumber: string
-  validTime: number | undefined
-  validTimeUnit: string | undefined
+  nmodelNumber: string
+  factoryNumber: string
+  manufacturer: string
+  accuracy: string
+  purchaseTime: any
+  acquisitionCosts: number | undefined
+  startUseTime: any
+  verificationCycle: number | undefined
+  verificationAttribute: string
+  selfCalibration: string
+  online: boolean
   [key:string]: any
 }
 
@@ -19,16 +19,16 @@ export interface IFormData {
  */
 export const getInitFormData = (): IFormData => {
   return {
-    name: '',
-    remark: '',
-    status: '',
-    projectNature: '',
-    forceOutboundCalibration: false,
-    forceInboundCalibration: false,
-    calibrationInstrumentIds: '',
-    middleCategory: '',
-    modelNumber: '',
-    validTime: undefined,
-    validTimeUnit: undefined
+    nmodelNumber: '',
+    factoryNumber: '',
+    manufacturer: '',
+    accuracy: '',
+    purchaseTime: undefined,
+    acquisitionCosts: undefined,
+    startUseTime: undefined,
+    verificationCycle: undefined,
+    verificationAttribute: '',
+    selfCalibration: '',
+    online: true
   }
 }

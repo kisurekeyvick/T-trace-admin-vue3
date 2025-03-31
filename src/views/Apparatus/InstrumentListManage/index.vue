@@ -98,17 +98,21 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" width="300" label="型号规格" prop="modelNumber" />
-      <el-table-column align="left" width="200" label="仪器名称" prop="name" />
-      <el-table-column align="left" width="150" label="仪器编号" prop="code" />
-      <el-table-column align="left" width="150" label="检定有效期" prop="name" />
-      <el-table-column align="left" width="150" label="期间核查时间" prop="name" />
-      <el-table-column align="left" width="150" label="使用科室" prop="department" />
-      <el-table-column align="left" width="150" label="保管人员" prop="name" />
-      <el-table-column align="left" width="150" label="检定" prop="checkTypeFormat" />
-      <el-table-column align="left" min-width="300" label="是否到期" prop="modelNumber" />
-      <el-table-column align="left" min-width="150" label="仪器类型" prop="middleCategoryFormat" />
-      <el-table-column align="left" min-width="150" label="设备状态" prop="status">
+      <el-table-column align="left" fixed width="300" label="型号规格" prop="modelNumber" />
+      <el-table-column align="left" fixed width="200" label="仪器名称" prop="name" />
+      <el-table-column align="left" min-width="300" label="仪器编号" prop="code" />
+
+      <!-- <el-table-column align="left" width="200" label="检定有效期" prop="name" /> -->
+      <!-- <el-table-column align="left" width="150" label="期间核查时间" prop="name" /> -->
+
+      <el-table-column align="left" width="150" label="使用科室" prop="useDepartment" />
+      <el-table-column align="left" width="150" label="保管人员" prop="custodianUserIds" />
+      <el-table-column align="left" width="80" label="检定" prop="verificationAttributeFormat" />
+
+      <!-- <el-table-column align="left" min-width="300" label="是否到期" prop="modelNumber" /> -->
+      
+      <el-table-column align="left" min-width="100" label="仪器类型" prop="middleCategoryFormat" />
+      <el-table-column align="left" min-width="100" label="设备状态" prop="status">
         <template #default="scope">
           <el-tag>{{ scope.row.statusFormat }}</el-tag>
         </template>
@@ -144,16 +148,17 @@
     />
 
     <template v-if="apparatusFormProps.show">
-        <InstrumentFormDialog 
-          :record="apparatusFormProps.record"
-          :title="apparatusFormProps.title"
-          :statusOptions="statusOptions"
-          :deptOptions="deptOptions"
-          :checkTypeOptions="checkTypeOptions"
-          :action="apparatusFormProps.action"
-          @close="handleCancelApparatusForm"
-          @complete="handleCompleteApparatusForm"
-        />
+      <InstrumentFormDialog 
+        :record="apparatusFormProps.record"
+        :title="apparatusFormProps.title"
+        :action="apparatusFormProps.action"
+        :instrumentTypeOptions="instrumentTypeOptions"
+        :statusOptions="statusOptions"
+        :deptOptions="deptOptions"
+        :checkTypeOptions="checkTypeOptions"
+        @close="handleCancelApparatusForm"
+        @complete="handleCompleteApparatusForm"
+      />
     </template>
 
     <template v-if="importProps.show">
@@ -244,19 +249,17 @@ const getList = async () => {
     const payload = {
       ...omit(queryParams, ['updateTime']),
       ...otherPayload,
-      largeCategory: 1
     };
     const { list: dataList, total: totalValue } = await apis.getInstrumentList(payload);
     list.value = dataList.map(item => {
-      const { status, middleCategory, checkType } = item;
+      const { status, middleCategory, verificationAttribute } = item;
       const statusTarget = statusOptions.value.find(i => i.value === status);
       const middleCategoryTarget = instrumentTypeOptions.value.find(i => i.value === middleCategory);
-      // const calibrationTarget = calibratorTypeOptions.value.find(i => i.value === calibrationInstrumentIds);
-      const checkTypeTarget = checkTypeOptions.value.find(i => i.value === checkType);
+      const checkTypeTarget = checkTypeOptions.value.find(i => Number(i.value) === Number(verificationAttribute));
 
       return {
         ...item,
-        checkTypeFormat: checkTypeTarget ? checkTypeTarget.label : '',
+        verificationAttributeFormat: checkTypeTarget ? checkTypeTarget.label : '',
         middleCategoryFormat: middleCategoryTarget?.label || '',
         statusFormat: statusTarget ? statusTarget.label : '',
       }

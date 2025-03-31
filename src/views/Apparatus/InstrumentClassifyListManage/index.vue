@@ -66,20 +66,20 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" label="仪器分类" prop="classificationFormat" />
-      <el-table-column align="left" label="仪器名称" prop="name" />
-      <el-table-column align="left" label="仪器标签" prop="labelsList">
+      <el-table-column align="left" fixed label="仪器分类" prop="classificationFormat" />
+      <el-table-column align="left" fixed min-width="150" label="仪器名称" prop="name" />
+      <el-table-column align="left" min-width="250" label="仪器标签" prop="labelsList">
         <template #default="scope">
           <template v-for="(labelItem, index) in scope.row.labelsList" :key="index">
             <template v-if="index > 0">
               <el-divider direction="vertical" />
             </template>
-            <el-tag>{{ labelItem }}</el-tag>
+            <el-tag class="elTag">{{ labelItem }}</el-tag>
           </template>
         </template>
       </el-table-column>
-      <el-table-column align="left" label="备注" prop="remark" />
-      <el-table-column align="left" label="创建时间" prop="createTimeFormat" />
+      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
+      <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -306,3 +306,8 @@ onMounted(() => {
   })
 })
 </script>
+<style lang="scss" scoped>
+.elTag {
+  margin-bottom: 6px;
+}
+</style>
