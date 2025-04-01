@@ -7,6 +7,7 @@ export interface IFormData {
   acquisitionCosts: number | undefined
   startUseTime: any
   verificationCycle: number | undefined
+  roomNumber: string
   verificationAttribute: string
   selfCalibration: string
   online: boolean
@@ -27,6 +28,7 @@ export const getInitFormData = (): IFormData => {
     acquisitionCosts: undefined,
     startUseTime: undefined,
     verificationCycle: undefined,
+    roomNumber: '',
     verificationAttribute: '',
     selfCalibration: '',
     online: true

@@ -22,3 +22,7 @@ export const deleteClassify = (id: number) => {
   return request.delete({ url: 'trace/instrument-type/delete?id=' + id })
 }
 
+/** 【仪器类型】分页 */
+export const getClassifyDetail = (params: any) => {
+  return request.get({ url: 'trace/instrument-type/get', params })
+}

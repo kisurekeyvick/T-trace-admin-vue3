@@ -135,7 +135,7 @@
         <el-tag 
             class="elTagTaskItem"
             type="success"
-        >{{ keeperRef?.useDepartmentName }}</el-tag>
+        >{{ keeperRef?.deptName }}</el-tag>
         
         <!-- <el-tree-select 
           v-model="formData.department"
@@ -164,9 +164,9 @@
         />
       </el-form-item>
       
-      <el-form-item label="房间号:" prop="roomNum">
+      <el-form-item label="房间号:" prop="roomNumber">
         <el-input 
-          v-model="formData.roomNum"
+          v-model="formData.roomNumber"
           placeholder="请输入房间号"
         />
       </el-form-item>
@@ -254,6 +254,7 @@
 import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
+import * as ClassifyApis from '@/api/apparatus/classify/index';
 import { Plus, EditPen } from '@element-plus/icons-vue';
 import { dayjs, FormInstance, FormRules } from 'element-plus';
 import * as apis from '@/api/apparatus/instrument/index';
@@ -323,20 +324,6 @@ const formProps = ref<{
 }>({
   loading: false
 });
-
-watch(() => props.record, (record: any) => {
-    if (record) {
-      //@ts-ignore
-      formData.value = {
-        ...pick(record, [
-          'name', 'middleCategory', 'modelNumber',
-          'projectNature', 'status', 'remark', 'calibrationInstrumentIds'
-        ]),
-        forceOutboundCalibration: record.forceOutboundCalibration === 1,
-        forceInboundCalibration: record.forceInboundCalibration === 1,
-      };
-    }
-}, { immediate: true })
 
 /**
  * @function
@@ -468,8 +455,8 @@ const submit = () => {
       useDepartment,
       custodianUserIds,
       smallCategory: '',
-      purchaseTime: purchaseTime ? dayjs(purchaseTime).format('YYYY-MM-DD') : purchaseTime,
-      startUseTime: startUseTime ? dayjs(startUseTime).format('YYYY-MM-DD') : startUseTime,
+      purchaseTime: purchaseTime ? dayjs(purchaseTime).valueOf() : purchaseTime,
+      startUseTime: startUseTime ? dayjs(startUseTime).valueOf() : startUseTime,
     });
 
     const useApiFunc = props.action === 'edit' ? apis.updateInstrument({
@@ -496,8 +483,67 @@ const submit = () => {
   });
 }
 
-onMounted(() => {
+/**
+ * @function
+ * @desc 加载设备类型详情数据
+ */
+const loadInstrumentDetail = () => {
+  return new Promise((resolve, reject) => {
+    ClassifyApis.getClassifyDetail({ id: props.record.largeCategory }).then(res => {
+      if (res) {
+        resolve(res)
+      } else {
+        resolve({})
+      }
+    }).catch(() => {
+      resolve({})
+    });
+  });
+}
 
+/**
+ * @function
+ * @desc 编辑状态下，更新表单数据
+ */
+const updateFormData = (classifyDetail: any) => {
+  const record = props.record;
+  if (record) {
+      /** 更新选择的仪器 */
+      const target = props.instrumentTypeOptions.find(i => i.value === classifyDetail.classification);
+      instruClassifyRef.value = {
+        largeCategory: record['largeCategory'],
+        middleCategory: record['middleCategory'],
+        largeCategoryName: classifyDetail.name,
+        middleCategoryName: target ? target.label : '',
+      };
+
+      /** 保管人员 */
+      keeperRef.value = {
+        id: record['custodianUserIds'],
+        nickname: record['custodianUserNames'],
+        deptId: record['useDepartment'],
+        deptName: record['useDepartmentName'],
+      };
+
+      //@ts-ignore
+      formData.value = {
+        ...pick(record, [
+          'modelNumber', 'factoryNumber', 'manufacturer',
+          'accuracy', 'purchaseTime', 'acquisitionCosts',
+          'startUseTime', 'verificationCycle', 'roomNumber',
+          'verificationAttribute', 'online', 'status', 'remark',
+          'selfCalibration'
+        ]),
+      };
+    }
+}
+
+onMounted(() => {
+  if (props.action === 'edit') {
+    loadInstrumentDetail().then((classifyDetail) => {
+      updateFormData(classifyDetail);
+    });
+  }
 })
 </script>
 <script lang="ts">

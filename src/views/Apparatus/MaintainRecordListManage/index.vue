@@ -25,9 +25,9 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="仪器编号" prop="deviceCode">
+      <el-form-item label="仪器编号" prop="code">
         <el-input
-          v-model="queryParams.deviceCode"
+          v-model="queryParams.code"
           class="!w-240px"
           clearable
           placeholder="请输入"
@@ -61,13 +61,25 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" label="仪器名称" prop="name" />
-      <el-table-column align="left" label="型号规格" prop="modelNumber" />
-      <el-table-column align="left" label="仪器编号" prop="deviceCode" />
+      <el-table-column fixed align="left" width="180" label="仪器名称" prop="name">
+        <template #default="scope">
+          <span>{{ scope.row?.instrument?.name }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column fixed align="left" width="250" label="型号规格" prop="modelNumber">
+        <template #default="scope">
+          <span>{{ scope.row?.instrument?.modelNumber }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column fixed align="left" width="200" label="仪器编号" prop="code">
+        <template #default="scope">
+          <span>{{ scope.row?.instrument?.code }}</span>
+        </template>
+      </el-table-column>
 
       <el-table-column align="left" label="保养时间" prop="maintainTimeFormat" />
       <el-table-column align="left" label="保养内容" prop="maintainContent" />
-      <el-table-column align="left" label="操作人" prop="operators" />
+      <el-table-column align="left" label="操作人" prop="operateUserName" />
       <el-table-column align="left" label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
@@ -128,7 +140,7 @@ const queryParams = reactive<any>({
   /** 型号规格 */
   modelNumber: '',
   /** 仪器编号 */
-  deviceCode: []
+  code: ''
 });
 const queryFormRef = ref();
 

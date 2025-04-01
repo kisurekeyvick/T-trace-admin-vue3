@@ -38,12 +38,12 @@
         <el-form-item label="型号规格:" prop="code">
           <span>{{ deviceInfo.modelNumber }}</span>
         </el-form-item>
-        <el-form-item label="仪器编号:" prop="deviceCode">
-          <span>{{ deviceInfo.deviceCode }}</span>
+        <el-form-item label="仪器编号:" prop="code">
+          <span>{{ deviceInfo.code }}</span>
         </el-form-item>
       </template>
 
-      <el-form-item label="操作人:" prop="operators">
+      <el-form-item label="操作人:" prop="operateUserId">
         <div class="">
           <template v-if="operatorInfo">
             <el-tag 
@@ -77,6 +77,15 @@
           :rows="5"
           type="textarea"
           v-model="formData.maintainContent"
+          placeholder="请输入维修内容"
+          clearable
+        />
+      </el-form-item>
+      <el-form-item label="备注:" prop="remark">
+        <el-input 
+          :rows="5"
+          type="textarea"
+          v-model="formData.remark"
           placeholder="请输入维修内容"
           clearable
         />
@@ -195,6 +204,31 @@ const handleChooseDevice = () => {
   };
 }
 
+watch(() => props.record, (record: any) => {
+  if (record) {
+    /** 更新选择的人员 */
+    operatorInfo.value = {
+      nickname: record.operateUserName,
+      id: record.operateUserId
+    };
+
+    const { instrument } = record;
+    if (instrument) {
+      /** 更新设备选择信息 */
+      deviceInfo.value = {
+        ...instrument
+      };
+    }
+
+    //@ts-ignore
+    formData.value = {
+      ...pick(record, [
+        'maintainTime', 'maintainContent', 'remark'
+      ]),
+    };
+  }
+}, { immediate: true })
+
 /**
  * @function
  * @desc 关闭弹窗
@@ -267,10 +301,16 @@ const submit = () => {
     return;
   }
 
+  if (!operatorInfo.value) {
+    message.warning('请选择操作人');
+    return;
+  }
+
   formRef?.value?.validate().then(res => {
     const { maintainTime } = formData.value;
     const timePayload = {
-      maintainTime: dayjs(maintainTime).format('YYYY-MM-DD HH:mm'),
+      maintainTime: dayjs(maintainTime).valueOf(),
+      operateUserId: operatorInfo.value.id
     };
 
     const useApi = props.action === 'add' ? apis.createMaintain({

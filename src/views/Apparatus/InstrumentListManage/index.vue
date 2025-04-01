@@ -26,18 +26,18 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="仪器编号" prop="deviceCode">
+      <el-form-item label="仪器编号" prop="code">
         <el-input
-          v-model="queryParams.deviceCode"
+          v-model="queryParams.code"
           class="!w-240px"
           clearable
           placeholder="请输入"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="使用科室" prop="department">
+      <el-form-item label="使用科室" prop="useDepartment">
         <el-tree-select 
-          v-model="queryParams.department"
+          v-model="queryParams.useDepartment"
           :data="deptOptions"
           clearable 
           :check-strictly=true
@@ -61,9 +61,9 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="检定有效期至" prop="updateTime">
+      <el-form-item label="检定有效期至" prop="verificationExpirationDate">
         <el-date-picker
-          v-model="queryParams.updateTime"
+          v-model="queryParams.verificationExpirationDate"
           type="datetime"
           placeholder="请选择时间"
           class="!w-240px" 
@@ -102,14 +102,16 @@
       <el-table-column align="left" fixed width="200" label="仪器名称" prop="name" />
       <el-table-column align="left" min-width="300" label="仪器编号" prop="code" />
 
-      <!-- <el-table-column align="left" width="200" label="检定有效期" prop="name" /> -->
-      <!-- <el-table-column align="left" width="150" label="期间核查时间" prop="name" /> -->
+      <!-- TODO -->
+      <el-table-column align="left" width="200" label="检定有效期" prop="verificationExpirationDateFormat" />
+      <!-- TODO -->
+      <el-table-column align="left" width="150" label="期间核查时间" prop="checkDate" />
 
-      <el-table-column align="left" width="150" label="使用科室" prop="useDepartment" />
-      <el-table-column align="left" width="150" label="保管人员" prop="custodianUserIds" />
+      <el-table-column align="left" width="150" label="使用科室" prop="useDepartmentName" />
+      <el-table-column align="left" width="120" label="保管人员" prop="custodianUserNames" />
       <el-table-column align="left" width="80" label="检定" prop="verificationAttributeFormat" />
 
-      <!-- <el-table-column align="left" min-width="300" label="是否到期" prop="modelNumber" /> -->
+      <el-table-column align="left" min-width="300" label="是否到期" prop="whetherExpiredFormat" />
 
       <el-table-column align="left" min-width="100" label="仪器类型" prop="middleCategoryFormat" />
       <el-table-column align="left" min-width="100" label="设备状态" prop="status">
@@ -193,7 +195,7 @@ import InstrumentFormDialog from '@/views/Apparatus/InstrumentListManage/compone
 import InstrumentImportDialog from '@/views/Apparatus/InstrumentListManage/components/InstrumentImportDialog/index.vue';
 import { cloneDeep, pick, omit } from 'lodash-es';
 import type { IListItem, IOptions } from './config';
-import { getStatusOptionsList, getCheckTypeOptionsList } from './config';
+import { getStatusOptionsList, getCheckTypeOptionsList, whetherExpiredList } from './config';
 
 const message = useMessage();
 
@@ -208,7 +210,7 @@ const queryParams = reactive<any>({
   /** 仪器名称 */
   name: '',
   /** 仪器编号 */
-  deviceCode: '',
+  code: '',
   /** 使用科室 */
   dept: '',
   /** 设备状态 */
@@ -251,12 +253,11 @@ const getList = async () => {
   loading.value = true
   try {
     const otherPayload = {};
-    const { updateTime } = queryParams;
-    if (Array.isArray(updateTime) && updateTime.length > 0) {
-      const [start, end] = updateTime;
+    const { verificationExpirationDate } = queryParams;
+    if (Array.isArray(verificationExpirationDate) && verificationExpirationDate.length > 0) {
+      const [start, end] = verificationExpirationDate;
       Object.assign(otherPayload, {
-        startTime: dayjs(start).format('YYYY-MM-DD HH:mm:ss'),
-        endTime: dayjs(end).format('YYYY-MM-DD HH:mm:ss'),
+        verificationExpirationDate: `${dayjs(start).valueOf()},${dayjs(end).valueOf()}`
       });
     }
 
@@ -266,7 +267,7 @@ const getList = async () => {
     };
     const { list: dataList, total: totalValue } = await apis.getInstrumentList(payload);
     list.value = dataList.map(item => {
-      const { status, middleCategory, verificationAttribute } = item;
+      const { status, middleCategory, verificationAttribute, whetherExpired } = item;
       const statusTarget = statusOptions.value.find(i => i.value === status);
       const middleCategoryTarget = instrumentTypeOptions.value.find(i => i.value === middleCategory);
       const checkTypeTarget = checkTypeOptions.value.find(i => Number(i.value) === Number(verificationAttribute));
@@ -276,6 +277,7 @@ const getList = async () => {
         verificationAttributeFormat: checkTypeTarget ? checkTypeTarget.label : '',
         middleCategoryFormat: middleCategoryTarget?.label || '',
         statusFormat: statusTarget ? statusTarget.label : '',
+        whetherExpiredFormat: whetherExpiredList[whetherExpired] || '' 
       }
     });
     total.value = totalValue;

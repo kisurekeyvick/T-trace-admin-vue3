@@ -25,9 +25,9 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="仪器编号" prop="deviceCode">
+      <el-form-item label="仪器编号" prop="code">
         <el-input
-          v-model="queryParams.deviceCode"
+          v-model="queryParams.code"
           class="!w-240px"
           clearable
           placeholder="请输入"
@@ -61,13 +61,25 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column fixed align="left" label="仪器名称" prop="name" />
-      <el-table-column fixed align="left" label="型号规格" prop="modelNumber" />
-      <el-table-column fixed align="left" label="仪器编号" prop="deviceCode" />
+      <el-table-column fixed align="left" width="180" label="仪器名称" prop="name">
+        <template #default="scope">
+          <span>{{ scope.row?.instrument?.name }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column fixed align="left" width="250" label="型号规格" prop="modelNumber">
+        <template #default="scope">
+          <span>{{ scope.row?.instrument?.modelNumber }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column fixed align="left" width="200" label="仪器编号" prop="code">
+        <template #default="scope">
+          <span>{{ scope.row?.instrument?.code }}</span>
+        </template>
+      </el-table-column>
 
-      <el-table-column align="left" width="150" label="问题发现时间" prop="problemDiscoveryTime" />
+      <el-table-column align="left" width="150" label="问题发现时间" prop="problemDiscoveryTimeFormat" />
       <el-table-column align="left" min-width="300" label="问题描述" prop="problemDescription" />
-      <el-table-column align="left" width="150" label="维修结束时间" prop="maintenanceEndTime" />
+      <el-table-column align="left" width="150" label="维修结束时间" prop="maintenanceEndTimeFormat" />
       <el-table-column align="left" label="维修内容" prop="maintenanceContent" />
       <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
@@ -131,7 +143,7 @@ const queryParams = reactive<any>({
   /** 型号规格 */
   modelNumber: '',
   /** 仪器编号 */
-  deviceCode: []
+  code: ''
 });
 const queryFormRef = ref();
 
@@ -162,9 +174,11 @@ const getList = async () => {
     };
     const { list: dataList, total: totalValue } = await apis.getRepairList(payload);
     list.value = dataList.map(item => {
-      const { createTime } = item;
+      const { createTime, problemDiscoveryTime, maintenanceEndTime } = item;
       return {
         ...item,
+        problemDiscoveryTimeFormat: problemDiscoveryTime ? dayjs(problemDiscoveryTime).format('YYYY-MM-DD') : problemDiscoveryTime,
+        maintenanceEndTimeFormat: maintenanceEndTime ? dayjs(maintenanceEndTime).format('YYYY-MM-DD') : maintenanceEndTime,
         createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD') : createTime
       }
     });

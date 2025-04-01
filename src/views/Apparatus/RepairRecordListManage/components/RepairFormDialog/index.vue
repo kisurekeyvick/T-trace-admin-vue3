@@ -35,11 +35,11 @@
       </el-form-item>
 
       <template v-if="deviceInfo">
-        <el-form-item label="型号规格:" prop="code">
+        <el-form-item label="型号规格:" prop="modelNumber">
           <span>{{ deviceInfo.modelNumber }}</span>
         </el-form-item>
-        <el-form-item label="仪器编号:" prop="deviceCode">
-          <span>{{ deviceInfo.deviceCode }}</span>
+        <el-form-item label="仪器编号:" prop="code">
+          <span>{{ deviceInfo.code }}</span>
         </el-form-item>
       </template>
 
@@ -177,19 +177,19 @@ const handleChooseDevice = () => {
 
 watch(() => props.record, (record: any) => {
   if (record) {
+    const { instrument } = record;
+    if (instrument) {
+      /** 更新设备选择信息 */
+      deviceInfo.value = {
+        ...instrument
+      };
+    }
     //@ts-ignore
     formData.value = {
       ...pick(record, [
         'problemDiscoveryTime', 'problemDescription',
         'maintenanceEndTime', 'maintenanceContent', 'remark'
       ]),
-    };
-
-    /** 更新设备选择信息 */
-    deviceInfo.value = {
-      ...pick(record, [
-        'id', 'name', 'modelNumber', 'deviceCode'
-      ])
     };
   }
 }, { immediate: true })
@@ -232,8 +232,8 @@ const submit = () => {
   formRef?.value?.validate().then(res => {
     const { problemDiscoveryTime, maintenanceEndTime } = formData.value;
     const timePayload = {
-      problemDiscoveryTime: dayjs(problemDiscoveryTime).format('YYYY-MM-DD HH:mm'),
-      maintenanceEndTime: dayjs(maintenanceEndTime).format('YYYY-MM-DD HH:mm'),
+      problemDiscoveryTime: dayjs(problemDiscoveryTime).valueOf(),
+      maintenanceEndTime: dayjs(maintenanceEndTime).valueOf(),
     };
 
     const useApi = props.action === 'add' ? apis.createRepair({
