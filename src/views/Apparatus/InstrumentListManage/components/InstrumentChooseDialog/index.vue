@@ -32,9 +32,9 @@
             @keyup.enter="handleQuery"
           />
         </el-form-item>
-        <el-form-item label="仪器编号" prop="deviceCode">
+        <el-form-item label="仪器编号" prop="code">
           <el-input
-            v-model="queryParams.deviceCode"
+            v-model="queryParams.code"
             class="!w-240px"
             clearable
             placeholder="请输入"
@@ -98,13 +98,21 @@
         </el-table-column>
         <el-table-column align="left" fixed width="300" label="型号规格" prop="modelNumber" />
         <el-table-column align="left" fixed width="200" label="仪器名称" prop="name" />
-        <el-table-column align="left" width="150" label="仪器编号" prop="code" />
-        <el-table-column align="left" width="150" label="检定有效期" prop="name" />
-        <el-table-column align="left" width="150" label="期间核查时间" prop="name" />
-        <el-table-column align="left" width="150" label="使用科室" prop="department" />
-        <el-table-column align="left" width="150" label="保管人员" prop="name" />
+        <el-table-column align="left" min-width="300" label="仪器编号" prop="code" />
+
+        <!-- TODO -->
+        <el-table-column align="left" width="200" label="检定有效期" prop="verificationExpirationDateFormat" />
+        <!-- TODO -->
+        <el-table-column align="left" width="150" label="期间核查时间" prop="checkDate" />
+        
+        <el-table-column align="left" width="150" label="使用科室" prop="useDepartmentName" />
+        <el-table-column align="left" width="120" label="保管人员" prop="custodianUserNames" />
         <el-table-column align="left" min-width="150" label="仪器类型" prop="middleCategoryFormat" />
-        <el-table-column align="left" min-width="150" label="设备状态" prop="status" />
+        <el-table-column align="left" min-width="100" label="设备状态" prop="status">
+        <template #default="scope">
+          <el-tag>{{ scope.row.statusFormat }}</el-tag>
+        </template>
+      </el-table-column>
       </el-table>
     </ContentWrap>
 
@@ -150,7 +158,9 @@ const queryParams = reactive({
   /** 仪器名称 */
   name: '',
   /** 仪器编号 */
-  deviceCode: '',
+  code: '',
+  /** 使用科室 */
+  useDepartment: '',
   /** 设备状态 */
   status: '',
 })

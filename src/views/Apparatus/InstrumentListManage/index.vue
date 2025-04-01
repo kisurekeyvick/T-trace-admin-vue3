@@ -212,7 +212,7 @@ const queryParams = reactive<any>({
   /** 仪器编号 */
   code: '',
   /** 使用科室 */
-  dept: '',
+  useDepartment: '',
   /** 设备状态 */
   status: '',
 });

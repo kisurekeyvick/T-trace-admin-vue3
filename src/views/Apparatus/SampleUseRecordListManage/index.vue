@@ -25,16 +25,25 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="仪器编号" prop="deviceCode">
+      <el-form-item label="仪器编号" prop="code">
         <el-input
-          v-model="queryParams.deviceCode"
+          v-model="queryParams.code"
           class="!w-240px"
           clearable
           placeholder="请输入"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      
+      <el-form-item label="使用时间" prop="useTime">
+        <el-date-picker
+          v-model="queryParams.useTime"
+          type="datetime"
+          placeholder="请选择时间"
+          class="!w-240px" 
+          format="YYYY-MM-DD HH:mm:ss"
+        />
+      </el-form-item>
+
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
@@ -59,9 +68,21 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" label="仪器名称" prop="name" />
-      <el-table-column align="left" label="型号规格" prop="modelNumber" />
-      <el-table-column align="left" label="仪器编号" prop="deviceCode" />
+      <el-table-column fixed align="left" width="180" label="仪器名称" prop="name">
+        <template #default="scope">
+          <span>{{ scope.row?.instrument?.name }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column fixed align="left" width="250" label="型号规格" prop="modelNumber">
+        <template #default="scope">
+          <span>{{ scope.row?.instrument?.modelNumber }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column fixed align="left" width="200" label="仪器编号" prop="code">
+        <template #default="scope">
+          <span>{{ scope.row?.instrument?.code }}</span>
+        </template>
+      </el-table-column>
 
       <el-table-column align="left" label="测试因子" prop="detectionFactor" />
       <el-table-column align="left" label="样品编号" prop="sampleCodes" />
@@ -112,7 +133,10 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  operationTime: undefined
+  name: '',
+  modelNumber: '',
+  code: '',
+  useTime: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
@@ -122,16 +146,16 @@ const getList = async () => {
   loading.value = true
   try {
     const otherPayload = {};
-    const { operationTime } = queryParams;
-    if (Array.isArray(operationTime) && operationTime.length > 0) {
-      const [start, end] = operationTime;
+    const { useTime } = queryParams;
+    if (Array.isArray(useTime) && useTime.length > 0) {
+      const [start, end] = useTime;
       Object.assign(otherPayload, {
-        startTime: dayjs(start).format('YYYY-MM-DD HH:mm:ss'),
-        endTime: dayjs(end).format('YYYY-MM-DD HH:mm:ss'),
+        useTime: `${dayjs(start).valueOf()},${dayjs(end).valueOf()}`
       });
     }
+
     const payload = {
-      ...omit(queryParams, ['operationTime']),
+      ...omit(queryParams, ['useTime']),
       ...otherPayload
     };
     const { list: dataList, total: totalValue } = await apis.getInstrumentUseList(payload);

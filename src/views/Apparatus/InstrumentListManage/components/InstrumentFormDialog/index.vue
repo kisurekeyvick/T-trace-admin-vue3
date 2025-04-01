@@ -299,11 +299,11 @@ const instruClassifyRef = ref<any>(null);
 const chooseInstruClassifyProps = ref<{
   show: boolean
   title: string
-  choosedInstruClassifyList: any[],
+  choosedInstruClassifyList: any,
 }>({
   show: false,
   title: '',
-  choosedInstruClassifyList: [],
+  choosedInstruClassifyList: null,
 });
 
 /** emit事件 */
@@ -384,7 +384,7 @@ const handleChooseInstruClassify = () => {
   chooseInstruClassifyProps.value = {
     show: true,
     title: '仪器类型选择',
-    choosedInstruClassifyList: instruClassifyRef.value || {},
+    choosedInstruClassifyList: instruClassifyRef.value || null,
   };
 }
 
