@@ -67,8 +67,8 @@
           type="daterange"
           start-placeholder="开始时间"
           end-placeholder="开始时间"
-          class="!w-380px" 
-          format="YYYY-MM-DD HH:mm:ss"
+          class="!w-240px" 
+          format="YYYY-MM-DD"
         />
       </el-form-item>
       <el-form-item>
@@ -258,12 +258,12 @@ const getList = async () => {
     if (Array.isArray(verificationExpirationDate) && verificationExpirationDate.length > 0) {
       const [start, end] = verificationExpirationDate;
       Object.assign(otherPayload, {
-        verificationExpirationDate: `${dayjs(start).valueOf()},${dayjs(end).valueOf()}`
+        verificationExpirationDate: `${dayjs(start).format('YYYY-MM-DD 00:00:00')},${dayjs(end).format('YYYY-MM-DD 23:59:59')}`
       });
     }
 
     const payload = {
-      ...omit(queryParams, ['updateTime']),
+      ...omit(queryParams, ['verificationExpirationDate']),
       ...otherPayload,
     };
     const { list: dataList, total: totalValue } = await apis.getInstrumentList(payload);

@@ -40,8 +40,8 @@
           type="daterange"
           start-placeholder="开始时间"
           end-placeholder="开始时间"
-          class="!w-380px" 
-          format="YYYY-MM-DD HH:mm:ss"
+          class="!w-240px" 
+          format="YYYY-MM-DD"
         />
       </el-form-item>
       <el-form-item>
@@ -183,12 +183,12 @@ const getList = async () => {
     if (Array.isArray(maintainTime) && maintainTime.length > 0) {
       const [start, end] = maintainTime;
       Object.assign(otherPayload, {
-        maintainTime: `${dayjs(start).valueOf()},${dayjs(end).valueOf()}`
+        maintainTime: `${dayjs(start).format('YYYY-MM-DD 00:00:00')},${dayjs(end).format('YYYY-MM-DD 23:59:59')}`
       });
     }
 
     const payload = {
-      ...queryParams,
+      ...omit(queryParams, ['maintainTime']),
       ...otherPayload,
     };
 

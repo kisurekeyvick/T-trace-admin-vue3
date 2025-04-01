@@ -37,10 +37,11 @@
       <el-form-item label="使用时间" prop="useTime">
         <el-date-picker
           v-model="queryParams.useTime"
-          type="datetime"
-          placeholder="请选择时间"
+          type="daterange"
+          start-placeholder="开始时间"
+          end-placeholder="开始时间"
           class="!w-240px" 
-          format="YYYY-MM-DD HH:mm:ss"
+          format="YYYY-MM-DD"
         />
       </el-form-item>
 
@@ -150,7 +151,7 @@ const getList = async () => {
     if (Array.isArray(useTime) && useTime.length > 0) {
       const [start, end] = useTime;
       Object.assign(otherPayload, {
-        useTime: `${dayjs(start).valueOf()},${dayjs(end).valueOf()}`
+        useTime: `${dayjs(start).format('YYYY-MM-DD 00:00:00')},${dayjs(end).format('YYYY-MM-DD 23:59:59')}`
       });
     }
 
