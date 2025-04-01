@@ -34,6 +34,16 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="保养时间" prop="maintainTime">
+        <el-date-picker
+          v-model="queryParams.maintainTime"
+          type="daterange"
+          start-placeholder="开始时间"
+          end-placeholder="开始时间"
+          class="!w-380px" 
+          format="YYYY-MM-DD HH:mm:ss"
+        />
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
@@ -140,7 +150,9 @@ const queryParams = reactive<any>({
   /** 型号规格 */
   modelNumber: '',
   /** 仪器编号 */
-  code: ''
+  code: '',
+  /** 保养时间 */
+  maintainTime: ''
 });
 const queryFormRef = ref();
 
@@ -166,9 +178,20 @@ const handleQuery = () => {
 const getList = async () => {
   loading.value = true
   try {
+    const otherPayload = {};
+    const { maintainTime } = queryParams;
+    if (Array.isArray(maintainTime) && maintainTime.length > 0) {
+      const [start, end] = maintainTime;
+      Object.assign(otherPayload, {
+        maintainTime: `${dayjs(start).valueOf()},${dayjs(end).valueOf()}`
+      });
+    }
+
     const payload = {
-      ...queryParams
+      ...queryParams,
+      ...otherPayload,
     };
+
     const { list: dataList, total: totalValue } = await apis.getMaintainList(payload);
     list.value = dataList.map(item => {
       const { createTime, maintainTime } = item;

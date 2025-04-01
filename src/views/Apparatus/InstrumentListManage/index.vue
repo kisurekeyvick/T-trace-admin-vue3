@@ -64,9 +64,10 @@
       <el-form-item label="检定有效期至" prop="verificationExpirationDate">
         <el-date-picker
           v-model="queryParams.verificationExpirationDate"
-          type="datetime"
-          placeholder="请选择时间"
-          class="!w-240px" 
+          type="daterange"
+          start-placeholder="开始时间"
+          end-placeholder="开始时间"
+          class="!w-380px" 
           format="YYYY-MM-DD HH:mm:ss"
         />
       </el-form-item>
