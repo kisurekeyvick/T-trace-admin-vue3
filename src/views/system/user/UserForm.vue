@@ -83,6 +83,36 @@
       </el-row>
       <el-row>
         <el-col :span="24">
+          <el-form-item label="签名">
+            <el-upload
+              class="avatar-uploader"
+              ref="uploadRef"
+              :action="importUrl"
+              :show-file-list="false"
+              :auto-upload="false"
+              :disabled="fileUploading"
+              :headers="uploadHeaders"
+              :on-error="submitFormError"
+              :on-exceed="handleExceed"
+              :on-success="submitFormSuccess"
+              :limit="1"
+              :before-upload="beforeAvatarUpload"
+              accept=".png, .jpg, .jpeg"
+            >
+              <img v-if="imageUrl" :src="imageUrl" class="avatar" />
+              <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
+
+              <template #tip>
+                <div class="el-upload__tip download-tips">
+                  <span>仅允许 png、jpg、jpeg 格式文件。</span>
+                </div>
+              </template>
+            </el-upload>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row>
+        <el-col :span="24">
           <el-form-item label="备注">
             <el-input v-model="formData.remark" placeholder="请输入内容" type="textarea" />
           </el-form-item>
@@ -98,13 +128,28 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
+import { getAccessToken, getTenantId } from '@/utils/auth';
 import { defaultProps, handleTree } from '@/utils/tree'
+import { ElMessage } from 'element-plus';
+import { Plus } from '@element-plus/icons-vue';
+import type { UploadProps } from 'element-plus';
 import * as PostApi from '@/api/system/post'
 import * as DeptApi from '@/api/system/dept'
 import * as UserApi from '@/api/system/user'
 import { FormRules } from 'element-plus'
 
 defineOptions({ name: 'SystemUserForm' })
+
+/** 图片导入 */
+const importUrlPrefix = `${import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL}`;
+const importUrl = ref<string>(`${importUrlPrefix}`);
+const fileUploading = ref<boolean>(false);
+const imageUrl = ref<string>(``);
+const uploadRef = ref();
+const uploadHeaders = ref({
+  Authorization: 'Bearer ' + getAccessToken(),
+  'tenant-id': getTenantId()
+});
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
@@ -216,4 +261,40 @@ const resetForm = () => {
   }
   formRef.value?.resetFields()
 }
+
+/** 上传错误提示 */
+const submitFormError = (): void => {
+  message.error('上传失败，请您重新上传！');
+  fileUploading.value = false;
+}
+
+/** 文件数超出提示 */
+const handleExceed = (): void => {
+  message.error('最多只能上传一个文件！');
+  fileUploading.value = false;
+}
+
+const submitFormSuccess = () => {}
+
+/**
+ * @function
+ * @desc 上传之前校验
+ */
+ const beforeAvatarUpload: UploadProps['beforeUpload'] = (rawFile) => {
+  if (fileUploading.value) {
+    ElMessage.error('文件正在上传中')
+    return false;
+  }
+  
+  if (rawFile.size / 1024 / 1024 > 2) {
+    ElMessage.error('签名文件大小不能超过 2MB!')
+    return false
+  }
+
+  fileUploading.value = true;
+  return true
+}
 </script>
+<style lang="scss" scoped>
+@import url('./UserForm.scss');
+</style>
