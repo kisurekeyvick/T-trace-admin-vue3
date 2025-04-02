@@ -198,3 +198,6 @@ onMounted(() => {
 <script lang="ts">
 export default { name: 'DetectionMethodChoose' };
 </script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>

@@ -732,8 +732,6 @@ const handleCloseChooseCustomer = () => {
  * @desc 打开人员选择
  */
 const handleShowChooseSalesman = () => {
-  console.log('baseFormData.salesman', baseFormData.salesman)
-  debugger
   chooseSalesmanProps.value = {
     show: true,
     title: '业务人员选择',
