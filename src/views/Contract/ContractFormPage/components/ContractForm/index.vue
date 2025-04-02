@@ -40,14 +40,24 @@
                   >{{ businessInfo?.name }}</el-tag>
                 </template>
 
-                <span @click="handleChoosePriceOrder()">
+                <el-button 
+                  class="elTagTaskItem-editBtn"
+                  type="primary" 
+                  plain
+                  size="small"
+                  :icon="EditPen"  
+                  circle
+                  @click="handleChoosePriceOrder()"
+                />
+
+                <!-- <span @click="handleChoosePriceOrder()">
                   <template v-if="businessInfo">
                     <el-button type="info" :icon="EditPen" circle />
                   </template>
                   <template v-else>
                     <el-button type="info" :icon="Plus" circle />
                   </template>
-                </span>
+                </span> -->
               </div>
             </el-form-item>
           </el-col>

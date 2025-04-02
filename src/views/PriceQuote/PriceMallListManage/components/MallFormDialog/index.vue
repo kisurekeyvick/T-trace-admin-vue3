@@ -2,7 +2,7 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="1200"
+    width="700"
     @close="cancel()"
   >
     <el-form
@@ -10,7 +10,7 @@
       :model="formData"
       :rules="formRule"
       v-loading="formProps.loading"
-      :label-width="140"
+      :label-width="110"
     >
       <!-- <el-form-item label="类型:" prop="type">
         <el-select
@@ -74,6 +74,28 @@
           placeholder="请输入价格"
         />
       </el-form-item>
+      <el-form-item label="关联检测方法:" prop="method">
+        <div class="">
+          <template v-if="methodInfo">
+            <el-tag 
+              class="elTagTaskItem"
+              type="success"
+              closable
+              @close="handleClearMethod()"
+            >{{ methodInfo?.name }}</el-tag>
+          </template>
+
+          <el-button 
+            class="detectionFactorsBox-editBtn"
+            type="primary" 
+            plain
+            size="small"
+            :icon="EditPen"  
+            circle
+            @click="handleChooseMethod()"
+          />
+        </div>
+      </el-form-item>
       <el-form-item label="备注:" prop="description">
         <el-input 
           :rows="5"
@@ -96,6 +118,15 @@
       />
     </template>
 
+    <template v-if="methodChooseProps.show">
+      <DetectionMethodChoose 
+        :title="methodChooseProps.title"
+        :choosedMethod="methodChooseProps.choosedMethod"
+        @close="handleCloseMethodChoose"
+        @complete="handleCompleteMethodChoose"
+      />
+    </template>
+
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="cancel()">取消</el-button>
@@ -107,13 +138,13 @@
 <script lang="ts" setup>
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import * as apis from '@/api/quotedPrice/mallList/index';
-import * as detectionFactorApis from '@/api/data/detectionFactor/index';
+// import * as detectionFactorApis from '@/api/data/detectionFactor/index';
 import type { FormInstance, FormRules } from 'element-plus';
 import { cloneDeep, omit, pick } from 'lodash-es';
+import DetectionMethodChoose from '@/views/DataManage/DetectionMethodManage/components/DetectionMethodChoose/index.vue';
 import DetectionFactorDialog from '@/views/PriceQuote/PriceMallListManage/components/DetectionFactorDialog/index.vue';
-import { getInitFormData, goodsType, goodTypeEnum } from './config';
-import type { IFormData, IFactorItem } from './config';
-import { ElMessage } from 'element-plus';
+import { getInitFormData, goodTypeEnum } from './config';
+import type { IFormData } from './config';
 
 const message = useMessage();
 
@@ -145,8 +176,6 @@ const formProps = ref<{
   loading: false
 });
 
-// const detectionFactorOptions = ref<any>([]);
-const goodsTypeOptions = ref<any[]>(goodsType());
 const curGoodsTypeMultipleRef = ref<boolean>(false);
 
 /** 缓存的列表数据 */
@@ -164,11 +193,27 @@ const detectionFactorDialogProps = ref<{
   title: ''
 });
 
+/** 方法选择，弹窗 */
+const methodInfo = ref<any>(null);
+const methodChooseProps = ref<{
+  show: boolean
+  title: string
+  choosedMethod: any,
+}>({
+  show: false,
+  title: '',
+  choosedMethod: null,
+});
+
 /**
  * @function
  * @desc 加载详情
  */
 const loadDetail = () => {
+  if (props.action === 'add') {
+    return;
+  }
+
   const { id } = props.record;
   apis.getMallDetail({ id }).then(res => {
     if (res) {
@@ -280,7 +325,7 @@ const handleCompleteDetectionFactorDialog = (list) => {
  * @function
  * @desc 移除选中的检测因子
  */
-const removeDetectionFactor = (index: number) => {
+const removeDetectionFactor = () => {
   formData.value.name = '';
   formData.value.detectionFactors = [];
 }
@@ -289,8 +334,46 @@ const removeDetectionFactor = (index: number) => {
  * @function
  * @desc 移除选中的检测因子
  */
-const removeDetectionFactorByIndex = (index: number) => {
-  formData.value.detectionFactors.splice(index, 1);
+// const removeDetectionFactorByIndex = (index: number) => {
+//   formData.value.detectionFactors.splice(index, 1);
+// }
+
+/**
+ * @function
+ * @desc 移除选择的方法
+ */
+const handleClearMethod = () => {
+  methodInfo.value = null;
+}
+
+/**
+ * @function
+ * @desc 开始选择方法
+ */
+const handleChooseMethod = () => {
+  methodChooseProps.value = {
+    show: true,
+    title: '检测方法选择',
+    choosedMethod: cloneDeep(methodInfo.value)
+  }
+}
+
+/**
+ * @function
+ * @desc 关闭选择方法
+ */
+const handleCloseMethodChoose = () => {
+  methodChooseProps.value.show = false;
+}
+
+/**
+ * @function
+ * @desc 完成选择方法
+ * @param selectMethod 
+ */
+const handleCompleteMethodChoose = (selectMethod) => {
+  handleCloseMethodChoose();
+  methodInfo.value = cloneDeep(selectMethod);
 }
 
 /**
@@ -327,12 +410,8 @@ const submit = () => {
 
     useApiFunc.then(res => {
       if (res) {
-          ElMessage({
-              message: '保存成功',
-              type: 'success',
-          });
-
-          emit('complete');
+        message.success('保存成功');
+        emit('complete');
       }
     }).finally(() => {
       formProps.value.loading = false;
@@ -344,19 +423,19 @@ const submit = () => {
  * @function
  * @desc 加载基础数据
  */
-const loadBasicData = () => {
-  return new Promise( (resolve, reject) => {
-    Promise.all([
-      detectionFactorApis.getDetectionFactorList({ pageNo: 1, pageSize: -1 })
-    ]).then((res) => {
-      const [detectionFactorListRes] = res;
-      listStore.value = {
-        detectionFactorList: detectionFactorListRes.list
-      };
-      resolve('')
-    });
-  });
-}
+// const loadBasicData = () => {
+//   return new Promise( (resolve, reject) => {
+//     Promise.all([
+//       detectionFactorApis.getDetectionFactorList({ pageNo: 1, pageSize: -1 })
+//     ]).then((res) => {
+//       const [detectionFactorListRes] = res;
+//       listStore.value = {
+//         detectionFactorList: detectionFactorListRes.list
+//       };
+//       resolve('')
+//     });
+//   });
+// }
 
 onMounted(() => {
   // loadBasicData().then(() => {

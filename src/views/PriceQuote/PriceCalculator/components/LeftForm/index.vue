@@ -44,14 +44,24 @@
                     >{{ customerInfo?.name }}</el-tag>
                   </template>
 
-                  <span @click="handleChooseCustomer()">
+                  <el-button 
+                    class="elTagTaskItem-editBtn"
+                    type="primary" 
+                    plain
+                    size="small"
+                    :icon="EditPen"  
+                    circle
+                    @click="handleChooseCustomer()"
+                  />
+
+                  <!-- <span @click="handleChooseCustomer()">
                     <template v-if="customerInfo">
                       <el-button type="info" :icon="EditPen" circle />
                     </template>
                     <template v-else>
                       <el-button type="info" :icon="Plus" circle />
                     </template>
-                  </span>
+                  </span> -->
                 </div>
               </template>
             </el-form-item>
@@ -97,14 +107,24 @@
                   >{{ baseFormData?.salesman?.nickname }}</el-tag>
                 </template>
 
-                <span @click="handleShowChooseSalesman()">
+                <el-button 
+                  class="elTagTaskItem-editBtn"
+                  type="primary" 
+                  plain
+                  size="small"
+                  :icon="EditPen"  
+                  circle
+                  @click="handleShowChooseSalesman()"
+                />
+
+                <!-- <span @click="handleShowChooseSalesman()">
                   <template v-if="baseFormData.salesman">
                     <el-button type="info" :icon="EditPen" circle />
                   </template>
                   <template v-else>
                     <el-button type="info" :icon="Plus" circle />
                   </template>
-                </span>
+                </span> -->
               </template>
             </el-form-item>
           </el-col>
@@ -712,6 +732,8 @@ const handleCloseChooseCustomer = () => {
  * @desc 打开人员选择
  */
 const handleShowChooseSalesman = () => {
+  console.log('baseFormData.salesman', baseFormData.salesman)
+  debugger
   chooseSalesmanProps.value = {
     show: true,
     title: '业务人员选择',

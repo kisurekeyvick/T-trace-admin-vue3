@@ -23,14 +23,24 @@
             >{{ deviceInfo?.name }}</el-tag>
           </template>
 
-          <span @click="handleChooseDevice()">
+          <el-button 
+            class="elTagTaskItem-editBtn"
+            type="primary" 
+            plain
+            size="small"
+            :icon="EditPen"  
+            circle
+            @click="handleChooseDevice()"
+          />
+
+          <!-- <span @click="handleChooseDevice()">
             <template v-if="deviceInfo">
               <el-button type="info" :icon="EditPen" circle />
             </template>
             <template v-else>
               <el-button type="info" :icon="Plus" circle />
             </template>
-          </span>
+          </span> -->
         </div>
       </el-form-item>
 
@@ -54,14 +64,24 @@
             >{{ operatorInfo?.nickname }}</el-tag>
           </template>
 
-          <span @click="handleChooseOperator()">
+          <el-button 
+            class="elTagTaskItem-editBtn"
+            type="primary" 
+            plain
+            size="small"
+            :icon="EditPen"  
+            circle
+            @click="handleChooseOperator()"
+          />
+
+          <!-- <span @click="handleChooseOperator()">
             <template v-if="operatorInfo">
               <el-button type="info" :icon="EditPen" circle />
             </template>
             <template v-else>
               <el-button type="info" :icon="Plus" circle />
             </template>
-          </span>
+          </span> -->
         </div>
       </el-form-item>
 
@@ -148,7 +168,7 @@ const emit = defineEmits(['close', 'complete']);
 /** 当前选择的仪器设备 */
 const deviceInfo = ref<any>(null);
 /** 选择仪器弹窗 */
-const chooseDeviceProps  = ref<{
+const chooseDeviceProps = ref<{
   show: boolean
   title: string
   choosedInstrument: any,

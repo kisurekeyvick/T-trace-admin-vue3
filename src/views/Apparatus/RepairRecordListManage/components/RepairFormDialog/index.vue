@@ -23,14 +23,24 @@
             >{{ deviceInfo?.name }}</el-tag>
           </template>
 
-          <span @click="handleChooseDevice()">
+          <el-button 
+            class="elTagTaskItem-editBtn"
+            type="primary" 
+            plain
+            size="small"
+            :icon="EditPen"  
+            circle
+            @click="handleChooseDevice()"
+          />
+
+          <!-- <span @click="handleChooseDevice()">
             <template v-if="deviceInfo">
               <el-button type="info" :icon="EditPen" circle />
             </template>
             <template v-else>
               <el-button type="info" :icon="Plus" circle />
             </template>
-          </span>
+          </span> -->
         </div>
       </el-form-item>
 

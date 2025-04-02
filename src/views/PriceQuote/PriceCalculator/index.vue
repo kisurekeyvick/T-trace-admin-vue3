@@ -26,14 +26,28 @@
           />
         </ContentWrap>
 
-        <ContentWrap>
+        <el-drawer
+          v-model="panelVisible"
+          title="报价单配置"
+          direction="rtl"
+          :size="400"
+        >
           <RightPanelForm 
             ref="RightPanelFormRef"
             :panelData="panelData"
             :showPanelName="showPanelName"
             @change="handleRightPanelFormChange"
           />
-        </ContentWrap>
+        </el-drawer>
+
+        <!-- <ContentWrap>
+          <RightPanelForm 
+            ref="RightPanelFormRef"
+            :panelData="panelData"
+            :showPanelName="showPanelName"
+            @change="handleRightPanelFormChange"
+          />
+        </ContentWrap> -->
       </template>
     </div>
 
@@ -85,6 +99,7 @@ const formIdRef = ref<string>('');
 const readableRef = ref<boolean>(false);
 
 /** 右侧展示的表单 */
+const panelVisible = ref<boolean>(true);
 const showPanelName = ref<panelNameEnum | null>(null)
 
 /** 
@@ -103,6 +118,7 @@ const handleLeftFormChange = (data: IChangePayload) => {
   const { action, payload } = data;
 
   if (action === payloadActionEnum.panelShow) {
+    panelVisible.value = true;
     showPanelName.value = payload.panelName!;
     panelData.value = payload.panelData;
   } else if (action === payloadActionEnum.priceUpdate) {

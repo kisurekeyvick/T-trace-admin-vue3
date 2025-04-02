@@ -194,7 +194,6 @@ const getList = async () => {
         radio.value = index;
       }
 
-
       const classificationTarget = classifyOptions.value.find(i => i.value === classification);
       const labelsArr = labels.split(',');
       let labelsList: string[] = [];

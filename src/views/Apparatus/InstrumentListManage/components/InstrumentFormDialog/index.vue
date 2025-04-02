@@ -23,14 +23,24 @@
           >{{ instruClassifyRef?.largeCategoryName }}</el-tag>
         </template>
 
-        <span @click="handleChooseInstruClassify()">
+        <el-button 
+          class="elTagTaskItem-editBtn"
+          type="primary" 
+          plain
+          size="small"
+          :icon="EditPen"  
+          circle
+          @click="handleChooseInstruClassify()"
+        />
+
+        <!-- <span @click="handleChooseInstruClassify()">
           <template v-if="instruClassifyRef">
             <el-button type="info" :icon="EditPen" circle />
           </template>
           <template v-else>
             <el-button type="info" :icon="Plus" circle />
           </template>
-        </span>
+        </span> -->
         <!-- <el-input 
           v-model="formData.name"
           maxlength="100"
@@ -113,22 +123,32 @@
       
       <el-form-item label="保管人员">
         <template v-if="keeperRef">
-            <el-tag 
-              class="elTagTaskItem"
-              type="success"
-              closable
-              @close="handleCloseKeeper()"
-            >{{ keeperRef?.nickname }}</el-tag>
-          </template>
+          <el-tag 
+            class="elTagTaskItem"
+            type="success"
+            closable
+            @close="handleCloseKeeper()"
+          >{{ keeperRef?.nickname }}</el-tag>
+        </template>
 
-          <span @click="handleChooseKeeper()">
-            <template v-if="keeperRef">
-              <el-button type="info" :icon="EditPen" circle />
-            </template>
-            <template v-else>
-              <el-button type="info" :icon="Plus" circle />
-            </template>
-          </span>
+        <el-button 
+          class="elTagTaskItem-editBtn"
+          type="primary" 
+          plain
+          size="small"
+          :icon="EditPen"  
+          circle
+          @click="handleChooseKeeper()"
+        />
+
+        <!-- <span @click="handleChooseKeeper()">
+          <template v-if="keeperRef">
+            <el-button type="info" :icon="EditPen" circle />
+          </template>
+          <template v-else>
+            <el-button type="info" :icon="Plus" circle />
+          </template>
+        </span> -->
       </el-form-item>
 
       <el-form-item label="使用科室" v-if="keeperRef?.deptName">
@@ -511,6 +531,9 @@ const updateFormData = (classifyDetail: any) => {
       /** 更新选择的仪器 */
       const target = props.instrumentTypeOptions.find(i => i.value === classifyDetail.classification);
       instruClassifyRef.value = {
+        ...classifyDetail && {
+          ...classifyDetail
+        },
         largeCategory: record['largeCategory'],
         middleCategory: record['middleCategory'],
         largeCategoryName: classifyDetail.name,
@@ -519,7 +542,8 @@ const updateFormData = (classifyDetail: any) => {
 
       /** 保管人员 */
       keeperRef.value = {
-        id: record['custodianUserIds'],
+        id: Number(record['custodianUserIds']),
+        name: record['custodianUserNames'],
         nickname: record['custodianUserNames'],
         deptId: record['useDepartment'],
         deptName: record['useDepartmentName'],
@@ -550,5 +574,5 @@ onMounted(() => {
 export default { name: 'InstrumentFormDialog' };
 </script>
 <style lang="scss" scoped>
-@import './index.scss';
+@import url('./index.scss');
 </style>

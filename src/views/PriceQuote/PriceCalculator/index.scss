@@ -4,14 +4,15 @@
   .PriceForm {
     display: grid;
     grid-gap: 12px;
-    min-width: 1400px;
+    min-width: 1200px;
 
     &.readable {
       grid-template-columns: 1fr;
     }   
     
     &.editable {
-      grid-template-columns: 1fr 300px;
+      // grid-template-columns: 1fr 300px;
+      grid-template-columns: 1fr;
     }   
   
     ::v-deep {
