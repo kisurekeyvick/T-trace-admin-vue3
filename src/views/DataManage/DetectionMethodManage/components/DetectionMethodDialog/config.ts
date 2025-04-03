@@ -1,5 +1,9 @@
 export interface IFormData {
   name: string
+  enable: any
+  cma: any
+  laboratoryAccreditation: any
+  defaultFlag: any
   [key:string]: any
 }
 
@@ -10,5 +14,9 @@ export interface IFormData {
 export const getInitFormData = (): IFormData => {
   return {
     name: '',
+    enable: undefined,
+    cma: undefined,
+    laboratoryAccreditation: undefined,
+    defaultFlag: undefined,
   }
 }

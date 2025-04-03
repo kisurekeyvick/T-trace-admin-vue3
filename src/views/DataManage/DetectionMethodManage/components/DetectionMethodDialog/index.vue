@@ -22,9 +22,9 @@
         />
       </el-form-item>
 
-      <el-form-item label="是否在用:" prop="name">
+      <el-form-item label="是否在用:" prop="enable">
         <el-select 
-          v-model="formData.isUse" clearable class="!w-240px" placeholder="请选择">
+          v-model="formData.enable" clearable class="!w-240px" placeholder="请选择">
           <el-option
             v-for="dict in boolOptions"
             :key="dict.value"
@@ -34,9 +34,9 @@
         </el-select>
       </el-form-item>
 
-      <el-form-item label="计量认证:" prop="name">
+      <el-form-item label="计量认证:" prop="cma">
         <el-select 
-          v-model="formData.isUse" clearable class="!w-240px" placeholder="请选择">
+          v-model="formData.cma" clearable class="!w-240px" placeholder="请选择">
           <el-option
             v-for="dict in boolOptions"
             :key="dict.value"
@@ -46,9 +46,9 @@
         </el-select>
       </el-form-item>
 
-      <el-form-item label="实验室认可:" prop="name">
+      <el-form-item label="实验室认可:" prop="laboratoryAccreditation">
         <el-select 
-          v-model="formData.isUse" clearable class="!w-240px" placeholder="请选择">
+          v-model="formData.laboratoryAccreditation" clearable class="!w-240px" placeholder="请选择">
           <el-option
             v-for="dict in boolOptions"
             :key="dict.value"
@@ -58,9 +58,9 @@
         </el-select>
       </el-form-item>
 
-      <el-form-item label="是否默认:" prop="name">
+      <el-form-item label="是否默认:" prop="defaultFlag">
         <el-select 
-          v-model="formData.isUse" clearable class="!w-240px" placeholder="请选择">
+          v-model="formData.defaultFlag" clearable class="!w-240px" placeholder="请选择">
           <el-option
             v-for="dict in boolOptions"
             :key="dict.value"
@@ -100,7 +100,7 @@ const dialogVisible = ref<boolean>(true);
 const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  name: [{  required: true, message: '请输入种类名称', trigger: 'blur' }], 
+  name: [{  required: true, message: '请输入分析方法名称', trigger: 'blur' }], 
 });
 const formProps = ref<{
   loading: boolean

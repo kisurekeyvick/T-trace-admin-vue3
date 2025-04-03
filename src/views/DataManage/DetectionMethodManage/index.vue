@@ -7,18 +7,18 @@
       class="-mb-15px"
       label-width="68px"
     > 
-      <el-form-item label="分析方法" prop="method">
+      <el-form-item label="分析方法" prop="name">
         <el-input
-          v-model="queryParams.method"
+          v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="是否在用" prop="isUse">
+      <el-form-item label="是否在用" prop="enable">
         <el-select 
-          v-model="queryParams.isUse" clearable class="!w-240px" placeholder="请选择">
+          v-model="queryParams.enable" clearable class="!w-240px" placeholder="请选择">
           <el-option
             v-for="dict in isUseOptions"
             :key="dict.value"
@@ -52,11 +52,11 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" label="分析方法名称" prop="topic" />
-      <el-table-column align="left" label="在用" prop="content" />
-      <el-table-column align="left" label="计量认证" prop="content" />
-      <el-table-column align="left" label="实验室认可" prop="content" />
-      <el-table-column align="left" label="是否默认" prop="content" />
+      <el-table-column align="left" label="分析方法名称" prop="name" />
+      <el-table-column align="left" label="在用" prop="enableFormat" />
+      <el-table-column align="left" label="计量认证" prop="cmaFormat" />
+      <el-table-column align="left" label="实验室认可" prop="laboratoryAccreditationFormat" />
+      <el-table-column align="left" label="是否默认" prop="defaultFlagFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -98,7 +98,7 @@
 <script lang="ts" setup>
 import * as apis from '@/api/data/detectionMethod/index';
 import DetectionMethodDialog from '@/views/DataManage/DetectionMethodManage/components/DetectionMethodDialog/index.vue';
-import { getIsUseOptions } from './config';
+import { getIsUseOptions, boolList } from './config';
 import type { IListItem, IOptions } from './config';
 import { cloneDeep } from 'lodash-es';
 const message = useMessage();
@@ -109,8 +109,8 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  method: '',
-  isUse: '',
+  name: '',
+  enable: '',
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -138,10 +138,14 @@ const getList = async () => {
     };
     const { list: dataList, total: totalValue } = await apis.getDetectionMethodList(payload);
     list.value = dataList.map(item => {
-
+      const { enable, cma, laboratoryAccreditation, defaultFlag } = item;
       return {
         ...item,
-      }
+        enableFormat: boolList[enable] || '',
+        cmaFormat: boolList[cma] || '',
+        laboratoryAccreditationFormat: boolList[laboratoryAccreditation] || '',
+        defaultFlagFormat: boolList[defaultFlag] || '',
+      };
     });
     total.value = totalValue;
   } finally {
