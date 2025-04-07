@@ -224,6 +224,12 @@ const loadDetail = () => {
           'price', 'type', 
         ]),
       }
+
+      /** 更新检测方法 */
+      methodInfo.value = {
+        id: res.detectionMethodId,
+        name: res.detectionMethodName
+      };
     }
   });
 }
@@ -389,6 +395,11 @@ const cancel = () => {
  * @desc 表单提交
  */
 const submit = () => {
+  if (!methodInfo.value) {
+    message.warning('请选择检测方法');
+    return;
+  }
+
   formRef.value?.validate((valid) => {
     if (!valid) {
       return;
@@ -396,9 +407,12 @@ const submit = () => {
 
     formProps.value.loading = true;
     const { detectionFactors } = formData.value;
+    const { id, name } = methodInfo.value;
     const payload = {
       ...pick(formData.value, ['name', 'price', 'description', 'type']),
-      detectionFactors
+      detectionFactors,
+      detectionMethodId: id,
+      detectionMethodName: name
     };
 
     const useApiFunc = props.action === 'edit' ? apis.updateMall({
