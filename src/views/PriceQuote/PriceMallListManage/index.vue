@@ -153,7 +153,18 @@ const getList = async () => {
   const { list: dataList, total: totalValue } = await apis.getMallList(payload).finally(() => {
     loading.value = false
   });
-  list.value = dataList;
+  list.value = dataList.map(item => {
+    const { detectionFactors } = item;
+    let detectionMethodName = '';
+    if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
+      detectionMethodName = detectionFactors[0]['detectionMethodName'];
+    }
+    
+    return {
+      ...item,
+      detectionMethodName
+    }
+  });
   total.value = totalValue;
 }
 

@@ -225,11 +225,16 @@ const loadDetail = () => {
         ]),
       }
 
-      /** 更新检测方法 */
-      methodInfo.value = {
-        id: res.detectionMethodId,
-        name: res.detectionMethodName
-      };
+      const { detectionFactors } = res;
+      if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
+        const { detectionMethodId, detectionMethodName } = detectionFactors[0];
+
+        /** 更新检测方法 */
+        methodInfo.value = {
+          id: detectionMethodId,
+          name: detectionMethodName
+        };
+      }
     }
   });
 }
@@ -408,11 +413,19 @@ const submit = () => {
     formProps.value.loading = true;
     const { detectionFactors } = formData.value;
     const { id, name } = methodInfo.value;
+    /**
+     * TODO: 因为没有因子套餐的概念，所以直接将检测方法塞入第一个item项
+     */
+    if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
+      Object.assign(detectionFactors[0], {
+        detectionMethodId: id,
+        detectionMethodName: name
+      });
+    }
+    
     const payload = {
       ...pick(formData.value, ['name', 'price', 'description', 'type']),
-      detectionFactors,
-      detectionMethodId: id,
-      detectionMethodName: name
+      detectionFactors
     };
 
     const useApiFunc = props.action === 'edit' ? apis.updateMall({
