@@ -99,7 +99,7 @@ const formIdRef = ref<string>('');
 const readableRef = ref<boolean>(false);
 
 /** 右侧展示的表单 */
-const panelVisible = ref<boolean>(true);
+const panelVisible = ref<boolean>(false);
 const showPanelName = ref<panelNameEnum | null>(null)
 
 /** 

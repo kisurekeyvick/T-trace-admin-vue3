@@ -24,3 +24,14 @@ export const getInitFormData = (): IFormData => {
     remark: ''
   }
 }
+
+export const getBoolOptions = () => ([
+  { label: '否', value: 0 },
+  { label: '是', value: 1 },
+])
+
+export const getQualityDemandOptions = () => ([
+  { label: '一般质控', value: 0 },
+  { label: '紧急质控', value: 1 },
+  { label: '无', value: 2 },
+])

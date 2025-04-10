@@ -2,96 +2,240 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="650"
+    width="950"
     @close="cancel()"
   >
     <el-form
       ref="formRef"
       :model="formData"
       :rules="formRule"
-      label-width="110px"
+      label-width="150px"
       v-loading="formProps.loading"
     >
-      <el-form-item label="任务名称:" prop="name">
-        <el-input 
-          v-model="formData.name"
-          clearable
-          placeholder="请输入任务名称"
-        />
-      </el-form-item>
-      <el-form-item label="检测因子:" prop="detectionFactorIds">
-        <!-- 
-          filterable
-          v-model="formData.detectionFactorIds" 
-          clearable 
-          remote
-          reserve-keyword
-          :remote-method="remoteSearchDetectionFactor"
-          :loading="detectionFactorProps.loading"
-          placeholder="请选择检测因子"
-        -->
-        <el-select 
-          filterable
-          v-model="formData.detectionFactorIds" 
-          clearable 
-          placeholder="请选择检测因子"
-        >
-          <el-option
-            v-for="dict in detectionFactorptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="是否领取仪器:" prop="receiveInstrument">
-        <el-switch 
-          size="large"
-          v-model="formData.receiveInstrument" 
-          inline-prompt
-          active-text="领取"
-          inactive-text="不领取"  
-          @change="handleReceiveInstrumentChange"
+      <el-form-item label="关联合同">
+        <template v-if="contractRef">
+          <el-tag 
+            class="elTagTaskItem"
+            type="success"
+            closable
+            @close="handleContractAction('clear')"
+          >{{ contractRef?.name }}</el-tag>
+        </template>
+
+        <el-button 
+          class="elTagTaskItem-editBtn"
+          type="primary" 
+          plain
+          size="small"
+          :icon="EditPen"  
+          circle
+          @click="handleContractAction('choose')"
         />
       </el-form-item>
 
-      <template v-if="formData.receiveInstrument">
-        <el-form-item label="检测仪器类型:" prop="instrumentMiddleCategories">
-          <el-select v-model="formData.instrumentMiddleCategories" clearable placeholder="请选择检测仪器类型">
+      <div>
+        <el-form-item label="项目性质:" prop="projectCharacter">
+          <el-select 
+            v-model="formData.projectCharacter" clearable class="!w-240px" placeholder="请选择">
             <el-option
-              v-for="dict in instrumentTypeOptions"
+              v-for="dict in projectCharacterOptions"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
           </el-select>
         </el-form-item>
-      </template>
+        <el-form-item label="受测主体:" prop="testMainBody">
+          <el-select 
+            v-model="formData.testMainBody" clearable class="!w-240px" placeholder="请选择">
+            <el-option
+              v-for="dict in testMainBodyOptions"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </el-form-item>
+      </div>
 
-      <el-form-item label="样品种类:" prop="sampleTypes">
-        <el-select 
-          v-model="formData.sampleTypes" 
-          clearable 
-          multiple
-          placeholder="请选择样品种类">
-          <el-option
-            v-for="dict in sampleTypeOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
+      <div>
+        <el-divider content-position="left">委托单位基本信息</el-divider>
+
+        <el-form-item label="委托单位名称:" prop="name">
+          <span>{{ contractRef?.customerName }}</span>
+        </el-form-item>
+        <el-form-item label="委托单位地址:" prop="name">
+          <span>{{ contractRef?.location }}</span>
+        </el-form-item>
+        <el-form-item label="委托人:" prop="name">
+          <span>{{ contractRef?.contact }}</span>
+        </el-form-item>
+        <el-form-item label="联系电话:" prop="name">
+          <span>{{ contractRef?.phone }}</span>
+        </el-form-item>
+        <el-form-item label="传真:" prop="name">
+          ---
+        </el-form-item>
+      </div>
+
+      <div>
+        <el-divider content-position="left">受测单位基本信息</el-divider>
+
+        <el-form-item label="受测单位名称:" prop="name">
+          <template v-if="underTestCustomerRef">
+            <el-tag 
+              class="elTagTaskItem"
+              type="success"
+              closable
+              @close="handleUnderTestCustomerAction('clear')"
+            >{{ underTestCustomerRef?.name }}</el-tag>
+          </template>
+
+          <el-button 
+            class="elTagTaskItem-editBtn"
+            type="primary" 
+            plain
+            size="small"
+            :icon="EditPen"  
+            circle
+            @click="handleUnderTestCustomerAction('choose')"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="备注:" prop="remark">
-        <el-input 
-          v-model="formData.remark"
-          :rows="5"
-          type="textarea"
-          clearable
-          placeholder="请输入备注"
-        />
-      </el-form-item>
+        </el-form-item>
+        <template v-if="underTestCustomerRef">
+          <el-form-item label="受测单位地址:" prop="name">
+            <span>{{ underTestCustomerRef?.location }}</span>
+          </el-form-item>
+        </template>
+      </div>
+
+      <div>
+        <el-divider content-position="left">大环境信息</el-divider>
+        
+        <el-form-item label="质控要求:" prop="qualityDemand">
+          <el-select 
+            v-model="formData.qualityDemand" clearable class="!w-240px" placeholder="请选择">
+            <el-option
+              v-for="dict in qualityDemandOptions"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="是否添加评价标准:" prop="isStandard">
+          <el-select 
+            v-model="formData.isStandard" clearable class="!w-240px" placeholder="请选择">
+            <el-option
+              v-for="dict in isBoolOptions"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="评价标准:" prop="name">
+          --暂无--
+        </el-form-item>
+        <el-form-item label="是否合同评审:" prop="isContractAudit">
+          <el-select 
+            v-model="formData.isContractAudit" clearable class="!w-240px" placeholder="请选择">
+            <el-option
+              v-for="dict in isBoolOptions"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="采样方案:" prop="name">
+          --暂无--
+        </el-form-item>
+        <el-form-item label="备注（详细需求）:" prop="remark">
+          <el-input 
+            v-model="formData.remark"
+            :rows="5"
+            type="textarea"
+            clearable
+            placeholder="请输入备注"
+          />
+        </el-form-item>
+        <el-form-item label="委托日期:" prop="entrustTime">
+          <el-date-picker
+            v-model="formData.entrustTime"
+            type="datetime"
+            class="!w-350px"
+            placeholder="请选择时间"
+            format="YYYY-MM-DD HH:mm:ss"
+          />
+        </el-form-item>
+        <el-form-item label="委托审核日期:" prop="entrustAuditTime">
+          <el-date-picker
+            v-model="formData.entrustAuditTime"
+            type="datetime"
+            class="!w-350px"
+            placeholder="请选择时间"
+            format="YYYY-MM-DD HH:mm:ss"
+          />
+        </el-form-item>
+        <el-form-item label="计划采样日期:" prop="planSampleTime">
+          <el-date-picker
+            v-model="formData.planSampleTime"
+            type="datetime"
+            class="!w-350px"
+            placeholder="请选择时间"
+            format="YYYY-MM-DD HH:mm:ss"
+          />
+        </el-form-item>
+        <el-form-item label="计划采样完成日期:" prop="completeSampleTime">
+          <el-date-picker
+            v-model="formData.completeSampleTime"
+            type="datetime"
+            class="!w-350px"
+            placeholder="请选择时间"
+            format="YYYY-MM-DD HH:mm:ss"
+          />
+        </el-form-item>
+        <el-form-item label="实验室计划完成日期:" prop="laboratoryCompleteTime">
+          <el-date-picker
+            v-model="formData.laboratoryCompleteTime"
+            type="datetime"
+            class="!w-350px"
+            placeholder="请选择时间"
+            format="YYYY-MM-DD HH:mm:ss"
+          />
+        </el-form-item>
+        <el-form-item label="特殊要求:" prop="name">
+          ---
+        </el-form-item>
+        <el-form-item label="委托单详情:" prop="entrustRemark">
+          <el-input 
+            v-model="formData.entrustRemark"
+            :rows="5"
+            type="textarea"
+            clearable
+            placeholder="请输入备注"
+          />
+        </el-form-item>
+      </div>
     </el-form>
+
+    <template v-if="chooseContractProps.show">
+      <ContractChooseDialog 
+        :title="chooseContractProps.title"
+        :choosedContract="chooseContractProps.choosedContract"
+        @close="handleContractAction('close')"
+        @complete="handleCompleteChooseContract"
+      />
+    </template>
+
+    <template v-if="chooseCustomerProps.show">
+      <ChooseCustomerDialog 
+        :title="chooseCustomerProps.title"
+        :choosedCustomer="chooseCustomerProps.choosedCustomer"
+        @close="handleUnderTestCustomerAction('close')"
+        @complete="handleCompleteChooseCustomer"
+      />
+    </template>
 
     <template #footer>
       <div class="dialog-footer">
@@ -103,16 +247,19 @@
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs';
+import { Plus, EditPen } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as DetectionFactorApis from '@/api/data/detectionFactor/index';
 import * as apis from '@/api/task/prefabricateTask/index';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
-import { pick } from 'lodash-es';
+import { cloneDeep, pick } from 'lodash-es';
 import AMapSelect from '@/components/AMap/index.vue';
+import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
+import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import type { IOptions, IFormData } from './config';
-import { getInitFormData } from './config';
+import { getInitFormData, getBoolOptions, getQualityDemandOptions } from './config';
 
 const message = useMessage();
 const router = useRouter();
@@ -126,18 +273,37 @@ const props = defineProps<{
   instrumentTypeOptions: IOptions
   sampleTypeOptions: IOptions
   detectionFactorptions: IOptions
+  projectCharacterOptions: IOptions
+  testMainBodyOptions: IOptions
 }>();
 
-/** 资质参数 */
-// const detectionFactorProps = ref<{
-//   options: any[]
-//   loading: boolean
-// }>({
-//   options: [],
-//   loading: false
-// });
+/** 选择合同 */
+const contractRef = ref<any>(null); 
+const chooseContractProps = ref<{
+  show: boolean
+  title: string
+  choosedContract: any,
+}>({
+  show: false,
+  title: '',
+  choosedContract: null,
+});
+
+/** 选择受测客户弹窗 */
+const underTestCustomerRef = ref<any>(null); 
+const chooseCustomerProps = ref<{
+  show: boolean
+  title: string
+  choosedCustomer: any,
+}>({
+  show: false,
+  title: '',
+  choosedCustomer: null,
+});
 
 /** 表单数据 */
+const isBoolOptions = ref<IOptions>(getBoolOptions());
+const qualityDemandOptions = ref<IOptions>(getQualityDemandOptions());
 const dialogVisible = ref<boolean>(true);
 const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
@@ -164,27 +330,71 @@ const cancel = () => {
   emit('close');
 }
 
-// const remoteSearchDetectionFactor = (query: string) => {
-//   if (query) {
-//     detectionFactorProps.value.loading = true;
-//     const payload = {
-//       name: query,
-//       pageNo: 1,
-//       pageSize: 50,
-//     };
-//     DetectionFactorApis.getDetectionFactorList(payload).then(res => {
-//       const { list } = res;
-//       detectionFactorProps.value.options = list.map(item => ({
-//         label: item.name,
-//         value: item.id
-//       }));
-//     }).finally(() => {
-//       detectionFactorProps.value.loading = false;
-//     });
-//   } else {
-//     detectionFactorProps.value.options = [];
-//   }
-// }
+/**
+ * @function
+ * @desc 针对选择的被测用户做操作
+ */
+const handleUnderTestCustomerAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清空选择的客户 */
+    underTestCustomerRef.value = null;
+  } else if (action === 'choose') {
+    /** 选择客户 */
+    chooseCustomerProps.value = {
+      show: true,
+      title: '被测单位选择',
+      choosedCustomer: cloneDeep(underTestCustomerRef.value)
+    };
+  } else if (action === 'close') {
+    /** 关闭选择客户 */
+    chooseCustomerProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成客户选择
+ */
+const handleCompleteChooseCustomer = (choosedCustomerValue) => {
+  handleUnderTestCustomerAction('close');
+  underTestCustomerRef.value = {
+    ...choosedCustomerValue,
+    location: choosedCustomerValue.address
+  };
+}
+
+/**
+ * @function
+ * @desc 针对选择关联的操作
+ */
+const handleContractAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清除选择的合同 */
+    contractRef.value = null;
+  } else if (action === 'choose') {
+    /** 开始选择合同 */
+    chooseContractProps.value = {
+      show: true,
+      title: '合同选择',
+      choosedContract: contractRef.value || null
+    };
+  } else if (action === 'close') {
+    /** 取消选择合同 */
+    chooseContractProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成选择合同
+ */
+const handleCompleteChooseContract = (contractInfo) => {
+  handleContractAction('close');
+  if (contractInfo) {
+    console.log('contractInfo', contractInfo)
+    contractRef.value = cloneDeep(contractInfo);
+  }
+}
 
 /**
  * @function
@@ -240,7 +450,6 @@ const submit = () => {
     });
   })
 }
-
 
 watch(() => props.record, (record) => {
     if (record) {

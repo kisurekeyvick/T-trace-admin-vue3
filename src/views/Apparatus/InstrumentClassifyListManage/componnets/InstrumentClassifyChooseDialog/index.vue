@@ -248,7 +248,7 @@ const cancel = () => {
  * @function
  * @desc 仪器选择提交
  */
- const submit = () => {
+const submit = () => {
   if (!selectedInstrumentClassify.value) {
     message.warning(`请选择一个仪器类型`);
     return;

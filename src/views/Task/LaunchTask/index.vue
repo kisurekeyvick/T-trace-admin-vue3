@@ -263,7 +263,7 @@ import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox, ElNotification } from 'element-plus';
 import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
 import ChooseTaskDialog from '@/views/Task/LaunchTask/components/ChooseTaskDialog/index.vue';
-import ChooseCustomerDialog from '@/views/Task/LaunchTask/components/ChooseCustomerDialog/index.vue';
+import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import { initFormData, initCustomerInfo, buildSampleListByFrequency, buildTask,
   formatRequestTaskList } from './config';

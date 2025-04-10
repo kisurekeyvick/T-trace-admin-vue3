@@ -24,14 +24,21 @@
           />
         </el-form-item>
         <el-form-item label="样品种类" prop="sampleTypes">
-          <el-select v-model="queryParams.sampleTypes" clearable class="!w-240px" placeholder="请选择">
+          <el-tree-select
+            v-model="queryParams.category"
+            :data="sampleTypeOptions"
+            :render-after-expand="false"
+            placeholder="请选择样品种类"
+            style="width: 240px"
+          />
+          <!-- <el-select v-model="queryParams.sampleTypes" clearable class="!w-240px" placeholder="请选择">
             <el-option
               v-for="dict in sampleTypeOptions"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
+          </el-select> -->
         </el-form-item>
         <!-- <el-form-item label="创建时间" prop="createTime">
           <el-date-picker
@@ -145,6 +152,8 @@
 import * as apis from '@/api/task/prefabricateTask/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as DetectionFactorApis from '@/api/data/detectionFactor/index';
+import * as SampleTypeApis from '@/api/data/sampleType/index';
+import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import dayjs from 'dayjs';
 import { useRouter } from 'vue-router';
 import { ElTable } from 'element-plus';
@@ -295,20 +304,19 @@ const resetQuery = () => {
   };
 
   const samplePayload = {
-    dictType: 'sample_type',
     pageNo: 1,
-    pageSize: 50
+    pageSize: -1
   };
 
   return new Promise((resolve, reject) => {
     Promise.all([
       DictDataApi.getDictDataPage(instrumentPayload),
-      DictDataApi.getDictDataPage(samplePayload),
+      SampleTypeApis.getSampleTypeList(samplePayload),
       DetectionFactorApis.getDetectionFactorList({ pageNo: 1, pageSize: -1 })
     ]).then(res => {
-      const [detectionRes, sampleRes, detectionFactorRes] = res;
+      const [detectionRes, sampleTypeRes, detectionFactorRes] = res;
       instrumentTypeOptions.value = detectionRes.list;
-      sampleTypeOptions.value = sampleRes.list;
+      sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
       detectionFactorptions.value = detectionFactorRes.list.map(item => ({
         label: item.name,
         value: String(item.id)

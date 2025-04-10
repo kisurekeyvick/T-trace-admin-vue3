@@ -18,14 +18,22 @@
         />
       </el-form-item>
       <el-form-item label="样品种类" prop="sampleTypes">
-        <el-select v-model="queryParams.sampleTypes" clearable class="!w-240px" placeholder="请选择">
+        <el-tree-select
+          v-model="queryParams.category"
+          :data="sampleTypeOptions"
+          :render-after-expand="false"
+          placeholder="请选择样品种类"
+          style="width: 240px"
+        />
+
+        <!-- <el-select v-model="queryParams.sampleTypes" clearable class="!w-240px" placeholder="请选择">
           <el-option
             v-for="dict in sampleTypeOptions"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
+        </el-select> -->
       </el-form-item>
       <el-form-item label="创建时间" prop="createTime">
         <el-date-picker
@@ -48,7 +56,7 @@
         </el-button>
         <el-button @click="addPrefabricateForm">
           <Icon class="mr-5px" icon="ep:plus" />
-          配置任务
+          新增委托
         </el-button>
       </el-form-item>
     </el-form>
@@ -110,6 +118,9 @@
         :record="prefabricateFormProps.record"
         :title="prefabricateFormProps.title"
         :action="prefabricateFormProps.action"
+        :projectCharacterOptions="projectCharacterOptions"
+        :testMainBodyOptions="testMainBodyOptions"
+        
         :instrumentTypeOptions="instrumentTypeOptions"
         :sampleTypeOptions="sampleTypeOptions"
         :detectionFactorptions="detectionFactorptions"
@@ -123,11 +134,13 @@
 import * as apis from '@/api/task/prefabricateTask/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as DetectionFactorApis from '@/api/data/detectionFactor/index';
+import * as SampleTypeApis from '@/api/data/sampleType/index';
+import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import PrefabricateFormDialog from '@/views/Task/PrefabricateTaskList/components/PrefabricateFormDialog/index.vue';
 import dayjs from 'dayjs';
 import { useRouter } from 'vue-router'
 import { cloneDeep, pick, omit } from 'lodash-es';
-import { getTaskStatusList } from './config';
+import { getTaskStatusList, getTestMainBody } from './config';
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
 
@@ -149,6 +162,10 @@ const statusOptions = ref<IOptions>(getTaskStatusList());
 const instrumentTypeOptions = ref<IOptions>([]);
 const sampleTypeOptions = ref<IOptions>([]);
 const detectionFactorptions = ref<IOptions>([]);
+/** 项目性质 */
+const projectCharacterOptions = ref<IOptions>([]);
+/** 受测主体 */
+const testMainBodyOptions = ref<IOptions>(getTestMainBody())
 
 /** 预制任务弹窗 */
 const prefabricateFormProps = ref<{
@@ -285,24 +302,31 @@ const loadDictData = () => {
   };
 
   const samplePayload = {
-    dictType: 'sample_type',
+    pageNo: 1,
+    pageSize: -1
+  };
+
+  const projectCharacterType = {
+    dictType: 'project_character',
     pageNo: 1,
     pageSize: 50
-  };
+  }
 
   return new Promise((resolve, reject) => {
     Promise.all([
       DictDataApi.getDictDataPage(instrumentPayload),
-      DictDataApi.getDictDataPage(samplePayload),
-      DetectionFactorApis.getDetectionFactorList({ pageNo: 1, pageSize: -1 })
+      SampleTypeApis.getSampleTypeList(samplePayload),
+      DetectionFactorApis.getDetectionFactorList({ pageNo: 1, pageSize: -1 }),
+      DictDataApi.getDictDataPage(projectCharacterType),
     ]).then(res => {
-      const [detectionRes, sampleRes, detectionFactorRes] = res;
+      const [detectionRes, sampleTypeRes, detectionFactorRes, projectCharacterRes] = res;
       instrumentTypeOptions.value = detectionRes.list;
-      sampleTypeOptions.value = sampleRes.list;
+      sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
       detectionFactorptions.value = detectionFactorRes.list.map(item => ({
         label: item.name,
         value: String(item.id)
       }));
+      projectCharacterOptions.value = projectCharacterRes.list;
 
       resolve('');
     });
