@@ -9,7 +9,7 @@
       ref="formRef"
       :model="formData"
       :rules="formRule"
-      label-width="150px"
+      label-width="160px"
       v-loading="formProps.loading"
     >
       <el-form-item label="关联合同">
@@ -204,9 +204,67 @@
             format="YYYY-MM-DD HH:mm:ss"
           />
         </el-form-item>
-        <el-form-item label="特殊要求:" prop="name">
-          ---
+
+        <el-form-item label="采样方式:" prop="sampleMode">
+          <el-radio-group v-model="formData.sampleMode" class="ml-4">
+            <el-radio label="1" size="large">委托方送样</el-radio>
+            <el-radio label="2" size="large">承检方采样</el-radio>
+          </el-radio-group>
         </el-form-item>
+        <el-form-item label="样品处理方式:" prop="sampleDispose">
+          <el-radio-group v-model="formData.sampleDispose" class="ml-4">
+            <el-radio label="1" size="large">委托方取回</el-radio>
+            <el-radio label="2" size="large">承检方处理</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="报告形式:" prop="reportModal">
+          <el-radio-group v-model="formData.reportModal" class="ml-4">
+            <el-radio label="1" size="large">书面报告</el-radio>
+            <el-radio label="2" size="large">电子媒体</el-radio>
+            <el-radio label="3" size="large">传真</el-radio>
+          </el-radio-group>
+        </el-form-item>
+
+        <template v-if="formData.reportModal === '1'">
+          <el-form-item label="报告数量:" prop="reportModal">
+            <el-input-number
+              v-model="formData.reportNum"
+              :min="1"
+              :max="10"
+              controls-position="right"
+            />
+          </el-form-item>
+        </template>
+
+        <el-form-item label="保密和保护所有权要求:" prop="privacyRequire">
+          <el-radio-group v-model="formData.privacyRequire">
+            <el-radio label="1" size="large">遵照承检方有关规定</el-radio>
+            <el-radio label="2" size="large">委托方要求</el-radio>
+          </el-radio-group>
+        </el-form-item>
+
+        <template v-if="formData.privacyRequire === '2'">
+          <el-form-item label="委托方要求描述:" prop="privacyRule">
+            <el-input 
+              v-model="formData.privacyRule"
+              :rows="5"
+              type="textarea"
+              clearable
+              placeholder="请输入委托方要求"
+            />
+          </el-form-item>
+        </template>
+
+        <el-form-item label="其他要求:" prop="otherRequire">
+          <el-input 
+            v-model="formData.otherRequire"
+            :rows="5"
+            type="textarea"
+            clearable
+            placeholder="请输入其他要求"
+          />
+        </el-form-item>
+
         <el-form-item label="委托单详情:" prop="entrustRemark">
           <el-input 
             v-model="formData.entrustRemark"
