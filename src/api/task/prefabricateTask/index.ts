@@ -4,20 +4,20 @@ import { getParamsToQuery } from '@/utils/common';
 
 /** 【任务管理】【预制任务】新增预制任务 */
 export const createTaskTemplate = (data: any) => {
-  return request.post({ url: 'trace/task-template/create', data })
+  return request.post({ url: 'trace/entrust-contract/create', data })
 }
 
 /** 【任务管理】【预制任务】更新预制任务 */
 export const updateTaskTemplate = (data: any) => {
-  return request.put({ url: 'trace/task-template/update', data })
+  return request.put({ url: 'trace/entrust-contract/update', data })
 }
 
 /** 【任务管理】【预制任务】分页 */
 export const getTaskTemplateList = (params: any) => {
-  return request.get({ url: 'trace/task-template/page', params })
+  return request.get({ url: 'trace/entrust-contract/page', params })
 }
 
 /** 【任务管理】【预制任务】删除客户 */
 export const deletTaskTemplate = (id: number) => {
-  return request.delete({ url: 'trace/task-template/delete?id=' + id })
+  return request.delete({ url: 'trace/entrust-contract/delete?id=' + id })
 }

@@ -33,30 +33,34 @@
         />
       </el-form-item>
 
-      <div>
-        <el-form-item label="项目性质:" prop="projectCharacter">
-          <el-select 
-            v-model="formData.projectCharacter" clearable class="!w-240px" placeholder="请选择">
-            <el-option
-              v-for="dict in projectCharacterOptions"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="受测主体:" prop="testMainBody">
-          <el-select 
-            v-model="formData.testMainBody" clearable class="!w-240px" placeholder="请选择">
-            <el-option
-              v-for="dict in testMainBodyOptions"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
-          </el-select>
-        </el-form-item>
-      </div>
+      <el-row :gutter="24">
+        <el-col :xl="12">
+          <el-form-item label="项目性质:" prop="type">
+            <el-select 
+              v-model="formData.type" clearable class="!w-240px" placeholder="请选择">
+              <el-option
+                v-for="dict in projectCharacterOptions"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :xl="12">
+          <el-form-item label="受测主体:" prop="subject">
+            <el-select 
+              v-model="formData.subject" clearable class="!w-240px" placeholder="请选择">
+              <el-option
+                v-for="dict in testMainBodyOptions"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
 
       <div>
         <el-divider content-position="left">委托单位基本信息</el-divider>
@@ -111,45 +115,58 @@
       <div>
         <el-divider content-position="left">大环境信息</el-divider>
         
-        <el-form-item label="质控要求:" prop="qualityDemand">
-          <el-select 
-            v-model="formData.qualityDemand" clearable class="!w-240px" placeholder="请选择">
-            <el-option
-              v-for="dict in qualityDemandOptions"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="是否添加评价标准:" prop="isStandard">
-          <el-select 
-            v-model="formData.isStandard" clearable class="!w-240px" placeholder="请选择">
-            <el-option
-              v-for="dict in isBoolOptions"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="评价标准:" prop="name">
-          --暂无--
-        </el-form-item>
-        <el-form-item label="是否合同评审:" prop="isContractAudit">
-          <el-select 
-            v-model="formData.isContractAudit" clearable class="!w-240px" placeholder="请选择">
-            <el-option
-              v-for="dict in isBoolOptions"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="采样方案:" prop="name">
-          --暂无--
-        </el-form-item>
+        <el-row :gutter="24">
+          <el-col :xl="12">
+            <el-form-item label="质控要求:" prop="qualityControlRequirements">
+              <el-select 
+                v-model="formData.qualityControlRequirements" clearable class="!w-240px" placeholder="请选择">
+                <el-option
+                  v-for="dict in qualityDemandOptions"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :xl="12">
+            <el-form-item label="是否添加评价标准:" prop="addEvaluateStandard">
+              <el-select 
+                v-model="formData.addEvaluateStandard" clearable class="!w-240px" placeholder="请选择">
+                <el-option
+                  v-for="dict in isBoolOptions"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :xl="12">
+            <el-form-item label="是否合同评审:" prop="contractReview">
+              <el-select 
+                v-model="formData.contractReview" clearable class="!w-240px" placeholder="请选择">
+                <el-option
+                  v-for="dict in isBoolOptions"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :xl="12">
+            <el-form-item label="评价标准:" prop="name">
+              --暂无--
+            </el-form-item>
+          </el-col>
+          <el-col :xl="12">
+            <el-form-item label="采样方案:" prop="name">
+            --暂无--
+          </el-form-item>
+          </el-col>
+        </el-row>
+        
         <el-form-item label="备注（详细需求）:" prop="remark">
           <el-input 
             v-model="formData.remark"
@@ -159,76 +176,93 @@
             placeholder="请输入备注"
           />
         </el-form-item>
-        <el-form-item label="委托日期:" prop="entrustTime">
-          <el-date-picker
-            v-model="formData.entrustTime"
-            type="datetime"
-            class="!w-350px"
-            placeholder="请选择时间"
-            format="YYYY-MM-DD HH:mm:ss"
-          />
-        </el-form-item>
-        <el-form-item label="委托审核日期:" prop="entrustAuditTime">
-          <el-date-picker
-            v-model="formData.entrustAuditTime"
-            type="datetime"
-            class="!w-350px"
-            placeholder="请选择时间"
-            format="YYYY-MM-DD HH:mm:ss"
-          />
-        </el-form-item>
-        <el-form-item label="计划采样日期:" prop="planSampleTime">
-          <el-date-picker
-            v-model="formData.planSampleTime"
-            type="datetime"
-            class="!w-350px"
-            placeholder="请选择时间"
-            format="YYYY-MM-DD HH:mm:ss"
-          />
-        </el-form-item>
-        <el-form-item label="计划采样完成日期:" prop="completeSampleTime">
-          <el-date-picker
-            v-model="formData.completeSampleTime"
-            type="datetime"
-            class="!w-350px"
-            placeholder="请选择时间"
-            format="YYYY-MM-DD HH:mm:ss"
-          />
-        </el-form-item>
-        <el-form-item label="实验室计划完成日期:" prop="laboratoryCompleteTime">
-          <el-date-picker
-            v-model="formData.laboratoryCompleteTime"
-            type="datetime"
-            class="!w-350px"
-            placeholder="请选择时间"
-            format="YYYY-MM-DD HH:mm:ss"
-          />
-        </el-form-item>
 
-        <el-form-item label="采样方式:" prop="sampleMode">
-          <el-radio-group v-model="formData.sampleMode" class="ml-4">
+        <el-row :gutter="24">
+          <el-col :xl="12">
+            <el-form-item label="委托日期:" prop="entrustDate">
+              <el-date-picker
+                v-model="formData.entrustDate"
+                type="datetime"
+                class="!w-350px"
+                placeholder="请选择时间"
+                format="YYYY-MM-DD HH:mm:ss"
+              />
+            </el-form-item>
+          </el-col>
+
+          <el-col :xl="12">
+            <el-form-item label="委托审核日期:" prop="entrustAuditDate">
+              <el-date-picker
+                v-model="formData.entrustAuditDate"
+                type="datetime"
+                class="!w-350px"
+                placeholder="请选择时间"
+                format="YYYY-MM-DD HH:mm:ss"
+              />
+            </el-form-item>
+          </el-col>
+
+          <el-col :xl="12">
+            <el-form-item label="计划采样日期:" prop="planSamplingDate">
+              <el-date-picker
+                v-model="formData.planSamplingDate"
+                type="datetime"
+                class="!w-350px"
+                placeholder="请选择时间"
+                format="YYYY-MM-DD HH:mm:ss"
+              />
+            </el-form-item>
+          </el-col>
+
+          <el-col :xl="12">
+            <el-form-item label="计划采样完成日期:" prop="planSamplingCompleteDate">
+              <el-date-picker
+                v-model="formData.planSamplingCompleteDate"
+                type="datetime"
+                class="!w-350px"
+                placeholder="请选择时间"
+                format="YYYY-MM-DD HH:mm:ss"
+              />
+            </el-form-item>
+          </el-col>
+
+          <el-col :xl="12">
+            <el-form-item label="实验室计划完成日期:" prop="laboratoryPlanCompleteDate">
+              <el-date-picker
+                v-model="formData.laboratoryPlanCompleteDate"
+                type="datetime"
+                class="!w-350px"
+                placeholder="请选择时间"
+                format="YYYY-MM-DD HH:mm:ss"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        
+        <el-form-item label="采样方式:" prop="samplingType">
+          <el-radio-group v-model="formData.samplingType" class="ml-4">
             <el-radio label="1" size="large">委托方送样</el-radio>
             <el-radio label="2" size="large">承检方采样</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="样品处理方式:" prop="sampleDispose">
-          <el-radio-group v-model="formData.sampleDispose" class="ml-4">
+        <el-form-item label="样品处理方式:" prop="samplingHandleType">
+          <el-radio-group v-model="formData.samplingHandleType" class="ml-4">
             <el-radio label="1" size="large">委托方取回</el-radio>
             <el-radio label="2" size="large">承检方处理</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="报告形式:" prop="reportModal">
-          <el-radio-group v-model="formData.reportModal" class="ml-4">
+        <el-form-item label="报告形式:" prop="reportType">
+          <el-radio-group v-model="formData.reportType" class="ml-4">
             <el-radio label="1" size="large">书面报告</el-radio>
             <el-radio label="2" size="large">电子媒体</el-radio>
             <el-radio label="3" size="large">传真</el-radio>
           </el-radio-group>
         </el-form-item>
 
-        <template v-if="formData.reportModal === '1'">
-          <el-form-item label="报告数量:" prop="reportModal">
+        <template v-if="formData.reportType === '1'">
+          <el-form-item label="报告数量:" prop="reportNumber">
             <el-input-number
-              v-model="formData.reportNum"
+              v-model="formData.reportNumber"
               :min="1"
               :max="10"
               controls-position="right"
@@ -236,17 +270,17 @@
           </el-form-item>
         </template>
 
-        <el-form-item label="保密和保护所有权要求:" prop="privacyRequire">
-          <el-radio-group v-model="formData.privacyRequire">
+        <el-form-item label="保密和保护所有权要求:" prop="ownershipRequirementsType">
+          <el-radio-group v-model="formData.ownershipRequirementsType">
             <el-radio label="1" size="large">遵照承检方有关规定</el-radio>
             <el-radio label="2" size="large">委托方要求</el-radio>
           </el-radio-group>
         </el-form-item>
 
-        <template v-if="formData.privacyRequire === '2'">
-          <el-form-item label="委托方要求描述:" prop="privacyRule">
+        <template v-if="formData.ownershipRequirementsType === '2'">
+          <el-form-item label="委托方要求描述:" prop="ownershipRequirementsContent">
             <el-input 
-              v-model="formData.privacyRule"
+              v-model="formData.ownershipRequirementsContent"
               :rows="5"
               type="textarea"
               clearable
@@ -255,9 +289,9 @@
           </el-form-item>
         </template>
 
-        <el-form-item label="其他要求:" prop="otherRequire">
+        <el-form-item label="其他要求:" prop="otherRequirementsContent">
           <el-input 
-            v-model="formData.otherRequire"
+            v-model="formData.otherRequirementsContent"
             :rows="5"
             type="textarea"
             clearable
@@ -265,9 +299,9 @@
           />
         </el-form-item>
 
-        <el-form-item label="委托单详情:" prop="entrustRemark">
+        <el-form-item label="委托单详情:" prop="entrustDetail">
           <el-input 
-            v-model="formData.entrustRemark"
+            v-model="formData.entrustDetail"
             :rows="5"
             type="textarea"
             clearable
@@ -366,10 +400,14 @@ const dialogVisible = ref<boolean>(true);
 const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  name: [{  required: true, message: '请输入任务名称', trigger: 'blur' }], 
-  detectionFactorIds: [{  required: true, message: '请选择检测因子', trigger: 'blur' }],
-  instrumentMiddleCategories: [{  required: true, message: '请选择检测仪器类型', trigger: 'blur' }],
-  sampleTypes: [{  required: true, message: '请选择样品种类', trigger: 'blur' }],
+  qualityControlRequirements: [{  required: true, message: '请选择', trigger: 'blur' }], 
+  addEvaluateStandard: [{  required: true, message: '请选择', trigger: 'blur' }], 
+  contractReview: [{  required: true, message: '请选择', trigger: 'blur' }], 
+  entrustDate: [{  required: true, message: '请选择时间', trigger: 'blur' }], 
+  entrustAuditDate: [{  required: true, message: '请选择时间', trigger: 'blur' }], 
+  planSamplingDate: [{  required: true, message: '请选择时间', trigger: 'blur' }], 
+  planSamplingCompleteDate: [{  required: true, message: '请选择时间', trigger: 'blur' }], 
+  laboratoryPlanCompleteDate: [{  required: true, message: '请选择时间', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean

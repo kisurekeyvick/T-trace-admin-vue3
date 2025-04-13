@@ -6,35 +6,61 @@
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
-      label-width="68px"
+      label-width="100px"
     >
-      <el-form-item label="任务名称" prop="name">
+      <el-form-item label="项目名称" prop="projectName">
         <el-input
-          v-model="queryParams.name"
+          v-model="queryParams.projectName"
           class="!w-240px"
           clearable
           placeholder="请输入"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="样品种类" prop="sampleTypes">
-        <el-tree-select
-          v-model="queryParams.category"
-          :data="sampleTypeOptions"
-          :render-after-expand="false"
-          placeholder="请选择样品种类"
-          style="width: 240px"
-        />
 
-        <!-- <el-select v-model="queryParams.sampleTypes" clearable class="!w-240px" placeholder="请选择">
+      <el-form-item label="委托单位" prop="entrustOrganization">
+        <el-input
+          v-model="queryParams.entrustOrganization"
+          class="!w-240px"
+          clearable
+          placeholder="请输入"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+
+      <el-form-item label="项目性质" prop="type">
+        <el-select v-model="queryParams.type" clearable class="!w-240px" placeholder="请选择">
           <el-option
-            v-for="dict in sampleTypeOptions"
+            v-for="dict in projectCharacterOptions"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select> -->
+        </el-select>
       </el-form-item>
+
+      <el-form-item label="委托时间" prop="entrustDate">
+        <el-date-picker
+          v-model="queryParams.entrustDate"
+          type="datetimerange"
+          class="!w-350px"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          format="YYYY-MM-DD HH:mm:ss"
+        />
+      </el-form-item>
+
+      <el-form-item label="计划完成时间" prop="planCompleteDate">
+        <el-date-picker
+          v-model="queryParams.planCompleteDate"
+          type="datetimerange"
+          class="!w-350px"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          format="YYYY-MM-DD HH:mm:ss"
+        />
+      </el-form-item>
+      
       <el-form-item label="创建时间" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
@@ -69,22 +95,19 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="200" label="任务名称" prop="name" />
-      <el-table-column align="left" label="检测因子" prop="detectionFactorIdsFormat" />
-      <el-table-column align="left" min-width="150" label="关联仪器类型" prop="instrumentMiddleCategoriesFormat" />
-      <el-table-column align="left" min-width="250" label="样品种类" prop="sampleTypesFormat">
+      <el-table-column align="left" label="项目名称" prop="projectName" />
+      <el-table-column align="left" label="委托单位" prop="entrustOrganization" />
+      <el-table-column align="left" label="委托时间" prop="entrustDateFormat" />
+      <el-table-column align="left" label="计划完成时间" prop="planCompleteDateFormat" />
+      <el-table-column align="left" label="项目性质" prop="typeFormat" />
+      <el-table-column align="left" label="状态" prop="statusFormat">
         <template #default="scope">
-          <div class="table-tag">
-            <template v-for="(item, index) in scope.row.sampleTypesFormat" :key="index">
-              <template v-if="index > 0">
-                <el-divider direction="vertical" />
-              </template>
-              
-              <el-tag class="table-tag_item">{{ item }}</el-tag>
-            </template>
-          </div>
+          <el-tag :type="scope.row.statusTag">
+            {{ scope.row.statusFormat }}
+          </el-tag>
         </template>
       </el-table-column>
+      <el-table-column align="left" label="受理人" prop="acceptedUserId" />
       <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column align="left" min-width="150" label="创建时间" prop="createTimeFormat" /> 
       <el-table-column 
@@ -139,8 +162,8 @@ import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/co
 import PrefabricateFormDialog from '@/views/Task/PrefabricateTaskList/components/PrefabricateFormDialog/index.vue';
 import dayjs from 'dayjs';
 import { useRouter } from 'vue-router'
-import { cloneDeep, pick, omit } from 'lodash-es';
-import { getTaskStatusList, getTestMainBody } from './config';
+import { cloneDeep, omit } from 'lodash-es';
+import { getTestMainBody, recordStatusMapList, getRecordStatusList } from './config';
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
 
@@ -158,7 +181,7 @@ const router = useRouter();
 const queryFormRef = ref(); // 搜索的表单
 
 /** 状态选项 */
-const statusOptions = ref<IOptions>(getTaskStatusList());
+const statusOptions = ref<IOptions>(getRecordStatusList());
 const instrumentTypeOptions = ref<IOptions>([]);
 const sampleTypeOptions = ref<IOptions>([]);
 const detectionFactorptions = ref<IOptions>([]);
@@ -200,18 +223,18 @@ const getList = async () => {
     };
     const { list: dataList, total: totalValue } = await apis.getTaskTemplateList(payload);
     list.value = dataList.map(item => {
-      const { detectionFactorIds, sampleTypes, instrumentMiddleCategories } = item;
-      const instrumentMiddleTarget = instrumentTypeOptions.value.find(i => i.value === instrumentMiddleCategories);
-      const detectionFactorIdsTarget = detectionFactorptions.value.find(i => i.value === detectionFactorIds)
-      const sampleTypesIdList = (sampleTypes || '').split(',');
-      const sampleTypesFormat = sampleTypeOptions.value.filter(i => sampleTypesIdList.includes(i.value)).map(i => i.label);
+      const { entrustDate, planCompleteDate, status, createTime, type } = item;
+      const statusTarget = recordStatusMapList[status];
+      const typeTarget = projectCharacterOptions.value.find(i => Number(i.value) === Number(type));
 
       return {
         ...item,
-        detectionFactorIdsFormat: detectionFactorIdsTarget?.label || '',
-        instrumentMiddleCategoriesFormat: instrumentMiddleTarget ? instrumentMiddleTarget.label : '',
-        sampleTypesFormat: sampleTypesFormat || [],
-        createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',
+        entrustDateFormat: entrustDate ? dayjs(entrustDate).format('YYYY-MM-DD HH:mm') : '-',
+        planCompleteDateFormat: planCompleteDate ? dayjs(planCompleteDate).format('YYYY-MM-DD HH:mm') : '-',
+        statusFormat: statusTarget ? statusTarget.label : status,
+        typeFormat: typeTarget ? typeTarget.label : type,
+        statusTag: statusTarget ? statusTarget.tagType : 'info',
+        createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD HH:mm') : '-',
       }
     });
     total.value = totalValue;

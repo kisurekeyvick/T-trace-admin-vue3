@@ -2,11 +2,18 @@ export interface IListItem {
   [key: string]: any
 }
 
-export const getTaskStatusList = () => ([
-  { label: '未开始', value: '1' },
-  { label: '进行中', value: '2' },
-  { label: '已终止', value: '3' },
-  { label: '已完成', value: '4' },
+export const recordStatusMapList = {
+  '0': { label: '草稿', tagType: 'info', },
+  '1': { label: '待审核', tagType: 'info', },
+  '2': { label: '审核退回', tagType: 'danger', },
+  '3': { label: '审核通过', tagType: 'success', },
+}
+
+export const getRecordStatusList = () => ([
+  { label: '待审核', value: 1 },
+  { label: '审核中', value: 2 },
+  { label: '审核通过', value: 3 },
+  { label: '审核退回', value: 4 },
 ])
 
 export const getTestMainBody = () => ([
