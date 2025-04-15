@@ -18,7 +18,7 @@
         <Icon class="mr-5px" />
         返回
       </el-button>
-      <el-button type="primary" @click="handleAdd">
+      <el-button type="primary" @click="handleSampleDetailFormAction('add')">
         <Icon class="mr-5px" icon="ep:plus" />
         新增
       </el-button>
@@ -65,6 +65,18 @@
       :total="total"
       @pagination="getList"
     />
+
+    <template v-if="sampleDetailFormProps.show">
+      <SampleDetailFormDialog 
+        :title="sampleDetailFormProps.title"
+        :record="sampleDetailFormProps.record"
+        :action="sampleDetailFormProps.action"
+        :sampleTypeOptions="sampleTypeOptions"
+        :pointLocationOptions="pointLocationOptions"
+        @close="handleSampleDetailFormAction('close')"
+        @complete="handleCompleteSampleDetailForm"
+      />
+    </template>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
@@ -73,6 +85,7 @@ import * as apis from '@/api/entrust/entrustSample/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import dayjs from 'dayjs';
 import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
+import SampleDetailFormDialog from '@/views/Entrust/EntrustSampleDetailList/components/SampleDetailFormDialog/index.vue';
 import { useRouter } from 'vue-router'
 import type { IOptions, IListItem } from './config';
 const message = useMessage();
@@ -89,9 +102,24 @@ const router = useRouter();
 
 /** 样品种类 */
 const sampleTypeOptions = ref<IOptions>([]);
+/** 采样点位 */
+const pointLocationOptions = ref<any[]>([])
 
 /** 委托单信息 */
 const entrustDetail = ref<any>(null);
+
+/** 采样信息详情弹窗 */
+const sampleDetailFormProps = ref<{
+  record: any;
+  show: boolean
+  title: string
+  action: 'add' | 'edit'
+}>({
+  record: null,
+  show: false,
+  title: '',
+  action: 'add'
+})
 
 /**
  * @function
@@ -139,10 +167,30 @@ const handleBack = () => {
 
 /**
  * @function
- * @desc 新增
+ * @desc 针对采样信息做操作
  */
-const handleAdd = () => {
+const handleSampleDetailFormAction = (action: 'add' | 'close') => {
+  if (action === 'add') {
+    /** 清空选择的客户 */
+    sampleDetailFormProps.value = {
+      record: null,
+      show: true,
+      title: '新增采样信息',
+      action: 'add'
+    };
+  }  else if (action === 'close') {
+    /** 关闭选择客户 */
+    sampleDetailFormProps.value.show = false;
+  }
+}
 
+/**
+ * @function
+ * @desc 完成配置采样信息
+ */
+const handleCompleteSampleDetailForm = () => {
+  handleSampleDetailFormAction('close');
+  getList();
 }
 
 /**
