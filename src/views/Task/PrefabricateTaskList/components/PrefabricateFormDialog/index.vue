@@ -66,19 +66,19 @@
         <el-divider content-position="left">委托单位基本信息</el-divider>
 
         <el-form-item label="委托单位名称:" prop="name">
-          <span>{{ contractRef?.customerName }}</span>
+          <span>{{ contractRef?.customerInfo?.entrustOrganization }}</span>
         </el-form-item>
         <el-form-item label="委托单位地址:" prop="name">
-          <span>{{ contractRef?.location }}</span>
+          <span>{{ contractRef?.customerInfo?.entrustOrganizationAddress }}</span>
         </el-form-item>
         <el-form-item label="委托人:" prop="name">
-          <span>{{ contractRef?.contact }}</span>
+          <span>{{ contractRef?.customerInfo?.entrustContacts }}</span>
         </el-form-item>
         <el-form-item label="联系电话:" prop="name">
-          <span>{{ contractRef?.phone }}</span>
+          <span>{{ contractRef?.customerInfo?.entrustContactsPhone }}</span>
         </el-form-item>
         <el-form-item label="传真:" prop="name">
-          ---
+          <span>{{ contractRef?.customerInfo?.entrustFax }}</span>
         </el-form-item>
       </div>
 
@@ -252,7 +252,11 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="报告形式:" prop="reportType">
-          <el-radio-group v-model="formData.reportType" class="ml-4">
+          <el-radio-group 
+            v-model="formData.reportType" 
+            @change="reportTypeChange"
+            class="ml-4"
+          >
             <el-radio label="1" size="large">书面报告</el-radio>
             <el-radio label="2" size="large">电子媒体</el-radio>
             <el-radio label="3" size="large">传真</el-radio>
@@ -271,7 +275,10 @@
         </template>
 
         <el-form-item label="保密和保护所有权要求:" prop="ownershipRequirementsType">
-          <el-radio-group v-model="formData.ownershipRequirementsType">
+          <el-radio-group 
+            v-model="formData.ownershipRequirementsType"
+            @change="ownershipRequirementsTypeChange"
+          >
             <el-radio label="1" size="large">遵照承检方有关规定</el-radio>
             <el-radio label="2" size="large">委托方要求</el-radio>
           </el-radio-group>
@@ -341,22 +348,19 @@
 import dayjs from 'dayjs';
 import { Plus, EditPen } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
-import * as DictDataApi from '@/api/system/dict/dict.data';
-import * as DetectionFactorApis from '@/api/data/detectionFactor/index';
 import * as apis from '@/api/task/prefabricateTask/index';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { cloneDeep, pick } from 'lodash-es';
-import AMapSelect from '@/components/AMap/index.vue';
 import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import type { IOptions, IFormData } from './config';
-import { getInitFormData, getBoolOptions, getQualityDemandOptions } from './config';
+import { getInitFormData, getBoolOptions, 
+  getQualityDemandOptions, formatRequestData, formatChoosedContract } from './config';
 
 const message = useMessage();
 const router = useRouter();
 
-const factorOptions = ref<IOptions>([]);
 /** 传递的参数 */
 const props = defineProps<{
   record: any
@@ -484,20 +488,30 @@ const handleContractAction = (action: 'clear' | 'choose' | 'close') => {
  * @function
  * @desc 完成选择合同
  */
-const handleCompleteChooseContract = (contractInfo) => {
+const handleCompleteChooseContract = async(contractInfo) => {
   handleContractAction('close');
   if (contractInfo) {
     console.log('contractInfo', contractInfo)
-    contractRef.value = cloneDeep(contractInfo);
+    const nextContractData = await formatChoosedContract(contractInfo);
+    console.log('nextContractData', nextContractData)
+    contractRef.value = cloneDeep(nextContractData);
   }
 }
 
 /**
  * @function
- * @desc 是否领取仪器发生变化
+ * @desc 保密和保护所有权要求 发生变化
  */
-const handleReceiveInstrumentChange = () => {
-  formData.value.instrumentMiddleCategories = '';
+const ownershipRequirementsTypeChange = () => {
+  formData.value.ownershipRequirementsContent = '';
+}
+
+/**
+ * @function
+ * @desc 报告形式 发生变化
+ */
+const reportTypeChange = () => {
+  formData.value.reportNumber = undefined;
 }
 
 /**
@@ -505,22 +519,28 @@ const handleReceiveInstrumentChange = () => {
  * @desc 提交
  */
 const submit = () => {
+  if (!contractRef.value) {
+    message.warning('请选择关联合同!');
+    return;
+  }
+
+  if (!underTestCustomerRef.value) {
+    message.warning('请选择受测单位');
+    return;
+  }
+
   formRef.value?.validate((valid) => {
     if (!valid) {
       return;
     }
 
     formProps.value.loading = true;
-    const { sampleTypes, detectionFactorIds } = formData.value;
-    const detectionFactorObj = props.detectionFactorptions.find(option => String(option.value) === String(detectionFactorIds));
-
-    /**
-     * TODO: 等待修改 sampleTypes的值应该是string[]
-     *       detectionFactorIds  的存储也存疑
-     */
+    const {  } = formatRequestData({
+      contractRef: contractRef.value,
+      underTestCustomerRef: underTestCustomerRef.value
+    })
     const payload = {
-      sampleTypes: (sampleTypes || []).join(','),
-      detectionFactorIds: detectionFactorObj?.value || ''
+      
     };
     
     const useApiFunc = props.action === 'edit' ? apis.updateTaskTemplate({
