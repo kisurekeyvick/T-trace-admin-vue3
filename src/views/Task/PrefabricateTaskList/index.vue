@@ -118,6 +118,9 @@
         width="150"
       >
         <template #default="scope">
+          <el-button link type="primary" size="small" @click="handleView(scope.row)">
+            预览
+          </el-button>
           <el-button link type="primary" size="small" @click="editPrefabricateForm(scope.row)">
             编辑
           </el-button>
@@ -203,23 +206,29 @@ const prefabricateFormProps = ref<{
   action: 'add'
 })
 
+/**
+ * @function
+ * @desc format请求的查询参数
+ */
+const getTimeQueryStr = (source) => {
+  if (Array.isArray(source) && source.length > 0) {
+    const [start, end] = source;
+    return `${dayjs(start).format('YYYY-MM-DD 00:00:00')},${dayjs(end).format('YYYY-MM-DD 23:59:59')}`
+  } else {
+    return '';
+  }
+}
+
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const otherPayload = {};
-    const { createTime } = queryParams;
-    if (Array.isArray(createTime) && createTime.length > 0) {
-      const [start, end] = createTime;
-      Object.assign(otherPayload, {
-        startTime: dayjs(start).format('YYYY-MM-DD HH:mm:ss'),
-        endTime: dayjs(end).format('YYYY-MM-DD HH:mm:ss'),
-      });
-    }
-
+    const { createTime, entrustDate, planCompleteDate } = queryParams;
     const payload = {
-      ...omit(queryParams, ['createTime']),
-      ...otherPayload
+      ...omit(queryParams, ['createTime', 'entrustDate', 'planCompleteDate']),
+      createTime: getTimeQueryStr(createTime),
+      entrustDate: getTimeQueryStr(entrustDate),
+      planCompleteDate: getTimeQueryStr(planCompleteDate),
     };
     const { list: dataList, total: totalValue } = await apis.getTaskTemplateList(payload);
     list.value = dataList.map(item => {
@@ -299,12 +308,20 @@ const handleCompletePrefabricateForm = () => {
 
 /**
  * @function
+ * @desc 委托单预览
+ */
+const handleView = (record) => {
+  // TODO
+}
+
+/**
+ * @function
  * @desc 删除
  */
  const handleDelete = async (record) => {
   try {
     // 删除的二次确认
-    await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
+    await message.confirm(`是否确认删除?`, '提示');
     
     apis.deletTaskTemplate(record.id).then(() => {
       message.success('删除成功');
