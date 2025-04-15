@@ -118,15 +118,28 @@
         width="150"
       >
         <template #default="scope">
-          <el-button link type="primary" size="small" @click="handleView(scope.row)">
-            预览
-          </el-button>
           <el-button link type="primary" size="small" @click="editPrefabricateForm(scope.row)">
             编辑
           </el-button>
           <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
             删除
           </el-button>
+          <el-dropdown>
+            <span class="el-dropdown-link">
+              更多
+              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+            </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="handleView(scope.row)">
+                  委托预览
+                </el-dropdown-item>
+                <el-dropdown-item @click="handleSampleConfig(scope.row)">
+                  采样信息
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </template>
       </el-table-column>
     </el-table>
@@ -316,6 +329,14 @@ const handleView = (record) => {
 
 /**
  * @function
+ * @desc 采样配置
+ */
+const handleSampleConfig = () => {
+
+}
+
+/**
+ * @function
  * @desc 删除
  */
  const handleDelete = async (record) => {
@@ -381,4 +402,5 @@ onMounted(() => {
 })
 </script>
 <style lang="scss" scoped>
+@import url('./index.scss');
 </style>

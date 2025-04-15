@@ -176,7 +176,7 @@ const getList = async () => {
       ...otherPayload
     };
     // statusOptions
-    const { list: dataList, total: totalValue } = await apis.getTaskProjectList(payload);
+    const { list: dataList, total: totalValue } = await apis.getDetectionList(payload);
     list.value = dataList.map(item => {
       const { status } = item;
       const statusTarget = statusOptions.value.find(i => String(i.value) === String(status))
@@ -209,15 +209,15 @@ const resetQuery = () => {
  * @desc 新增任务
  */
 const handleAdd = () => {
-
+  router.push(`/task/launchTask`);
 }
 
 /**
  * @function
  * @desc 查看任务详情
  */
-const handleView = (record) => {
-
+const handleView = (record: any) => {
+  
 }
 
 /**
