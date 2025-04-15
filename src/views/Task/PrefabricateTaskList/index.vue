@@ -95,11 +95,11 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" label="项目名称" prop="projectName" />
-      <el-table-column align="left" label="委托单位" prop="entrustOrganization" />
-      <el-table-column align="left" label="委托时间" prop="entrustDateFormat" />
-      <el-table-column align="left" label="计划完成时间" prop="planCompleteDateFormat" />
-      <el-table-column align="left" label="项目性质" prop="typeFormat" />
+      <el-table-column align="left" min-width="150" label="项目名称" prop="projectName" />
+      <el-table-column align="left" min-width="150" label="委托单位" prop="entrustOrganization" />
+      <el-table-column align="left" min-width="150" label="委托时间" prop="entrustDateFormat" />
+      <el-table-column align="left" min-width="150" label="计划完成时间" prop="planCompleteDateFormat" />
+      <el-table-column align="left" min-width="150" label="项目性质" prop="typeFormat" />
       <el-table-column align="left" label="状态" prop="statusFormat">
         <template #default="scope">
           <el-tag :type="scope.row.statusTag">
@@ -108,7 +108,7 @@
         </template>
       </el-table-column>
       <el-table-column align="left" label="受理人" prop="acceptedUserId" />
-      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
+      <el-table-column align="left" min-width="350" label="备注" prop="remark" />
       <el-table-column align="left" min-width="150" label="创建时间" prop="createTimeFormat" /> 
       <el-table-column 
         fixed="right" 
@@ -229,12 +229,12 @@ const getList = async () => {
 
       return {
         ...item,
-        entrustDateFormat: entrustDate ? dayjs(entrustDate).format('YYYY-MM-DD HH:mm') : '-',
-        planCompleteDateFormat: planCompleteDate ? dayjs(planCompleteDate).format('YYYY-MM-DD HH:mm') : '-',
+        entrustDateFormat: entrustDate ? dayjs(entrustDate).format('YYYY-MM-DD') : '-',
+        planCompleteDateFormat: planCompleteDate ? dayjs(planCompleteDate).format('YYYY-MM-DD') : '-',
         statusFormat: statusTarget ? statusTarget.label : status,
         typeFormat: typeTarget ? typeTarget.label : type,
         statusTag: statusTarget ? statusTarget.tagType : 'info',
-        createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD HH:mm') : '-',
+        createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD') : '-',
       }
     });
     total.value = totalValue;

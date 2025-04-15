@@ -34,7 +34,7 @@
       </el-form-item>
 
       <el-row :gutter="24">
-        <el-col :xl="12">
+        <el-col :sm="12">
           <el-form-item label="项目性质:" prop="type">
             <el-select 
               v-model="formData.type" clearable class="!w-240px" placeholder="请选择">
@@ -47,7 +47,7 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :xl="12">
+        <el-col :sm="12">
           <el-form-item label="受测主体:" prop="subject">
             <el-select 
               v-model="formData.subject" clearable class="!w-240px" placeholder="请选择">
@@ -62,7 +62,7 @@
         </el-col>
       </el-row>
 
-      <div>
+      <div v-if="contractRef?.customerInfo">
         <el-divider content-position="left">委托单位基本信息</el-divider>
 
         <el-form-item label="委托单位名称:" prop="name">
@@ -116,7 +116,7 @@
         <el-divider content-position="left">大环境信息</el-divider>
         
         <el-row :gutter="24">
-          <el-col :xl="12">
+          <el-col :sm="12">
             <el-form-item label="质控要求:" prop="qualityControlRequirements">
               <el-select 
                 v-model="formData.qualityControlRequirements" clearable class="!w-240px" placeholder="请选择">
@@ -129,7 +129,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :xl="12">
+          <el-col :sm="12">
             <el-form-item label="是否添加评价标准:" prop="addEvaluateStandard">
               <el-select 
                 v-model="formData.addEvaluateStandard" clearable class="!w-240px" placeholder="请选择">
@@ -142,7 +142,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :xl="12">
+          <el-col :sm="12">
             <el-form-item label="是否合同评审:" prop="contractReview">
               <el-select 
                 v-model="formData.contractReview" clearable class="!w-240px" placeholder="请选择">
@@ -155,12 +155,12 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :xl="12">
+          <el-col :sm="12">
             <el-form-item label="评价标准:" prop="name">
               --暂无--
             </el-form-item>
           </el-col>
-          <el-col :xl="12">
+          <el-col :sm="12">
             <el-form-item label="采样方案:" prop="name">
             --暂无--
           </el-form-item>
@@ -178,7 +178,7 @@
         </el-form-item>
 
         <el-row :gutter="24">
-          <el-col :xl="12">
+          <el-col :sm="12">
             <el-form-item label="委托日期:" prop="entrustDate">
               <el-date-picker
                 v-model="formData.entrustDate"
@@ -190,7 +190,7 @@
             </el-form-item>
           </el-col>
 
-          <el-col :xl="12">
+          <el-col :sm="12">
             <el-form-item label="委托审核日期:" prop="entrustAuditDate">
               <el-date-picker
                 v-model="formData.entrustAuditDate"
@@ -202,7 +202,7 @@
             </el-form-item>
           </el-col>
 
-          <el-col :xl="12">
+          <el-col :sm="12">
             <el-form-item label="计划采样日期:" prop="planSamplingDate">
               <el-date-picker
                 v-model="formData.planSamplingDate"
@@ -214,7 +214,7 @@
             </el-form-item>
           </el-col>
 
-          <el-col :xl="12">
+          <el-col :sm="12">
             <el-form-item label="计划采样完成日期:" prop="planSamplingCompleteDate">
               <el-date-picker
                 v-model="formData.planSamplingCompleteDate"
@@ -226,10 +226,22 @@
             </el-form-item>
           </el-col>
 
-          <el-col :xl="12">
+          <el-col :sm="12">
             <el-form-item label="实验室计划完成日期:" prop="laboratoryPlanCompleteDate">
               <el-date-picker
                 v-model="formData.laboratoryPlanCompleteDate"
+                type="datetime"
+                class="!w-350px"
+                placeholder="请选择时间"
+                format="YYYY-MM-DD HH:mm:ss"
+              />
+            </el-form-item>
+          </el-col>
+
+          <el-col :sm="12">
+            <el-form-item label="计划完成日期:" prop="planCompleteDate">
+              <el-date-picker
+                v-model="formData.planCompleteDate"
                 type="datetime"
                 class="!w-350px"
                 placeholder="请选择时间"
@@ -355,7 +367,7 @@ import { cloneDeep, pick } from 'lodash-es';
 import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import type { IOptions, IFormData } from './config';
-import { getInitFormData, getBoolOptions, 
+import { getInitFormData, getBoolOptions, formatResponseData,
   getQualityDemandOptions, formatRequestData, formatChoosedContract } from './config';
 
 const message = useMessage();
@@ -535,12 +547,21 @@ const submit = () => {
     }
 
     formProps.value.loading = true;
-    const {  } = formatRequestData({
-      contractRef: contractRef.value,
-      underTestCustomerRef: underTestCustomerRef.value
-    })
+
+    const { entrustDate, entrustAuditDate, planSamplingDate, planSamplingCompleteDate,
+      laboratoryPlanCompleteDate, planCompleteDate
+    } = formData.value;
     const payload = {
-      
+      ...formatRequestData({
+        contractRef: contractRef.value,
+        underTestCustomerRef: underTestCustomerRef.value
+      }),
+      entrustDate: dayjs(entrustDate).valueOf(),
+      entrustAuditDate: dayjs(entrustAuditDate).valueOf(),
+      planSamplingDate: dayjs(planSamplingDate).valueOf(),
+      planSamplingCompleteDate: dayjs(planSamplingCompleteDate).valueOf(),
+      laboratoryPlanCompleteDate: dayjs(laboratoryPlanCompleteDate).valueOf(),
+      planCompleteDate: dayjs(planCompleteDate).valueOf(),
     };
     
     const useApiFunc = props.action === 'edit' ? apis.updateTaskTemplate({
@@ -567,19 +588,27 @@ const submit = () => {
   })
 }
 
-watch(() => props.record, (record) => {
-    if (record) {
-      const { sampleTypes, detectionFactorIds } = record;
+/**
+ * @function
+ * @desc 加载详情
+ */
+const loadDetail = (record: any) => {
+  formProps.value.loading = true;
+  apis.getTaskDetail({ id: record.id }).then(async (res) => {
+    if (res) {
+      const { contractRefValue, underTestCustomerRefValue, formDataValue } = await formatResponseData(res);
+      contractRef.value = contractRefValue;
+      underTestCustomerRef.value = underTestCustomerRefValue;
+      formData.value = formDataValue;
+    }
+  }).finally(() => {
+    formProps.value.loading = false;
+  })
+}
 
-      //@ts-ignore
-      formData.value = {
-        ...pick(record, [
-          'name', 'instrumentMiddleCategories',
-          'remark',
-        ]),
-        sampleTypes: (sampleTypes || '').split(','),
-        detectionFactorIds
-      };
+watch(() => props.record, (record) => {
+    if (record && record.id) {
+      loadDetail(record);
     }
 }, { immediate: true })
 

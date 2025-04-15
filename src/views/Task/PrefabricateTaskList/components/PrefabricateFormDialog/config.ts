@@ -1,5 +1,5 @@
 import * as CustomApis from '@/api/custom/customList/index';
-import { cloneDeep } from 'lodash-es';
+import { cloneDeep, pick } from 'lodash-es';
 
 export type IOptions = Array<{ label: string; value: any }>
 
@@ -29,25 +29,36 @@ export const getInitFormData = (): IFormData => {
 }
 
 export const getBoolOptions = () => ([
-  { label: '否', value: 0 },
-  { label: '是', value: 1 },
+  { label: '否', value: '0' },
+  { label: '是', value: '1' },
 ])
 
 export const getQualityDemandOptions = () => ([
-  { label: '一般质控', value: 0 },
-  { label: '紧急质控', value: 1 },
-  { label: '无', value: 2 },
+  { label: '一般质控', value: '0' },
+  { label: '紧急质控', value: '1' },
+  { label: '无', value: '2' },
 ])
 
+/**
+ * @function
+ * @desc format 接口请求的数据
+ * @param param0 
+ * @returns 
+ */
 export const formatRequestData = ({
   contractRef, underTestCustomerRef
 }: any) => {
   const payload = {};
 
   if (contractRef) {
-    const { customerInfo } = contractRef;
+    const { customerInfo, no, name } = contractRef;
     Object.assign(payload, {
-      ...customerInfo
+      ...customerInfo,
+      /**
+       * TODO: 考虑是否支持编辑
+       */
+      projectCode: no,
+      projectName: name
     });
   }
 
@@ -102,6 +113,61 @@ export const formatChoosedContract = (contractInfo: any) => {
       }
     }).catch(() => {
       resolve(result);
+    });
+  });
+}
+
+/**
+ * @function
+ * @desc 获取详情数据之后，format数据给表单使用
+ * @param res 
+ */
+export const formatResponseData = (res) : any => {
+  const formDataValue = {};
+  const contractRefValue = {};
+  const underTestCustomerRefValue = {};
+
+  Object.assign(contractRefValue, {
+    no: res.projectCode, 
+    name: res.projectName,
+    customerInfo: {
+      ...pick(res, [
+        'entrustOrganization', 'entrustOrganizationAddress', 
+        'entrustContacts', 'entrustContactsPhone', 'entrustFax'
+      ])
+    }
+  });
+
+  const { 
+    testedOrganization, testedOrganizationAddress, testedContacts, testedContactsPhone
+  } = res;
+  Object.assign(underTestCustomerRefValue, {
+    name: testedOrganization, 
+    address: testedOrganizationAddress, 
+    contacts: testedContacts, 
+    phone: testedContactsPhone
+  });
+
+  Object.assign(formDataValue, {
+    ...res
+  });
+
+  return new Promise(async(resolve) => {
+    /**
+     * TODO
+     */
+    // CustomApis.getCustomerDetail({
+    //   id: res.entrustId
+    // })
+
+    // CustomApis.getCustomerDetail({
+    //   id: res.testedId
+    // })
+
+    resolve({
+      contractRefValue,
+      underTestCustomerRefValue,
+      formDataValue
     });
   });
 }
