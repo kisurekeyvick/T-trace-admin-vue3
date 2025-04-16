@@ -15,7 +15,7 @@
     
     <div class="operation-list">
       <el-button @click="handleBack">
-        <Icon class="mr-5px" />
+        <Icon class="mr-5px" icon="ep:back" />
         返回
       </el-button>
       <el-button type="primary" @click="handleSampleDetailFormAction('add')">
@@ -34,12 +34,15 @@
     >
       <el-table-column align="left" min-width="150" label="样品编号" prop="detectionSampleCode" />
       <el-table-column align="left" min-width="150" label="测点名称" prop="detectionName" />
-      <el-table-column align="left" min-width="150" label="采样频次" prop="frequency" />
+      <el-table-column align="left" min-width="150" label="采样频次" prop="frequencyFormat" />
       <!-- <el-table-column align="left" min-width="150" label="属性" prop="attribute" /> -->
-      <el-table-column align="left" min-width="150" label="周期" prop="cycle" />
-      <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat" />
+      <el-table-column align="left" min-width="150" label="周期" prop="cycleFormat" />
+      <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
+        <template #default="scope">
+          <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column align="left" min-width="150" label="检测因子" prop="detectionFactor" />
-      <el-table-column align="left" min-width="150" label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -69,10 +72,12 @@
     <template v-if="sampleDetailFormProps.show">
       <SampleDetailFormDialog 
         :title="sampleDetailFormProps.title"
+        :entrust="sampleDetailFormProps.entrust"
         :record="sampleDetailFormProps.record"
         :action="sampleDetailFormProps.action"
         :sampleTypeOptions="sampleTypeOptions"
         :pointLocationOptions="pointLocationOptions"
+        :detectionFactorOptions="detectionFactorOptions"
         @close="handleSampleDetailFormAction('close')"
         @complete="handleCompleteSampleDetailForm"
       />
@@ -81,12 +86,14 @@
 </template>
 <script lang="ts" setup>
 import * as EntrustListApis from '@/api/entrust/entrustList/index';
+import * as CustomApis from '@/api/custom/customList/index';
 import * as apis from '@/api/entrust/entrustSample/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import dayjs from 'dayjs';
-import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
+import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import SampleDetailFormDialog from '@/views/Entrust/EntrustSampleDetailList/components/SampleDetailFormDialog/index.vue';
-import { useRouter } from 'vue-router'
+import { useRouter } from 'vue-router';
+import { loadEntrustDetail, getPointLocation, getDetectionFactor } from './config';
 import type { IOptions, IListItem } from './config';
 const message = useMessage();
 
@@ -96,26 +103,37 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  id: ''
+  entrustContractId: ''
 });
 const router = useRouter();
 
 /** 样品种类 */
 const sampleTypeOptions = ref<IOptions>([]);
+const flatSampleTypeOptions = ref<IOptions>([]);
 /** 采样点位 */
-const pointLocationOptions = ref<any[]>([])
+const pointLocationOptions = ref<any[]>([]);
+/** 检测因子选项 */
+const detectionFactorOptions = ref<IOptions>([]);
 
 /** 委托单信息 */
 const entrustDetail = ref<any>(null);
+/** 客户信息 */
+const customerDetail = ref<any>(null);
+/** 合同信息 */
+const contractDetail = ref<any>(null);
+/** 报价单信息 */
+const quotePriceDetail = ref<any>(null);
 
 /** 采样信息详情弹窗 */
 const sampleDetailFormProps = ref<{
   record: any;
+  entrust: any
   show: boolean
   title: string
   action: 'add' | 'edit'
 }>({
   record: null,
+  entrust: null,
   show: false,
   title: '',
   action: 'add'
@@ -125,14 +143,20 @@ const sampleDetailFormProps = ref<{
  * @function
  * @desc 获取委托详情信息
  */
-const getEntrustDetail = () => {
-  EntrustListApis.getEntrustDetail({
-    id: queryParams.id
-  }).then(res => {
-    if (res) {
-      entrustDetail.value = res;
-    }
-  });
+const getEntrustDetail = async () => {
+  const { 
+    entrustDetail: entrustDetailValue, 
+    customerDetail: customerDetailValue,
+    contractDetail: contractDetailValue,
+    quotePriceDetail: quotePriceDetailValue
+  } = await loadEntrustDetail(queryParams.entrustContractId);
+
+  entrustDetail.value = entrustDetailValue;
+  customerDetail.value = customerDetailValue;
+  contractDetail.value = contractDetailValue;
+  quotePriceDetail.value = quotePriceDetailValue;
+  detectionFactorOptions.value = getDetectionFactor(quotePriceDetailValue);
+  pointLocationOptions.value = getPointLocation(customerDetailValue);
 }
 
 /** 查询列表 */
@@ -146,8 +170,13 @@ const getList = async () => {
 
     const { list: dataList, total: totalValue } = await apis.getEntrustSampleDetailList(payload);
     list.value = dataList.map(item => {
+      const { frequency, cycle, sampleTypeId } = item;
+      const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
       return {
         ...item,
+        sampleTypeFormat: target?.label || sampleTypeId,
+        cycleFormat: `第${cycle}周期`,
+        frequencyFormat: `第${frequency}频次`
       }
     });
 
@@ -173,6 +202,7 @@ const handleSampleDetailFormAction = (action: 'add' | 'close') => {
   if (action === 'add') {
     /** 清空选择的客户 */
     sampleDetailFormProps.value = {
+      entrust: entrustDetail.value,
       record: null,
       show: true,
       title: '新增采样信息',
@@ -199,7 +229,13 @@ const handleCompleteSampleDetailForm = () => {
  * @param record 
  */
 const handleEdit = (record: any) => {
-
+  sampleDetailFormProps.value = {
+    entrust: entrustDetail.value,
+    record,
+    show: true,
+    title: '编辑采样信息',
+    action: 'edit'
+  };
 }
 
 /**
@@ -234,6 +270,7 @@ const loadDictData = () => {
     ]).then(res => {
       const [sampleTypeRes] = res;
       sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
+      flatSampleTypeOptions.value = flatSampleTypeTree(sampleTypeRes.list);
 
       resolve('');
     });
@@ -243,7 +280,7 @@ const loadDictData = () => {
 onMounted(() => {
   const { query } = router.currentRoute.value;
   const { id } = query;
-  queryParams.id = id;
+  queryParams.entrustContractId = id;
 
   getEntrustDetail();
   loadDictData().then(() => {

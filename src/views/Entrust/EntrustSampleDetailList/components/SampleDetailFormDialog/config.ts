@@ -3,39 +3,58 @@ import { buildSampleCode } from '@/utils/sample';
 
 export type IOptions = Array<{ label: string; value: any }>
 
-export interface IFormData {
-  [key:string]: any
-}
-
-export const getInitFormData = () => {
-  return {
-    tasks: []
-  }
-}
-
 export interface ISampleListItem {
   key: string
-  sampleCode: string
-  sampleTypes: string[]
+  cycle: number
+  frequency: number
   [key: string]: any
 }
 
-export const initSampleListItem = (index: number): ISampleListItem => {
-  return {
+export const initSampleListItem = ({
+  cycle, frequency
+}: {
+  cycle: number
+  frequency: number
+}): ISampleListItem[] => {
+  const getItem = () => ({
     key: generateUUID(),
-    sampleCode: buildSampleCode({
-      order: index
-    }),
-    sampleTypes: []
-  }
+    remark: '',
+    sampleTypeId: '',
+  });
+
+  const result: Array<ISampleListItem> = [];
+
+  Array(cycle).fill('').forEach((i, cycleIndex) => {
+    Array(frequency).fill('').forEach((_, frequencyIndex) => {
+      result.push({
+        cycle: cycleIndex + 1,
+        frequency: frequencyIndex + 1,
+        ...getItem()
+      });
+    })
+  })
+
+  return result;
 }
 
-/**
- * @function
- * @desc 基于频次生成样品数
- * @param frequencyNum 
- * @returns 
- */
-export const buildSampleListByFrequency = (frequencyNum: number): ISampleListItem[] => {
-  return Array(frequencyNum).fill('').map((_, index) => initSampleListItem(index))
+export interface IFormData {
+  detectionName: string
+  detectionId: string
+  tasks: Array<ISampleListItem>
+  cycle: number
+  frequency: number
+  [key:string]: any
+}
+
+export const getInitFormData = (): IFormData => {
+  return {
+    cycle: 1,
+    frequency: 1,
+    detectionName: '',
+    detectionId: '',
+    tasks: initSampleListItem({
+      cycle: 1,
+      frequency: 1
+    })
+  }
 }

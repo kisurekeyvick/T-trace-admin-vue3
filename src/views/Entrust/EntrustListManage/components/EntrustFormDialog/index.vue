@@ -594,7 +594,7 @@ const submit = () => {
  */
 const loadDetail = (record: any) => {
   formProps.value.loading = true;
-  apis.getTaskDetail({ id: record.id }).then(async (res) => {
+  apis.getEntrustDetail({ id: record.id }).then(async (res) => {
     if (res) {
       const { contractRefValue, underTestCustomerRefValue, formDataValue } = await formatResponseData(res);
       contractRef.value = contractRefValue;
