@@ -8,14 +8,13 @@
     <el-form
       ref="formRef"
       :model="formData"
-      :rules="formRule"
       label-width="90px"
       v-loading="formProps.loading"
     >
       <el-row :gutter="24">
         <template v-if="action === 'add'">
           <el-col :sm="12">
-            <el-form-item label="周期" prop="cycle">
+            <el-form-item label="周期:" prop="cycle">
               <el-input-number
                   v-model="formData.cycle"
                   :min="1"
@@ -25,7 +24,7 @@
           </el-col>
 
           <el-col :sm="12">
-            <el-form-item label="任务频次" prop="frequency">
+            <el-form-item label="任务频次:" prop="frequency">
               <el-input-number
                   v-model="formData.frequency"
                   :min="1"
@@ -37,7 +36,7 @@
 
         <el-col :sm="12">
           <el-form-item 
-            label="测点名称" 
+            label="测点名称:" 
             prop="detectionId"
             :rules="[{required: true, message: '请选择测点', trigger: 'blur'}]"  
           >
@@ -85,7 +84,7 @@
             <el-row :gutter="24">
               <el-col :sm="12">
                 <el-form-item 
-                  label="样品种类"
+                  label="样品种类:"
                   :prop="`tasks.${index}.sampleTypeId`"
                   :rules="[{required: true, message: '请选择样品种类', trigger: 'blur' }]"
                 >
@@ -101,7 +100,7 @@
 
               <el-col :sm="12">
                 <el-form-item 
-                  label="检测因子"
+                  label="检测因子:"
                   :prop="`tasks.${index}.detectionFactorIds`" 
                   :rules="[{required: true, message: '请选择检测因子', trigger: 'blur'}]"  
                 >
@@ -263,6 +262,8 @@ const submit = () => {
       message.warning('未配置样品，请继续完善');
       return;
     }
+
+    formProps.value.loading = true;
 
     const detectionTarget = props.pointLocationOptions.find(i => i.value === detectionId);
     const otherPaylaod = {

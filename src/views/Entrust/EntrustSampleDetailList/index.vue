@@ -1,8 +1,10 @@
 <template>
   <ContentWrap>
     <div v-if="entrustDetail">
+      <p class="blockTitle">委托单基础信息</p>
+
       <el-descriptions
-        title="委托单基础信息"
+        title=""
         :column="3"
         size="small"
         border
@@ -18,23 +20,20 @@
         <Icon class="mr-5px" icon="ep:back" />
         返回
       </el-button>
-      <el-button type="primary" @click="handleSampleDetailFormAction('add')">
-        <Icon class="mr-5px" icon="ep:plus" />
-        新增
-      </el-button>
-    </div>
-  </ContentWrap>
-
-  <ContentWrap>
-    <p>质控信息</p>
-
-    <div>
-      
     </div>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
+    <p class="blockTitle">采样信息</p>
+
+    <div class="operation-list">
+      <el-button type="primary" @click="handleSampleDetailFormAction('add')">
+        <Icon class="mr-5px" icon="ep:plus" />
+        新增采样信息
+      </el-button>
+    </div>
+
     <el-table 
       v-loading="loading"
       :data="list"
@@ -56,10 +55,13 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="150"
+        width="200"
       >
         <template #default="scope">
-          <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
+          <el-button link type="success" size="small" @click="handleQualityFormAction('add', scope.row)">
+            添加质控
+          </el-button>
+          <el-button link type="primary" size="small" @click="handleSampleDetailFormAction('edit', scope.row)">
             编辑
           </el-button>
           <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
@@ -91,20 +93,84 @@
       />
     </template>
   </ContentWrap>
+
+  <ContentWrap>
+    <p class="blockTitle">质控信息</p>
+
+    <el-table 
+      v-loading="qualityLoading"
+      :data="qualityList"
+      :width="1400"
+    >
+      <el-table-column align="left" min-width="150" label="样品编号" prop="detectionSampleCode" />
+      <el-table-column align="left" min-width="150" label="测点名称" prop="detectionName" />
+      <el-table-column align="left" min-width="150" label="频次" prop="frequencyFormat" />
+      <el-table-column align="left" min-width="150" label="周期" prop="cycleFormat" />
+      <el-table-column align="left" min-width="150" label="质控样编号" prop="qualityControlDetectionSampleCode" />
+      <el-table-column align="left" min-width="150" label="质控样类型" prop="qualityControlSampleTypeFormat">
+        <template #default="scope">
+          <el-tag>{{ scope.row.qualityControlSampleTypeFormat }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
+        <template #default="scope">
+          <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column 
+        fixed="right" 
+        label="操作" 
+        align="center" 
+        prop="type"
+        width="150"
+      >
+        <template #default="scope">
+          <el-button link type="primary" size="small" @click="handleQualityFormAction('edit', scope.row)">
+            编辑
+          </el-button>
+          <el-button link type="danger" size="small" @click="handleDeleteQuality(scope.row)">
+            删除
+          </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <!-- 分页 -->
+    <Pagination
+      v-model:limit="queryQualityParams.pageSize"
+      v-model:page="queryQualityParams.pageNo"
+      :total="qualityTotal"
+      @pagination="loadQualityList"
+    />
+
+    <template v-if="qualityFormProps.show">
+      <QualityFormDialog 
+        :title="qualityFormProps.title"
+        :record="qualityFormProps.record"
+        :action="qualityFormProps.action"
+        :aualityTypeOptions="aualityTypeOptions"
+        @close="handleQualityFormAction('close')"
+        @complete="handleCompleteQualityForm"
+      />
+    </template>
+  </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as EntrustListApis from '@/api/entrust/entrustList/index';
-import * as CustomApis from '@/api/custom/customList/index';
+// import * as EntrustListApis from '@/api/entrust/entrustList/index';
+// import * as CustomApis from '@/api/custom/customList/index';
 import * as apis from '@/api/entrust/entrustSample/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
-import dayjs from 'dayjs';
+import * as QualityListApis from '@/api/qualityControl/qualityControlList/index';
+import * as DictDataApi from '@/api/system/dict/dict.data';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import SampleDetailFormDialog from '@/views/Entrust/EntrustSampleDetailList/components/SampleDetailFormDialog/index.vue';
+import QualityFormDialog from '@/views/Entrust/EntrustSampleDetailList/components/QualityFormDialog/index.vue';
 import { useRouter } from 'vue-router';
 import { loadEntrustDetail, getPointLocation, getDetectionFactor } from './config';
 import type { IOptions, IListItem } from './config';
 const message = useMessage();
 
+/** 采样信息 */
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const list = ref<IListItem[]>([]) // 列表的数据
@@ -113,6 +179,17 @@ const queryParams = reactive<any>({
   pageSize: 10,
   entrustContractId: ''
 });
+
+/** 质控 */
+const qualityLoading = ref(true) // 列表的加载中
+const qualityTotal = ref(0) // 列表的总页数
+const qualityList = ref<IListItem[]>([]) // 列表的数据
+const queryQualityParams = reactive<any>({
+  pageNo: 1,
+  pageSize: 10,
+  entrustContractId: ''
+});
+
 const router = useRouter();
 
 /** 样品种类 */
@@ -122,6 +199,8 @@ const flatSampleTypeOptions = ref<IOptions>([]);
 const pointLocationOptions = ref<any[]>([]);
 /** 检测因子选项 */
 const detectionFactorOptions = ref<IOptions>([]);
+/** 质控类型 */
+const aualityTypeOptions = ref<IOptions>([]);
 
 /** 委托单信息 */
 const entrustDetail = ref<any>(null);
@@ -145,7 +224,20 @@ const sampleDetailFormProps = ref<{
   show: false,
   title: '',
   action: 'add'
-})
+});
+
+/** 质控信息详情弹窗 */
+const qualityFormProps = ref<{
+  record: any;
+  show: boolean
+  title: string
+  action: 'add' | 'edit'
+}>({
+  record: null,
+  show: false,
+  title: '',
+  action: 'add'
+});
 
 /**
  * @function
@@ -165,6 +257,39 @@ const getEntrustDetail = async () => {
   quotePriceDetail.value = quotePriceDetailValue;
   detectionFactorOptions.value = getDetectionFactor(quotePriceDetailValue);
   pointLocationOptions.value = getPointLocation(customerDetailValue);
+}
+
+/**
+ * @function
+ * @desc 加载质控
+ */
+const loadQualityList = async () => {
+  qualityLoading.value = true;
+
+  try {
+    const payload = {
+      ...queryQualityParams
+    };
+
+    const { list: dataList, total: totalValue } = await QualityListApis.getQualityControlList(payload);
+    qualityList.value = dataList.map(item => {
+      const { frequency, cycle, sampleTypeId, qualityControlSampleTypeId } = item;
+      const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
+      const qualityTarget = aualityTypeOptions.value.find(quality => Number(quality.value) === Number(qualityControlSampleTypeId));
+      debugger
+      return {
+        ...item,
+        sampleTypeFormat: target?.label || sampleTypeId,
+        qualityControlSampleTypeFormat: qualityTarget?.label || qualityControlSampleTypeId,
+        cycleFormat: `第${cycle}周期`,
+        frequencyFormat: `第${frequency}频次`
+      };
+    });
+
+    qualityTotal.value = totalValue;
+  } finally {
+    qualityLoading.value = false;
+  }
 }
 
 /** 查询列表 */
@@ -206,9 +331,9 @@ const handleBack = () => {
  * @function
  * @desc 针对采样信息做操作
  */
-const handleSampleDetailFormAction = (action: 'add' | 'close') => {
+const handleSampleDetailFormAction = (action: 'add' | 'edit' | 'close', record?: any) => {
   if (action === 'add') {
-    /** 清空选择的客户 */
+    /** 新增 */
     sampleDetailFormProps.value = {
       entrust: entrustDetail.value,
       record: null,
@@ -216,8 +341,17 @@ const handleSampleDetailFormAction = (action: 'add' | 'close') => {
       title: '新增采样信息',
       action: 'add'
     };
-  }  else if (action === 'close') {
-    /** 关闭选择客户 */
+  } else if (action === 'edit') {
+    /** 编辑 */
+    sampleDetailFormProps.value = {
+      entrust: entrustDetail.value,
+      record,
+      show: true,
+      title: '编辑采样信息',
+      action: 'edit'
+    };
+  } else if (action === 'close') {
+    /** 关闭弹窗 */
     sampleDetailFormProps.value.show = false;
   }
 }
@@ -233,24 +367,9 @@ const handleCompleteSampleDetailForm = () => {
 
 /**
  * @function
- * @desc 编辑
- * @param record 
- */
-const handleEdit = (record: any) => {
-  sampleDetailFormProps.value = {
-    entrust: entrustDetail.value,
-    record,
-    show: true,
-    title: '编辑采样信息',
-    action: 'edit'
-  };
-}
-
-/**
- * @function
  * @desc 删除
  */
- const handleDelete = async (record) => {
+const handleDelete = async (record) => {
   try {
     // 删除的二次确认
     await message.confirm(`是否确认删除?`, '提示');
@@ -258,6 +377,60 @@ const handleEdit = (record: any) => {
     apis.deleteEntrustSampleDetail(record.id).then(() => {
       message.success('删除成功');
       getList();
+    });
+  } catch {}
+}
+
+/**
+ * @function
+ * @desc 针对质控信息做操作
+ */
+const handleQualityFormAction = (action: 'add' | 'edit' | 'close', record?: any) => {
+  if (action === 'add') {
+    /** 清空选择的客户 */
+    qualityFormProps.value = {
+      record,
+      show: true,
+      title: '新增质控信息',
+      action: 'add'
+    };
+  } else if (action === 'edit') {
+    qualityFormProps.value = {
+      record: {
+        ...record,
+        qualityId: record.id
+      },
+      show: true,
+      title: '编辑质控信息',
+      action: 'edit'
+    };
+  } else if (action === 'close') {
+    /** 关闭弹窗 */
+    qualityFormProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成质控弹窗
+ */
+const handleCompleteQualityForm = () => {
+  handleQualityFormAction('close');
+  loadQualityList();
+}
+
+/**
+ * @function
+ * @desc 删除质控
+ */
+const handleDeleteQuality = async (record) => {
+  try {
+    // 删除的二次确认
+    await message.confirm(`是否确认删除当前质控?`, '提示');
+    
+    QualityListApis.deletQualityControl(record.id).then(() => {
+      message.success('删除成功');
+      loadQualityList();
     });
   } catch {}
 }
@@ -272,13 +445,21 @@ const loadDictData = () => {
     pageSize: -1
   };
 
-  return new Promise((resolve, reject) => {
+  const aualityTypePayload = {
+    dictType: 'auality_control_sample_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  return new Promise((resolve) => {
     Promise.all([
       SampleTypeApis.getSampleTypeList(sampleTypePayload),
+      DictDataApi.getDictDataPage(aualityTypePayload),
     ]).then(res => {
-      const [sampleTypeRes] = res;
+      const [sampleTypeRes, aualityTypeRes] = res;
       sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
       flatSampleTypeOptions.value = flatSampleTypeTree(sampleTypeRes.list);
+      aualityTypeOptions.value = aualityTypeRes.list;
 
       resolve('');
     });
@@ -289,10 +470,12 @@ onMounted(() => {
   const { query } = router.currentRoute.value;
   const { id } = query;
   queryParams.entrustContractId = id;
+  queryQualityParams.entrustContractId = id;
 
   getEntrustDetail();
   loadDictData().then(() => {
     getList();
+    loadQualityList();
   });
 })
 </script>
