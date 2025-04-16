@@ -25,6 +25,14 @@
     </div>
   </ContentWrap>
 
+  <ContentWrap>
+    <p>质控信息</p>
+
+    <div>
+      
+    </div>
+  </ContentWrap>
+
   <!-- 列表 -->
   <ContentWrap>
     <el-table 
