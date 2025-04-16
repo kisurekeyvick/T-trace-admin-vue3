@@ -1,7 +1,7 @@
 <template>
   <ContentWrap>
     <div v-if="entrustDetail">
-      <p class="blockTitle">委托单基础信息</p>
+      <el-divider content-position="left">委托单基础信息</el-divider>
 
       <el-descriptions
         title=""
@@ -14,18 +14,11 @@
         <el-descriptions-item label="被测单位" label-align="center">{{ entrustDetail.testedOrganization }}</el-descriptions-item>
       </el-descriptions>
     </div>
-    
-    <div class="operation-list">
-      <el-button @click="handleBack">
-        <Icon class="mr-5px" icon="ep:back" />
-        返回
-      </el-button>
-    </div>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <p class="blockTitle">采样信息</p>
+    <el-divider content-position="left">采样信息</el-divider>
 
     <div class="operation-list">
       <el-button type="primary" @click="handleSampleDetailFormAction('add')">
@@ -95,7 +88,7 @@
   </ContentWrap>
 
   <ContentWrap>
-    <p class="blockTitle">质控信息</p>
+    <el-divider content-position="left">质控信息</el-divider>
 
     <el-table 
       v-loading="qualityLoading"
@@ -154,6 +147,13 @@
       />
     </template>
   </ContentWrap>
+
+  <div class="footer">
+      <el-button type="primary" plain class="big-btn" @click="handleBack">
+        <Icon icon="ep:back" />
+        返回委托单
+      </el-button>
+    </div>
 </template>
 <script lang="ts" setup>
 // import * as EntrustListApis from '@/api/entrust/entrustList/index';
@@ -276,7 +276,7 @@ const loadQualityList = async () => {
       const { frequency, cycle, sampleTypeId, qualityControlSampleTypeId } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
       const qualityTarget = aualityTypeOptions.value.find(quality => Number(quality.value) === Number(qualityControlSampleTypeId));
-      debugger
+
       return {
         ...item,
         sampleTypeFormat: target?.label || sampleTypeId,
@@ -459,7 +459,10 @@ const loadDictData = () => {
       const [sampleTypeRes, aualityTypeRes] = res;
       sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
       flatSampleTypeOptions.value = flatSampleTypeTree(sampleTypeRes.list);
-      aualityTypeOptions.value = aualityTypeRes.list;
+      aualityTypeOptions.value = aualityTypeRes.list.map(i => ({
+        ...i,
+        value: Number(i.value)
+      }));
 
       resolve('');
     });

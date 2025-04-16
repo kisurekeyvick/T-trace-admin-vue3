@@ -155,6 +155,10 @@ const initFormData = () => {
     return;
   }
 
+  const { qualityControlSampleTypeId } = props.record;
+  Object.assign(formData, {
+    qualityControlSampleTypeId
+  });
 }
 
 onMounted(() => {
