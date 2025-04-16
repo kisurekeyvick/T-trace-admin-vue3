@@ -3,10 +3,10 @@ export interface IListItem {
 }
 
 export const recordStatusMapList = {
-  '0': { label: '草稿', tagType: 'info', },
   '1': { label: '待审核', tagType: 'info', },
-  '2': { label: '审核退回', tagType: 'danger', },
+  '2': { label: '审核中', tagType: 'warning', },
   '3': { label: '审核通过', tagType: 'success', },
+  '4': { label: '审核退回', tagType: 'danger', },
 }
 
 export const getRecordStatusList = () => ([

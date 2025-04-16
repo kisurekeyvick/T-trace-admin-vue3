@@ -118,12 +118,16 @@
         width="150"
       >
         <template #default="scope">
-          <el-button link type="primary" size="small" @click="editPrefabricateForm(scope.row)">
-            编辑
-          </el-button>
-          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
-            删除
-          </el-button>
+          <template v-if="[1, 3].includes(scope.row.status)">
+            <el-button link type="primary" size="small" @click="editPrefabricateForm(scope.row)">
+              编辑
+            </el-button>
+          </template>
+          <template v-if="[1].includes(scope.row.status)">
+            <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
+              删除
+            </el-button>
+          </template>
           <el-dropdown>
             <span class="el-dropdown-link">
               更多
@@ -135,7 +139,7 @@
                   委托预览
                 </el-dropdown-item>
                 <el-dropdown-item @click="handleSampleConfig(scope.row)">
-                  采样信息
+                  采样方案
                 </el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -332,7 +336,12 @@ const handleView = (record: any) => {
  * @desc 采样配置
  */
 const handleSampleConfig = (record: any) => {
-  router.push(`/entrust/entrustSampleDetailList?id=${record.id}`);
+  const { status } = record;
+  let action = 'edit';
+  if ([2, 4].includes(status)) {
+    action = 'view';
+  }
+  router.push(`/entrust/entrustSampleDetailList?id=${record.id}&action=${action}`);
 }
 
 /**

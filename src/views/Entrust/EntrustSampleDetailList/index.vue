@@ -20,7 +20,9 @@
   <ContentWrap>
     <el-divider content-position="left">采样方案</el-divider>
 
-    <div class="operation-list">
+    <div 
+      v-if="actionRef === 'edit'"
+      class="operation-list">
       <el-button type="primary" @click="handleSampleDetailFormAction('add')">
         <Icon class="mr-5px" icon="ep:plus" />
         新增采样方案
@@ -44,6 +46,7 @@
       </el-table-column>
       <el-table-column align="left" min-width="150" label="检测因子" prop="detectionFactor" />
       <el-table-column 
+        v-if="actionRef === 'edit'"
         fixed="right" 
         label="操作" 
         align="center" 
@@ -153,6 +156,7 @@
         align="center" 
         prop="type"
         width="150"
+        v-if="actionRef === 'edit'"
       >
         <template #default="scope">
           <el-button link type="primary" size="small" @click="handleQualityFormAction('edit', scope.row)">
@@ -206,6 +210,8 @@ import { useRouter } from 'vue-router';
 import { loadEntrustDetail, getPointLocation, getDetectionFactor } from './config';
 import type { IOptions, IListItem } from './config';
 const message = useMessage();
+
+const actionRef = ref<'view' | 'edit'>('view')
 
 /** 采样信息 */
 const loading = ref(true) // 列表的加载中
@@ -305,9 +311,10 @@ const getEntrustDetail = async () => {
  */
 const updateQueryParams = () => {
   const { query } = router.currentRoute.value;
-  const { id } = query;
+  const { id, action } = query;
   queryParams.entrustContractId = id;
   queryQualityParams.entrustContractId = id;
+  actionRef.value = action as any;
 }
 
 /**
