@@ -18,12 +18,12 @@
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-divider content-position="left">采样信息</el-divider>
+    <el-divider content-position="left">采样方案</el-divider>
 
     <div class="operation-list">
       <el-button type="primary" @click="handleSampleDetailFormAction('add')">
         <Icon class="mr-5px" icon="ep:plus" />
-        新增采样信息
+        新增采样方案
       </el-button>
     </div>
 
@@ -89,6 +89,43 @@
 
   <ContentWrap>
     <el-divider content-position="left">质控信息</el-divider>
+
+    <el-form
+      ref="queryFormQualityRef"
+      :inline="true"
+      :model="queryQualityParams"
+      class="queryFormQualityRef"
+      label-width="100px"
+    >
+      <el-form-item label="测点名称" prop="detectionName">
+        <el-input
+          v-model="queryQualityParams.detectionName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入测点名称"
+        />
+      </el-form-item>
+      <el-form-item label="质控样类型" prop="qualityControlSampleTypeId">
+        <el-select v-model="queryQualityParams.qualityControlSampleTypeId" clearable class="!w-240px" placeholder="请选择">
+          <el-option
+            v-for="dict in aualityTypeOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" @click="handleQueryQuality">
+          <Icon class="mr-5px" icon="ep:search" />
+          搜索
+        </el-button>
+        <el-button @click="resetQueryQuality">
+          <Icon class="mr-5px" icon="ep:refresh" />
+          重置
+        </el-button>
+      </el-form-item>
+    </el-form>
 
     <el-table 
       v-loading="qualityLoading"
@@ -181,13 +218,16 @@ const queryParams = reactive<any>({
 });
 
 /** 质控 */
+const queryFormQualityRef = ref();
 const qualityLoading = ref(true) // 列表的加载中
 const qualityTotal = ref(0) // 列表的总页数
 const qualityList = ref<IListItem[]>([]) // 列表的数据
 const queryQualityParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  entrustContractId: ''
+  entrustContractId: '',
+  detectionName: '',
+  qualityControlSampleTypeId: '',
 });
 
 const router = useRouter();
@@ -261,6 +301,17 @@ const getEntrustDetail = async () => {
 
 /**
  * @function
+ * @desc 更新查询参数
+ */
+const updateQueryParams = () => {
+  const { query } = router.currentRoute.value;
+  const { id } = query;
+  queryParams.entrustContractId = id;
+  queryQualityParams.entrustContractId = id;
+}
+
+/**
+ * @function
  * @desc 加载质控
  */
 const loadQualityList = async () => {
@@ -290,6 +341,18 @@ const loadQualityList = async () => {
   } finally {
     qualityLoading.value = false;
   }
+}
+
+/** 搜索按钮操作 */
+const handleQueryQuality = () => {
+  loadQualityList();
+}
+
+/** 重置按钮操作 */
+const resetQueryQuality = () => {
+  queryFormQualityRef.value.resetFields();
+  updateQueryParams();
+  handleQueryQuality();
 }
 
 /** 查询列表 */
@@ -470,11 +533,7 @@ const loadDictData = () => {
 }
 
 onMounted(() => {
-  const { query } = router.currentRoute.value;
-  const { id } = query;
-  queryParams.entrustContractId = id;
-  queryQualityParams.entrustContractId = id;
-
+  updateQueryParams();
   getEntrustDetail();
   loadDictData().then(() => {
     getList();
