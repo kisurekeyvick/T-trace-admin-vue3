@@ -12,7 +12,7 @@
       label-width="160px"
       v-loading="formProps.loading"
     >
-      <el-form-item label="关联合同">
+      <el-form-item label="关联合同:">
         <template v-if="contractRef">
           <el-tag 
             class="elTagTaskItem"

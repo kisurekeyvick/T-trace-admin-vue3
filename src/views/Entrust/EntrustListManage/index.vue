@@ -135,11 +135,14 @@
             </span>
             <template #dropdown>
               <el-dropdown-menu>
+                <el-dropdown-item>
+                  发起审核
+                </el-dropdown-item>
                 <el-dropdown-item @click="handleView(scope.row)">
                   委托预览
                 </el-dropdown-item>
                 <el-dropdown-item @click="handleSampleConfig(scope.row)">
-                  采样方案
+                  采样信息
                 </el-dropdown-item>
               </el-dropdown-menu>
             </template>

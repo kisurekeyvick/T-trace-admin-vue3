@@ -18,14 +18,14 @@
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-divider content-position="left">采样方案</el-divider>
+    <el-divider content-position="left">采样信息</el-divider>
 
     <div 
       v-if="actionRef === 'edit'"
       class="operation-list">
       <el-button type="primary" @click="handleSampleDetailFormAction('add')">
         <Icon class="mr-5px" icon="ep:plus" />
-        新增采样方案
+        新增采样信息
       </el-button>
     </div>
 
