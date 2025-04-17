@@ -60,6 +60,28 @@
             </el-select>
           </el-form-item>
         </el-col>
+        <el-col :sm="12">
+          <el-form-item label="受理人:" prop="acceptedUserId">
+            <template v-if="acceptedUserRef">
+              <el-tag 
+                class="elTagTaskItem"
+                type="success"
+                closable
+                @close="handleAcceptedUserAction('clear')"
+              >{{ acceptedUserRef?.nickname }}</el-tag>
+            </template>
+
+            <el-button 
+              class="elTagTaskItem-editBtn"
+              type="primary" 
+              plain
+              size="small"
+              :icon="EditPen"  
+              circle
+              @click="handleAcceptedUserAction('choose')"
+            />
+          </el-form-item>
+        </el-col>
       </el-row>
 
       <div v-if="contractRef?.customerInfo">
@@ -348,6 +370,17 @@
       />
     </template>
 
+    <template v-if="chooseAcceptedUserProps.show">
+        <ChooseStaffDialog 
+          :title="chooseAcceptedUserProps.title"
+          :choosedPersonList="chooseAcceptedUserProps.choosedPersonList"
+          :min="1"
+          :max="1"
+          @close="handleAcceptedUserAction('close')"
+          @complete="handleCompleteAcceptedUser"
+        />
+      </template>
+
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="cancel()">取消</el-button>
@@ -358,6 +391,7 @@
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs';
+import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
 import { Plus, EditPen } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import * as apis from '@/api/entrust/entrustList/index';
@@ -407,6 +441,18 @@ const chooseCustomerProps = ref<{
   show: false,
   title: '',
   choosedCustomer: null,
+});
+
+/** 选择受理人弹窗 */
+const acceptedUserRef = ref<any>(null)
+const chooseAcceptedUserProps = ref<{
+  show: boolean
+  title: string
+  choosedPersonList: any[],
+}>({
+  show: false,
+  title: '',
+  choosedPersonList: [],
 });
 
 /** 表单数据 */
@@ -512,6 +558,39 @@ const handleCompleteChooseContract = async(contractInfo) => {
 
 /**
  * @function
+ * @desc 针对受理人操作
+ */
+const handleAcceptedUserAction = (action: 'clear' | 'choose' | 'close') => {
+if (action === 'clear') {
+    /** 清除选择的合同 */
+    acceptedUserRef.value = null;
+  } else if (action === 'choose') {
+    /** 开始选择受理人 */
+    chooseAcceptedUserProps.value = {
+      show: true,
+      title: '受理人选择',
+      choosedPersonList: acceptedUserRef.value ? [acceptedUserRef.value] : []
+    };
+  } else if (action === 'close') {
+    /** 取消选择受理人 */
+    chooseAcceptedUserProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成选择受理人
+ */
+const handleCompleteAcceptedUser = (acceptedUserInfo) => {
+  handleAcceptedUserAction('close');
+  if (Array.isArray(acceptedUserInfo) && acceptedUserInfo.length > 0) {
+    console.log('acceptedUserInfo', acceptedUserInfo)
+    acceptedUserRef.value = acceptedUserInfo[0];
+  }
+}
+
+/**
+ * @function
  * @desc 保密和保护所有权要求 发生变化
  */
 const ownershipRequirementsTypeChange = () => {
@@ -541,12 +620,18 @@ const submit = () => {
     return;
   }
 
+  if (!acceptedUserRef.value) {
+    message.warning('请选择受理人');
+    return;
+  }
+
   formRef.value?.validate((valid) => {
     if (!valid) {
       return;
     }
 
     formProps.value.loading = true;
+    const { id: acceptedUserId, nickname: acceptedUsername } = acceptedUserRef.value
 
     const { entrustDate, entrustAuditDate, planSamplingDate, planSamplingCompleteDate,
       laboratoryPlanCompleteDate, planCompleteDate
@@ -556,6 +641,8 @@ const submit = () => {
         contractRef: contractRef.value,
         underTestCustomerRef: underTestCustomerRef.value
       }),
+      acceptedUserId,
+      acceptedUsername,
       entrustDate: dayjs(entrustDate).valueOf(),
       entrustAuditDate: dayjs(entrustAuditDate).valueOf(),
       planSamplingDate: dayjs(planSamplingDate).valueOf(),
@@ -596,9 +683,10 @@ const loadDetail = (record: any) => {
   formProps.value.loading = true;
   apis.getEntrustDetail({ id: record.id }).then(async (res) => {
     if (res) {
-      const { contractRefValue, underTestCustomerRefValue, formDataValue } = await formatResponseData(res);
+      const { contractRefValue, underTestCustomerRefValue, formDataValue, acceptedUserRefValue } = await formatResponseData(res);
       contractRef.value = contractRefValue;
       underTestCustomerRef.value = underTestCustomerRefValue;
+      acceptedUserRef.value = acceptedUserRefValue;
       formData.value = formDataValue;
     }
   }).finally(() => {

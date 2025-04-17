@@ -84,30 +84,9 @@
       <el-row>
         <el-col :span="24">
           <el-form-item label="签名">
-            <el-upload
-              class="avatar-uploader"
-              ref="uploadRef"
-              :action="importUrl"
-              :show-file-list="false"
-              :auto-upload="false"
-              :disabled="fileUploading"
-              :headers="uploadHeaders"
-              :on-error="submitFormError"
-              :on-exceed="handleExceed"
-              :on-success="submitFormSuccess"
-              :limit="1"
-              :before-upload="beforeAvatarUpload"
-              accept=".png, .jpg, .jpeg"
-            >
-              <img v-if="imageUrl" :src="imageUrl" class="avatar" />
-              <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
-
-              <template #tip>
-                <div class="el-upload__tip download-tips">
-                  <span>仅允许 png、jpg、jpeg 格式文件。</span>
-                </div>
-              </template>
-            </el-upload>
+            <UploadImg 
+              v-model="formData.signaturePicture" :limit="1"
+            />
           </el-form-item>
         </el-col>
       </el-row>
@@ -128,6 +107,7 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
+import { UploadImg } from '@/components/UploadFile'
 import { getAccessToken, getTenantId } from '@/utils/auth';
 import { defaultProps, handleTree } from '@/utils/tree'
 import { ElMessage } from 'element-plus';

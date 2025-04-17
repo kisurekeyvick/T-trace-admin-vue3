@@ -100,14 +100,14 @@
       <el-table-column align="left" min-width="150" label="委托时间" prop="entrustDateFormat" />
       <el-table-column align="left" min-width="150" label="计划完成时间" prop="planCompleteDateFormat" />
       <el-table-column align="left" min-width="150" label="项目性质" prop="typeFormat" />
-      <el-table-column align="left" label="状态" prop="statusFormat">
+      <el-table-column align="left" width="100" label="状态" prop="statusFormat">
         <template #default="scope">
           <el-tag :type="scope.row.statusTag">
             {{ scope.row.statusFormat }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column align="left" label="受理人" prop="acceptedUserId" />
+      <el-table-column align="left" width="150" label="受理人" prop="acceptedUserId" />
       <el-table-column align="left" min-width="350" label="备注" prop="remark" />
       <el-table-column align="left" min-width="150" label="创建时间" prop="createTimeFormat" /> 
       <el-table-column 

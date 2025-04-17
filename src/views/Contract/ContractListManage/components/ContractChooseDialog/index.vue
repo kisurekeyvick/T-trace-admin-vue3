@@ -147,7 +147,7 @@
             </template>
           </template>
         </el-table-column>
-        <el-table-column align="left" label="合同状态" prop="statusFormat">
+        <el-table-column align="left" min-width="100" label="合同状态" prop="statusFormat">
           <template #default="scope">
             <el-tag 
               :type="scope.row.statusTag">

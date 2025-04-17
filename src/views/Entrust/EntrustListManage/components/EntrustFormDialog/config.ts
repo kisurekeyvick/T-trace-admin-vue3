@@ -126,6 +126,7 @@ export const formatResponseData = (res) : any => {
   const formDataValue = {};
   const contractRefValue = {};
   const underTestCustomerRefValue = {};
+  const acceptedUserRefValue = {};
 
   Object.assign(contractRefValue, {
     no: res.projectCode, 
@@ -152,6 +153,11 @@ export const formatResponseData = (res) : any => {
     ...res
   });
 
+  Object.assign(acceptedUserRefValue, {
+    id: res.acceptedUserId,
+    nickname: res.acceptedUsername
+  });
+
   return new Promise(async(resolve) => {
     /**
      * TODO
@@ -167,7 +173,8 @@ export const formatResponseData = (res) : any => {
     resolve({
       contractRefValue,
       underTestCustomerRefValue,
-      formDataValue
+      formDataValue,
+      acceptedUserRefValue
     });
   });
 }
