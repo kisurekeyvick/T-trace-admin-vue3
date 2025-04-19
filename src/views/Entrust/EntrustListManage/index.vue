@@ -39,6 +39,17 @@
         </el-select>
       </el-form-item>
 
+      <el-form-item label="状态" prop="status">
+        <el-select v-model="queryParams.status" clearable class="!w-240px" placeholder="请选择">
+          <el-option
+            v-for="dict in statusOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      
       <el-form-item label="委托时间" prop="entrustDate">
         <el-date-picker
           v-model="queryParams.entrustDate"
@@ -107,9 +118,10 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column align="left" width="150" label="受理人" prop="acceptedUserId" />
+      <el-table-column align="left" width="150" label="业务员" prop="acceptedUserId" />
       <el-table-column align="left" min-width="350" label="备注" prop="remark" />
       <el-table-column align="left" min-width="150" label="创建时间" prop="createTimeFormat" /> 
+      <el-table-column align="left" width="150" label="审核员" prop="acceptedUserId" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -135,14 +147,20 @@
             </span>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item>
+                <el-dropdown-item @click="launchAudit(scope.row)">
                   发起审核
                 </el-dropdown-item>
-                <el-dropdown-item @click="handleView(scope.row)">
-                  委托预览
+                <el-dropdown-item @click="launchSamplePlan(scope.row)">
+                  采样方案
+                </el-dropdown-item>
+                <el-dropdown-item @click="handlFactorConfig(scope.row)">
+                  方法因子
                 </el-dropdown-item>
                 <el-dropdown-item @click="handleSampleConfig(scope.row)">
                   采样信息
+                </el-dropdown-item>
+                <el-dropdown-item @click="handleView(scope.row)">
+                  预览
                 </el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -197,6 +215,7 @@ const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
   name: '',
+  status: '',
   sampleTypes: '',
   createTime: undefined
 });
@@ -332,6 +351,30 @@ const handleCompletePrefabricateForm = () => {
  */
 const handleView = (record: any) => {
   // TODO
+}
+
+/**
+ * @function
+ * @desc 发起审核
+ */
+const launchAudit = (record: any) => {
+
+}
+
+/**
+ * @function
+ * @desc 发起采样方案
+ */
+const launchSamplePlan = (record: any) => {
+
+}
+
+/**
+ * @function
+ * @desc 方法因子
+ */
+const handlFactorConfig = (record: any) => {
+  
 }
 
 /**

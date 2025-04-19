@@ -1,0 +1,215 @@
+<template>
+  <Dialog 
+    v-model="dialogVisible" 
+    :title="title" 
+    width="1000"
+    @close="cancel()"
+  >
+    <ContentWrap>
+      <el-form
+        ref="queryFormRef"
+        :inline="true"
+        :model="queryParams"
+        class="-mb-15px"
+        label-width="68px"
+      > 
+        <el-form-item label="分析方法" prop="name">
+          <el-input
+            v-model="queryParams.name"
+            class="!w-240px"
+            clearable
+            placeholder="请输入"
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="是否在用" prop="enable">
+          <el-select 
+            v-model="queryParams.enable" clearable class="!w-240px" placeholder="请选择">
+            <el-option
+              v-for="dict in isUseOptions"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </el-form-item>
+        
+        <el-form-item>
+          <el-button type="primary" @click="handleQuery">
+            <Icon class="mr-5px" icon="ep:search" />
+            搜索
+          </el-button>
+          <el-button @click="resetQuery">
+            <Icon class="mr-5px" icon="ep:refresh" />
+            重置
+          </el-button>
+        </el-form-item>
+      </el-form>
+    </ContentWrap>
+
+    <!-- 列表 -->
+    <ContentWrap>
+      <el-table 
+        v-loading="loading"
+        :data="list"
+        :width="1400"
+        ref="radioTableRef"
+        row-key="id"
+      >
+        <el-table-column type="selection" fixed width="40">
+          <template #default="scope">
+            <el-radio 
+              class="radioTableControl"
+              v-model="radio" 
+              :label="scope.$index" 
+              @change="handleRadioChange(scope.$index, scope.row)" 
+            />
+          </template>
+        </el-table-column>
+        <el-table-column align="left" label="分析方法名称" prop="name" />
+        <el-table-column align="left" label="在用" prop="enableFormat" />
+        <el-table-column align="left" label="计量认证" prop="cmaFormat" />
+        <el-table-column align="left" label="实验室认可" prop="laboratoryAccreditationFormat" />
+        <el-table-column align="left" label="是否默认" prop="defaultFlagFormat" />
+      </el-table>
+
+      <!-- 分页 -->
+      <Pagination
+        v-model:limit="queryParams.pageSize"
+        v-model:page="queryParams.pageNo"
+        :total="total"
+        @pagination="getList"
+      />
+    </ContentWrap>
+
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button @click="cancel()">取消</el-button>
+        <el-button type="primary" @click="submit()">提交</el-button>
+      </div>
+    </template>
+  </Dialog>
+</template>
+<script lang="ts" setup>
+import * as apis from '@/api/data/detectionMethod/index';
+import { getIsUseOptions, boolList } from '@/views/DataManage/DetectionMethodManage/config';
+import type { IListItem, IOptions } from '@/views/DataManage/DetectionMethodManage/config';
+import { ElTable } from 'element-plus';
+import { cloneDeep } from 'lodash-es';
+
+const message = useMessage();
+
+/** 传递的参数 */
+const props = defineProps<{
+  choosedMethod: any
+  title: string
+}>();
+
+/** emit事件 */
+const emit = defineEmits(['close', 'complete']);
+
+/** 弹窗是否展示 */
+const dialogVisible = ref<boolean>(true);
+
+const loading = ref(true) // 列表的加载中
+const total = ref(0) // 列表的总页数
+const list = ref<IListItem[]>([]) // 列表的数据
+const queryParams = reactive<any>({
+  pageNo: 1,
+  pageSize: 10,
+  name: '',
+  enable: '',
+})
+const queryFormRef = ref() // 搜索的表单
+
+const isUseOptions = ref<IOptions>(getIsUseOptions())
+
+/**
+ * @function
+ * @desc 单选
+ */
+const radio = ref('');
+const selectedMethod = ref<any>(null);
+const radioTableRef = ref<InstanceType<typeof ElTable>>();
+const handleRadioChange = (index, row) => {
+  radio.value = index;
+  selectedMethod.value = cloneDeep(row);
+}
+
+/** 查询列表 */
+const getList = async () => {
+  loading.value = true
+  try {
+    const payload = {
+      ...queryParams
+    };
+    const { list: dataList, total: totalValue } = await apis.getDetectionMethodList(payload);
+    list.value = dataList.map((item, index) => {
+      if (selectedMethod.value && selectedMethod.value.id === item.id) {
+        radio.value = index;
+      }
+
+      const { enable, cma, laboratoryAccreditation, defaultFlag } = item;
+      return {
+        ...item,
+        enableFormat: boolList[enable] || '',
+        cmaFormat: boolList[cma] || '',
+        laboratoryAccreditationFormat: boolList[laboratoryAccreditation] || '',
+        defaultFlagFormat: boolList[defaultFlag] || '',
+      };
+    });
+    total.value = totalValue;
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+const handleQuery = () => {
+  getList()
+}
+
+/** 重置按钮操作 */
+const resetQuery = () => {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+watch(() => props.choosedMethod, (choosedMethod) => {
+  if (choosedMethod) {
+    selectedMethod.value = choosedMethod;
+  }
+}, { immediate: true })
+
+/**
+ * @function
+ * @desc 取消
+ */
+const cancel = () => {
+  emit('close');
+}
+
+/**
+ * @function
+ * @desc 提交
+ */
+const submit = () => {
+  if (!selectedMethod.value) {
+    message.warning(`请选择一个检测方法`);
+    return;
+  }
+
+  emit('complete', selectedMethod.value);
+}
+
+/** 初始化 **/
+onMounted(() => {
+  getList()
+})
+</script>
+<script lang="ts">
+export default { name: 'DetectionMethodChoose' };
+</script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>
