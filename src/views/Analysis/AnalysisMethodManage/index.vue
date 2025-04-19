@@ -85,7 +85,7 @@
     />
 
     <template v-if="detectionMethodProps.show">
-      <DetectionMethodDialog 
+      <AnalysisMethodDialog 
         :record="detectionMethodProps.record"
         :action="detectionMethodProps.action"
         :title="detectionMethodProps.title"
@@ -97,8 +97,8 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/data/detectionMethod/index';
-import DetectionMethodDialog from '@/views/DataManage/DetectionMethodManage/components/DetectionMethodDialog/index.vue';
+import * as apis from '@/api/analysis/analysisMethod/index';
+import AnalysisMethodDialog from '@/views/Analysis/AnalysisMethodManage/components/AnalysisMethodDialog/index.vue';
 import { getIsUseOptions, boolList } from './config';
 import type { IListItem, IOptions } from './config';
 import { cloneDeep } from 'lodash-es';

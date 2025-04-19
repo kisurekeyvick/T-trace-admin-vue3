@@ -1,0 +1,305 @@
+<template>
+  <Dialog 
+    v-model="dialogVisible" 
+    :title="title" 
+    width="1000"
+    @close="cancel()"
+  >
+    <ContentWrap>
+      <el-form
+        ref="queryFormRef"
+        :inline="true"
+        :model="queryParams"
+        class="-mb-15px"
+        label-width="68px"
+      > 
+        <el-form-item label="因子名称" prop="name">
+          <el-input
+            v-model="queryParams.name"
+            class="!w-240px"
+            clearable
+            placeholder="请输入"
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="分类:" prop="category">
+          <el-tree-select
+            v-model="queryParams.category"
+            :data="categoryOptions"
+            :render-after-expand="false"
+            style="width: 240px"
+          />
+        </el-form-item>
+        
+        <el-form-item>
+          <el-button type="primary" @click="handleQuery">
+            <Icon class="mr-5px" icon="ep:search" />
+            搜索
+          </el-button>
+          <el-button @click="resetQuery">
+            <Icon class="mr-5px" icon="ep:refresh" />
+            重置
+          </el-button>
+        </el-form-item>
+      </el-form>
+    </ContentWrap>
+
+    <!-- 列表 -->
+    <ContentWrap>
+      <div class="table-head">
+        <span>当前选择的因子：</span>
+        <template v-if="selectedFactor">
+          <el-tag 
+            type="success" 
+            class="table-head_tagItem"
+            closable
+            @close="handleClearSelectdFactor"
+          >{{ selectedFactor?.name }}</el-tag>
+        </template>
+        <template v-else>
+          <el-tag type="info">-- 未选择 --</el-tag>
+        </template>
+      </div>
+
+      <el-table 
+        v-loading="loading"
+        :data="list"
+        :width="1400"
+        ref="radioTableRef"
+        row-key="id"
+      >
+        <el-table-column type="selection" fixed width="40">
+          <template #default="scope">
+            <el-radio 
+              class="radioTableControl"
+              v-model="radio" 
+              :label="scope.$index" 
+              @change="handleRadioChange(scope.$index, scope.row)" 
+            />
+          </template>
+        </el-table-column>
+        <el-table-column align="left" fixed width="150" label="因子名称" prop="name" />
+        <el-table-column align="left" label="分类" prop="category" />
+        <el-table-column align="left" label="关联介质" prop="mediumsFormat" />
+        <el-table-column align="left" min-width="220" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
+          <template #default="scope">
+            <template v-for="(item) in scope.row.instrumentMiddleCategoriesList" :key="item.value + '_' + index">
+              <el-tag class="elTag" effect="plain" type="primary">{{ item.label }}</el-tag>
+            </template>
+          </template>
+        </el-table-column>
+        <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" />
+        <el-table-column align="left" min-width="300" label="备注" prop="remark" />
+        <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
+      </el-table>
+
+      <!-- 分页 -->
+      <Pagination
+        v-model:limit="queryParams.pageSize"
+        v-model:page="queryParams.pageNo"
+        :total="total"
+        @pagination="getList"
+      />
+    </ContentWrap>
+
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button @click="cancel()">取消</el-button>
+        <el-button type="primary" @click="submit()">提交</el-button>
+      </div>
+    </template>
+  </Dialog>
+</template>
+<script lang="ts" setup>
+import * as apis from '@/api/data/detectionFactor/index';
+import * as DictDataApi from '@/api/system/dict/dict.data';
+import * as SampleTypeApis from '@/api/data/sampleType/index';
+import dayjs from 'dayjs';
+import { cloneDeep, omit, pick } from 'lodash-es';
+import { ElTable } from 'element-plus';
+import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
+import type { IListItem } from '../../config';
+
+const message = useMessage();
+
+/** 传递的参数 */
+const props = defineProps<{
+  choosedFactor: any
+  title: string
+}>();
+
+/** emit事件 */
+const emit = defineEmits(['close', 'complete']);
+
+/** 弹窗是否展示 */
+const dialogVisible = ref<boolean>(true);
+
+const loading = ref(true) // 列表的加载中
+const total = ref(0) // 列表的总页数
+const list = ref<IListItem[]>([]) // 列表的数据
+const queryParams = reactive<any>({
+  pageNo: 1,
+  pageSize: 10,
+  name: '',
+  category: '',
+  createTime: undefined,
+})
+const queryFormRef = ref() // 搜索的表单
+
+/** 选项 */
+const instrumentTypeOptions = ref<any[]>([])
+const mediumOptions = ref<any[]>([])
+/** 分类 */
+const categoryOptions = ref<any>([])
+
+/**
+ * @function
+ * @desc 单选
+ */
+ const radio = ref('');
+const selectedFactor = ref<any>(null);
+const radioTableRef = ref<InstanceType<typeof ElTable>>();
+const handleRadioChange = (index, row) => {
+  radio.value = index;
+  selectedFactor.value = cloneDeep(row);
+}
+
+/** 查询列表 */
+const getList = async () => {
+  loading.value = true
+  try {
+    const otherPayload = {};
+    const { createTime } = queryParams;
+    if (Array.isArray(createTime) && createTime.length > 0) {
+      const [start, end] = createTime;
+      Object.assign(otherPayload, {
+        startTime: dayjs(start).format('YYYY-MM-DD HH:mm:ss'),
+        endTime: dayjs(end).format('YYYY-MM-DD HH:mm:ss'),
+      });
+    }
+    const payload = {
+      ...omit(queryParams, ['createTime']),
+      ...otherPayload
+    };
+    const { list: dataList, total: totalValue } = await apis.getDetectionFactorList(payload);
+    list.value = dataList.map((item, index) => {
+      if (selectedFactor.value && selectedFactor.value.id === item.id) {
+        radio.value = index;
+      }
+
+      const { instrumentMiddleCategories, mediums } = item;
+      const instrumentMiddleCategoriesIdList = instrumentMiddleCategories.split(',');
+      const instrumentMiddleCategoriesList = instrumentTypeOptions.value.filter(i => instrumentMiddleCategoriesIdList.includes(i.value));
+      const mediumsTarget = mediumOptions.value.find(i => i.value === mediums);
+
+      return {
+        ...item,
+        instrumentMiddleCategoriesList,
+        createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',
+        mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums
+      }
+    });
+    total.value = totalValue;
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+const handleQuery = () => {
+  getList()
+}
+
+/** 重置按钮操作 */
+const resetQuery = () => {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/**
+ * @function
+ * @desc 删除选择的因子
+ */
+const handleClearSelectdFactor = () => {
+  selectedFactor.value = null;
+  radio.value = '';
+}
+
+watch(() => props.choosedFactor, (choosedFactor) => {
+  if (choosedFactor) {
+    selectedFactor.value = choosedFactor;
+  }
+}, { immediate: true })
+
+/**
+ * @function
+ * @desc 取消
+ */
+ const cancel = () => {
+  emit('close');
+}
+
+/**
+ * @function
+ * @desc 提交
+ */
+const submit = () => {
+  if (!selectedFactor.value) {
+    message.warning(`请选择一个检测因子`);
+    return;
+  }
+
+  emit('complete', selectedFactor.value);
+}
+
+/**
+ * @function
+ * @desc 加载词典数据
+ */
+const loadDictData = () => {
+  const instrumentPayload = {
+    dictType: 'detection_instrument_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  const mediumPayload = {
+    dictType: 'medium',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  const sampleTypePayload = {
+    pageNo: 1,
+    pageSize: -1
+  };
+
+  return new Promise((resolve, reject) => {
+    Promise.all([
+      DictDataApi.getDictDataPage(instrumentPayload),
+      DictDataApi.getDictDataPage(mediumPayload),
+      SampleTypeApis.getSampleTypeList(sampleTypePayload)
+    ]).then(res => {
+      const [instrumentRes, mediumRes, sampleTypeRes] = res;
+      instrumentTypeOptions.value = instrumentRes.list;
+      mediumOptions.value = mediumRes.list;
+      categoryOptions.value = formatSampleTypeTree(sampleTypeRes.list);
+
+      resolve('');
+    });
+  });
+}
+
+/** 初始化 **/
+onMounted(() => {
+  loadDictData().then(() => {
+    getList();
+  });
+})
+</script>
+<script lang="ts">
+export default { name: 'DetectionFactorChoose' };
+</script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>

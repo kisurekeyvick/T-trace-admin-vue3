@@ -27,7 +27,28 @@
         </el-select>
       </el-form-item> -->
       <el-form-item label="关联检测因子:" v-if="formData.type !== goodTypeEnum.OTHER" required>
-        <div class="detectionFactorsBox">
+        <div>
+          <template v-if="detectionFactorRef">
+            <el-tag 
+              class="elTagTaskItem"
+              type="success"
+              closable
+              @close="handleDetectionFactorAction('clear')"
+            >{{ detectionFactorRef.name }}</el-tag>
+          </template>
+
+          <el-button 
+            class="detectionFactorsBox-editBtn"
+            type="primary" 
+            plain
+            size="small"
+            :icon="EditPen"  
+            circle
+            @click="handleDetectionFactorAction('choose')"
+          />
+        </div>
+
+        <!-- <div class="detectionFactorsBox">
           <template v-if="formData.name">
             <el-tag 
               class="elTagTaskItem"
@@ -36,14 +57,6 @@
               @close="removeDetectionFactor"
             >{{ formData.name }}</el-tag>
           </template>
-          <!-- <template v-for="(detection, index) in formData.detectionFactors" :key="detection.id">
-            <el-tag 
-              class="elTagTaskItem"
-              type="success"
-              closable
-              @close="removeDetectionFactor(index)"
-            >{{ detection.label }}</el-tag>
-          </template> -->
 
           <el-button 
             class="detectionFactorsBox-editBtn"
@@ -54,18 +67,8 @@
             circle
             @click="handleShowDetectionFactorDialog"
           />
-        </div>
+        </div> -->
       </el-form-item>
-      <!-- <el-form-item label="名称:" prop="name">
-        <el-input 
-          v-model="formData.name"
-          maxlength="100"
-          show-word-limit
-          clearable
-          placeholder="请输入名称"
-          :style="{ width: '300px' }"
-        />
-      </el-form-item> -->
       <el-form-item label="价格(元):" prop="price">
         <el-input-number
           v-model="formData.price"
@@ -81,7 +84,7 @@
               class="elTagTaskItem"
               type="success"
               closable
-              @close="handleClearMethod()"
+              @close="handlerMethodAction('clear')"
             >{{ methodInfo?.name }}</el-tag>
           </template>
 
@@ -92,7 +95,7 @@
             size="small"
             :icon="EditPen"  
             circle
-            @click="handleChooseMethod()"
+            @click="handlerMethodAction('choose')"
           />
         </div>
       </el-form-item>
@@ -108,12 +111,10 @@
     </el-form>
 
     <template v-if="detectionFactorDialogProps.show">
-      <DetectionFactorDialog 
+      <DetectionFactorChoose 
         :title="detectionFactorDialogProps.title"
-        :detectionFactorList="listStore.detectionFactorList"
-        :selectedDetections="formData.detectionFactors"
-        :curGoodsTypeMultipleRef="curGoodsTypeMultipleRef"
-        @close="handleCloseDetectionFactorDialog"
+        :choosedFactor="detectionFactorDialogProps.choosedFactor"
+        @close="handleDetectionFactorAction('close')"
         @complete="handleCompleteDetectionFactorDialog"
       />
     </template>
@@ -122,7 +123,7 @@
       <DetectionMethodChoose 
         :title="methodChooseProps.title"
         :choosedMethod="methodChooseProps.choosedMethod"
-        @close="handleCloseMethodChoose"
+        @close="handlerMethodAction('close')"
         @complete="handleCompleteMethodChoose"
       />
     </template>
@@ -142,7 +143,7 @@ import * as apis from '@/api/quotedPrice/mallList/index';
 import type { FormInstance, FormRules } from 'element-plus';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import DetectionMethodChoose from '@/views/DataManage/DetectionMethodManage/components/DetectionMethodChoose/index.vue';
-import DetectionFactorDialog from '@/views/PriceQuote/PriceMallListManage/components/DetectionFactorDialog/index.vue';
+import DetectionFactorChoose from '@/views/DataManage/DetectionFactorListManage/components/DetectionFactorChoose/index.vue';
 import { getInitFormData, goodTypeEnum } from './config';
 import type { IFormData } from './config';
 
@@ -176,21 +177,17 @@ const formProps = ref<{
   loading: false
 });
 
-const curGoodsTypeMultipleRef = ref<boolean>(false);
 
-/** 缓存的列表数据 */
-const listStore = ref<{
-  detectionFactorList: any[]
-}>({
-  detectionFactorList: [],
-});
-
+/** 因子选择，弹窗 */
+const detectionFactorRef = ref<any>(null);
 const detectionFactorDialogProps = ref<{
   show: boolean
   title: string
+  choosedFactor: null,
 }>({
   show: false,
-  title: ''
+  title: '',
+  choosedFactor: null,
 });
 
 /** 方法选择，弹窗 */
@@ -227,12 +224,22 @@ const loadDetail = () => {
 
       const { detectionFactors } = res;
       if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
-        const { detectionMethodId, detectionMethodName } = detectionFactors[0];
+        const originFactor = detectionFactors[0];
+        const { detectionMethodId, detectionMethodName } = originFactor;
 
         /** 更新检测方法 */
         methodInfo.value = {
           id: detectionMethodId,
           name: detectionMethodName
+        };
+
+        detectionFactorRef.value = {
+          originId: originFactor.id,
+          ...pick(originFactor, [
+            'detectionId', 'detectionName',
+          ]),
+          id: originFactor.detectionId,
+          name: originFactor.detectionName
         };
       }
     }
@@ -241,140 +248,61 @@ const loadDetail = () => {
 
 /**
  * @function
- * @desc 商品类型发生变化
+ * @desc 针对因子的操作
  */
-// const handleGoodsTypeChange = (value: string) => {
-//   formData.value.detectionFactors = [];
-//   const target = goodsTypeOptions.value.find(item => item.value === value);
-//   if (target) {
-//     curGoodsTypeMultipleRef.value = target.relationFactorMultiple;
-//   }
-// }
-
-const handleShowDetectionFactorDialog = () => {
-  detectionFactorDialogProps.value = {
-    show: true,
-    title: `因子选择(${curGoodsTypeMultipleRef.value ? '多选' : '单选'})`
-  };
-}
-
-/**
- * @function
- * @desc 关闭因子选择弹窗
- */
-const handleCloseDetectionFactorDialog = () => {
-  detectionFactorDialogProps.value.show = false;
+const handleDetectionFactorAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清空选择的因子 */
+    detectionFactorRef.value = null;
+  } else if (action === 'choose') {
+    /** 选择因子 */
+    detectionFactorDialogProps.value = {
+      show: true,
+      title: '因子选择',
+      choosedFactor: cloneDeep(detectionFactorRef.value)
+    };
+  } else if (action === 'close') {
+    /** 关闭因子方法 */
+    detectionFactorDialogProps.value.show = false;
+  }
 }
 
 /**
  * @function
  * @desc 完成因子选择弹窗
  */
-const handleCompleteDetectionFactorDialog = (list) => {
-  handleCloseDetectionFactorDialog();
+const handleCompleteDetectionFactorDialog = (selectFactor) => {
+  handleDetectionFactorAction('close');
 
-  /**
-   * TODO:目前只有通用类型，没有因子套餐概念
-   */
-  if (Array.isArray(list) && list.length > 0) {
-    const factorItem = list[0];
-    const { label } = factorItem;
-    Object.assign(formData.value, {
-      name: label,
-    });
-  }
-  
-  formData.value.detectionFactors = cloneDeep(list.map(item => ({
-    ...omit(item, ['label'])
-  })));
-}
-
-/**
- * @function
- * @desc 判断是否选中因子
- * @param factor 
- */
-// const detectionFactorSelectd = (factor: IFactorItem) => {
-//   const isSelect = formData.value.detectionFactors.some(i => i.detectionId === factor.id);
-//   return isSelect ? 'success' : 'info';
-// }
-
-/**
- * @function
- * @desc toggle选中因子
- * @param factor 
- */
-// const toggleSelectFactor = (factor: IFactorItem) => {
-//   const index = formData.value.detectionFactors.findIndex(i => i.detectionId === factor.id);
-//   if (index > -1) {
-//     /** 选中了 */
-//     formData.value.detectionFactors.splice(index, 1);
-//   } else {
-//     /** 之前没有选中 */
-//     if (curGoodsTypeMultipleRef.value) {
-//       /** 允许多选 */
-//       formData.value.detectionFactors.unshift({
-//         label: factor.name, 
-//         detectionId: factor.id,
-//         count: 1,
-//       });
-//     } else {
-//       /** 不允许多选，此时为单选 */
-//       if (formData.value.detectionFactors.length === 0) {
-//         formData.value.detectionFactors.unshift({
-//           label: factor.name, detectionId: factor.id,
-//           count: 1,
-//         });
-//       } else {
-//         message.warning('当前类型为单选状态，不可多选！');
-//       }
-//     }
-//   }
-// }
-
-/**
- * @function
- * @desc 移除选中的检测因子
- */
-const removeDetectionFactor = () => {
-  formData.value.name = '';
-  formData.value.detectionFactors = [];
-}
-
-/**
- * @function
- * @desc 移除选中的检测因子
- */
-// const removeDetectionFactorByIndex = (index: number) => {
-//   formData.value.detectionFactors.splice(index, 1);
-// }
-
-/**
- * @function
- * @desc 移除选择的方法
- */
-const handleClearMethod = () => {
-  methodInfo.value = null;
-}
-
-/**
- * @function
- * @desc 开始选择方法
- */
-const handleChooseMethod = () => {
-  methodChooseProps.value = {
-    show: true,
-    title: '检测方法选择',
-    choosedMethod: cloneDeep(methodInfo.value)
+  if (selectFactor) {
+    detectionFactorRef.value = {
+      ...selectFactor,
+      detectionId: selectFactor.id,
+      detectionName: selectFactor.name,
+      isNew: true
+    };
   }
 }
 
 /**
  * @function
- * @desc 关闭选择方法
+ * @desc 针对方法的操作
  */
-const handleCloseMethodChoose = () => {
-  methodChooseProps.value.show = false;
+ const handlerMethodAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清空选择的方法 */
+    methodInfo.value = null;
+  } else if (action === 'choose') {
+    /** 选择方法 */
+    methodChooseProps.value = {
+      show: true,
+      title: '检测方法选择',
+      choosedMethod: cloneDeep(methodInfo.value)
+    };
+  } else if (action === 'close') {
+    /** 关闭选择方法 */
+    methodChooseProps.value.show = false;
+  }
 }
 
 /**
@@ -383,8 +311,10 @@ const handleCloseMethodChoose = () => {
  * @param selectMethod 
  */
 const handleCompleteMethodChoose = (selectMethod) => {
-  handleCloseMethodChoose();
-  methodInfo.value = cloneDeep(selectMethod);
+  handlerMethodAction('close');
+  if (selectMethod) {
+    methodInfo.value = cloneDeep(selectMethod);
+  }
 }
 
 /**
@@ -400,6 +330,11 @@ const cancel = () => {
  * @desc 表单提交
  */
 const submit = () => {
+  if (!detectionFactorRef.value) {
+    message.warning('请选择检测因子');
+    return;
+  }
+
   if (!methodInfo.value) {
     message.warning('请选择检测方法');
     return;
@@ -410,22 +345,24 @@ const submit = () => {
       return;
     }
 
-    formProps.value.loading = true;
-    const { detectionFactors } = formData.value;
-    const { id, name } = methodInfo.value;
-    /**
-     * TODO: 因为没有因子套餐的概念，所以直接将检测方法塞入第一个item项
-     */
-    if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
-      Object.assign(detectionFactors[0], {
-        detectionMethodId: id,
-        detectionMethodName: name
-      });
-    }
-    
+    formProps.value.loading = true;    
     const payload = {
-      ...pick(formData.value, ['name', 'price', 'description', 'type']),
-      detectionFactors
+      ...pick(formData.value, ['price', 'description', 'type']),
+      name: detectionFactorRef.value.name,
+      detectionFactors: [detectionFactorRef.value].map(item => {
+        const { isNew } = item;
+        return {
+          ...!isNew && {
+            /** 不是新的 */
+            id: item.originId,
+          }, 
+          detectionId: item.detectionId,
+          detectionName: item.detectionName,
+          detectionMethodId: methodInfo.value.id,
+          detectionMethodName: methodInfo.value.name,
+          count: 1
+        }
+      })
     };
 
     const useApiFunc = props.action === 'edit' ? apis.updateMall({
@@ -446,29 +383,7 @@ const submit = () => {
   });
 }
 
-/**
- * @function
- * @desc 加载基础数据
- */
-// const loadBasicData = () => {
-//   return new Promise( (resolve, reject) => {
-//     Promise.all([
-//       detectionFactorApis.getDetectionFactorList({ pageNo: 1, pageSize: -1 })
-//     ]).then((res) => {
-//       const [detectionFactorListRes] = res;
-//       listStore.value = {
-//         detectionFactorList: detectionFactorListRes.list
-//       };
-//       resolve('')
-//     });
-//   });
-// }
-
 onMounted(() => {
-  // loadBasicData().then(() => {
-
-  // });
-
   loadDetail();
 })
 </script>

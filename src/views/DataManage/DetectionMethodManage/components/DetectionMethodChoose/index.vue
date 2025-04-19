@@ -49,6 +49,21 @@
 
     <!-- 列表 -->
     <ContentWrap>
+      <div class="table-head">
+        <span>当前选择的方法：</span>
+        <template v-if="selectedMethod">
+          <el-tag 
+            type="success" 
+            class="table-head_tagItem"
+            closable
+            @close="handleClearSelectdMethod"
+          >{{ selectedMethod?.name }}</el-tag>
+        </template>
+        <template v-else>
+          <el-tag type="info">-- 未选择 --</el-tag>
+        </template>
+      </div>
+
       <el-table 
         v-loading="loading"
         :data="list"
@@ -173,6 +188,15 @@ const handleQuery = () => {
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
+}
+
+/**
+ * @function
+ * @desc 删除选择的方法
+ */
+const handleClearSelectdMethod = () => {
+  selectedMethod.value = null;
+  radio.value = '';
 }
 
 watch(() => props.choosedMethod, (choosedMethod) => {

@@ -6,6 +6,7 @@ export interface IFormData {
     label: string
     detectionId: number
     count: number
+    [key: string]: any
   }>
   [key:string]: any
 }
