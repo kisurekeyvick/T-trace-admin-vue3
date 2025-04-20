@@ -443,7 +443,7 @@
         <el-form-item label="备注:" prop="remark">
           <el-input
             type='textarea'
-            rows="4"
+            :rows="4"
             v-model="otherFormData.remark"
             :readonly="readable"
           />
