@@ -121,7 +121,7 @@
       <el-table-column align="left" width="150" label="业务员" prop="acceptedUserId" />
       <el-table-column align="left" min-width="350" label="备注" prop="remark" />
       <el-table-column align="left" min-width="150" label="创建时间" prop="createTimeFormat" /> 
-      <el-table-column align="left" width="150" label="审核员" prop="acceptedUserId" />
+      <el-table-column align="left" width="150" label="审核员" prop="sendUserId" />
       <el-table-column 
         fixed="right" 
         label="操作" 

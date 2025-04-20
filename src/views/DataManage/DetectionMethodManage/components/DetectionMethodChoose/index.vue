@@ -2,7 +2,7 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="1000"
+    width="1300"
     @close="cancel()"
   >
     <ContentWrap>
@@ -51,42 +51,79 @@
     <ContentWrap>
       <div class="table-head">
         <span>当前选择的方法：</span>
-        <template v-if="selectedMethod">
-          <el-tag 
-            type="success" 
-            class="table-head_tagItem"
-            closable
-            @close="handleClearSelectdMethod"
-          >{{ selectedMethod?.name }}</el-tag>
+
+        <template v-if="multiple">
+          <!-- 多选 -->
+          <template v-if="multipleSelection.length > 0">
+            <template v-for="(selectedFactor, index) in multipleSelection" :key="selectedFactor.id">
+              <el-tag 
+                type="success" 
+                class="table-head_tagItem"
+                closable
+                @close="handleClearSelectdMethod(index)"
+              >{{ selectedFactor?.name }}</el-tag>
+            </template>
+          </template>
         </template>
         <template v-else>
-          <el-tag type="info">-- 未选择 --</el-tag>
+          <!-- 单选 -->
+          <template v-if="selectedMethod">
+            <el-tag 
+              type="success" 
+              class="table-head_tagItem"
+              closable
+              @close="handleClearSelectdMethod(-1)"
+            >{{ selectedMethod?.name }}</el-tag>
+          </template>
+          <template v-else>
+            <el-tag type="info">-- 未选择 --</el-tag>
+          </template>
         </template>
       </div>
 
-      <el-table 
-        v-loading="loading"
-        :data="list"
-        :width="1400"
-        ref="radioTableRef"
-        row-key="id"
-      >
-        <el-table-column type="selection" fixed width="40">
-          <template #default="scope">
-            <el-radio 
-              class="radioTableControl"
-              v-model="radio" 
-              :label="scope.$index" 
-              @change="handleRadioChange(scope.$index, scope.row)" 
-            />
-          </template>
-        </el-table-column>
-        <el-table-column align="left" label="分析方法名称" prop="name" />
-        <el-table-column align="left" label="在用" prop="enableFormat" />
-        <el-table-column align="left" label="计量认证" prop="cmaFormat" />
-        <el-table-column align="left" label="实验室认可" prop="laboratoryAccreditationFormat" />
-        <el-table-column align="left" label="是否默认" prop="defaultFlagFormat" />
-      </el-table>
+      <template v-if="multiple">
+        <el-table 
+          v-loading="loading"
+          :data="list"
+          :width="1400"
+          ref="multipleTableRef"
+          @selection-change="handleSelectionChange"
+          row-key="id"
+        >
+          <el-table-column align="left" type="selection" width="55" />
+          <el-table-column align="left" label="分析方法名称" prop="name" />
+          <el-table-column align="left" label="在用" prop="enableFormat" />
+          <el-table-column align="left" label="计量认证" prop="cmaFormat" />
+          <el-table-column align="left" label="实验室认可" prop="laboratoryAccreditationFormat" />
+          <el-table-column align="left" label="是否默认" prop="defaultFlagFormat" />
+        </el-table>
+      </template>
+      <template v-else>
+        <el-table 
+          v-loading="loading"
+          :data="list"
+          :width="1400"
+          ref="radioTableRef"
+          row-key="id"
+        >
+          <el-table-column type="selection" fixed width="40">
+            <template #default="scope">
+              <el-radio 
+                class="radioTableControl"
+                v-model="radio" 
+                :label="scope.$index" 
+                @change="handleRadioChange(scope.$index, scope.row)" 
+              />
+            </template>
+          </el-table-column>
+          <el-table-column align="left" label="分析方法名称" prop="name" />
+          <el-table-column align="left" label="在用" prop="enableFormat" />
+          <el-table-column align="left" label="计量认证" prop="cmaFormat" />
+          <el-table-column align="left" label="实验室认可" prop="laboratoryAccreditationFormat" />
+          <el-table-column align="left" label="是否默认" prop="defaultFlagFormat" />
+        </el-table>
+      </template>
+      
 
       <!-- 分页 -->
       <Pagination
@@ -118,6 +155,11 @@ const message = useMessage();
 const props = defineProps<{
   choosedMethod: any
   title: string
+  multiple?: boolean
+  range?: {
+    max: number
+    min: number
+  }
 }>();
 
 /** emit事件 */
@@ -151,6 +193,15 @@ const handleRadioChange = (index, row) => {
   selectedMethod.value = cloneDeep(row);
 }
 
+/**
+ * @desc table多选
+ */
+const multipleSelection = ref<any[]>([])
+const multipleTableRef = ref<InstanceType<typeof ElTable>>()
+const handleSelectionChange = (val: any[]) => {
+  multipleSelection.value = val;
+}
+
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
@@ -160,7 +211,7 @@ const getList = async () => {
     };
     const { list: dataList, total: totalValue } = await apis.getDetectionMethodList(payload);
     list.value = dataList.map((item, index) => {
-      if (selectedMethod.value && selectedMethod.value.id === item.id) {
+      if (!props.multiple && selectedMethod.value && selectedMethod.value.id === item.id) {
         radio.value = index;
       }
 
@@ -174,6 +225,17 @@ const getList = async () => {
       };
     });
     total.value = totalValue;
+
+    if (props.multiple) {
+        nextTick(() => {
+          const choosedIdList = props.choosedMethod.map(i => i.id);
+          list.value.forEach((item: any) => {
+            if (choosedIdList.includes(item.id)) {
+              multipleTableRef.value?.toggleRowSelection(item, true);
+            }
+          });
+        });
+      }
   } finally {
     loading.value = false
   }
@@ -194,14 +256,24 @@ const resetQuery = () => {
  * @function
  * @desc 删除选择的方法
  */
-const handleClearSelectdMethod = () => {
-  selectedMethod.value = null;
-  radio.value = '';
+const handleClearSelectdMethod = (index: number) => {
+  if (props.multiple) {
+    /** 多选 */
+    multipleSelection.value.splice(index, 1);
+  } else {
+    /** 单选 */
+    selectedMethod.value = null;
+    radio.value = '';
+  }
 }
 
 watch(() => props.choosedMethod, (choosedMethod) => {
-  if (choosedMethod) {
+  if (choosedMethod && !props.multiple) {
+    /** 单选 */
     selectedMethod.value = choosedMethod;
+  } else if (Array.isArray(choosedMethod) && props.multiple) {
+    /** 多选 */
+    multipleSelection.value = choosedMethod;
   }
 }, { immediate: true })
 
@@ -215,15 +287,53 @@ const cancel = () => {
 
 /**
  * @function
- * @desc 提交
+ * @desc 多选提交
  */
-const submit = () => {
+const submitByMultiple = () => {
+  if (multipleSelection.value.length === 0) {
+    message.warning(`请选择至少一个`);
+    return;
+  }
+
+  if (props.range) {
+    const { min, max } = props.range;
+    if (multipleSelection.value.length < min) {
+      message.warning(`请至少选择${min}个`);
+      return;
+    }
+
+    if (multipleSelection.value.length > max) {
+      message.warning(`不可超过${max}个`);
+      return;
+    }
+  }
+
+  emit('complete', cloneDeep(multipleSelection.value));
+}
+
+/**
+ * @function
+ * @desc 单选
+ */
+const submitBySingle = () => {
   if (!selectedMethod.value) {
     message.warning(`请选择一个检测方法`);
     return;
   }
 
-  emit('complete', selectedMethod.value);
+  emit('complete', cloneDeep(selectedMethod.value));
+}
+
+/**
+ * @function
+ * @desc 提交
+ */
+const submit = () => {
+  if (props.multiple) {
+    submitByMultiple();
+  } else {
+    submitBySingle();
+  }
 }
 
 /** 初始化 **/

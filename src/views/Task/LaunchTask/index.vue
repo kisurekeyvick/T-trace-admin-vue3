@@ -202,11 +202,11 @@
           </el-form-item>
 
           <template v-if="chooseStaffProps.show">
-            <ChooseStaffDialog 
+            <ChooseUserDialog 
               :title="chooseStaffProps.title"
               :choosedPersonList="chooseStaffProps.choosedPersonList"
-              :min="minDetectionPersonCount"
-              :max="Infinity"
+              :multiple="true"
+              :range="{ min: minDetectionPersonCount, max: Infinity }"
               @close="handleCloseChooseStaff"
               @complete="handleCompleteChooseStaff"
             />
@@ -260,8 +260,8 @@ import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { Plus, Delete, Flag } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
-import { ElMessage, ElMessageBox, ElNotification } from 'element-plus';
-import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
+import { ElMessageBox, ElNotification } from 'element-plus';
+import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 import ChooseTaskDialog from '@/views/Task/LaunchTask/components/ChooseTaskDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';

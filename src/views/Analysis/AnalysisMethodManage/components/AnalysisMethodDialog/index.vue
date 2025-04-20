@@ -12,7 +12,7 @@
       label-width="110px"
       v-loading="formProps.loading"
     >
-      <el-form-item label="分析方法:" prop="name">
+      <el-form-item label="分析方法:" required>
         <div class="">
           <template v-if="methodInfo">
             <el-tag 
@@ -35,7 +35,7 @@
         </div>
       </el-form-item>
 
-      <el-form-item label="检测因子:" prop="name">
+      <el-form-item label="检测因子:" required>
         <div>
           <template v-if="detectionFactorRef">
             <el-tag 
@@ -123,7 +123,7 @@ const detectionFactorRef = ref<any>(null);
 const detectionFactorDialogProps = ref<{
   show: boolean
   title: string
-  choosedFactor: null,
+  choosedFactor: any,
 }>({
   show: false,
   title: '',

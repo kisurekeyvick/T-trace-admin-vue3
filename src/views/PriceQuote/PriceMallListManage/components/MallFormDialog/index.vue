@@ -229,7 +229,7 @@ const loadDetail = () => {
 
         /** 更新检测方法 */
         methodInfo.value = {
-          id: detectionMethodId,
+          id: Number(detectionMethodId),
           name: detectionMethodName
         };
 

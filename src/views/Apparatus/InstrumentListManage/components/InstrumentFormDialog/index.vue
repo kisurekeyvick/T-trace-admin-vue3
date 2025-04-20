@@ -12,14 +12,13 @@
       v-loading="formProps.loading"
       :label-width="120"
     >
-      <el-form-item label="仪器:">
-        <!-- largeCategory -->
+      <el-form-item label="仪器:" required>
         <template v-if="instruClassifyRef">
           <el-tag 
             class="elTagTaskItem"
             type="success"
             closable
-            @close="handleCloseInstruClassify()"
+            @close="handleInstruClassifyAction('clear')"
           >{{ instruClassifyRef?.largeCategoryName }}</el-tag>
         </template>
 
@@ -30,35 +29,12 @@
           size="small"
           :icon="EditPen"  
           circle
-          @click="handleChooseInstruClassify()"
+          @click="handleInstruClassifyAction('choose')"
         />
-
-        <!-- <span @click="handleChooseInstruClassify()">
-          <template v-if="instruClassifyRef">
-            <el-button type="info" :icon="EditPen" circle />
-          </template>
-          <template v-else>
-            <el-button type="info" :icon="Plus" circle />
-          </template>
-        </span> -->
-        <!-- <el-input 
-          v-model="formData.name"
-          maxlength="100"
-          show-word-limit
-          clearable
-        /> -->
       </el-form-item>
       <template v-if="instruClassifyRef">
         <el-form-item label="仪器类型:">
           <span>{{ instruClassifyRef.middleCategoryName }}</span>
-          <!-- <el-select v-model="formData.middleCategory" clearable placeholder="请选择">
-            <el-option
-              v-for="dict in instrumentTypeOptions"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
-          </el-select> -->
         </el-form-item>
       </template>
 
@@ -121,13 +97,13 @@
         />
       </el-form-item>
       
-      <el-form-item label="保管人员">
+      <el-form-item label="保管人员" required>
         <template v-if="keeperRef">
           <el-tag 
             class="elTagTaskItem"
             type="success"
             closable
-            @close="handleCloseKeeper()"
+            @close="handleKeeperAction('clear')"
           >{{ keeperRef?.nickname }}</el-tag>
         </template>
 
@@ -138,17 +114,8 @@
           size="small"
           :icon="EditPen"  
           circle
-          @click="handleChooseKeeper()"
+          @click="handleKeeperAction('choose')"
         />
-
-        <!-- <span @click="handleChooseKeeper()">
-          <template v-if="keeperRef">
-            <el-button type="info" :icon="EditPen" circle />
-          </template>
-          <template v-else>
-            <el-button type="info" :icon="Plus" circle />
-          </template>
-        </span> -->
       </el-form-item>
 
       <el-form-item label="使用科室" v-if="keeperRef?.deptName">
@@ -156,22 +123,6 @@
             class="elTagTaskItem"
             type="success"
         >{{ keeperRef?.deptName }}</el-tag>
-        
-        <!-- <el-tree-select 
-          v-model="formData.department"
-          :data="deptOptions"
-          clearable 
-          :check-strictly=true
-          :props="{
-            children: 'children',
-            label: 'name',
-            value: 'id',
-          }"
-          class="!w-240px" 
-          filterable
-          placeholder="请选择"
-          @change="handleDeptChange"
-        /> -->
       </el-form-item>
       
       <el-form-item label="检定周期(月):" prop="verificationCycle">
@@ -243,13 +194,13 @@
     </el-form>
 
     <template v-if="chooseKeeperProps.show">
-      <ChooseStaffDialog 
+      <ChooseUserDialog 
         :title="chooseKeeperProps.title"
-        :choosedPersonList="chooseKeeperProps.choosedPersonList"
-        :min="1"
-        :max="1"
-        @close="handleCloseChooseKeeper"
-        @complete="handleCompleteChooseKeeper"
+        :choosedPerson="chooseKeeperProps.choosedPerson"
+        :multiple="true"
+        :range="{ min: 1, max: 1 }"
+        @close="handleKeeperAction('close')"
+        @complete="handleCompleteChooseKeeperDialog"
       />
     </template>
 
@@ -257,8 +208,8 @@
       <InstrumentClassifyChooseDialog 
         :title="chooseInstruClassifyProps.title"
         :choosedInstruClassifyList="chooseInstruClassifyProps.choosedInstruClassifyList"
-        @close="handleCloseChooseInstruClassify"
-        @complete="handleCompleteChooseInstruClassify"
+        @close="handleInstruClassifyAction('close')"
+        @complete="handleCompleteInstruClassifyDialog"
       />
     </template>
 
@@ -279,11 +230,10 @@ import { Plus, EditPen } from '@element-plus/icons-vue';
 import { dayjs, FormInstance, FormRules } from 'element-plus';
 import * as apis from '@/api/apparatus/instrument/index';
 import InstrumentClassifyChooseDialog from '@/views/Apparatus/InstrumentClassifyListManage/componnets/InstrumentClassifyChooseDialog/index.vue';
-import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
+import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
 import { cloneDeep, omit, pick } from 'lodash-es';
-import { ElMessage } from 'element-plus';
 
 const message = useMessage();
 
@@ -306,11 +256,11 @@ const keeperRef = ref<any>(null);
 const chooseKeeperProps = ref<{
   show: boolean
   title: string
-  choosedPersonList: any[],
+  choosedPerson: any[],
 }>({
   show: false,
   title: '',
-  choosedPersonList: [],
+  choosedPerson: [],
 });
 
 /** 仪器类型信息 */
@@ -336,8 +286,6 @@ const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入仪器名称', trigger: 'blur' }],
   status: [{  required: true, message: '请选择仪器状态', trigger: 'blur' }],
   checkType: [{  required: true, message: '请选择检定属性', trigger: 'blur' }],
-  // department: [{  required: true, message: '请选择部门', trigger: 'blur' }],
-  // keeper: [{  required: true, message: '请选择保管人员', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
@@ -347,39 +295,32 @@ const formProps = ref<{
 
 /**
  * @function
- * @desc 删除保管人员
+ * @desc 针对保管人员选择
  */
-const handleCloseKeeper = () => {
-  keeperRef.value = null;
-}
-
-/**
- * @function
- * @desc 打开人员选择
- */
-const handleChooseKeeper = () => {
-  chooseKeeperProps.value = {
-    show: true,
-    title: '保管人员选择',
-    choosedPersonList: keeperRef.value ? [keeperRef.value] : [],
-  };
-}
-
-/**
- * @function
- * @desc 取消选择保管人员
- */
-const handleCloseChooseKeeper = () => {
-  chooseKeeperProps.value.show = false;
+const handleKeeperAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清空选择的人员 */
+    keeperRef.value = null;
+  } else if (action === 'choose') {
+    /** 人员选择 */
+    chooseKeeperProps.value = {
+      show: true,
+      title: '保管人员选择',
+      choosedPerson: keeperRef.value ? [keeperRef.value] : [],
+    };
+  } else if (action === 'close') {
+    /** 关闭人员选择 */
+    chooseKeeperProps.value.show = false;
+  }
 }
 
 /**
  * @function
  * @desc 完成选择保管人员
  */
- const handleCompleteChooseKeeper = (list) => {
-  handleCloseChooseKeeper();
-  const target = list[0]
+ const handleCompleteChooseKeeperDialog = (list) => {
+  handleKeeperAction('close');
+  const target = list[0];
   keeperRef.value = {
     ...target,
     useDepartment: target.deptId,
@@ -390,38 +331,31 @@ const handleCloseChooseKeeper = () => {
 
 /**
  * @function
- * @desc 清除选择的仪器类型
+ * @desc 针对仪器的操作
  */
-const handleCloseInstruClassify = () => {
-  instruClassifyRef.value = null;
-}
-
-/**
- * @function
- * @desc 仪器类型选择
- */
-const handleChooseInstruClassify = () => {
-  chooseInstruClassifyProps.value = {
-    show: true,
-    title: '仪器类型选择',
-    choosedInstruClassifyList: instruClassifyRef.value || null,
-  };
-}
-
-/**
- * @function
- * @desc 取消仪器类型选择
- */
-const handleCloseChooseInstruClassify = () => {
-  chooseInstruClassifyProps.value.show = false;
+const handleInstruClassifyAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清空选择的仪器类型 */
+    instruClassifyRef.value = null;
+  } else if (action === 'choose') {
+    /** 选择仪器类型 */
+    chooseInstruClassifyProps.value = {
+      show: true,
+      title: '仪器类型选择',
+      choosedInstruClassifyList: instruClassifyRef.value || null,
+    };
+  } else if (action === 'close') {
+    /** 关闭选择仪器类型 */
+    chooseInstruClassifyProps.value.show = false;
+  }
 }
 
 /**
  * @function
  * @desc 完成仪器类型选择
  */
-const handleCompleteChooseInstruClassify = (listItem) => {
-  handleCloseChooseInstruClassify();
+const handleCompleteInstruClassifyDialog = (listItem) => {
+  handleInstruClassifyAction('close');
   if (listItem) {
     const target = props.instrumentTypeOptions.find(i => i.value === listItem.classification);
     instruClassifyRef.value = {
@@ -490,12 +424,8 @@ const submit = () => {
 
     useApiFunc.then(res => {
       if (res) {
-          ElMessage({
-              message: '保存成功',
-              type: 'success',
-          });
-
-          emit('complete');
+        message.success('保存成功');
+        emit('complete');
       }
     }).finally(() => {
       formProps.value.loading = false;

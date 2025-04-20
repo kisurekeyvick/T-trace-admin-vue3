@@ -2,7 +2,7 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="1000"
+    width="1300"
     @close="cancel()"
   >
     <ContentWrap>
@@ -48,50 +48,99 @@
     <ContentWrap>
       <div class="table-head">
         <span>当前选择的因子：</span>
-        <template v-if="selectedFactor">
-          <el-tag 
-            type="success" 
-            class="table-head_tagItem"
-            closable
-            @close="handleClearSelectdFactor"
-          >{{ selectedFactor?.name }}</el-tag>
-        </template>
-        <template v-else>
-          <el-tag type="info">-- 未选择 --</el-tag>
-        </template>
-      </div>
 
-      <el-table 
-        v-loading="loading"
-        :data="list"
-        :width="1400"
-        ref="radioTableRef"
-        row-key="id"
-      >
-        <el-table-column type="selection" fixed width="40">
-          <template #default="scope">
-            <el-radio 
-              class="radioTableControl"
-              v-model="radio" 
-              :label="scope.$index" 
-              @change="handleRadioChange(scope.$index, scope.row)" 
-            />
-          </template>
-        </el-table-column>
-        <el-table-column align="left" fixed width="150" label="因子名称" prop="name" />
-        <el-table-column align="left" label="分类" prop="category" />
-        <el-table-column align="left" label="关联介质" prop="mediumsFormat" />
-        <el-table-column align="left" min-width="220" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
-          <template #default="scope">
-            <template v-for="(item) in scope.row.instrumentMiddleCategoriesList" :key="item.value + '_' + index">
-              <el-tag class="elTag" effect="plain" type="primary">{{ item.label }}</el-tag>
+        <template v-if="multiple">
+          <!-- 多选 -->
+          <template v-if="multipleSelection.length > 0">
+            <template v-for="(selectedFactor, index) in multipleSelection" :key="selectedFactor.id">
+              <el-tag 
+                type="success" 
+                class="table-head_tagItem"
+                closable
+                @close="handleClearSelectdFactor(index)"
+              >{{ selectedFactor?.name }}</el-tag>
             </template>
           </template>
-        </el-table-column>
-        <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" />
-        <el-table-column align="left" min-width="300" label="备注" prop="remark" />
-        <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
-      </el-table>
+          <template v-else>
+            <el-tag type="info">-- 未选择 --</el-tag>
+          </template>
+        </template>
+        <template v-else>
+          <!-- 单选 -->
+          <template v-if="selectedFactor">
+            <el-tag 
+              type="success" 
+              class="table-head_tagItem"
+              closable
+              @close="handleClearSelectdFactor(-1)"
+            >{{ selectedFactor?.name }}</el-tag>
+          </template>
+          <template v-else>
+            <el-tag type="info">-- 未选择 --</el-tag>
+          </template>
+        </template>
+      </div>
+      
+      <template v-if="multiple">
+        <!-- 多选 -->
+        <el-table 
+          v-loading="loading"
+          :data="list"
+          :width="1400"
+          ref="multipleTableRef"
+          @selection-change="handleSelectionChange"
+          row-key="id"
+        >
+          <el-table-column align="left" type="selection" width="55" />
+          <el-table-column align="left" fixed width="150" label="因子名称" prop="name" />
+          <el-table-column align="left" label="分类" prop="category" />
+          <el-table-column align="left" label="关联介质" prop="mediumsFormat" />
+          <el-table-column align="left" min-width="300" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
+            <template #default="scope">
+              <template v-for="(item) in scope.row.instrumentMiddleCategoriesList" :key="item.value + '_' + index">
+                <el-tag class="elTag" effect="plain" type="primary">{{ item.label }}</el-tag>
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" />
+          <el-table-column align="left" min-width="300" label="备注" prop="remark" />
+          <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
+        </el-table>
+      </template>
+        <template v-else>
+          <!-- 单选 -->
+          <el-table 
+          v-loading="loading"
+          :data="list"
+          :width="1400"
+          ref="radioTableRef"
+          row-key="id"
+        >
+          <el-table-column type="selection" fixed width="40">
+            <template #default="scope">
+              <el-radio 
+                class="radioTableControl"
+                v-model="radio" 
+                :label="scope.$index" 
+                @change="handleRadioChange(scope.$index, scope.row)" 
+              />
+            </template>
+          </el-table-column>
+          <el-table-column align="left" fixed width="150" label="因子名称" prop="name" />
+          <el-table-column align="left" label="分类" prop="category" />
+          <el-table-column align="left" label="关联介质" prop="mediumsFormat" />
+          <el-table-column align="left" min-width="220" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
+            <template #default="scope">
+              <template v-for="(item) in scope.row.instrumentMiddleCategoriesList" :key="item.value + '_' + index">
+                <el-tag class="elTag" effect="plain" type="primary">{{ item.label }}</el-tag>
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" />
+          <el-table-column align="left" min-width="300" label="备注" prop="remark" />
+          <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
+        </el-table>
+      </template>
 
       <!-- 分页 -->
       <Pagination
@@ -115,7 +164,7 @@ import * as apis from '@/api/data/detectionFactor/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import dayjs from 'dayjs';
-import { cloneDeep, omit, pick } from 'lodash-es';
+import { cloneDeep, omit } from 'lodash-es';
 import { ElTable } from 'element-plus';
 import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import type { IListItem } from '../../config';
@@ -126,6 +175,11 @@ const message = useMessage();
 const props = defineProps<{
   choosedFactor: any
   title: string
+  multiple?: boolean
+  range?: {
+    max: number
+    min: number
+  }
 }>();
 
 /** emit事件 */
@@ -156,7 +210,7 @@ const categoryOptions = ref<any>([])
  * @function
  * @desc 单选
  */
- const radio = ref('');
+const radio = ref('');
 const selectedFactor = ref<any>(null);
 const radioTableRef = ref<InstanceType<typeof ElTable>>();
 const handleRadioChange = (index, row) => {
@@ -164,45 +218,72 @@ const handleRadioChange = (index, row) => {
   selectedFactor.value = cloneDeep(row);
 }
 
+/**
+ * @desc table多选
+ */
+const multipleSelection = ref<any[]>([])
+const multipleTableRef = ref<InstanceType<typeof ElTable>>()
+const handleSelectionChange = (val: any[]) => {
+  multipleSelection.value = val;
+}
+
 /** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const otherPayload = {};
-    const { createTime } = queryParams;
-    if (Array.isArray(createTime) && createTime.length > 0) {
-      const [start, end] = createTime;
-      Object.assign(otherPayload, {
-        startTime: dayjs(start).format('YYYY-MM-DD HH:mm:ss'),
-        endTime: dayjs(end).format('YYYY-MM-DD HH:mm:ss'),
+const getList = () => {
+  loading.value = true;
+
+  return new Promise(async (resolve) => {
+    try {
+      const otherPayload = {};
+      const { createTime } = queryParams;
+      if (Array.isArray(createTime) && createTime.length > 0) {
+        const [start, end] = createTime;
+        Object.assign(otherPayload, {
+          startTime: dayjs(start).format('YYYY-MM-DD HH:mm:ss'),
+          endTime: dayjs(end).format('YYYY-MM-DD HH:mm:ss'),
+        });
+      }
+      const payload = {
+        ...omit(queryParams, ['createTime']),
+        ...otherPayload
+      };
+      const { list: dataList, total: totalValue } = await apis.getDetectionFactorList(payload);
+      list.value = dataList.map((item, index) => {
+        if (!props.multiple && selectedFactor.value && selectedFactor.value.id === item.id) {
+          radio.value = index;
+        }
+
+        const { instrumentMiddleCategories, mediums } = item;
+        const instrumentMiddleCategoriesIdList = instrumentMiddleCategories.split(',');
+        const instrumentMiddleCategoriesList = instrumentTypeOptions.value.filter(i => instrumentMiddleCategoriesIdList.includes(i.value));
+        const mediumsTarget = mediumOptions.value.find(i => i.value === mediums);
+
+        return {
+          ...item,
+          instrumentMiddleCategoriesList,
+          createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',
+          mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums
+        }
       });
+
+      total.value = totalValue;
+
+      if (props.multiple) {
+        nextTick(() => {
+          const choosedIdList = props.choosedFactor.map(i => i.id);
+          list.value.forEach((item: any) => {
+            if (choosedIdList.includes(item.id)) {
+              multipleTableRef.value?.toggleRowSelection(item, true);
+            }
+          });
+        });
+      }
+
+      resolve('');
+    } finally {
+      loading.value = false
     }
-    const payload = {
-      ...omit(queryParams, ['createTime']),
-      ...otherPayload
-    };
-    const { list: dataList, total: totalValue } = await apis.getDetectionFactorList(payload);
-    list.value = dataList.map((item, index) => {
-      if (selectedFactor.value && selectedFactor.value.id === item.id) {
-        radio.value = index;
-      }
-
-      const { instrumentMiddleCategories, mediums } = item;
-      const instrumentMiddleCategoriesIdList = instrumentMiddleCategories.split(',');
-      const instrumentMiddleCategoriesList = instrumentTypeOptions.value.filter(i => instrumentMiddleCategoriesIdList.includes(i.value));
-      const mediumsTarget = mediumOptions.value.find(i => i.value === mediums);
-
-      return {
-        ...item,
-        instrumentMiddleCategoriesList,
-        createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',
-        mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums
-      }
-    });
-    total.value = totalValue;
-  } finally {
-    loading.value = false
-  }
+  })
+  
 }
 
 /** 搜索按钮操作 */
@@ -220,14 +301,24 @@ const resetQuery = () => {
  * @function
  * @desc 删除选择的因子
  */
-const handleClearSelectdFactor = () => {
-  selectedFactor.value = null;
-  radio.value = '';
+const handleClearSelectdFactor = (index: number) => {
+  if (props.multiple) {
+    /** 多选 */
+    multipleSelection.value.splice(index, 1);
+  } else {
+    /** 单选 */
+    selectedFactor.value = null;
+    radio.value = '';
+  }
 }
 
 watch(() => props.choosedFactor, (choosedFactor) => {
-  if (choosedFactor) {
+  if (choosedFactor && !props.multiple) {
+    /** 单选 */
     selectedFactor.value = choosedFactor;
+  } else if (Array.isArray(choosedFactor) && props.multiple) {
+    /** 多选 */
+    multipleSelection.value = choosedFactor;
   }
 }, { immediate: true })
 
@@ -235,8 +326,47 @@ watch(() => props.choosedFactor, (choosedFactor) => {
  * @function
  * @desc 取消
  */
- const cancel = () => {
+const cancel = () => {
   emit('close');
+}
+
+/**
+ * @function
+ * @desc 多选提交
+ */
+const submitByMultiple = () => {
+  if (multipleSelection.value.length === 0) {
+    message.warning(`请选择至少一个`);
+    return;
+  }
+
+  if (props.range) {
+    const { min, max } = props.range;
+    if (multipleSelection.value.length < min) {
+      message.warning(`请至少选择${min}个`);
+      return;
+    }
+
+    if (multipleSelection.value.length > max) {
+      message.warning(`不可超过${max}个`);
+      return;
+    }
+  }
+
+  emit('complete', cloneDeep(multipleSelection.value));
+}
+
+/**
+ * @function
+ * @desc 单选
+ */
+const submitBySingle = () => {
+  if (!selectedFactor.value) {
+    message.warning(`请选择一个检测因子`);
+    return;
+  }
+
+  emit('complete', cloneDeep(selectedFactor.value));
 }
 
 /**
@@ -244,12 +374,11 @@ watch(() => props.choosedFactor, (choosedFactor) => {
  * @desc 提交
  */
 const submit = () => {
-  if (!selectedFactor.value) {
-    message.warning(`请选择一个检测因子`);
-    return;
+  if (props.multiple) {
+    submitByMultiple();
+  } else {
+    submitBySingle();
   }
-
-  emit('complete', selectedFactor.value);
 }
 
 /**
@@ -274,7 +403,7 @@ const loadDictData = () => {
     pageSize: -1
   };
 
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     Promise.all([
       DictDataApi.getDictDataPage(instrumentPayload),
       DictDataApi.getDictDataPage(mediumPayload),

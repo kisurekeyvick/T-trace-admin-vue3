@@ -38,7 +38,8 @@
         </el-select>
       </el-form-item>
       <el-form-item label="关联采样仪类型:" prop="instrumentMiddleCategories">
-        <el-select v-model="formData.instrumentMiddleCategories" 
+        <el-select
+          v-model="formData.instrumentMiddleCategories" 
           multiple
           clearable placeholder="请选择">
           <el-option
@@ -49,27 +50,6 @@
           />
         </el-select>
       </el-form-item>
-      <!-- TODO: :required="true"  -->
-      <!-- <el-form-item label="填报表单:" prop="formJson" class="formJsonItemControl">
-        <el-input v-model="formData.formJson" class="hiddenInput" />
-
-        <div class="formJsonBox">
-          <template v-if="formData.formJson">
-            <span class="formJsonBox-name">
-              {{ formData.formJson.name }}
-
-              <span @click="handleClearFormJson">
-                <el-icon><Delete /></el-icon>
-              </span>
-            </span>
-          </template>
-          <template v-else>
-            <span @click="handleShowFormJsonList">
-              <el-button type="info" :icon="Plus" circle />
-            </span>
-          </template>
-        </div>
-      </el-form-item> -->
       <el-form-item label="采样时长(分钟):" prop="duration">
         <el-input-number
             v-model="formData.duration"
@@ -77,6 +57,37 @@
             controls-position="right"
           />
       </el-form-item>
+      <el-form-item label="是否化合物:" prop="isCompound">
+        <el-switch
+          v-model="formData.isCompound"
+          active-text="是"
+          inactive-text="否"
+        />
+      </el-form-item>
+      <template v-if="formData.isCompound">
+        <el-form-item label="化合物关联因子:">
+          <div>
+            <template v-for="(detectionFactor, index) in detectionFactorListRef" :key="detectionFactor.id">
+              <el-tag 
+                class="elTagTaskItem"
+                type="success"
+                closable
+                @close="handleDetectionFactorAction('clear', index)"
+              >{{ detectionFactor.name }}</el-tag>
+            </template>
+
+            <el-button 
+              class="detectionFactorsBox-editBtn"
+              type="primary" 
+              plain
+              size="small"
+              :icon="EditPen"  
+              circle
+              @click="handleDetectionFactorAction('choose')"
+            />
+          </div>
+        </el-form-item>
+      </template>
       <el-form-item label="备注:" prop="remark">
         <el-input 
           :rows="5"
@@ -85,6 +96,16 @@
         />
       </el-form-item>
     </el-form>
+
+    <template v-if="detectionFactorDialogProps.show">
+      <DetectionFactorChoose 
+        :title="detectionFactorDialogProps.title"
+        :choosedFactor="detectionFactorDialogProps.choosedFactor"
+        :multiple="true"
+        @close="handleDetectionFactorAction('close')"
+        @complete="handleCompleteDetectionFactorDialog"
+      />
+    </template>
 
     <template #footer>
       <div class="dialog-footer">
@@ -96,17 +117,16 @@
 </template>
 <script lang="ts" setup>
 import {
-  computed, reactive, ref, watchEffect, createVNode, onMounted, watch
+  computed, reactive, ref, onMounted, watch
 } from 'vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import * as apis from '@/api/data/detectionFactor/index';
+import DetectionFactorChoose from '@/views/DataManage/DetectionFactorListManage/components/DetectionFactorChoose/index.vue';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
-import { ElMessage } from 'element-plus';
-import { Plus, Delete } from '@element-plus/icons-vue';
-import type { UploadProps } from 'element-plus';
-import { pick, omit } from 'lodash';
+import { Plus, Delete, EditPen } from '@element-plus/icons-vue';
+import { pick, omit, cloneDeep } from 'lodash';
 
 const message = useMessage();
 
@@ -124,6 +144,18 @@ const dialogVisible = ref(true);
 
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
+
+/** 因子选择，弹窗 */
+const detectionFactorListRef = ref<any[]>([]);
+const detectionFactorDialogProps = ref<{
+  show: boolean
+  title: string
+  choosedFactor: any,
+}>({
+  show: false,
+  title: '',
+  choosedFactor: null,
+});
 
 /** 表单变量 */
 const formRef = ref<FormInstance>();
@@ -154,42 +186,42 @@ watch(() => props.record, (record) => {
 
 /**
  * @function
+ * @desc 针对因子的操作
+ */
+ const handleDetectionFactorAction = (action: 'clear' | 'choose' | 'close', index?: number) => {
+  if (action === 'clear') {
+    /** 清空选择的因子 */
+    detectionFactorListRef.value.splice(index!, 1);
+  } else if (action === 'choose') {
+    /** 选择因子 */
+    detectionFactorDialogProps.value = {
+      show: true,
+      title: '检测因子选择',
+      choosedFactor: cloneDeep(detectionFactorListRef.value)
+    };
+  } else if (action === 'close') {
+    /** 关闭因子方法 */
+    detectionFactorDialogProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成因子选择
+ */
+ const handleCompleteDetectionFactorDialog = (selectFactorList) => {
+  handleDetectionFactorAction('close');
+  if (Array.isArray(selectFactorList) && selectFactorList.length > 0) {
+    detectionFactorListRef.value = selectFactorList;
+  }
+}
+
+/**
+ * @function
  * @desc 关闭弹窗
  */
 const cancel = () => {
   emit('close');
-}
-
-/**
- * @function
- * @desc 弹窗选择填报表单
- */
-const handleShowFormJsonList = () => {
-
-}
-
-/**
- * @function
- * @desc 关闭选择填报表单
- */
-const handleCloseFormJson = () => {
-
-}
-
-/**
- * @function
- * @desc 完成弹窗选择填报表单
- */
-const handleCompleteFormJson = () => {
-
-}
-
-/**
- * @function
- * @desc 重置选择的表单配置
- */
-const handleClearFormJson = () => {
-  formData.value.formJson = null
 }
 
 /**
@@ -199,6 +231,11 @@ const handleClearFormJson = () => {
 const submit = () => {
   formRef.value?.validate((valid) => {
     if (!valid) {
+      return;
+    }
+
+    if (formData.value.isCompound && detectionFactorListRef.value.length === 0) {
+      message.warning('请选择至少一个化合物关联因子');
       return;
     }
 
@@ -218,12 +255,8 @@ const submit = () => {
 
     useApiFunc.then(res => {
       if (res) {
-          ElMessage({
-              message: '保存成功',
-              type: 'success',
-          });
-
-          emit('complete');
+        message.success('保存成功');
+        emit('complete');
       }
     }).finally(() => {
       formProps.value.loading = false;

@@ -371,11 +371,11 @@
     </template>
 
     <template v-if="chooseAcceptedUserProps.show">
-        <ChooseStaffDialog 
+        <ChooseUserDialog 
           :title="chooseAcceptedUserProps.title"
-          :choosedPersonList="chooseAcceptedUserProps.choosedPersonList"
-          :min="1"
-          :max="1"
+          :choosedPerson="chooseAcceptedUserProps.choosedPerson"
+          :multiple="true"
+          :range="{ min: 1, max: 1 }"
           @close="handleAcceptedUserAction('close')"
           @complete="handleCompleteAcceptedUser"
         />
@@ -391,13 +391,11 @@
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs';
-import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
+import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 import { Plus, EditPen } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import * as apis from '@/api/entrust/entrustList/index';
-import { useRouter } from 'vue-router';
-import { ElMessage } from 'element-plus';
-import { cloneDeep, pick } from 'lodash-es';
+import { cloneDeep } from 'lodash-es';
 import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import type { IOptions, IFormData } from './config';
@@ -405,7 +403,6 @@ import { getInitFormData, getBoolOptions, formatResponseData,
   getQualityDemandOptions, formatRequestData, formatChoosedContract } from './config';
 
 const message = useMessage();
-const router = useRouter();
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -448,11 +445,11 @@ const acceptedUserRef = ref<any>(null)
 const chooseAcceptedUserProps = ref<{
   show: boolean
   title: string
-  choosedPersonList: any[],
+  choosedPerson: any[],
 }>({
   show: false,
   title: '',
-  choosedPersonList: [],
+  choosedPerson: [],
 });
 
 /** 表单数据 */
@@ -561,7 +558,7 @@ const handleCompleteChooseContract = async(contractInfo) => {
  * @desc 针对受理人操作
  */
 const handleAcceptedUserAction = (action: 'clear' | 'choose' | 'close') => {
-if (action === 'clear') {
+  if (action === 'clear') {
     /** 清除选择的合同 */
     acceptedUserRef.value = null;
   } else if (action === 'choose') {
@@ -569,7 +566,7 @@ if (action === 'clear') {
     chooseAcceptedUserProps.value = {
       show: true,
       title: '受理人选择',
-      choosedPersonList: acceptedUserRef.value ? [acceptedUserRef.value] : []
+      choosedPerson: acceptedUserRef.value ? [acceptedUserRef.value] : []
     };
   } else if (action === 'close') {
     /** 取消选择受理人 */
@@ -662,12 +659,8 @@ const submit = () => {
 
     useApiFunc.then(res => {
       if (res) {
-          ElMessage({
-              message: '保存成功',
-              type: 'success',
-          });
-
-          emit('complete');
+        message.success('保存成功');
+        emit('complete');
       }
     }).finally(() => {
       formProps.value.loading = false;

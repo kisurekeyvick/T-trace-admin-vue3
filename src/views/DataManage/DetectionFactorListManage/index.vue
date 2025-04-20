@@ -116,7 +116,7 @@
 import * as apis from '@/api/data/detectionFactor/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
-import DetectionFactorFormDialog from './DetectionFactorFormDialog/index.vue';
+import DetectionFactorFormDialog from '@/views/DataManage/DetectionFactorListManage/components/DetectionFactorFormDialog/index.vue';
 import dayjs from 'dayjs';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';

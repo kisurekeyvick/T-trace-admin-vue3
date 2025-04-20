@@ -73,6 +73,7 @@
 <script lang="ts" setup>
 import * as customApis from '@/api/custom/customList/index';
 import { usePriceStore } from '@/store/modules/price';
+import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import { payloadActionEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
@@ -139,6 +140,16 @@ watch(() => priceStore.customerInRightPanel, (customerInfo) => {
       nextTick(() => {
         const nextPointsLocation = JSON.parse(customerInfo?.pointLocation || '[]');
         pointsLocation.value = cloneDeep(nextPointsLocation);
+
+        if (Array.isArray(nextPointsLocation) && nextPointsLocation.length === 0) {
+          ElMessage({
+            type: 'warning',
+            message: `请前往客户管理，对客户${customerInfo.name || ''}进行点位配置，或者直接切换 "新增点位" 直接进行点位配置`,
+            duration: 1000 * 10
+          });
+
+          activeName.value = '2';
+        }
       })
     } catch (error) {}
   } else {

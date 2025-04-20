@@ -40,7 +40,7 @@
                       class="elTagTaskItem"
                       type="success"
                       closable
-                      @close="handleCloseCustomer()"
+                      @close="handleCustomerAction('clear')"
                     >{{ customerInfo?.name }}</el-tag>
                   </template>
 
@@ -51,17 +51,8 @@
                     size="small"
                     :icon="EditPen"  
                     circle
-                    @click="handleChooseCustomer()"
+                    @click="handleCustomerAction('choose')"
                   />
-
-                  <!-- <span @click="handleChooseCustomer()">
-                    <template v-if="customerInfo">
-                      <el-button type="info" :icon="EditPen" circle />
-                    </template>
-                    <template v-else>
-                      <el-button type="info" :icon="Plus" circle />
-                    </template>
-                  </span> -->
                 </div>
               </template>
             </el-form-item>
@@ -103,7 +94,7 @@
                     class="elTagTaskItem"
                     type="success"
                     closable
-                    @close="handleDeleteSalesman()"
+                    @close="handleSalesmanAction('clear')"
                   >{{ baseFormData?.salesman?.nickname }}</el-tag>
                 </template>
 
@@ -114,17 +105,8 @@
                   size="small"
                   :icon="EditPen"  
                   circle
-                  @click="handleShowChooseSalesman()"
+                  @click="handleSalesmanAction('choose')"
                 />
-
-                <!-- <span @click="handleShowChooseSalesman()">
-                  <template v-if="baseFormData.salesman">
-                    <el-button type="info" :icon="EditPen" circle />
-                  </template>
-                  <template v-else>
-                    <el-button type="info" :icon="Plus" circle />
-                  </template>
-                </span> -->
               </template>
             </el-form-item>
           </el-col>
@@ -183,30 +165,19 @@
         <ChooseCustomerDialog 
           :title="chooseCustomerProps.title"
           :choosedCustomer="chooseCustomerProps.choosedCustomer"
-          @close="handleCloseChooseCustomer"
+          @close="handleCustomerAction('close')"
           @complete="handleCompleteChooseCustomer"
         />
       </template>
 
       <template v-if="chooseSalesmanProps.show">
-        <ChooseStaffDialog 
+        <ChooseUserDialog 
           :title="chooseSalesmanProps.title"
-          :choosedPersonList="chooseSalesmanProps.choosedPersonList"
-          :min="1"
-          :max="1"
-          @close="handleCloseChooseSalesman"
+          :choosedPerson="chooseSalesmanProps.choosedPerson"
+          :multiple="true"
+          :range="{ min: 1, max: 1 }"
+          @close="handleSalesmanAction('close')"
           @complete="handleCompleteChooseSalesman"
-        />
-      </template>
-
-      <template v-if="chooseGoodsProps.show">
-        <ChooseGoodsDialog 
-          :title="chooseGoodsProps.title"
-          :choosedGoodsList="chooseGoodsProps.choosedGoodsList"
-          :min="1"
-          :max="Infinity"
-          @close="handleCloseChooseGoods"
-          @complete="handleCompleteChooseGoods"
         />
       </template>
 
@@ -485,12 +456,11 @@ import { h, markRaw } from 'vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import { useUserStore } from '@/store/modules/user';
 import { usePriceStore } from '@/store/modules/price';
-import { Plus, Delete, Flag, EditPen, Warning } from '@element-plus/icons-vue';
+import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
 import { cloneDeep, debounce, pick } from 'lodash-es';
 import { ElNotification, ElMessageBox } from 'element-plus'
-import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
+import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
-import ChooseGoodsDialog from '@/views/PriceQuote/PriceCalculator/components/ChooseGoodsDialog/index.vue';
 import type { IPositionFormData } from '@/views/PriceQuote/PriceCalculator/components/RightPanelPositionForm/config';
 import type { ISampleTreeItem } from '@/views/PriceQuote/PriceCalculator/components/RightPanelCategoryForm/config';
 import { getInitBaseFormData, getInitOtherFormData, panelNameEnum, 
@@ -556,11 +526,11 @@ const chooseCustomerProps = ref<{
 const chooseSalesmanProps = ref<{
   show: boolean
   title: string
-  choosedPersonList: any[],
+  choosedPerson: any[],
 }>({
   show: false,
   title: '',
-  choosedPersonList: [],
+  choosedPerson: [],
 });
 
 /** 选择商品弹窗 */
@@ -678,34 +648,26 @@ const handleDeleteRow = (payload: {
   });
 }
 
-
 /**
  * @function
- * @desc 清空选择的客户
+ * @desc 针对选择客户的操作
  */
-const handleCloseCustomer = () => {
-  baseFormData.customerInfo = null;
-  priceStore.updateCustomerToRightPanel(null);
-}
-
-/**
- * @function
- * @desc 选择客户
- */
-const handleChooseCustomer = () => {
-  chooseCustomerProps.value = {
-    show: true,
-    title: '客户选择',
-    choosedCustomer: cloneDeep(baseFormData.customerInfo)
-  };
-}
-
-/**
- * @function
- * @desc 关闭选择客户
- */
-const handleCloseChooseCustomer = () => {
-  chooseCustomerProps.value.show = false;
+const handleCustomerAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清空选择的客户 */
+    baseFormData.customerInfo = null;
+    priceStore.updateCustomerToRightPanel(null);
+  } else if (action === 'choose') {
+    /** 清空选择的客户 */
+    chooseCustomerProps.value = {
+      show: true,
+      title: '客户选择',
+      choosedCustomer: cloneDeep(baseFormData.customerInfo)
+    };
+  } else if (action === 'close') {
+    /** 关闭选择客户 */
+    chooseCustomerProps.value.show = false;
+  }
 }
 
 /**
@@ -713,7 +675,7 @@ const handleCloseChooseCustomer = () => {
  * @desc 完成客户选择
  */
  const handleCompleteChooseCustomer = (choosedCustomerValue) => {
-  handleCloseChooseCustomer();
+  handleCustomerAction('close');
 
   const backUpData = cloneDeep(choosedCustomerValue);
   Object.assign(backUpData, {
@@ -727,32 +689,21 @@ const handleCloseChooseCustomer = () => {
   priceStore.updateCustomerToRightPanel(cloneDeep(choosedCustomerValue))
 }
 
-/**
- * @function
- * @desc 打开人员选择
- */
-const handleShowChooseSalesman = () => {
-  chooseSalesmanProps.value = {
-    show: true,
-    title: '业务人员选择',
-    choosedPersonList: baseFormData.salesman ? [cloneDeep(baseFormData.salesman)] : [],
-  };
-}
-
-/**
- * @function
- * @desc 删除业务员
- */
-const handleDeleteSalesman = () => {
-  baseFormData.salesman = null
-}
-
-/**
- * @function
- * @desc 取消选择业务员
- */
-const handleCloseChooseSalesman = () => {
-  chooseSalesmanProps.value.show = false;
+const handleSalesmanAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 删除业务员 */
+    baseFormData.salesman = null
+  } else if (action === 'choose') {
+    /** 打开人员选择 */
+    chooseSalesmanProps.value = {
+      show: true,
+      title: '业务人员选择',
+      choosedPerson: baseFormData.salesman ? [cloneDeep(baseFormData.salesman)] : [],
+    };
+  } else if (action === 'close') {
+    /** 取消选择业务员 */
+    chooseSalesmanProps.value.show = false;
+  }
 }
 
 /**
@@ -760,21 +711,13 @@ const handleCloseChooseSalesman = () => {
  * @desc 完成业务人员选择
  */
 const handleCompleteChooseSalesman = (list) => {
-  handleCloseChooseSalesman();
+  handleSalesmanAction('close');
 
   const salesman = list[0];
   baseFormData.salesman = {
     ...pick(salesman, ['deptId', 'deptName', 'id', 'name']),
     nickname: salesman.nickname || salesman.name,
   };
-}
-
-const handleCloseChooseGoods = () => {
-  chooseGoodsProps.value.show = false;
-}
-
-const handleCompleteChooseGoods = () => {
-  handleCloseChooseGoods();
 }
 
 /**

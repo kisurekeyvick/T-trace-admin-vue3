@@ -58,59 +58,117 @@
     <ContentWrap>
       <div class="table-head">
         <span>当前选择客户：</span>
-        <template v-if="selectedCustomer">
-          <el-tag 
-            type="success" 
-            closable
-            @close="handleCloseCustomer"
-          >{{ selectedCustomer?.name }}</el-tag>
+
+        <template v-if="multiple">
+          <!-- 多选 -->
+          <template v-if="multipleSelection.length > 0">
+            <template v-for="(selectedCustomer, index) in multipleSelection" :key="selectedCustomer.id">
+                <el-tag 
+                  type="success" 
+                  class="table-head_tagItem"
+                  closable
+                  @close="handleClearCustomer(index)"
+                >{{ selectedCustomer?.name }}</el-tag>
+            </template>
+          </template>
+          <template v-else>
+            <el-tag type="info">-- 未选择 --</el-tag>
+          </template>
         </template>
         <template v-else>
-          <el-tag type="info">-- 未选择 --</el-tag>
+          <!-- 单选 -->
+          <template v-if="selectedCustomer">
+            <el-tag 
+              type="success" 
+              class="table-head_tagItem"
+              closable
+              @close="handleClearCustomer(-1)"
+            >{{ selectedCustomer?.name }}</el-tag>
+          </template>
+          <template v-else>
+            <el-tag type="info">-- 未选择 --</el-tag>
+          </template>
         </template>
       </div>
 
-      <el-table 
-        v-loading="loading"
-        :data="list"
-        :width="1400"
-        ref="radioTableRef"
-        row-key="id"
-      >
-        <el-table-column type="selection" fixed width="40">
-          <template #default="scope">
-            <el-radio 
-              class="radioTableControl"
-              v-model="radio" 
-              :label="scope.$index" 
-              @change="handleRadioChange(scope.$index, scope.row)" 
-            />
-          </template>
-        </el-table-column>
-        <el-table-column align="left" fixed width="200" label="企业名称" prop="name" />
-        <el-table-column align="left" width="150" label="联系人" prop="contacts" />
-        <el-table-column align="left" width="120" label="联系电话" prop="phone" />
-        <el-table-column align="left" min-width="250" label="地址" prop="address" />
-        <!-- <el-table-column align="left" label="采样点位" prop="pointLocation" /> -->
-        <!-- 类型 todo -->
-        <!-- <el-table-column align="left" label="类型" prop="typeFormat" /> -->
-        <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
-        <el-table-column 
-          fixed="right" 
-          label="操作" 
-          align="center" 
-          prop="type"
-          width="200"
+      <template v-if="multiple">
+        <el-table 
+          v-loading="loading"
+          :data="list"
+          :width="1400"
+          @selection-change="handleSelectionChange"
+          ref="multipleTableRef"
+          row-key="id"
         >
-          <template #default="scope">
-            <template v-if="scope.row.pointLocation">
-              <el-button link type="success" size="small" @click="togglePointLocation(true, scope.row)">
-                查看采样点位
-              </el-button>
+          <el-table-column align="left" type="selection" width="55" />
+          <el-table-column align="left" fixed width="200" label="企业名称" prop="name" />
+          <el-table-column align="left" width="150" label="联系人" prop="contacts" />
+          <el-table-column align="left" width="120" label="联系电话" prop="phone" />
+          <el-table-column align="left" min-width="250" label="地址" prop="address" />
+          <!-- <el-table-column align="left" label="采样点位" prop="pointLocation" /> -->
+          <!-- 类型 todo -->
+          <!-- <el-table-column align="left" label="类型" prop="typeFormat" /> -->
+          <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
+          <el-table-column 
+            fixed="right" 
+            label="操作" 
+            align="center" 
+            prop="type"
+            width="200"
+          >
+            <template #default="scope">
+              <template v-if="scope.row.pointLocation">
+                <el-button link type="success" size="small" @click="togglePointLocation(true, scope.row)">
+                  查看采样点位
+                </el-button>
+              </template>
             </template>
-          </template>
-        </el-table-column>
-      </el-table>
+          </el-table-column>
+        </el-table>
+      </template>
+      <template v-else>
+        <el-table 
+          v-loading="loading"
+          :data="list"
+          :width="1400"
+          ref="radioTableRef"
+          row-key="id"
+        >
+          <el-table-column type="selection" fixed width="40">
+            <template #default="scope">
+              <el-radio 
+                class="radioTableControl"
+                v-model="radio" 
+                :label="scope.$index" 
+                @change="handleRadioChange(scope.$index, scope.row)" 
+              />
+            </template>
+          </el-table-column>
+          <el-table-column align="left" fixed width="200" label="企业名称" prop="name" />
+          <el-table-column align="left" width="150" label="联系人" prop="contacts" />
+          <el-table-column align="left" width="120" label="联系电话" prop="phone" />
+          <el-table-column align="left" min-width="250" label="地址" prop="address" />
+          <!-- <el-table-column align="left" label="采样点位" prop="pointLocation" /> -->
+          <!-- 类型 todo -->
+          <!-- <el-table-column align="left" label="类型" prop="typeFormat" /> -->
+          <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
+          <el-table-column 
+            fixed="right" 
+            label="操作" 
+            align="center" 
+            prop="type"
+            width="200"
+          >
+            <template #default="scope">
+              <template v-if="scope.row.pointLocation">
+                <el-button link type="success" size="small" @click="togglePointLocation(true, scope.row)">
+                  查看采样点位
+                </el-button>
+              </template>
+            </template>
+          </el-table-column>
+        </el-table>
+      </template>
 
       <!-- 分页 -->
       <Pagination
@@ -161,22 +219,36 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 
-const radio = ref('');
-const selectedCustomer = ref<any>(null);
-const radioTableRef = ref<InstanceType<typeof ElTable>>();
 /**
  * @function
  * @desc 单选
  */
+const radio = ref('');
+const selectedCustomer = ref<any>(null);
+const radioTableRef = ref<InstanceType<typeof ElTable>>();
 const handleRadioChange = (index, row) => {
   radio.value = index;
   selectedCustomer.value = cloneDeep(row);
+}
+
+/**
+ * @desc table多选
+ */
+const multipleSelection = ref<any[]>([])
+const multipleTableRef = ref<InstanceType<typeof ElTable>>()
+const handleSelectionChange = (val: any[]) => {
+  multipleSelection.value = val;
 }
 
 /** 传递的参数 */
 const props = defineProps<{
   choosedCustomer: any
   title: string
+  multiple?: boolean
+  range?: {
+    max: number
+    min: number
+  }
 }>();
 
 /** emit事件 */
@@ -193,8 +265,11 @@ const pointLocationProps = ref<{
 })
 
 watch(() => props.choosedCustomer, (choosedCustomer) => {
-  if (choosedCustomer) {
+  if (choosedCustomer && !props.multiple) {
     selectedCustomer.value = choosedCustomer;
+  } else if (Array.isArray(choosedCustomer) && props.multiple) {
+    /** 多选 */
+    multipleSelection.value = choosedCustomer;
   }
 }, { immediate: true })
 
@@ -202,8 +277,15 @@ watch(() => props.choosedCustomer, (choosedCustomer) => {
  * @function
  * @desc 删除选择的客户
  */
-const handleCloseCustomer = () => {
-  selectedCustomer.value = null;
+const handleClearCustomer = (index: number) => {
+  if (props.multiple) {
+    /** 多选 */
+    multipleSelection.value.splice(index, 1);
+  } else {
+    /** 单选 */
+    selectedCustomer.value = null;
+    radio.value = '';
+  }
 }
 
 /** 查询列表 */
@@ -215,7 +297,7 @@ const getList = async () => {
     };
     const { list: dataList, total: totalValue } = await apis.getCustomerList(payload);
     list.value = dataList.map((item, index) => {
-      if (selectedCustomer.value && selectedCustomer.value.id === item.id) {
+      if (!props.multiple && selectedCustomer.value && selectedCustomer.value.id === item.id) {
         radio.value = index;
       }
 
@@ -224,6 +306,19 @@ const getList = async () => {
         createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
       }
     });
+
+    if (props.multiple) {
+      nextTick(() => {
+        const choosedIdList = (props.choosedCustomer || []).map(i => i.id);
+
+        list.value.forEach((item: any) => {
+          if (choosedIdList.includes(item.id)) {
+            multipleTableRef.value?.toggleRowSelection(item, true);
+          }
+        });
+      });
+    }
+
     total.value = totalValue;
   } finally {
     loading.value = false
@@ -268,15 +363,53 @@ const cancel = () => {
 
 /**
  * @function
- * @desc 人员选择提交
+ * @desc 多选提交
  */
-const submit = () => {
+const submitByMultiple = () => {
+  if (multipleSelection.value.length === 0) {
+    message.warning(`请选择至少一个`);
+    return;
+  }
+
+  if (props.range) {
+    const { min, max } = props.range;
+    if (multipleSelection.value.length < min) {
+      message.warning(`请至少选择${min}个`);
+      return;
+    }
+
+    if (multipleSelection.value.length > max) {
+      message.warning(`不可超过${max}个`);
+      return;
+    }
+  }
+
+  emit('complete', cloneDeep(multipleSelection.value));
+}
+
+/**
+ * @function
+ * @desc 单选
+ */
+const submitBySingle = () => {
   if (!selectedCustomer.value) {
     message.warning(`请选择一个客户`);
     return;
   }
 
   emit('complete', selectedCustomer.value);
+}
+
+/**
+ * @function
+ * @desc 人员选择提交
+ */
+const submit = () => {
+  if (props.multiple) {
+    submitByMultiple();
+  } else {
+    submitBySingle();
+  }
 }
 
 /** 初始化 **/

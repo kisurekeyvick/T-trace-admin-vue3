@@ -19,7 +19,7 @@
               class="elTagTaskItem"
               type="success"
               closable
-              @close="handleClearDevice()"
+              @close="handleDeviceAction('clear')"
             >{{ deviceInfo?.name }}</el-tag>
           </template>
 
@@ -30,17 +30,8 @@
             size="small"
             :icon="EditPen"  
             circle
-            @click="handleChooseDevice()"
+            @click="handleDeviceAction('choose')"
           />
-
-          <!-- <span @click="handleChooseDevice()">
-            <template v-if="deviceInfo">
-              <el-button type="info" :icon="EditPen" circle />
-            </template>
-            <template v-else>
-              <el-button type="info" :icon="Plus" circle />
-            </template>
-          </span> -->
         </div>
       </el-form-item>
 
@@ -60,7 +51,7 @@
               class="elTagTaskItem"
               type="success"
               closable
-              @close="handleDeleteOperator()"
+              @close="handleOperatorAction('clear')"
             >{{ operatorInfo?.nickname }}</el-tag>
           </template>
 
@@ -71,17 +62,8 @@
             size="small"
             :icon="EditPen"  
             circle
-            @click="handleChooseOperator()"
+            @click="handleOperatorAction('choose')"
           />
-
-          <!-- <span @click="handleChooseOperator()">
-            <template v-if="operatorInfo">
-              <el-button type="info" :icon="EditPen" circle />
-            </template>
-            <template v-else>
-              <el-button type="info" :icon="Plus" circle />
-            </template>
-          </span> -->
         </div>
       </el-form-item>
 
@@ -116,19 +98,19 @@
       <InstrumentChooseDialog
         :title="chooseDeviceProps.title"
         :choosedInstrument="chooseDeviceProps.choosedInstrument"
-        @close="handleCloseInstrumentChoose"
-        @complete="handleCompleteInstrumentChoose"
+        @close="handleDeviceAction('close')"
+        @complete="handleCompleteChooseInstrumentDialog"
       />
     </template>
 
     <template v-if="chooseOperatorProps.show">
-      <ChooseStaffDialog 
+      <ChooseUserDialog 
         :title="chooseOperatorProps.title"
-        :choosedPersonList="chooseOperatorProps.choosedPersonList"
-        :min="1"
-        :max="1"
-        @close="handleCloseChooseStaff"
-        @complete="handleCompleteChooseStaff"
+        :choosedPerson="chooseOperatorProps.choosedPerson"
+        :multiple="true"
+        :range="{ min: 1, max: 1 }"
+        @close="handleOperatorAction('close')"
+        @complete="handleCompleteChooseUserDialog"
       />
     </template>
 
@@ -144,10 +126,10 @@
 import dayjs from 'dayjs';
 import type { FormInstance, FormRules } from 'element-plus';
 import * as apis from '@/api/apparatus/maintain/index';
-import ChooseStaffDialog from '@/views/Task/LaunchTask/components/ChooseStaffDialog/index.vue';
+import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 import InstrumentChooseDialog from '@/views/Apparatus/InstrumentListManage/components/InstrumentChooseDialog/index.vue';
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
-import { cloneDeep, debounce, omit, pick } from 'lodash-es';
+import { cloneDeep, omit, pick } from 'lodash-es';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
 
@@ -184,11 +166,11 @@ const operatorInfo = ref<any>(null);
 const chooseOperatorProps = ref<{
   show: boolean
   title: string
-  choosedPersonList: any[],
+  choosedPerson: any[],
 }>({
   show: false,
   title: '',
-  choosedPersonList: [],
+  choosedPerson: [],
 }); 
 
 /** 表单变量 */
@@ -203,26 +185,6 @@ const formProps = ref<{
 }>({
   loading: false
 });
-
-/**
- * @function
- * @desc 清空选择的设备
- */
-const handleClearDevice = () => {
-  deviceInfo.value = null;
-}
-
-/**
- * @function
- * @desc 选择设备
- */
-const handleChooseDevice = () => {
-  chooseDeviceProps.value = {
-    show: true,
-    title: '设备选择',
-    choosedInstrument: cloneDeep(deviceInfo.value)
-  };
-}
 
 watch(() => props.record, (record: any) => {
   if (record) {
@@ -259,55 +221,61 @@ const cancel = () => {
 
 /**
  * @function
- * @desc 关闭选择仪器
+ * @desc 针对仪器操作
  */
-const handleCloseInstrumentChoose = () => {
-  chooseDeviceProps.value.show = false
+const handleDeviceAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清除选择的仪器 */
+    deviceInfo.value = null;
+  } else if (action === 'choose') {
+    /** 开始选择仪器 */
+    chooseDeviceProps.value = {
+      show: true,
+      title: '设备选择',
+      choosedInstrument: cloneDeep(deviceInfo.value)
+    };
+  } else if (action === 'close') {
+    /** 取消选择仪器 */
+    chooseDeviceProps.value.show = false;
+  }
 }
 
 /**
  * @function
  * @desc 完成仪器选择
  */
-const handleCompleteInstrumentChoose = (selectDeviceInfo) => {
-  handleCloseInstrumentChoose();
+const handleCompleteChooseInstrumentDialog = (selectDeviceInfo) => {
+  handleDeviceAction('close');
   deviceInfo.value = cloneDeep(selectDeviceInfo);
 }
 
 /**
  * @function
- * @desc 选择操作人员
+ * @desc 针对操作人员操作
  */
-const handleChooseOperator = () => {
-  chooseOperatorProps.value = {
-    show: true,
-    title: '操作人员选择',
-    choosedPersonList: operatorInfo.value ? [cloneDeep(operatorInfo.value)] : [],
-  };
-}
-
-/**
- * @function
- * @desc 删除业务员
- */
-const handleDeleteOperator = () => {
-  operatorInfo.value = null
-}
-
-/**
- * @function
- * @desc 取消选择业务员
- */
-const handleCloseChooseStaff = () => {
-  chooseOperatorProps.value.show = false;
+const handleOperatorAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 删除操作人员 */
+    operatorInfo.value = null;
+  } else if (action === 'choose') {
+    /** 选择操作人员 */
+    chooseOperatorProps.value = {
+      show: true,
+      title: '操作人员选择',
+      choosedPerson: operatorInfo.value ? [cloneDeep(operatorInfo.value)] : [],
+    };
+  } else if (action === 'close') {
+    /** 取消选择操作人员 */
+    chooseOperatorProps.value.show = false;
+  }
 }
 
 /**
  * @function
  * @desc 完成业务人员选择
  */
-const handleCompleteChooseStaff = (list) => {
-  handleCloseChooseStaff();
+const handleCompleteChooseUserDialog = (list) => {
+  handleOperatorAction('close');
   operatorInfo.value = list[0];
 }
 
