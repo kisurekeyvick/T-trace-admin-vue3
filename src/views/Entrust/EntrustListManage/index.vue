@@ -208,6 +208,11 @@ import { getTestMainBody, recordStatusMapList, getRecordStatusList } from './con
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
 
+/** 传递的参数 */
+const props = defineProps<{
+  pageType: 'QualityControl' | ''
+}>();
+
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const list = ref<IListItem[]>([]) // 列表的数据
@@ -455,6 +460,9 @@ onMounted(() => {
     getList();
   });
 })
+</script>
+<script lang="ts">
+export default { name: 'EntrustListManage' };
 </script>
 <style lang="scss" scoped>
 @import url('./index.scss');
