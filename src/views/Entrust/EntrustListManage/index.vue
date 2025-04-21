@@ -91,7 +91,7 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button @click="addPrefabricateForm">
+        <el-button @click="addEntrustForm">
           <Icon class="mr-5px" icon="ep:plus" />
           新增委托
         </el-button>
@@ -118,55 +118,74 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column align="left" width="150" label="业务员" prop="acceptedUserId" />
+      <el-table-column align="left" width="150" label="业务员" prop="businessUserName" />
       <el-table-column align="left" min-width="350" label="备注" prop="remark" />
       <el-table-column align="left" min-width="150" label="创建时间" prop="createTimeFormat" /> 
-      <el-table-column align="left" width="150" label="审核员" prop="sendUserId" />
-      <el-table-column 
-        fixed="right" 
-        label="操作" 
-        align="center" 
-        prop="type"
-        width="150"
-      >
-        <template #default="scope">
-          <template v-if="[1, 3].includes(scope.row.status)">
-            <el-button link type="primary" size="small" @click="editPrefabricateForm(scope.row)">
-              编辑
-            </el-button>
-          </template>
-          <template v-if="[1].includes(scope.row.status)">
-            <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
-              删除
-            </el-button>
-          </template>
-          <el-dropdown>
-            <span class="el-dropdown-link">
-              更多
-              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-            </span>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item @click="launchAudit(scope.row)">
-                  发起审核
-                </el-dropdown-item>
-                <el-dropdown-item @click="launchSamplePlan(scope.row)">
-                  采样方案
-                </el-dropdown-item>
-                <el-dropdown-item @click="handlFactorConfig(scope.row)">
-                  方法因子
-                </el-dropdown-item>
-                <el-dropdown-item @click="handleSampleConfig(scope.row)">
-                  采样信息
-                </el-dropdown-item>
-                <el-dropdown-item @click="handleView(scope.row)">
-                  预览
-                </el-dropdown-item>
-              </el-dropdown-menu>
+      <el-table-column align="left" width="150" label="审核员" prop="auditUserName" />
+      <template v-if="pageType === 'QualityControl'">
+        <!-- 质控操作 -->
+        <el-table-column 
+          fixed="right" 
+          label="操作" 
+          align="center" 
+          prop="type"
+          width="100"
+        >
+          <template #default="scope">
+            <template v-if="true">
+              <!-- 审核通过才能配置【质控】  v-if="[3].includes(scope.row.status)" -->
+              <el-button link type="primary" size="small" @click="handleQualityControl(scope.row)">
+                办理
+              </el-button>
             </template>
-          </el-dropdown>
-        </template>
-      </el-table-column>
+          </template>
+        </el-table-column>
+      </template>
+      <template v-else>
+        <!-- 检测委托 操作 -->
+        <el-table-column 
+          fixed="right" 
+          label="操作" 
+          align="center" 
+          prop="type"
+          width="150"
+        >
+          <template #default="scope">
+            <el-button link type="primary" size="small" @click="handleView(scope.row)">
+              预览
+            </el-button>
+            <template v-if="[1, 3].includes(scope.row.status)">
+              <el-button link type="primary" size="small" @click="editEntrustForm(scope.row)">
+                编辑
+              </el-button>
+            </template>
+            <!-- <template v-if="[1].includes(scope.row.status)">
+              <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
+                删除
+              </el-button>
+            </template> -->
+            <el-dropdown>
+              <span class="el-dropdown-link">
+                更多
+                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+              </span>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item @click="launchAudit(scope.row)">
+                    发起审核
+                  </el-dropdown-item>
+                  <!-- <el-dropdown-item @click="launchSamplePlan(scope.row)">
+                    采样方案
+                  </el-dropdown-item> -->
+                  <!-- <el-dropdown-item @click="handlFactorConfig(scope.row)">
+                    方法因子
+                  </el-dropdown-item> -->
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </template>
+        </el-table-column>
+      </template>
     </el-table>
 
     <!-- 分页 -->
@@ -176,22 +195,6 @@
       :total="total"
       @pagination="getList"
     />
-
-    <template v-if="prefabricateFormProps.show">
-      <EntrustFormDialog 
-        :record="prefabricateFormProps.record"
-        :title="prefabricateFormProps.title"
-        :action="prefabricateFormProps.action"
-        :projectCharacterOptions="projectCharacterOptions"
-        :testMainBodyOptions="testMainBodyOptions"
-        
-        :instrumentTypeOptions="instrumentTypeOptions"
-        :sampleTypeOptions="sampleTypeOptions"
-        :detectionFactorptions="detectionFactorptions"
-        @close="handleClosePrefabricateForm"
-        @complete="handleCompletePrefabricateForm"
-      />
-    </template>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
@@ -200,7 +203,6 @@ import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as DetectionFactorApis from '@/api/data/detectionFactor/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
-import EntrustFormDialog from '@/views/Entrust/EntrustListManage/components/EntrustFormDialog/index.vue';
 import dayjs from 'dayjs';
 import { useRouter } from 'vue-router'
 import { cloneDeep, omit } from 'lodash-es';
@@ -236,19 +238,6 @@ const detectionFactorptions = ref<IOptions>([]);
 const projectCharacterOptions = ref<IOptions>([]);
 /** 受测主体 */
 const testMainBodyOptions = ref<IOptions>(getTestMainBody())
-
-/** 预制任务弹窗 */
-const prefabricateFormProps = ref<{
-  record: any;
-  show: boolean
-  title: string
-  action: 'add' | 'edit'
-}>({
-  record: null,
-  show: false,
-  title: '',
-  action: 'add'
-})
 
 /**
  * @function
@@ -311,43 +300,16 @@ const resetQuery = () => {
  * @function
  * @desc 配置任务
  */
-const addPrefabricateForm = () => {
-  prefabricateFormProps.value = {
-    show: true,
-    record: null,
-    action: 'add',
-    title: '新增委托单'
-  };
+const addEntrustForm = () => {
+  router.push(`/entrust/entrustForm?action=add&activeTab=entrustInfo`);
 }
 
 /**
  * @function
  * @desc 编辑任务
  */
-const editPrefabricateForm = (record) => {
-  prefabricateFormProps.value = {
-    show: true,
-    record: cloneDeep(record),
-    action: 'edit',
-    title: '编辑委托单'
-  };
-}
-
-/**
- * @function
- * @desc 关闭预制任务表单
- */
-const handleClosePrefabricateForm = () => {
-  prefabricateFormProps.value.show = false;
-}
-
-/**
- * @function
- * @desc 完成预制任务表单
- */
-const handleCompletePrefabricateForm = () => {
-  handleClosePrefabricateForm();
-  getList();
+const editEntrustForm = (record) => {
+  router.push(`/entrust/entrustForm?id=${record.id}&action=edit&activeTab=entrustInfo`);
 }
 
 /**
@@ -386,13 +348,13 @@ const handlFactorConfig = (record: any) => {
  * @function
  * @desc 采样配置
  */
-const handleSampleConfig = (record: any) => {
+const handleQualityControl = (record: any) => {
   const { status } = record;
   let action = 'edit';
   if ([2, 4].includes(status)) {
     action = 'view';
   }
-  router.push(`/entrust/entrustSampleDetailList?id=${record.id}&action=${action}`);
+  router.push(`/sample/plan/qualityControl/detailList?id=${record.id}&action=${action}`);
 }
 
 /**

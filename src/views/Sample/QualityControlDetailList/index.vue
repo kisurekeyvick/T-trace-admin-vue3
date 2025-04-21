@@ -197,15 +197,13 @@
     </div>
 </template>
 <script lang="ts" setup>
-// import * as EntrustListApis from '@/api/entrust/entrustList/index';
-// import * as CustomApis from '@/api/custom/customList/index';
 import * as apis from '@/api/entrust/entrustSample/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import * as QualityListApis from '@/api/qualityControl/qualityControlList/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
-import SampleDetailFormDialog from '@/views/Entrust/EntrustSampleDetailList/components/SampleDetailFormDialog/index.vue';
-import QualityFormDialog from '@/views/Entrust/EntrustSampleDetailList/components/QualityFormDialog/index.vue';
+import SampleDetailFormDialog from '@/views/Sample/QualityControlDetailList/components/SampleDetailFormDialog/index.vue';
+import QualityFormDialog from '@/views/Sample/QualityControlDetailList/components/QualityFormDialog/index.vue';
 import { useRouter } from 'vue-router';
 import { loadEntrustDetail, getPointLocation, getDetectionFactor } from './config';
 import type { IOptions, IListItem } from './config';
