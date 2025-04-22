@@ -910,7 +910,7 @@ const validFormData = () => {
         if (!isFormListValid) {
           ElNotification.warning({
             title: '提示',
-            message: '请完善 "检测费用" 列表配置，存在漏配置的 "类别"、"点位"、"检测因子"',
+            message: '请完善 "检测费用" 列表配置，存在漏配置的 "类别"、"点位"、"方法因子"',
             type: 'warning',
             duration: 1000 * 30
           });

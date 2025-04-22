@@ -275,6 +275,7 @@ const handleCompleteDetectionFactorDialog = (selectFactor) => {
   handleDetectionFactorAction('close');
 
   if (selectFactor) {
+    debugger
     detectionFactorRef.value = {
       ...selectFactor,
       detectionId: selectFactor.id,

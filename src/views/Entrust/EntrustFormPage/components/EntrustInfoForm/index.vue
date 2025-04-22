@@ -662,7 +662,11 @@ const submit = () => {
     useApiFunc.then(res => {
       if (res) {
         message.success('保存成功');
-        emit('complete');
+        if (props.action === 'add') {
+          emit('complete', res);
+        } else {
+          emit('complete');
+        }
       }
     }).finally(() => {
       formProps.value.loading = false;

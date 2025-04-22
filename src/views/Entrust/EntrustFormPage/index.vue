@@ -21,7 +21,7 @@
           :detectionFactorptions="detectionFactorptions"
           :projectCharacterOptions="projectCharacterOptions"
           :testMainBodyOptions="testMainBodyOptions"
-          @complete="handleEntrustInfoFormAction('complete')"
+          @complete="handleCompleteEntrustInfo"
         />
       </template>
       <template v-else-if="tabInfo.activeTab === 'factorMethod'">
@@ -80,8 +80,12 @@ const loading = ref<boolean>(false);
  * @function
  * @desc 完成保存委托信息
  */
-const handleEntrustInfoFormAction = (action: string) => {
-  tabInfo.value.activeTab = 'factorMethod';
+const handleCompleteEntrustInfo = (id: string) => {
+  if (id) {
+    router.push(`/entrust/entrustForm?id=${id}&action=edit&activeTab=factorMethod`);
+  } else {
+    tabInfo.value.activeTab = 'factorMethod';
+  }
 }
 
 /**
