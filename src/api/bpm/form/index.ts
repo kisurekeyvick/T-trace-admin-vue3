@@ -16,7 +16,6 @@ export const createForm = async (data: FormVO) => {
   return await request.post({
     url: '/bpm/form/create',
     data: data,
-    useBaseUrl: useDEVBaseUrl()
   })
 }
 
@@ -25,7 +24,6 @@ export const updateForm = async (data: FormVO) => {
   return await request.put({
     url: '/bpm/form/update',
     data: data,
-    useBaseUrl: useDEVBaseUrl()
   })
 }
 
@@ -33,7 +31,6 @@ export const updateForm = async (data: FormVO) => {
 export const deleteForm = async (id: number) => {
   return await request.delete({
     url: '/bpm/form/delete?id=' + id,
-    useBaseUrl: useDEVBaseUrl()
   })
 }
 
@@ -41,7 +38,6 @@ export const deleteForm = async (id: number) => {
 export const getForm = async (id: number) => {
   return await request.get({
     url: '/bpm/form/get?id=' + id,
-    useBaseUrl: useDEVBaseUrl()
   })
 }
 
@@ -50,7 +46,6 @@ export const getFormPage = async (params) => {
   return await request.get({
     url: '/bpm/form/page',
     params,
-    useBaseUrl: useDEVBaseUrl()
   })
 }
 
@@ -58,6 +53,5 @@ export const getFormPage = async (params) => {
 export const getFormSimpleList = async () => {
   return await request.get({
     url: '/bpm/form/simple-list',
-    useBaseUrl: useDEVBaseUrl()
   })
 }

@@ -5,20 +5,20 @@ import { useDEVBaseUrl } from '@/config/axios/config';
 
 /** 【检测分析】【分析方法】新增 */
 export const createDetectionMethod = (data: any) => {
-  return request.post({ url: 'trace/detection-method/create', data, useBaseUrl: useDEVBaseUrl() })
+  return request.post({ url: 'trace/detection-method/create', data })
 }
 
 /** 【检测分析】【分析方法】更新 */
 export const updateDetectionMethod = (data: any) => {
-  return request.put({ url: 'trace/detection-method/update', data, useBaseUrl: useDEVBaseUrl() })
+  return request.put({ url: 'trace/detection-method/update', data })
 }
 
 /** 【检测分析】【分析方法】分页 */
 export const getDetectionMethodList = (params: any) => {
-  return request.get({ url: 'trace/detection-method/page', params, useBaseUrl: useDEVBaseUrl() })
+  return request.get({ url: 'trace/detection-method/page', params })
 }
 
 /** 【检测分析】【分析方法】删除 */
 export const deleteDetectionMethod = (id: number) => {
-  return request.delete({ url: 'trace/detection-method/delete?id=' + id, useBaseUrl: useDEVBaseUrl() })
+  return request.delete({ url: 'trace/detection-method/delete?id=' + id })
 }

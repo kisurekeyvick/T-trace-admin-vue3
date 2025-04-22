@@ -13,31 +13,31 @@ export interface ProcessExpressionVO {
 export const ProcessExpressionApi = {
   // 查询BPM 流程表达式分页
   getProcessExpressionPage: async (params: any) => {
-    return await request.get({ url: `/bpm/process-expression/page`, params, useBaseUrl: useDEVBaseUrl() })
+    return await request.get({ url: `/bpm/process-expression/page`, params,  })
   },
 
   // 查询BPM 流程表达式详情
   getProcessExpression: async (id: number) => {
-    return await request.get({ url: `/bpm/process-expression/get?id=` + id, useBaseUrl: useDEVBaseUrl() })
+    return await request.get({ url: `/bpm/process-expression/get?id=` + id,  })
   },
 
   // 新增BPM 流程表达式
   createProcessExpression: async (data: ProcessExpressionVO) => {
-    return await request.post({ url: `/bpm/process-expression/create`, data, useBaseUrl: useDEVBaseUrl() })
+    return await request.post({ url: `/bpm/process-expression/create`, data,  })
   },
 
   // 修改BPM 流程表达式
   updateProcessExpression: async (data: ProcessExpressionVO) => {
-    return await request.put({ url: `/bpm/process-expression/update`, data, useBaseUrl: useDEVBaseUrl() })
+    return await request.put({ url: `/bpm/process-expression/update`, data,  })
   },
 
   // 删除BPM 流程表达式
   deleteProcessExpression: async (id: number) => {
-    return await request.delete({ url: `/bpm/process-expression/delete?id=` + id, useBaseUrl: useDEVBaseUrl() })
+    return await request.delete({ url: `/bpm/process-expression/delete?id=` + id,  })
   },
 
   // 导出BPM 流程表达式 Excel
   exportProcessExpression: async (params) => {
-    return await request.download({ url: `/bpm/process-expression/export-excel`, params, useBaseUrl: useDEVBaseUrl() })
+    return await request.download({ url: `/bpm/process-expression/export-excel`, params,  })
   }
 }

@@ -17,26 +17,26 @@ export interface ProcessListenerVO {
 export const ProcessListenerApi = {
   // 查询流程监听器分页
   getProcessListenerPage: async (params: any) => {
-    return await request.get({ url: `/bpm/process-listener/page`, params, useBaseUrl: useDEVBaseUrl() })
+    return await request.get({ url: `/bpm/process-listener/page`, params,  })
   },
 
   // 查询流程监听器详情
   getProcessListener: async (id: number) => {
-    return await request.get({ url: `/bpm/process-listener/get?id=` + id, useBaseUrl: useDEVBaseUrl() })
+    return await request.get({ url: `/bpm/process-listener/get?id=` + id,  })
   },
 
   // 新增流程监听器
   createProcessListener: async (data: ProcessListenerVO) => {
-    return await request.post({ url: `/bpm/process-listener/create`, data, useBaseUrl: useDEVBaseUrl() })
+    return await request.post({ url: `/bpm/process-listener/create`, data,  })
   },
 
   // 修改流程监听器
   updateProcessListener: async (data: ProcessListenerVO) => {
-    return await request.put({ url: `/bpm/process-listener/update`, data, useBaseUrl: useDEVBaseUrl() })
+    return await request.put({ url: `/bpm/process-listener/update`, data,  })
   },
 
   // 删除流程监听器
   deleteProcessListener: async (id: number) => {
-    return await request.delete({ url: `/bpm/process-listener/delete?id=` + id, useBaseUrl: useDEVBaseUrl() })
+    return await request.delete({ url: `/bpm/process-listener/delete?id=` + id,  })
   }
 }

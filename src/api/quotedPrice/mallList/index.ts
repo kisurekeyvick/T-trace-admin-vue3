@@ -5,25 +5,25 @@ import { useDEVBaseUrl } from '@/config/axios/config';
 
 /** 【报价管理】【价格配置】新增因子套餐 */
 export const createMall = (data: any) => {
-  return request.post({ url: 'trace/product/create', data, useBaseUrl: useDEVBaseUrl() })
+  return request.post({ url: 'trace/product/create', data,  })
 }
 
 /** 【报价管理】【价格配置】更新因子套餐 */
 export const updateMall = (data: any) => {
-  return request.put({ url: 'trace/product/update', data, useBaseUrl: useDEVBaseUrl() })
+  return request.put({ url: 'trace/product/update', data,  })
 }
 
 /** 【报价管理】【价格配置】分页 */
 export const getMallList = (params: any) => {
-  return request.get({ url: 'trace/product/page', params, useBaseUrl: useDEVBaseUrl() })
+  return request.get({ url: 'trace/product/page', params,  })
 }
 
 /** 【报价管理】【价格配置】详情 */
 export const getMallDetail = (params: any) => {
-  return request.get({ url: 'trace/product/get', params, useBaseUrl: useDEVBaseUrl() })
+  return request.get({ url: 'trace/product/get', params,  })
 }
 
 /** 【报价管理】【价格配置】删除仪器 */
 export const deleteMall = (id: number) => {
-  return request.delete({ url: 'trace/product/delete?id=' + id, useBaseUrl: useDEVBaseUrl() })
+  return request.delete({ url: 'trace/product/delete?id=' + id,  })
 }

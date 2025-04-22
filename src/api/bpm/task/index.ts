@@ -43,73 +43,73 @@ export enum TaskStatusEnum {
 }
 
 export const getTaskTodoPage = async (params: any) => {
-  return await request.get({ url: '/bpm/task/todo-page', params, useBaseUrl: useDEVBaseUrl() })
+  return await request.get({ url: '/bpm/task/todo-page', params,  })
 }
 
 export const getTaskDonePage = async (params: any) => {
-  return await request.get({ url: '/bpm/task/done-page', params, useBaseUrl: useDEVBaseUrl() })
+  return await request.get({ url: '/bpm/task/done-page', params,  })
 }
 
 export const getTaskManagerPage = async (params: any) => {
-  return await request.get({ url: '/bpm/task/manager-page', params, useBaseUrl: useDEVBaseUrl() })
+  return await request.get({ url: '/bpm/task/manager-page', params,  })
 }
 
 export const approveTask = async (data: any) => {
-  return await request.put({ url: '/bpm/task/approve', data, useBaseUrl: useDEVBaseUrl() })
+  return await request.put({ url: '/bpm/task/approve', data,  })
 }
 
 export const rejectTask = async (data: any) => {
-  return await request.put({ url: '/bpm/task/reject', data, useBaseUrl: useDEVBaseUrl() })
+  return await request.put({ url: '/bpm/task/reject', data,  })
 }
 
 export const getTaskListByProcessInstanceId = async (processInstanceId: string) => {
   return await request.get({
     url: '/bpm/task/list-by-process-instance-id?processInstanceId=' + processInstanceId,
-    useBaseUrl: useDEVBaseUrl()
+    
   })
 }
 
 // 获取所有可退回的节点
 export const getTaskListByReturn = async (id: string) => {
-  return await request.get({ url: '/bpm/task/list-by-return', params: { id }, useBaseUrl: useDEVBaseUrl() })
+  return await request.get({ url: '/bpm/task/list-by-return', params: { id },  })
 }
 
 // 退回
 export const returnTask = async (data: any) => {
-  return await request.put({ url: '/bpm/task/return', data, useBaseUrl: useDEVBaseUrl() })
+  return await request.put({ url: '/bpm/task/return', data,  })
 }
 
 // 委派
 export const delegateTask = async (data: any) => {
-  return await request.put({ url: '/bpm/task/delegate', data, useBaseUrl: useDEVBaseUrl() })
+  return await request.put({ url: '/bpm/task/delegate', data,  })
 }
 
 // 转派
 export const transferTask = async (data: any) => {
-  return await request.put({ url: '/bpm/task/transfer', data, useBaseUrl: useDEVBaseUrl() })
+  return await request.put({ url: '/bpm/task/transfer', data,  })
 }
 
 // 加签
 export const signCreateTask = async (data: any) => {
-  return await request.put({ url: '/bpm/task/create-sign', data, useBaseUrl: useDEVBaseUrl() })
+  return await request.put({ url: '/bpm/task/create-sign', data,  })
 }
 
 // 减签
 export const signDeleteTask = async (data: any) => {
-  return await request.delete({ url: '/bpm/task/delete-sign', data, useBaseUrl: useDEVBaseUrl() })
+  return await request.delete({ url: '/bpm/task/delete-sign', data,  })
 }
 
 // 抄送
 export const copyTask = async (data: any) => {
-  return await request.put({ url: '/bpm/task/copy', data, useBaseUrl: useDEVBaseUrl() })
+  return await request.put({ url: '/bpm/task/copy', data,  })
 }
 
 // 获取我的待办任务
 export const myTodoTask = async (processInstanceId: string) => {
-  return await request.get({ url: '/bpm/task/my-todo?processInstanceId=' + processInstanceId, useBaseUrl: useDEVBaseUrl() })
+  return await request.get({ url: '/bpm/task/my-todo?processInstanceId=' + processInstanceId,  })
 }
 
 // 获取减签任务列表
 export const getChildrenTaskList = async (id: string) => {
-  return await request.get({ url: '/bpm/task/list-by-parent-task-id?parentTaskId=' + id, useBaseUrl: useDEVBaseUrl() })
+  return await request.get({ url: '/bpm/task/list-by-parent-task-id?parentTaskId=' + id,  })
 }
