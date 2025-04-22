@@ -1,0 +1,52 @@
+@import '@/styles/trace.common.scss';
+
+@keyframes fadeInUp {
+  0% {
+      opacity: 0;
+      -webkit-transform: translate3d(0,100%,0);
+      transform: translate3d(0,100%,0)
+  }
+
+  to {
+      opacity: 1;
+      -webkit-transform: none;
+      transform: none
+  }
+}
+
+.formSampleList {
+  max-height: 850px;
+  overflow-y: auto;
+  padding-right: 24px;
+
+  ::v-deep {
+    .el-card__header {
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+  }
+
+  .formSampleListItem {
+    position: relative;
+    margin: 20px 0;
+    animation: fadeInUp 0.8s ease-in-out;
+  
+    .deleteBox {
+      position: absolute;
+      top: 4px;
+      right: 16px;
+      opacity: 0;
+      transition: all 0.5s;
+    }
+  
+    &:hover {
+      .deleteBox {
+        opacity: 1;
+      }
+    }
+
+    .el-form-item {
+      margin-bottom: 0;
+    }
+  }
+}

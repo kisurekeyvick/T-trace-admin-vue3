@@ -1,4 +1,4 @@
-export type IActiveTab = 'entrustInfo' | 'factorMethod'
+export type IActiveTab = 'entrustInfo' | 'factorMethod' | 'measurePoints'
 
 export type IOptions = Array<{ label: string; value: any }>
 

@@ -405,7 +405,7 @@ const router = useRouter();
 /** 传递的参数 */
 const props = defineProps<{
   record: any
-  action: 'add' | 'edit'
+  action: 'add' | 'edit' | 'view'
   instrumentTypeOptions: IOptions
   sampleTypeOptions: IOptions
   detectionFactorptions: IOptions

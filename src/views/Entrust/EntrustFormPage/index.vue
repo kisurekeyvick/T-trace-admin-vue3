@@ -7,6 +7,7 @@
       >
         <el-tab-pane label="委托信息" name="entrustInfo" />
         <el-tab-pane label="方法因子" name="factorMethod" />
+        <el-tab-pane label="测点配置" name="measurePoints" />
       </el-tabs>
     </ContentWrap>
 
@@ -23,9 +24,14 @@
           @complete="handleEntrustInfoFormAction('complete')"
         />
       </template>
-
-      <template v-if="tabInfo.activeTab === 'factorMethod'">
+      <template v-else-if="tabInfo.activeTab === 'factorMethod'">
         <EntrustFactorMethod 
+          :record="{ id: tabInfo.id }"
+          :action="tabInfo.action"
+        />
+      </template>
+      <template v-else-if="tabInfo.activeTab === 'measurePoints'">
+        <MeasurePoints 
           :record="{ id: tabInfo.id }"
           :action="tabInfo.action"
         />
@@ -41,6 +47,7 @@ import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import EntrustInfoForm from './components/EntrustInfoForm/index.vue';
 import EntrustFactorMethod from './components/EntrustFactorMethod/index.vue';
+import MeasurePoints from './components/MeasurePoints/index.vue';
 import type { TabsPaneContext } from 'element-plus';
 import { getTestMainBody } from './config';
 import type { IActiveTab, IOptions } from './config';
@@ -49,7 +56,7 @@ const router = useRouter();
 
 const tabInfo = ref<{
   id: string
-  action: 'add' | 'edit' | string,
+  action: 'add' | 'edit' | 'view',
   activeTab: IActiveTab
 }>({
   id: '',
@@ -73,7 +80,7 @@ const loading = ref<boolean>(false);
  * @function
  * @desc 完成保存委托信息
  */
-const handleEntrustInfoFormAction = () => {
+const handleEntrustInfoFormAction = (action: string) => {
   tabInfo.value.activeTab = 'factorMethod';
 }
 

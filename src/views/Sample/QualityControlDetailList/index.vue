@@ -20,19 +20,20 @@
   <ContentWrap>
     <el-divider content-position="left">采样信息</el-divider>
 
-    <div 
+    <!-- <div 
       v-if="actionRef === 'edit'"
       class="operation-list">
       <el-button type="primary" @click="handleSampleDetailFormAction('add')">
         <Icon class="mr-5px" icon="ep:plus" />
         新增采样信息
       </el-button>
-    </div>
+    </div> -->
 
     <el-table 
       v-loading="loading"
       :data="list"
       :width="1400"
+      max-height="350"
     >
       <el-table-column align="left" min-width="150" label="样品编号" prop="detectionSampleCode" />
       <el-table-column align="left" min-width="150" label="测点名称" prop="detectionName" />
@@ -51,17 +52,11 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="200"
+        width="100"
       >
         <template #default="scope">
-          <el-button link type="success" size="small" @click="handleQualityFormAction('add', scope.row)">
+          <el-button link type="primary" size="small" @click="handleQualityFormAction('add', scope.row)">
             添加质控
-          </el-button>
-          <el-button link type="primary" size="small" @click="handleSampleDetailFormAction('edit', scope.row)">
-            编辑
-          </el-button>
-          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
-            删除
           </el-button>
         </template>
       </el-table-column>
@@ -75,8 +70,8 @@
       @pagination="getList"
     />
 
-    <template v-if="sampleDetailFormProps.show">
-      <SampleDetailFormDialog 
+    <!-- <template v-if="sampleDetailFormProps.show">
+      <MeasurePointFormDialog 
         :title="sampleDetailFormProps.title"
         :entrust="sampleDetailFormProps.entrust"
         :record="sampleDetailFormProps.record"
@@ -87,7 +82,7 @@
         @close="handleSampleDetailFormAction('close')"
         @complete="handleCompleteSampleDetailForm"
       />
-    </template>
+    </template> -->
   </ContentWrap>
 
   <ContentWrap>
@@ -191,8 +186,7 @@
 
   <div class="footer">
       <el-button type="primary" plain class="big-btn" @click="handleBack">
-        <Icon icon="ep:back" />
-        返回委托单
+        返回
       </el-button>
     </div>
 </template>
@@ -202,7 +196,7 @@ import * as SampleTypeApis from '@/api/data/sampleType/index';
 import * as QualityListApis from '@/api/qualityControl/qualityControlList/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
-import SampleDetailFormDialog from '@/views/Sample/QualityControlDetailList/components/SampleDetailFormDialog/index.vue';
+// import MeasurePointFormDialog from '@/views/Entrust/EntrustFormPage/components/MeasurePointFormDialog/index.vue';
 import QualityFormDialog from '@/views/Sample/QualityControlDetailList/components/QualityFormDialog/index.vue';
 import { useRouter } from 'vue-router';
 import { loadEntrustDetail, getPointLocation, getDetectionFactor } from './config';
@@ -392,61 +386,7 @@ const getList = async () => {
  * @desc 返回上一页
  */
 const handleBack = () => {
-  router.push(`/entrust/entrustListManage`);
-}
-
-/**
- * @function
- * @desc 针对采样信息做操作
- */
-const handleSampleDetailFormAction = (action: 'add' | 'edit' | 'close', record?: any) => {
-  if (action === 'add') {
-    /** 新增 */
-    sampleDetailFormProps.value = {
-      entrust: entrustDetail.value,
-      record: null,
-      show: true,
-      title: '新增采样信息',
-      action: 'add'
-    };
-  } else if (action === 'edit') {
-    /** 编辑 */
-    sampleDetailFormProps.value = {
-      entrust: entrustDetail.value,
-      record,
-      show: true,
-      title: '编辑采样信息',
-      action: 'edit'
-    };
-  } else if (action === 'close') {
-    /** 关闭弹窗 */
-    sampleDetailFormProps.value.show = false;
-  }
-}
-
-/**
- * @function
- * @desc 完成配置采样信息
- */
-const handleCompleteSampleDetailForm = () => {
-  handleSampleDetailFormAction('close');
-  getList();
-}
-
-/**
- * @function
- * @desc 删除
- */
-const handleDelete = async (record) => {
-  try {
-    // 删除的二次确认
-    await message.confirm(`是否确认删除?`, '提示');
-    
-    apis.deleteEntrustSampleDetail(record.id).then(() => {
-      message.success('删除成功');
-      getList();
-    });
-  } catch {}
+  router.push(`/sample/plan/qualityControl`);
 }
 
 /**

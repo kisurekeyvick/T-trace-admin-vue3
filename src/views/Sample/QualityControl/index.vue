@@ -1,5 +1,5 @@
 <template>
-  <div class="container">
+  <div class="QualityControlBox">
     <EntrustListManage
       pageType="QualityControl"
     />
