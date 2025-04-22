@@ -297,7 +297,7 @@ const getList = async () => {
   });
   list.value = dataList.map((item, index) => {
     const { status, orderDate, projectCategory } = item;
-    if (selectedContract.value && selectedContract.value.no === item.no) {
+    if (selectedContract.value && selectedContract.value.id === item.id) {
       radio.value = index;
     }
 

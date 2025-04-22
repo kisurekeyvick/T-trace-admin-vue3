@@ -32,15 +32,34 @@
           @click="handleContractAction('choose')"
         />
       </el-form-item>
-      <el-form-item label="开票金额(元):" prop="price">
+
+      <template v-if="contractRef">
+        <el-form-item label="关联客户:">
+          <span>{{ contractRef.customerName }}</span>
+        </el-form-item>
+      </template>
+
+      <el-form-item label="开票金额(元):" prop="amount">
         <el-input-number
           class="formItemInputNumber"
-          v-model="formData.price"
+          v-model="formData.amount"
           :min="1"
+          :step="0.01"
+          :precision="2"
           controls-position="right"
         />
       </el-form-item>
-      <el-form-item label="备注:">
+      <el-form-item label="开票时间:" prop="date">
+        <el-date-picker
+          v-model="formData.date"
+          type="datetime"
+          placeholder="请选择时间"
+          format="YYYY-MM-DD HH:mm:ss"
+          date-format="YYYY/MM/DD ddd"
+          time-format="A hh:mm:ss"
+        />
+      </el-form-item>
+      <el-form-item label="备注:" props="remark">
         <el-input
             type='textarea'
             :rows="4"
@@ -67,10 +86,12 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import * as apis from '@/api/sale/invoice/index';
 import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
 import { Plus, EditPen } from '@element-plus/icons-vue';
+import dayjs from 'dayjs';
 import type { FormInstance, FormRules } from 'element-plus';
-import { cloneDeep } from 'lodash-es';
+import { cloneDeep, omit, pick } from 'lodash-es';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
 
@@ -100,7 +121,8 @@ const dialogVisible = ref<boolean>(true);
 const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  price: [{  required: true, message: '请输入开票金额', trigger: 'blur' }], 
+  amount: [{  required: true, message: '请输入开票金额', trigger: 'blur' }], 
+  date: [{  required: true, message: '请选择时间', trigger: 'blur' }], 
 });
 const formProps = ref<{
   loading: boolean
@@ -154,7 +176,17 @@ const handleCompleteChooseContract = async(contractInfo) => {
 
 watch(() => props.record, (record) => {
     if (record && record.id) {
-      
+      const { contractId, contractName, customerId, customerName } = record;
+      formData.value = {
+        ...pick(record, ['amount', 'date', 'remark'])
+      };
+      /** 更新选择的合同 */
+      contractRef.value = {
+        id: contractId,
+        name: contractName,
+        customerId,
+        customerName
+      };
     }
 }, { immediate: true })
 
@@ -173,8 +205,27 @@ const submit = () => {
       return;
     }
 
-    message.success('保存成功');
-    emit('complete');
+    const { id: contractId, customerId } = contractRef.value;
+    const payload = {
+      contractId,
+      ...omit(formData.value, ['date']),
+      date: dayjs(formData.value.date).valueOf(),
+      customerId,
+    };
+
+    const useApi = props.action === 'add' ? apis.createInvoice({
+      ...payload
+    }) : apis.updateInvoice({
+      ...payload,
+      id: props.record.id
+    });
+
+    useApi.then(res => {
+      if (res) {
+        message.success('保存成功');
+        emit('complete');
+      }
+    });
   })
 }
 </script>

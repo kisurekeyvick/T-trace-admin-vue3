@@ -1,5 +1,6 @@
 export interface IFormData {
-  price: number
+  amount: number
+  date: any
   remark: string
   [key:string]: any
 }
@@ -10,7 +11,8 @@ export interface IFormData {
  */
 export const getInitFormData = (): IFormData => {
   return {
-    price: 1,
+    amount: 1,
+    date: undefined,
     remark: ''
   }
 }

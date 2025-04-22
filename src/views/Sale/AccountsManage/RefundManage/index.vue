@@ -7,9 +7,9 @@
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="项目名称" prop="name">
+      <el-form-item label="项目名称" prop="contractName">
         <el-input
-          v-model="queryParams.name"
+          v-model="queryParams.contractName"
           class="!w-240px"
           clearable
           placeholder="请输入"
@@ -17,9 +17,9 @@
         />
       </el-form-item>
 
-      <el-form-item label="单位" prop="company">
+      <el-form-item label="客户名称" prop="customerName">
         <el-input
-          v-model="queryParams.company"
+          v-model="queryParams.customerName"
           class="!w-240px"
           clearable
           placeholder="请输入"
@@ -27,15 +27,13 @@
         />
       </el-form-item>
 
-      <el-form-item label="开票时间" prop="time">
+      <el-form-item label="退款时间" prop="time">
         <el-date-picker
           v-model="queryParams.time"
-          type="datetimerange"
+          type="daterange"
           start-placeholder="请选择开始时间"
           end-placeholder="请选择结束时间"
-          format="YYYY-MM-DD HH:mm:ss"
-          date-format="YYYY/MM/DD ddd"
-          time-format="A hh:mm:ss"
+          format="YYYY-MM-DD"
         />
       </el-form-item>
       <el-form-item>
@@ -62,10 +60,11 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed min-width="150" label="项目名称" prop="name" />
-      <el-table-column align="left" label="项目编号" prop="name" />
-      <el-table-column align="left" label="开票时间" prop="time" />
-      <el-table-column align="left" label="金额" prop="price" />
+      <el-table-column align="left" fixed min-width="150" label="项目名称" prop="contractName" />
+      <el-table-column align="left" min-width="150" label="项目编号" prop="contractNo" />
+      <el-table-column align="left" min-width="150" label="客户名称" prop="customerName" />
+      <el-table-column align="left" width="180" label="退款时间" prop="dateFormat" />
+      <el-table-column align="left" min-width="100" label="退款金额(元)" prop="amount" />
       <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
@@ -105,10 +104,12 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/analysis/analysisMethod/index';
+import * as apis from '@/api/sale/refund/index';
 import { cloneDeep } from 'lodash-es';
+import dayjs from 'dayjs';
 import RefundFormDialog from './components/RefundFormDialog/index.vue';
 import type { IListItem } from './config';
+import { omit } from 'lodash-es';
 
 const message = useMessage();
 
@@ -118,11 +119,9 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  name: '',
-  time: [],
-  creator: '',
+  contractName: '',
   customerName: '',
-  status: undefined
+  time: [],
 });
 const queryFormRef = ref() // 搜索的表单
 
@@ -143,13 +142,26 @@ const formProps = ref<{
 const getList = async () => {
   loading.value = true
   try {
+    const timePayload = {}
+    if (Array.isArray(queryParams.time) && queryParams.time.length > 0) {
+      const [start, end] = queryParams.time;
+      Object.assign(timePayload, {
+        startTime: dayjs(new Date(start)).format('YYYY-MM-DD 00:00:00'),
+        endTime: dayjs(new Date(end)).format('YYYY-MM-DD 23:59:59'),
+      });
+    }
+
     const payload = {
-      ...queryParams
+      ...omit(queryParams, ['time']),
+      ...timePayload
     };
-    const { list: dataList, total: totalValue } = await apis.getDetectionMethodList(payload);
+
+    const { list: dataList, total: totalValue } = await apis.getRefundList(payload);
     list.value = dataList.map(item => {
+      const { date } = item;
       return {
         ...item,
+        dateFormat: date ? dayjs(date).format('YYYY-MM-DD HH:mm:ss') : date
       };
     });
     total.value = totalValue;
@@ -229,20 +241,20 @@ const handleCompleteFormDialog = () => {
  * @function
  * @desc 删除
  */
-//  const handleDelete = async (record) => {
-//   try {
-//     // 删除的二次确认
-//     await message.confirm(`是否确认删除当前记录?`, '提示');
+ const handleDelete = async (record) => {
+  try {
+    // 删除的二次确认
+    await message.confirm(`是否确认删除?`, '提示');
     
-//     apis.deleteDetectionMethod(record.id).then(() => {
-//       message.success('删除成功');
-//       getList();
-//     });
-//   } catch {}
-// }
+    apis.deleteRefund(record.id).then(() => {
+      message.success('删除成功');
+      getList();
+    });
+  } catch {}
+}
 
 /** 初始化 **/
 onMounted(() => {
-  // getList()
+  getList()
 })
 </script>
