@@ -278,7 +278,7 @@ const getList = async () => {
         statusFormat: statusTarget ? statusTarget.label : status,
         typeFormat: typeTarget ? typeTarget.label : type,
         statusTag: statusTarget ? statusTarget.tagType : 'info',
-        createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD') : '-',
+        createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD HH:mm:ss') : '-',
       }
     });
     total.value = totalValue;

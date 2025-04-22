@@ -1,13 +1,84 @@
 <template>
   <div class="EntrustFactorMethod">
     <ContentWrap>
-      方法因子  demo
+      <div class="operation-list">
+        <el-button @click="resetQuery()">
+          <Icon class="mr-5px" icon="ep:refresh" />
+          刷新
+        </el-button>
+        <template v-if="action === 'edit'">
+          <el-button type="primary" @click="handleFormAction('add')">
+            <Icon class="mr-5px" icon="ep:plus" />
+            新增
+          </el-button>
+        </template>
+      </div>
+
+      <el-table 
+        v-loading="loading"
+        :data="list"
+        :width="1400"
+      >
+        <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
+          <template #default="scope">
+            <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column align="left" min-width="150" label="检测因子" prop="detectionFactor" />
+        <el-table-column align="left" min-width="250" label="检测方法与依据" prop="detectionFactor" />
+        <el-table-column align="left" min-width="250" label="是否分析" prop="detectionFactor" />
+        <el-table-column align="left" min-width="250" label="分包状态" prop="detectionFactor" />
+        <el-table-column align="left" min-width="250" label="分包类型" prop="detectionFactor" />
+        <el-table-column align="left" min-width="250" label="化合物" prop="detectionFactor" />
+        <el-table-column 
+          v-if="action === 'edit'"
+          fixed="right" 
+          label="操作" 
+          align="center" 
+          prop="type"
+          width="200"
+        >
+          <template #default="scope">
+            <el-button link type="primary" size="small" @click="handleFormAction('edit', scope.row)">
+              编辑
+            </el-button>
+            <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
+              删除
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <!-- 分页 -->
+      <Pagination
+        v-model:limit="queryParams.pageSize"
+        v-model:page="queryParams.pageNo"
+        :total="total"
+        @pagination="getList"
+      />
+
+      <template v-if="factorMethodFormProps.show">
+        <EntrustFactorFormDialog 
+          :title="factorMethodFormProps.title"
+          :record="factorMethodFormProps.record"
+          :action="factorMethodFormProps.action"
+          :entrustContractId="record.id"
+          :sampleTypeOptions="sampleTypeOptions"
+          @close="handleFormAction('close')"
+          @complete="handleCompleteForm"
+        />
+      </template>
     </ContentWrap>
   </div>
 </template>
 <script lang="ts" setup>
+import * as apis from '@/api/entrust/entrustFactor/index';
+import * as SampleTypeApis from '@/api/data/sampleType/index';
+import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
+import EntrustFactorFormDialog from '../EntrustFactorFormDialog/index.vue';
+import type { IListItem, IOptions } from './config';
+
 const message = useMessage();
-const router = useRouter();
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -15,6 +86,148 @@ const props = defineProps<{
   action: 'add' | 'edit' | 'view'
 }>();
 
+/** 方法因子 */
+const loading = ref(true) // 列表的加载中
+const total = ref(0) // 列表的总页数
+const list = ref<IListItem[]>([]) // 列表的数据
+const queryParams = reactive<any>({
+  pageNo: 1,
+  pageSize: 10,
+});
+
+/** 样品种类 */
+const sampleTypeOptions = ref<IOptions>([]);
+const flatSampleTypeOptions = ref<IOptions>([]);
+
+/** 方法因子弹窗 */
+const factorMethodFormProps = ref<{
+  record: any;
+  show: boolean
+  title: string
+  action: 'add' | 'edit'
+}>({
+  record: null,
+  show: false,
+  title: '',
+  action: 'add'
+});
+
+/**
+ * @function
+ * @desc 针对方法因子做操作
+ * @param action 
+ * @param record 
+ */
+const handleFormAction = (action: 'add' | 'edit' | 'close', record?: any) => {
+  if (action === 'add') {
+    factorMethodFormProps.value = {
+      record: null,
+      show: true,
+      title: '新增方法因子',
+      action: 'add'
+    };
+  } else if (action === 'edit') {
+    factorMethodFormProps.value = {
+      record,
+      show: true,
+      title: '修改方法因子',
+      action: 'edit'
+    };
+  } else if (action === 'close') {
+    factorMethodFormProps.value.show = false;
+  }
+}
+
+
+
+/** 查询列表 */
+const getList = async () => {
+  loading.value = true;
+
+  try {
+    const payload = {
+      ...queryParams,
+      entrustContractId: props.record.id
+    };
+    
+    const { list: dataList, total: totalValue } = await apis.getEntrustFactorList(payload);
+    list.value = dataList.map(item => {
+      const { sampleTypeId } = item;
+      const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
+      return {
+        ...item,
+        sampleTypeFormat: target?.label || sampleTypeId,
+      }
+    });
+
+    total.value = totalValue;
+  } finally {
+    loading.value = false;
+  }
+}
+
+/** 重置按钮操作 */
+const resetQuery = () => {
+  Object.assign(queryParams, {
+    pageNo: 1,
+    pageSize: 10,
+  });
+  getList();
+}
+
+/**
+ * @function
+ * @desc 完成表单填写
+ */
+const handleCompleteForm = () => {
+  handleFormAction('close');
+  resetQuery();
+}
+
+/**
+ * @function
+ * @desc 删除
+ */
+ const handleDelete = async (record) => {
+  try {
+    // 删除的二次确认
+    await message.confirm(`是否确认删除?`, '提示');
+    
+    apis.deleteEntrustFactor(record.id).then(() => {
+      message.success('删除成功');
+      getList();
+    });
+  } catch {}
+}
+
+/**
+ * @function
+ * @desc 加载词典数据
+ */
+ const loadDictData = () => {
+  const sampleTypePayload = {
+    pageNo: 1,
+    pageSize: -1
+  };
+
+  return new Promise((resolve) => {
+    Promise.all([
+      SampleTypeApis.getSampleTypeList(sampleTypePayload),
+    ]).then(res => {
+      const [sampleTypeRes] = res;
+      sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
+      flatSampleTypeOptions.value = flatSampleTypeTree(sampleTypeRes.list);
+
+      resolve('');
+    });
+  });
+}
+
+onMounted(() => {
+  loadDictData().then(() => {
+    getList();
+  });
+})
 </script>
 <script lang="ts">
 export default { name: 'EntrustFactorMethod' };

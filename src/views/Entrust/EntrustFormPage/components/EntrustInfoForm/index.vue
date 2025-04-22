@@ -552,7 +552,6 @@ const handleCompleteChooseContract = async(contractInfo) => {
     contractRef.value = cloneDeep({
       ...omit(nextContractData, ['businessUserInfo'])
     });
-    debugger
   }
 }
 
