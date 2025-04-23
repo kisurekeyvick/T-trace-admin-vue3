@@ -24,3 +24,8 @@ export const getSubcontractingTypeOptions = () => {
     { label: '有能力分包', value: '1' }
   ]
 }
+
+export const getSubcontractingTypeList = {
+  '0': '无能力分包',
+  '1': '有能力分包'
+}

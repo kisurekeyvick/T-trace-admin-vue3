@@ -25,11 +25,11 @@
           </template>
         </el-table-column>
         <el-table-column align="left" min-width="150" label="检测因子" prop="detectionFactor" />
-        <el-table-column align="left" min-width="250" label="检测方法与依据" prop="detectionFactor" />
-        <el-table-column align="left" min-width="250" label="是否分析" prop="detectionFactor" />
-        <el-table-column align="left" min-width="250" label="分包状态" prop="detectionFactor" />
-        <el-table-column align="left" min-width="250" label="分包类型" prop="detectionFactor" />
-        <el-table-column align="left" min-width="250" label="化合物" prop="detectionFactor" />
+        <el-table-column align="left" min-width="250" label="检测方法与依据" prop="monitoringMethodBasis" />
+        <el-table-column align="left" min-width="250" label="是否分析" prop="analysisFormat" />
+        <el-table-column align="left" min-width="250" label="分包状态" prop="subcontractingStatusFormat" />
+        <el-table-column align="left" min-width="250" label="分包类型" prop="subcontractingTypeFormat" />
+        <el-table-column align="left" min-width="250" label="化合物" prop="chemicalCompound" />
         <el-table-column 
           v-if="action === 'edit'"
           fixed="right" 
@@ -77,6 +77,7 @@ import * as apis from '@/api/entrust/entrustFactor/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import EntrustFactorFormDialog from '../EntrustFactorFormDialog/index.vue';
+import { getSubcontractingTypeList } from '../EntrustFactorFormDialog/config';
 import type { IListItem, IOptions } from './config';
 
 const message = useMessage();
@@ -154,11 +155,15 @@ const getList = async () => {
     
     const { list: dataList, total: totalValue } = await apis.getEntrustFactorList(payload);
     list.value = dataList.map(item => {
-      const { sampleTypeId } = item;
+      const { sampleTypeId, analysis, subcontractingStatus, subcontractingType } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
+
       return {
         ...item,
         sampleTypeFormat: target?.label || sampleTypeId,
+        analysisFormat: Number(analysis) === 1 ? '是' : '否',
+        subcontractingStatusFormat: Number(subcontractingStatus) === 1 ? '有' : '无',
+        subcontractingTypeFormat: getSubcontractingTypeList[Number(subcontractingType)],
       }
     });
 

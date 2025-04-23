@@ -5,11 +5,13 @@
     width="1300"
     @close="cancel()"
   >
-    <el-button 
-      type="primary" 
-      :icon="Plus"  
-      @click="handleFactorMethodAction('choose')"
-    >选择方法因子</el-button>
+    <template v-if="action === 'add'">
+      <el-button 
+        type="primary" 
+        :icon="Plus"  
+        @click="handleFactorMethodAction('choose')"
+      >选择方法因子</el-button>
+    </template>
 
     <el-form
       ref="formRef"
@@ -35,13 +37,13 @@
 
             <el-row :gutter="24">
               <el-col :sm="8">
-                <el-form-item label="监测方法与依据">
+                <el-form-item label="监测方法与依据:">
                   <span>{{ factorMethod.detectionMethodName }}</span>
                 </el-form-item>
               </el-col>
               <el-col :sm="8">
                 <el-form-item 
-                  label="样品类别"
+                  label="样品类别:"
                   :prop="`factorMethodList.${index}.sampleTypeId`"
                   :rules="[{required: true, message: '请选择样品种类', trigger: 'blur' }]"
                 >
@@ -120,6 +122,7 @@ import type { FormInstance, FormRules } from 'element-plus';
 import type { IFormData, IOptions } from './config';
 import { getInitFormData, getSubcontractingTypeOptions } from './config';
 import { cloneDeep } from 'lodash-es';
+import { pick } from 'min-dash';
 
 const message = useMessage();
 
@@ -240,14 +243,29 @@ const submit = () => {
       entrustContractId: props.entrustContractId
     };
 
-    const useApi = props.action === 'add' ? apis.createEntrustFactor({
-      ...payload,
-    }) : apis.updateEntrustFactor({
-      ...payload,
-      id: props?.record?.id
+    /**
+     * TODO: chemicalCompound
+     * 化合物还没有做，这个应该是在检测因子那里的
+     */
+
+    const useApi = props.action === 'add' ? apis.createEntrustFactor : apis.updateEntrustFactor;
+    const promiseAll = formData.factorMethodList.map(item => {
+      const { detectionMethodId, detectionMethodName, subcontractingStatus } = item;
+      return useApi({
+        ...pick(item, ['sampleTypeId', 'detectionFactorId', 'analysis',
+          'subcontractingType', 'chemicalCompound'
+        ]),
+        subcontractingStatus: subcontractingStatus ? 1 : 0,
+        monitoringMethodBasis: detectionMethodId,
+        monitoringMethodBasisName: detectionMethodName,
+        ...payload,
+        ...props.action === 'edit' && {
+          id: props.record.id
+        }
+      });
     });
 
-    useApi.then(res => {
+    Promise.all(promiseAll).then(res => {
       if (res) {
         message.success('保存成功');
         emit('complete');
@@ -257,6 +275,30 @@ const submit = () => {
     });
   })
 }
+
+/**
+ * @function
+ * @desc 初始化表单数据
+ */
+const initFormData = () => {
+  if (props.action === 'edit') {
+    const { monitoringMethodBasis, monitoringMethodBasisName } = props.record;
+    const item: any = {
+      ...pick(props.record, [
+        'detectionFactor', 'sampleTypeId', 'subcontractingType'
+      ]),
+      detectionFactorName: '',
+      detectionMethodId: monitoringMethodBasis,
+      detectionMethodName: monitoringMethodBasisName,
+      subcontractingStatus: Number(props.record.subcontractingStatus) === 1,
+    };
+    formData.factorMethodList = [item];
+  }
+}
+
+onMounted(() => {
+  initFormData();
+})
 </script>
 <script lang="ts">
 export default { name: 'EntrustFactorFormDialog' };
