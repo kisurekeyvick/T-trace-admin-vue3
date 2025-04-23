@@ -404,7 +404,7 @@ const router = useRouter();
 
 /** 传递的参数 */
 const props = defineProps<{
-  record: any
+  entrustRecord: any
   action: 'add' | 'edit' | 'view'
   instrumentTypeOptions: IOptions
   sampleTypeOptions: IOptions
@@ -651,7 +651,7 @@ const submit = () => {
     };
     
     const useApiFunc = props.action === 'edit' ? apis.updateEntrust({
-      id: props.record?.id,
+      id: props.entrustRecord.id,
       ...formData.value,
       ...payload
     }) : apis.createEntrust({
@@ -678,24 +678,17 @@ const submit = () => {
  * @function
  * @desc 加载详情
  */
-const loadDetail = (record: any) => {
-  formProps.value.loading = true;
-  apis.getEntrustDetail({ id: record.id }).then(async (res) => {
-    if (res) {
-      const { contractRefValue, underTestCustomerRefValue, formDataValue, businessUserRefValue } = await formatResponseData(res);
-      contractRef.value = contractRefValue;
-      underTestCustomerRef.value = underTestCustomerRefValue;
-      businessUserRef.value = businessUserRefValue;
-      formData.value = formDataValue;
-    }
-  }).finally(() => {
-    formProps.value.loading = false;
-  })
+const updateFormData = async (res: any) => {
+  const { contractRefValue, underTestCustomerRefValue, formDataValue, businessUserRefValue } = await formatResponseData(res);
+  contractRef.value = contractRefValue;
+  underTestCustomerRef.value = underTestCustomerRefValue;
+  businessUserRef.value = businessUserRefValue;
+  formData.value = formDataValue;
 }
 
-watch(() => props.record, (record) => {
-    if (record && record.id) {
-      loadDetail(record);
+watch(() => props.entrustRecord, (entrustRecord) => {
+    if (entrustRecord) {
+      updateFormData(entrustRecord);
     }
 }, { immediate: true })
 

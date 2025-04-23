@@ -183,10 +183,11 @@
                     下载合同
                   </el-dropdown-item>
                 </template>
-                <el-dropdown-item  @click="changeStatus(scope.row, 1)">
-                  发起审核
-                </el-dropdown-item>
-                
+                <template v-if="canShowLaunchAudit(scope.row)">
+                  <el-dropdown-item @click="changeStatus(scope.row, 1)">
+                    发起审核
+                  </el-dropdown-item>
+                </template>
                 <!-- <el-dropdown-item  @click="changeStatus(scope.row, 1)">
                   更新为待审核
                 </el-dropdown-item>
@@ -241,8 +242,8 @@ import { cloneDeep, omit } from 'lodash-es';
 import UploadContract from '@/views/Contract/ContractListManage//components/UploadContract/index.vue';
 import ContractDetailDrawer from '@/views/Contract/ContractListManage/components/ContractDetailDrawer/index.vue';
 import { getContractStatusOptions, contractStatusList, getProjectTypeOptions,
-  projectTypeList, canShowDownlaod, canShowUpload, canShowDelete, canEdit
-} from './config';
+  projectTypeList, canShowDownlaod, canShowUpload, canShowDelete, canEdit,
+  canShowLaunchAudit } from './config';
 import type { IListItem } from './config';
 
 const message = useMessage();
@@ -399,6 +400,11 @@ const handleAdd = () => {
  * @desc 下载合同
  */
 const handleDownload = async (record) => {
+  if (!record.fileUrl) {
+    message.warning('暂无合同文件可供下载')
+    return;
+  }
+
   if (record.fileUrl) {
     window.open(record.fileUrl);
     return;

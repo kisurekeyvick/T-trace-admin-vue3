@@ -60,7 +60,7 @@
         <template v-if="formStatus === 0">
           <el-button type="primary" plain class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
         </template>
-        <el-button type="primary" @click="handleSave('audit')">保存并提交</el-button>
+        <el-button type="primary" @click="handleSave('audit')">保存并发起审批</el-button>
       </template>
 
       <div class="footer-price">
@@ -216,9 +216,18 @@ const handleSave = async (status?: string) => {
   useApi.then(res => {
     if (res) {
       message.success('保存成功');
-      handleCancel();
+
+      if (actionRef.value === 'edit') {
+        apis.submitQuotePrice({ id: formIdRef.value}).then(() => {
+          handleCancel();
+        });
+      } else {
+        apis.submitQuotePrice({ id: res}).then(() => {
+          handleCancel();
+        });
+      }
     }
-  })
+  });
 }
 
 /**

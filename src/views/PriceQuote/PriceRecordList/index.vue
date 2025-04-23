@@ -131,9 +131,11 @@
                 <el-dropdown-item  @click="handleCopy(scope.row)">
                   复制
                 </el-dropdown-item>
-                <el-dropdown-item  @click="changeStatus(scope.row, 1)">
-                  发起审核
-                </el-dropdown-item>
+                <template v-if="canShowLaunchAudit(scope.row)">
+                  <el-dropdown-item  @click="launchAudit(scope.row, 1)">
+                    发起审核
+                  </el-dropdown-item>
+                </template>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -158,7 +160,7 @@ import { useRouter } from 'vue-router';
 import download from '@/utils/download';
 import * as apis from '@/api/quotedPrice/record/index';
 import { priceFormat } from '@/views/PriceQuote/PriceCalculator/config';
-import { getRecordAbnormalOptions, recordStatusList } from './config';
+import { getRecordAbnormalOptions, recordStatusList, canShowLaunchAudit } from './config';
 import type { IListItem, IOptions } from './config';
 import dayjs from 'dayjs';
 import { omit } from 'lodash-es';
@@ -280,13 +282,13 @@ const handleCopy = (record) => {
  * @function
  * @desc 更新报价单状态
  */
-const changeStatus = (record, statusValue) => {
+const launchAudit = (record, statusValue) => {
   apis.submitQuotePrice({
     id: record.id
   }).then(res => {
-    message.success('状态更新成功');
+    message.success('发起审核成功');
     handleQuery();
-  })
+  });
 
   // const payload = {
   //   id: record.id,

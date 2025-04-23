@@ -89,7 +89,7 @@ const router = useRouter();
 
 /** 传递的参数 */
 const props = defineProps<{
-  record: any
+  entrustRecord: any
   action: 'add' | 'edit' | 'view'
 }>();
 
@@ -144,7 +144,7 @@ const getEntrustDetail = async () => {
     customerDetail: customerDetailValue,
     contractDetail: contractDetailValue,
     quotePriceDetail: quotePriceDetailValue
-  } = await loadEntrustDetail(props.record.id);
+  } = await loadEntrustDetail(props.entrustRecord.id);
 
   entrustDetail.value = entrustDetailValue;
   customerDetail.value = customerDetailValue;
@@ -161,7 +161,7 @@ const getList = async () => {
   try {
     const payload = {
       ...queryParams,
-      entrustContractId: props.record.id
+      entrustContractId: props.entrustRecord.id
     };
     
     const { list: dataList, total: totalValue } = await apis.getEntrustSampleDetailList(payload);

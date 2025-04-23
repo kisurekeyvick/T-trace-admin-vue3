@@ -2,53 +2,107 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="950"
+    width="1300"
     @close="cancel()"
   >
+    <el-button 
+      type="primary" 
+      :icon="Plus"  
+      @click="handleFactorMethodAction('choose')"
+    >选择方法因子</el-button>
+
     <el-form
       ref="formRef"
       :model="formData"
       :rules="formRule"
-      label-width="90px"
+      label-width="120px"
       v-loading="formProps.loading"
     >
-      <el-form-item 
-        label="样品类别"
-        prop="sampleTypeId"
-      >
-        <el-tree-select
-          v-model="formData.sampleTypeId"
-          :data="sampleTypeOptions"
-          check-strictly
-          :render-after-expand="false"
-          style="width: 350px"
-        />
-      </el-form-item>
+      <div class="factorMethodList">
+        <template v-for="(factorMethod, index) in formData.factorMethodList" :key="index">
+          <el-card shadow="hover" class="factorMethodListItem">
+            <template #header>
+              <p>
+                <el-tag>检测因子: {{ factorMethod.detectionFactorName }}</el-tag>
+              </p>
 
-      <el-form-item label="分包状态:" prop="subcontractingStatus">
-        <el-switch
-          v-model="formData.subcontractingStatus"
-          active-text="有"
-          inactive-text="无"
-        />
-      </el-form-item>
+              <span class="deleteBox" @click="handleDelete(index)">
+                <el-button
+                  type="danger" size="small" :icon="Delete" circle
+                />
+              </span>
+            </template>
 
-      <template v-if="formData.subcontractingStatus">
-        <el-form-item label="分包类型:" prop="subcontractingType">
-          <el-select
-            v-model="formData.subcontractingType" 
-            multiple
-            clearable placeholder="请选择">
-            <el-option
-              v-for="dict in subcontractingTypeOptions"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
-          </el-select>
-        </el-form-item>
-      </template>
+            <el-row :gutter="24">
+              <el-col :sm="8">
+                <el-form-item label="监测方法与依据">
+                  <span>{{ factorMethod.detectionMethodName }}</span>
+                </el-form-item>
+              </el-col>
+              <el-col :sm="8">
+                <el-form-item 
+                  label="样品类别"
+                  :prop="`factorMethodList.${index}.sampleTypeId`"
+                  :rules="[{required: true, message: '请选择样品种类', trigger: 'blur' }]"
+                >
+                  <el-tree-select
+                    v-model="factorMethod.sampleTypeId"
+                    :data="sampleTypeOptions"
+                    check-strictly
+                    :render-after-expand="false"
+                    style="width: 300px"
+                  />
+                </el-form-item>
+              </el-col>
+              <el-col :sm="8">
+                <el-form-item 
+                  label="分包状态:" 
+                  :prop="`factorMethodList.${index}.subcontractingStatus`"
+                >
+                  <el-switch
+                    v-model="factorMethod.subcontractingStatus"
+                    active-text="有"
+                    inactive-text="无"
+                  />
+                </el-form-item>
+              </el-col>
+              <template v-if="factorMethod.subcontractingStatus">
+                <el-col :sm="8">
+                  <el-form-item 
+                    label="分包类型:" 
+                    :prop="`factorMethodList.${index}.subcontractingType`"
+                    :rules="[{required: true, message: '请选择分包类型', trigger: 'blur' }]"
+                  >
+                    <el-select
+                      v-model="factorMethod.subcontractingType"
+                      clearable placeholder="请选择"
+                    >
+                      <el-option
+                        v-for="dict in subcontractingTypeOptions"
+                        :key="dict.value"
+                        :label="dict.label"
+                        :value="dict.value"
+                      />
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+              </template>
+            </el-row>
+          </el-card>
+        </template>
+      </div>
     </el-form>
+
+    <template v-if="factorMethodProps.show">
+      <EntrustFactorMethodChooseDialog 
+        :title="factorMethodProps.title"
+        :contractMethodList="factorMethodList"
+        :choosedMethod="factorMethodProps.choosedMethod"
+        :multiple="true"
+        @close="handleFactorMethodAction('close')"
+        @complete="handleCompleteFactorMethod"
+      />
+    </template>
 
     <template #footer>
       <div class="dialog-footer">
@@ -59,10 +113,13 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import { Plus, EditPen, Delete, CircleCheckFilled, CircleCloseFilled } from '@element-plus/icons-vue';
 import * as apis from '@/api/entrust/entrustFactor/index';
+import EntrustFactorMethodChooseDialog from '../EntrustFactorMethodChooseDialog/index.vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import type { IFormData, IOptions } from './config';
 import { getInitFormData, getSubcontractingTypeOptions } from './config';
+import { cloneDeep } from 'lodash-es';
 
 const message = useMessage();
 
@@ -73,6 +130,7 @@ const props = defineProps<{
   title: string
   sampleTypeOptions: IOptions
   entrustContractId: string
+  factorMethodList: any[]
 }>();
 
 /** 分包类型 */
@@ -94,6 +152,69 @@ const formProps = ref<{
 
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
+
+/** 方法因子弹窗列表选择 */
+const factorMethodProps = ref<{
+  show: boolean
+  title: string
+  choosedMethod: any,
+}>({
+  show: false,
+  title: '',
+  choosedMethod: null,
+});
+
+/**
+ * @function
+ * @desc 针对方法因子做操作
+ */
+const handleFactorMethodAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'choose') {
+    factorMethodProps.value = {
+      show: true,
+      title: '选择方法因子',
+      choosedMethod: cloneDeep(formData.factorMethodList)
+    };
+  } else if (action === 'close') {
+    factorMethodProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成选择因子方法
+ */
+const handleCompleteFactorMethod = (choosedFactorMethod) => {
+  handleFactorMethodAction('close');
+  if (choosedFactorMethod) {
+    formData.factorMethodList = choosedFactorMethod.map(item => {
+      const detection = item['detectionFactors'][0];
+      return {
+        id: item.id,
+        name: item.name,
+        detectionFactorId: detection['detectionId'],
+        detectionFactorName: detection['detectionName'],
+        detectionMethodId: detection['detectionMethodId'],
+        detectionMethodName: detection['detectionMethodName'],
+        /** TODO: 需要调整 */
+        analysis: 1,
+        sampleTypeId: undefined,
+        subcontractingStatus: undefined,
+        subcontractingType: undefined,
+        /** 化合物 */
+        chemicalCompound: undefined
+      }
+    });
+  }
+}
+
+/**
+ * @function
+ * @desc 删除
+ */
+const handleDelete = (index: number) => {
+  formData.factorMethodList.splice(index, 1);
+}
 
 /**
  * @function
@@ -123,7 +244,7 @@ const submit = () => {
       ...payload,
     }) : apis.updateEntrustFactor({
       ...payload,
-      id: props.record.id
+      id: props?.record?.id
     });
 
     useApi.then(res => {
@@ -141,5 +262,5 @@ const submit = () => {
 export default { name: 'EntrustFactorFormDialog' };
 </script>
 <style lang="scss" scoped>
-  @import url('./index.scss');
+@import url('./index.scss');
 </style>

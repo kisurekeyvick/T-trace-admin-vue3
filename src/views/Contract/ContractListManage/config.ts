@@ -56,11 +56,12 @@ export const getContractStatusOptions = () => {
  */
 export const canShowDownlaod = (record: any) => {
   const { status, fileUrl } = record;
-  if (!fileUrl) {
-    return false;
-  }
-  const numStatus = Number(status);
-  return !([0, 10, 20, 25].includes(numStatus))
+  // if (!fileUrl) {
+  //   return false;
+  // }
+  // const numStatus = Number(status);
+  // const bool = !([0, 10, 20, 25].includes(numStatus))
+  return true;
 }
 
 /**
@@ -91,6 +92,18 @@ export const canShowDelete = (record: any) => {
  *        草稿、审核退回  允合同编辑
  */
 export const canEdit = (record: any) => {
+  const { status } = record;
+  const numStatus = Number(status);
+  return [0, 20].includes(numStatus);
+}
+
+/**
+ * @function
+ * @desc 是否能够发起审核
+ * @param record 
+ *        草稿、审核退回  允许同发起审核
+ */
+export const canShowLaunchAudit = (record: any) => {
   const { status } = record;
   const numStatus = Number(status);
   return [0, 20].includes(numStatus);

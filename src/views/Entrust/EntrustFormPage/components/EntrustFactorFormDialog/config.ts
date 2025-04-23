@@ -1,13 +1,18 @@
 export interface IFormData {
-  subcontractingStatus: number | undefined
-  subcontractingType: number | undefined
+  factorMethodList: Array<{
+    sampleTypeId: any
+    subcontractingStatus: number | undefined
+    subcontractingType: number | undefined
+    [key: string]: any
+  }>  
   [key:string]: any
 }
 
 export const getInitFormData = (): IFormData => {
   return {
-    subcontractingStatus: undefined,
-    subcontractingType: undefined
+    // subcontractingStatus: undefined,
+    // subcontractingType: undefined
+    factorMethodList: []
   }
 }
 

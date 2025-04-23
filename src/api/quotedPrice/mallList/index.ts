@@ -3,7 +3,7 @@ import { getRefreshToken } from '@/utils/auth';
 import { getParamsToQuery } from '@/utils/common';
 import { useDEVBaseUrl } from '@/config/axios/config';
 
-/** 【报价管理】【价格配置】新增因子套餐 */
+/** 【报价管理】【价格配置】新增因子方法 */
 export const createMall = (data: any) => {
   return request.post({ url: 'trace/product/create', data,  })
 }
@@ -26,4 +26,9 @@ export const getMallDetail = (params: any) => {
 /** 【报价管理】【价格配置】删除仪器 */
 export const deleteMall = (id: number) => {
   return request.delete({ url: 'trace/product/delete?id=' + id,  })
+}
+
+/** 【报价管理】【价格配置】基于报价单号返回因子方法列表 */
+export const getFactorMethodByBussinessId = (params: any) => {
+  return request.get({ url: 'trace/product/business/list', params })
 }

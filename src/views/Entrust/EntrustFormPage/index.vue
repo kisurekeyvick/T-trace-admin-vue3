@@ -11,9 +11,10 @@
       </el-tabs>
     </ContentWrap>
 
-    <div class="content">
+    <div class="content" v-loading="loading">
       <template v-if="tabInfo.activeTab === 'entrustInfo'">
         <EntrustInfoForm 
+          :entrustRecord="entrustRecord"
           :record="{ id: tabInfo.id }"
           :action="tabInfo.action"
           :instrumentTypeOptions="instrumentTypeOptions"
@@ -26,14 +27,15 @@
       </template>
       <template v-else-if="tabInfo.activeTab === 'factorMethod'">
         <EntrustFactorMethod 
-          :record="{ id: tabInfo.id }"
           :action="tabInfo.action"
+          :entrustRecord="entrustRecord"
+          :factorMethodList="factorMethodList"
         />
       </template>
       <template v-else-if="tabInfo.activeTab === 'measurePoints'">
-        <MeasurePoints 
-          :record="{ id: tabInfo.id }"
+        <MeasurePoints
           :action="tabInfo.action"
+          :entrustRecord="entrustRecord"
         />
       </template>
     </div>
@@ -44,12 +46,13 @@ import * as apis from '@/api/entrust/entrustList/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as DetectionFactorApis from '@/api/data/detectionFactor/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
+import * as QuotedPriceMallApis from '@/api/quotedPrice/mallList/index';
 import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import EntrustInfoForm from './components/EntrustInfoForm/index.vue';
 import EntrustFactorMethod from './components/EntrustFactorMethod/index.vue';
 import MeasurePoints from './components/MeasurePoints/index.vue';
 import type { TabsPaneContext } from 'element-plus';
-import { getTestMainBody } from './config';
+import { getTestMainBody, loadEntrustDetail } from './config';
 import type { IActiveTab, IOptions } from './config';
 
 const router = useRouter();
@@ -75,6 +78,11 @@ const testMainBodyOptions = ref<IOptions>(getTestMainBody())
 
 /** 加载 */
 const loading = ref<boolean>(false);
+
+/** 委托单详情 */
+const entrustRecord = ref<any>(null);
+/** 已使用的方法因子列表 */
+const factorMethodList = ref<any>([]);
 
 /**
  * @function
@@ -143,13 +151,48 @@ const updateTabInfoByRouteQuery = () => {
   };
 }
 
+/**
+ * @function
+ * @desc 加载
+ */
+const loadEntrustFactorMethods = (businessId: string) => {
+  QuotedPriceMallApis.getFactorMethodByBussinessId({ businessId }).then(res => {
+    if (Array.isArray(res)) {
+      factorMethodList.value = res;
+    }
+  });
+}
+
+/**
+ * @function
+ * @desc 加载委托单信息
+ */
+const getEntrustDetail = () => {
+  if (!tabInfo.value.id) {
+    return;
+  }
+
+  const entrustId = tabInfo.value.id;
+    loading.value = true;
+    loadEntrustDetail(entrustId).then((res) => {
+      const { entrustDetail, customerDetail, contractDetail, quotePriceDetail } = res;
+      entrustRecord.value = entrustDetail;
+      
+      /** 加载方法因子 */
+      loadEntrustFactorMethods(quotePriceDetail.id);
+    }).finally(() => {
+      loading.value = false;
+    });
+}
+
 onMounted(() => {
   loading.value = true;
   loadDictData().then(() => {
     updateTabInfoByRouteQuery();
+    getEntrustDetail();
   }).finally(() => {
     loading.value = false;
-  })
+  });
 })
 </script>
 <style lang="scss" scoped>

@@ -199,7 +199,8 @@ import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/Sam
 // import MeasurePointFormDialog from '@/views/Entrust/EntrustFormPage/components/MeasurePointFormDialog/index.vue';
 import QualityFormDialog from '@/views/Sample/QualityControlDetailList/components/QualityFormDialog/index.vue';
 import { useRouter } from 'vue-router';
-import { loadEntrustDetail, getPointLocation, getDetectionFactor } from './config';
+import { loadEntrustDetail } from '@/views/Entrust/EntrustFormPage/config';
+import { getPointLocation, getDetectionFactor } from './config';
 import type { IOptions, IListItem } from './config';
 const message = useMessage();
 

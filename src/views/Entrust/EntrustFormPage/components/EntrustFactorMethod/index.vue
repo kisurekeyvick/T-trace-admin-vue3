@@ -62,8 +62,9 @@
           :title="factorMethodFormProps.title"
           :record="factorMethodFormProps.record"
           :action="factorMethodFormProps.action"
-          :entrustContractId="record.id"
+          :entrustContractId="entrustRecord.id"
           :sampleTypeOptions="sampleTypeOptions"
+          :factorMethodList="factorMethodList"
           @close="handleFormAction('close')"
           @complete="handleCompleteForm"
         />
@@ -82,9 +83,12 @@ const message = useMessage();
 
 /** 传递的参数 */
 const props = defineProps<{
-  record: any
+  entrustRecord: any
   action: 'add' | 'edit' | 'view'
+  factorMethodList: any[]
 }>();
+// http://47.101.199.218:9298/masapi/admin-api/trace/business/get?id=32143
+// http://47.101.199.218:9298/masapi/admin-api/trace/business/get?id=32143
 
 /** 方法因子 */
 const loading = ref(true) // 列表的加载中
@@ -138,8 +142,6 @@ const handleFormAction = (action: 'add' | 'edit' | 'close', record?: any) => {
   }
 }
 
-
-
 /** 查询列表 */
 const getList = async () => {
   loading.value = true;
@@ -147,7 +149,7 @@ const getList = async () => {
   try {
     const payload = {
       ...queryParams,
-      entrustContractId: props.record.id
+      entrustContractId: props.entrustRecord.id
     };
     
     const { list: dataList, total: totalValue } = await apis.getEntrustFactorList(payload);
@@ -204,7 +206,7 @@ const handleCompleteForm = () => {
  * @function
  * @desc 加载词典数据
  */
- const loadDictData = () => {
+const loadDictData = () => {
   const sampleTypePayload = {
     pageNo: 1,
     pageSize: -1

@@ -102,6 +102,7 @@ import MallFormDialog from './components/MallFormDialog/index.vue';
 import { goodsType } from './components/MallFormDialog/config';
 import { cloneDeep } from 'lodash-es';
 import type { IListItem, IOptions } from './config';
+import { formatFactorMethodList } from './config';
 const message = useMessage();
 
 const loading = ref(false) // 列表的加载中
@@ -153,18 +154,7 @@ const getList = async () => {
   const { list: dataList, total: totalValue } = await apis.getMallList(payload).finally(() => {
     loading.value = false
   });
-  list.value = dataList.map(item => {
-    const { detectionFactors } = item;
-    let detectionMethodName = '';
-    if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
-      detectionMethodName = detectionFactors[0]['detectionMethodName'];
-    }
-    
-    return {
-      ...item,
-      detectionMethodName
-    }
-  });
+  list.value = formatFactorMethodList(dataList);
   total.value = totalValue;
 }
 

@@ -19,3 +19,15 @@ export const getRecordAbnormalOptions = () => {
     { label: '审核通过', value: 3 },
   ]
 }
+
+/**
+ * @function
+ * @desc 是否能够发起审核
+ * @param record 
+ *        草稿、审核退回  允许同发起审核
+ */
+export const canShowLaunchAudit = (record: any) => {
+  const { status } = record;
+  const numStatus = Number(status);
+  return [0, 2].includes(numStatus);
+}
