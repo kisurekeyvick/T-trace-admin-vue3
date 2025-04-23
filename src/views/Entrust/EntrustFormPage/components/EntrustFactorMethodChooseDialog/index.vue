@@ -231,7 +231,9 @@ const getList = async () => {
  */
 const handleTabChange = (name: string) => {
   if (name === 'factorMethodByDB') {
-    resetQuery();
+    nextTick(() => {
+      resetQuery();
+    });
   }
 }
 

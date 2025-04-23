@@ -4,10 +4,13 @@
       <el-tabs 
         v-model="tabInfo.activeTab" 
         class="entrustForm-tabs"
+        @tab-change="handleTabChange"
       >
         <el-tab-pane label="委托信息" name="entrustInfo" />
-        <el-tab-pane label="方法因子" name="factorMethod" />
-        <el-tab-pane label="测点配置" name="measurePoints" />
+        <template v-if="tabInfo.action !== 'add'">
+          <el-tab-pane label="方法因子" name="factorMethod" />
+          <el-tab-pane label="测点配置" name="measurePoints" />
+        </template>
       </el-tabs>
     </ContentWrap>
 
@@ -94,6 +97,15 @@ const handleCompleteEntrustInfo = (id: string) => {
   } else {
     tabInfo.value.activeTab = 'factorMethod';
   }
+}
+
+/**
+ * @function
+ * @desc tab发生切换
+ */
+const handleTabChange = (tabName: string) => {
+  // const { id, action } = tabInfo.value;
+  // router.push(`/entrust/entrustForm?id=${id}&action=${action}&activeTab=${tabName}`);
 }
 
 /**
