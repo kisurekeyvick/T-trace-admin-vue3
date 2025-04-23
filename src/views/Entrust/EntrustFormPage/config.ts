@@ -31,11 +31,8 @@ export const loadEntrustDetail = (entrustId: string): Promise<any> => {
       if (res) {
         entrustDetail = res;
 
-        /**
-         * TODO: 需要后端给到 entrustId（委托客户id）、projectId（合同id）
-         */
-        const customerId = '100004' || res['entrustId'];
-        const projectId = 34 || res['projectId'];
+        const customerId = res['testedOrganizationCustomerId'];
+        const projectId = res['projectId'];
 
         Promise.all([
           /** 加载客户信息 */

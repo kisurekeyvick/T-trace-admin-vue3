@@ -39,6 +39,8 @@
         <MeasurePoints
           :action="tabInfo.action"
           :entrustRecord="entrustRecord"
+          :customerRecord="customerRecord"
+          :factorMethodList="factorMethodList"
         />
       </template>
     </div>
@@ -84,6 +86,14 @@ const loading = ref<boolean>(false);
 
 /** 委托单详情 */
 const entrustRecord = ref<any>(null);
+/** 客户信息 */
+const customerRecord = ref<any>(null);
+/** 合同信息 */
+const contractRecord = ref<any>(null);
+/** 报价单信息 */
+const quotePriceRecord = ref<any>(null);
+
+
 /** 已使用的方法因子列表 */
 const factorMethodList = ref<any>([]);
 
@@ -189,6 +199,9 @@ const getEntrustDetail = () => {
     loadEntrustDetail(entrustId).then((res) => {
       const { entrustDetail, customerDetail, contractDetail, quotePriceDetail } = res;
       entrustRecord.value = entrustDetail;
+      customerRecord.value = customerDetail;
+      contractRecord.value = contractDetail;
+      quotePriceRecord.value = quotePriceDetail;
       
       /** 加载方法因子 */
       loadEntrustFactorMethods(quotePriceDetail.id);

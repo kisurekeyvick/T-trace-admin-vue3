@@ -127,7 +127,7 @@
           </el-form-item>
           <template v-if="underTestCustomerRef">
             <el-form-item label="受测单位地址:" prop="name">
-              <span>{{ underTestCustomerRef?.location }}</span>
+              <span>{{ underTestCustomerRef?.address }}</span>
             </el-form-item>
           </template>
         </div>

@@ -51,20 +51,19 @@ export const formatRequestData = ({
   const payload = {};
 
   if (contractRef) {
-    const { customerInfo, no, name } = contractRef;
+    const { customerInfo, no, name, id, } = contractRef;
     Object.assign(payload, {
       ...customerInfo,
-      /**
-       * TODO: 考虑是否支持编辑
-       */
+      projectId: id,
       projectCode: no,
       projectName: name
     });
   }
 
   if (underTestCustomerRef) {
-    const { name, address, contacts, phone } = underTestCustomerRef;
+    const { name, address, contacts, phone, id } = underTestCustomerRef;
     Object.assign(payload, {
+      testedOrganizationCustomerId: id,
       testedOrganization: name,
       testedOrganizationAddress: address,
       testedContacts: contacts,
@@ -135,6 +134,7 @@ export const formatResponseData = (res) : any => {
   const businessUserRefValue = {};
 
   Object.assign(contractRefValue, {
+    id: res.projectId,
     no: res.projectCode, 
     name: res.projectName,
     customerInfo: {
@@ -146,9 +146,11 @@ export const formatResponseData = (res) : any => {
   });
 
   const { 
-    testedOrganization, testedOrganizationAddress, testedContacts, testedContactsPhone
+    testedOrganizationCustomerId, testedOrganization, 
+    testedOrganizationAddress, testedContacts, testedContactsPhone
   } = res;
   Object.assign(underTestCustomerRefValue, {
+    id: testedOrganizationCustomerId,
     name: testedOrganization, 
     address: testedOrganizationAddress, 
     contacts: testedContacts, 

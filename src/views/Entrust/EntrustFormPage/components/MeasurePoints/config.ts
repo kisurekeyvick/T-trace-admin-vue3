@@ -149,3 +149,33 @@ export const getDetectionFactor = (quotePriceDetail: any): any[] => {
     return [];
   }
 }
+
+/**
+ * @function
+ * @desc 通过方法因子，返回检测因子
+ * @param list 
+ * @returns 
+ */
+export const getDetectionFactorByfactorMethod = (list: any[]): Array<{
+  label: string
+  value: string
+}> => {
+  const idList: any[] = [];
+
+  const formatList = list.map(item => {
+    const { detectionFactors } = item;
+    const detectionFactor = detectionFactors[0];
+    const { detectionId, detectionName } = detectionFactor;
+
+    if (idList.includes(detectionId)) {
+      return null;
+    }
+
+    return {
+      label: detectionName,
+      value: detectionId,
+    }
+  }).filter(i => i);
+
+  return formatList;
+}

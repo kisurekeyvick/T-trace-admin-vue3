@@ -30,7 +30,13 @@
             <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column align="left" min-width="150" label="检测因子" prop="detectionFactor" />
+        <el-table-column align="left" min-width="150" label="检测因子" prop="detectionFactorList">
+          <template #default="scope">
+            <template v-for="(detectionFactor, index) in scope.row.detectionFactorList" :key="index">
+              <el-tag class="elTag">{{ detectionFactor }}</el-tag>
+            </template>
+          </template>
+        </el-table-column>
         <el-table-column 
           v-if="action === 'edit'"
           fixed="right" 
@@ -81,8 +87,10 @@ import * as DictDataApi from '@/api/system/dict/dict.data';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import MeasurePointFormDialog from '@/views/Entrust/EntrustFormPage/components/MeasurePointFormDialog/index.vue';
 import { useRouter } from 'vue-router';
-import { loadEntrustDetail, getPointLocation, getDetectionFactor } from './config';
+import { cloneDeep } from 'lodash-es';
+import { getPointLocation, getDetectionFactorByfactorMethod } from './config';
 import type { IOptions, IListItem } from './config';
+
 
 const message = useMessage();
 const router = useRouter();
@@ -90,7 +98,9 @@ const router = useRouter();
 /** 传递的参数 */
 const props = defineProps<{
   entrustRecord: any
+  customerRecord: any
   action: 'add' | 'edit' | 'view'
+  factorMethodList: any[]
 }>();
 
 /** 采样信息 */
@@ -110,15 +120,6 @@ const pointLocationOptions = ref<any[]>([]);
 /** 检测因子选项 */
 const detectionFactorOptions = ref<IOptions>([]);
 
-/** 委托单信息 */
-const entrustDetail = ref<any>(null);
-/** 客户信息 */
-const customerDetail = ref<any>(null);
-/** 合同信息 */
-const contractDetail = ref<any>(null);
-/** 报价单信息 */
-const quotePriceDetail = ref<any>(null);
-
 /** 采样信息详情弹窗 */
 const sampleDetailFormProps = ref<{
   record: any;
@@ -136,22 +137,12 @@ const sampleDetailFormProps = ref<{
 
 /**
  * @function
- * @desc 获取委托详情信息
+ * @desc 更新表单所需要的信息
  */
-const getEntrustDetail = async () => {
-  const { 
-    entrustDetail: entrustDetailValue, 
-    customerDetail: customerDetailValue,
-    contractDetail: contractDetailValue,
-    quotePriceDetail: quotePriceDetailValue
-  } = await loadEntrustDetail(props.entrustRecord.id);
-
-  entrustDetail.value = entrustDetailValue;
-  customerDetail.value = customerDetailValue;
-  contractDetail.value = contractDetailValue;
-  quotePriceDetail.value = quotePriceDetailValue;
-  detectionFactorOptions.value = getDetectionFactor(quotePriceDetailValue);
-  pointLocationOptions.value = getPointLocation(customerDetailValue);
+const updateFormInfoByEntrustRecord = () => {
+  const { factorMethodList, customerRecord } = props;
+  detectionFactorOptions.value = getDetectionFactorByfactorMethod(factorMethodList);
+  pointLocationOptions.value = getPointLocation(cloneDeep(customerRecord));
 }
 
 /** 查询列表 */
@@ -166,13 +157,16 @@ const getList = async () => {
     
     const { list: dataList, total: totalValue } = await apis.getEntrustSampleDetailList(payload);
     list.value = dataList.map(item => {
-      const { frequency, cycle, sampleTypeId } = item;
+      const { frequency, cycle, sampleTypeId, detectionFactors } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
+      const detectionFactorList = (detectionFactors || []).map(i => i.name);
+
       return {
         ...item,
         sampleTypeFormat: target?.label || sampleTypeId,
         cycleFormat: `第${cycle}周期`,
-        frequencyFormat: `第${frequency}频次`
+        frequencyFormat: `第${frequency}频次`,
+        detectionFactorList
       }
     });
 
@@ -199,7 +193,7 @@ const handleSampleDetailFormAction = (action: 'add' | 'edit' | 'close', record?:
   if (action === 'add') {
     /** 新增 */
     sampleDetailFormProps.value = {
-      entrust: entrustDetail.value,
+      entrust: cloneDeep(props.entrustRecord),
       record: null,
       show: true,
       title: '新增采样信息',
@@ -208,7 +202,7 @@ const handleSampleDetailFormAction = (action: 'add' | 'edit' | 'close', record?:
   } else if (action === 'edit') {
     /** 编辑 */
     sampleDetailFormProps.value = {
-      entrust: entrustDetail.value,
+      entrust: cloneDeep(props.entrustRecord),
       record,
       show: true,
       title: '编辑采样信息',
@@ -269,7 +263,7 @@ const loadDictData = () => {
 }
 
 onMounted(() => {
-  getEntrustDetail();
+  updateFormInfoByEntrustRecord();
   loadDictData().then(() => {
     getList();
   });
