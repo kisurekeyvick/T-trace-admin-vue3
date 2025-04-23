@@ -271,6 +271,7 @@ const submit = () => {
       entrustContractId: props.entrust.id,
       ...pick(formData, ['detectionId']),
       detectionName: detectionTarget.label,
+      detectionId: detectionTarget.value
     };
     
     let useApiFunc: Promise<any> = Promise.resolve('');
