@@ -1,6 +1,8 @@
 <template>
   <div class="bpmnAuditBox">
-    <BpmnAuditListPage />
+    <BpmnAuditListPage 
+      processDefinitionKey="business-audit"
+    />
   </div>
 </template>
 <script lang="ts" setup>

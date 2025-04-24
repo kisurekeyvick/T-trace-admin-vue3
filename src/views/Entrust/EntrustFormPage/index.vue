@@ -18,7 +18,6 @@
       <template v-if="tabInfo.activeTab === 'entrustInfo'">
         <EntrustInfoForm 
           :entrustRecord="entrustRecord"
-          :record="{ id: tabInfo.id }"
           :action="tabInfo.action"
           :instrumentTypeOptions="instrumentTypeOptions"
           :sampleTypeOptions="sampleTypeOptions"
