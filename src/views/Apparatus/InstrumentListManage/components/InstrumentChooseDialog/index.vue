@@ -67,53 +67,106 @@
     <ContentWrap>
       <div class="table-head">
         <span>当前选择的仪器设备：</span>
-        <template v-if="selectedInstrument">
-          <el-tag 
-            type="success" 
-            closable
-            @close="handleCloseInstrument"
-          >{{ selectedInstrument?.name }}</el-tag>
+
+        <template v-if="multiple">
+          <!-- 多选 -->
+          <template v-if="multipleSelection.length > 0">
+            <template v-for="(selectedInstrument, index) in multipleSelection" :key="selectedInstrument.id">
+                <el-tag 
+                  type="success" 
+                  class="table-head_tagItem"
+                  closable
+                  @close="handleClearInstrument(index)"
+                >{{ selectedInstrument?.name }}</el-tag>
+            </template>
+          </template>
+          <template v-else>
+            <el-tag type="info">-- 未选择 --</el-tag>
+          </template>
         </template>
         <template v-else>
-          <el-tag type="info">-- 未选择 --</el-tag>
+          <!-- 单选 -->
+          <template v-if="selectedInstrument">
+            <el-tag 
+              type="success" 
+              closable
+              @close="handleClearInstrument(-1)"
+            >{{ selectedInstrument?.name }}</el-tag>
+          </template>
+          <template v-else>
+            <el-tag type="info">-- 未选择 --</el-tag>
+          </template>
         </template>
       </div>
 
-      <el-table 
-        v-loading="loading"
-        :data="list"
-        :width="1400"
-        ref="radioTableRef"
-        row-key="id"
-      >
-        <el-table-column type="selection" fixed width="40">
-          <template #default="scope">
-            <el-radio 
-              class="radioTableControl"
-              v-model="radio" 
-              :label="scope.$index" 
-              @change="handleRadioChange(scope.$index, scope.row)" 
-            />
-          </template>
-        </el-table-column>
-        <el-table-column align="left" fixed width="300" label="型号规格" prop="modelNumber" />
-        <el-table-column align="left" fixed width="200" label="仪器名称" prop="name" />
-        <el-table-column align="left" min-width="300" label="仪器编号" prop="code" />
+      <template v-if="multiple">
+        <!-- 多选 -->
+        <el-table 
+          v-loading="loading"
+          :data="list"
+          :width="1400"
+          @selection-change="handleSelectionChange"
+          ref="multipleTableRef"
+          row-key="id"
+        >
+          <el-table-column align="left" type="selection" width="55" />
+          <el-table-column align="left" fixed width="300" label="型号规格" prop="modelNumber" />
+          <el-table-column align="left" fixed width="200" label="仪器名称" prop="name" />
+          <el-table-column align="left" min-width="300" label="仪器编号" prop="code" />
 
-        <!-- TODO -->
-        <el-table-column align="left" width="200" label="检定有效期" prop="verificationExpirationDateFormat" />
-        <!-- TODO -->
-        <el-table-column align="left" width="150" label="期间核查时间" prop="checkDate" />
-        
-        <el-table-column align="left" width="150" label="使用科室" prop="useDepartmentName" />
-        <el-table-column align="left" width="120" label="保管人员" prop="custodianUserNames" />
-        <el-table-column align="left" min-width="150" label="仪器类型" prop="middleCategoryFormat" />
-        <el-table-column align="left" min-width="100" label="设备状态" prop="status">
-        <template #default="scope">
-          <el-tag>{{ scope.row.statusFormat }}</el-tag>
-        </template>
-      </el-table-column>
-      </el-table>
+          <!-- TODO -->
+          <el-table-column align="left" width="200" label="检定有效期" prop="verificationExpirationDateFormat" />
+          <!-- TODO -->
+          <el-table-column align="left" width="150" label="期间核查时间" prop="checkDate" />
+          
+          <el-table-column align="left" width="150" label="使用科室" prop="useDepartmentName" />
+          <el-table-column align="left" width="120" label="保管人员" prop="custodianUserNames" />
+          <el-table-column align="left" min-width="150" label="仪器类型" prop="middleCategoryFormat" />
+          <el-table-column align="left" min-width="100" label="设备状态" prop="status">
+            <template #default="scope">
+              <el-tag>{{ scope.row.statusFormat }}</el-tag>
+            </template>
+          </el-table-column>
+        </el-table>
+      </template>
+      <template v-else>
+        <!-- 单选 -->
+        <el-table 
+          v-loading="loading"
+          :data="list"
+          :width="1400"
+          ref="radioTableRef"
+          row-key="id"
+        >
+          <el-table-column type="selection" fixed width="40">
+            <template #default="scope">
+              <el-radio 
+                class="radioTableControl"
+                v-model="radio" 
+                :label="scope.$index" 
+                @change="handleRadioChange(scope.$index, scope.row)" 
+              />
+            </template>
+          </el-table-column>
+          <el-table-column align="left" fixed width="300" label="型号规格" prop="modelNumber" />
+          <el-table-column align="left" fixed width="200" label="仪器名称" prop="name" />
+          <el-table-column align="left" min-width="300" label="仪器编号" prop="code" />
+
+          <!-- TODO -->
+          <el-table-column align="left" width="200" label="检定有效期" prop="verificationExpirationDateFormat" />
+          <!-- TODO -->
+          <el-table-column align="left" width="150" label="期间核查时间" prop="checkDate" />
+          
+          <el-table-column align="left" width="150" label="使用科室" prop="useDepartmentName" />
+          <el-table-column align="left" width="120" label="保管人员" prop="custodianUserNames" />
+          <el-table-column align="left" min-width="150" label="仪器类型" prop="middleCategoryFormat" />
+          <el-table-column align="left" min-width="100" label="设备状态" prop="status">
+            <template #default="scope">
+              <el-tag>{{ scope.row.statusFormat }}</el-tag>
+            </template>
+          </el-table-column>
+        </el-table>
+      </template>
     </ContentWrap>
 
     <template #footer>
@@ -139,6 +192,11 @@ const message = useMessage();
 const props = defineProps<{
   choosedInstrument: any
   title: string
+  multiple?: boolean
+  range?: {
+    max: number
+    min: number
+  }
 }>();
 
 /** emit事件 */
@@ -185,7 +243,16 @@ const radioTableRef = ref<InstanceType<typeof ElTable>>();
 const handleRadioChange = (index, row) => {
   radio.value = index;
   selectedInstrument.value = cloneDeep(row);
-}
+};
+
+/**
+ * @desc table多选
+ */
+const multipleSelection = ref<any[]>([]);
+const multipleTableRef = ref<InstanceType<typeof ElTable>>();
+const handleSelectionChange = (val: any[]) => {
+  multipleSelection.value = val;
+};
 
 /** 查询列表 */
 const getList = async () => {
@@ -212,6 +279,19 @@ const getList = async () => {
         statusFormat: statusTarget ? statusTarget.label : '',
       }
     });
+
+    if (props.multiple) {
+      nextTick(() => {
+        const choosedIdList = (props.choosedInstrument || []).map(i => i.id);
+
+        list.value.forEach((item: any) => {
+          if (choosedIdList.includes(item.id)) {
+            multipleTableRef.value?.toggleRowSelection(item, true);
+          }
+        });
+      });
+    }
+
     total.value = totalValue;
   } finally {
     loading.value = false
@@ -261,14 +341,24 @@ const resetQuery = () => {
  * @function
  * @desc 删除选择的设备
  */
-const handleCloseInstrument = () => {
-  selectedInstrument.value = null;
-  radio.value = '';
+const handleClearInstrument = (index: number) => {
+  if (props.multiple) {
+    /** 多选 */
+    multipleSelection.value.splice(index, 1);
+  } else {
+    /** 单选 */
+    selectedInstrument.value = null;
+    radio.value = '';
+  }
 }
 
 watch(() => props.choosedInstrument, (choosedInstrument) => {
-  if (choosedInstrument) {
+  if (choosedInstrument && !props.multiple) {
+    /** 单选 */
     selectedInstrument.value = choosedInstrument;
+  }  else if (Array.isArray(choosedInstrument) && props.multiple) {
+    /** 多选 */
+    multipleSelection.value = choosedInstrument;
   }
 }, { immediate: true })
 
@@ -282,15 +372,54 @@ const cancel = () => {
 
 /**
  * @function
- * @desc 仪器选择提交
+ * @desc 多选提交
  */
-const submit = () => {
+const submitByMultiple = () => {
+  if (multipleSelection.value.length === 0) {
+    message.warning(`请选择至少一个`);
+    return;
+  }
+
+  if (props.range) {
+    const { min, max } = props.range;
+    if (multipleSelection.value.length < min) {
+      message.warning(`请至少选择${min}个`);
+      return;
+    }
+
+    if (multipleSelection.value.length > max) {
+      message.warning(`不可超过${max}个`);
+      return;
+    }
+  }
+
+  emit('complete', cloneDeep(multipleSelection.value));
+}
+
+/**
+ * @function
+ * @desc 单选
+ */
+ const submitBySingle = () => {
   if (!selectedInstrument.value) {
     message.warning(`请选择一个仪器`);
     return;
   }
 
   emit('complete', selectedInstrument.value);
+}
+
+
+/**
+ * @function
+ * @desc 仪器选择提交
+ */
+const submit = () => {
+  if (props.multiple) {
+    submitByMultiple();
+  } else {
+    submitBySingle();
+  }
 }
 
 /** 初始化 **/

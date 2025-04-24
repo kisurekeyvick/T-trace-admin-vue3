@@ -176,12 +176,9 @@
                   <el-dropdown-item @click="launchAudit(scope.row)">
                     发起审核
                   </el-dropdown-item>
-                  <!-- <el-dropdown-item @click="launchSamplePlan(scope.row)">
+                  <el-dropdown-item @click="launchPlanAction('add', scope.row)">
                     采样方案
-                  </el-dropdown-item> -->
-                  <!-- <el-dropdown-item @click="handlFactorConfig(scope.row)">
-                    方法因子
-                  </el-dropdown-item> -->
+                  </el-dropdown-item>
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
@@ -189,6 +186,16 @@
         </el-table-column>
       </template>
     </el-table>
+
+    <template v-if="samplePlanProps.show">
+      <EntrustSamplePlanDialog 
+        :title="samplePlanProps.title"
+        :record="samplePlanProps.record"
+        :action="samplePlanProps.action"
+        @close="launchPlanAction('close')"
+        @complete="handleCompletelaunchPlan"
+      />
+    </template>
 
     <!-- 分页 -->
     <Pagination
@@ -208,6 +215,7 @@ import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/co
 import dayjs from 'dayjs';
 import { useRouter } from 'vue-router'
 import { cloneDeep, omit } from 'lodash-es';
+import EntrustSamplePlanDialog from '@/views/Entrust/EntrustListManage/components/EntrustSamplePlanDialog/index.vue';
 import { getTestMainBody, recordStatusMapList, getRecordStatusList } from './config';
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
@@ -240,6 +248,19 @@ const detectionFactorptions = ref<IOptions>([]);
 const projectCharacterOptions = ref<IOptions>([]);
 /** 受测主体 */
 const testMainBodyOptions = ref<IOptions>(getTestMainBody())
+
+/** 采样方案生成 */
+const samplePlanProps = ref<{
+  record: any;
+  show: boolean
+  action: 'add' | 'edit'
+  title: string
+}>({
+  record: null,
+  show: false,
+  action: 'add',
+  title: ''
+})
 
 /**
  * @function
@@ -327,23 +348,40 @@ const handleView = (record: any) => {
  * @desc 发起审核
  */
 const launchAudit = (record: any) => {
-
+  // TODO
 }
 
 /**
  * @function
  * @desc 发起采样方案
  */
-const launchSamplePlan = (record: any) => {
-
+const launchPlanAction = (action: 'add' | 'edit' | 'close', record?: any) => {
+  if (action === 'add') {
+    samplePlanProps.value = {
+      show: true,
+      record: cloneDeep(record),
+      title: '新增采样方案',
+      action: 'add'
+    };
+  } else if (action === 'edit') {
+    samplePlanProps.value = {
+      show: true,
+      record: cloneDeep(record),
+      title: '修改采样方案',
+      action: 'edit'
+    };
+  } else if (action === 'close') {
+    samplePlanProps.value.show = false;
+  }
 }
 
 /**
  * @function
- * @desc 方法因子
+ * @desc 完成采样方案配置
  */
-const handlFactorConfig = (record: any) => {
-  
+const handleCompletelaunchPlan = () => {
+  launchPlanAction('close');
+  resetQuery();
 }
 
 /**
