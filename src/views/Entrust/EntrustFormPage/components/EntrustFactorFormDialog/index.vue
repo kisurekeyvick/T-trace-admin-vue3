@@ -51,6 +51,7 @@
                     v-model="factorMethod.sampleTypeId"
                     :data="sampleTypeOptions"
                     check-strictly
+                    filterable
                     :render-after-expand="false"
                     style="width: 300px"
                   />

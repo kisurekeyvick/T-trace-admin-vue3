@@ -29,7 +29,10 @@
       </el-form-item>
 
       <el-form-item label="项目性质" prop="type">
-        <el-select v-model="queryParams.type" clearable class="!w-240px" placeholder="请选择">
+        <el-select 
+          v-model="queryParams.type" 
+          filterable
+          clearable class="!w-240px" placeholder="请选择">
           <el-option
             v-for="dict in projectCharacterOptions"
             :key="dict.value"
@@ -122,7 +125,7 @@
       </el-table-column>
       <el-table-column align="left" width="150" label="业务员" prop="businessUserName" />
       <el-table-column align="left" min-width="350" label="备注" prop="remark" />
-      <el-table-column align="left" min-width="150" label="创建时间" prop="createTimeFormat" /> 
+      <el-table-column align="left" min-width="180" label="创建时间" prop="createTimeFormat" /> 
       <el-table-column align="left" width="150" label="审核员" prop="auditUserName" />
       <template v-if="pageType === 'QualityControl'">
         <!-- 质控操作 -->

@@ -28,8 +28,9 @@
             v-model="queryParams.category"
             :data="sampleTypeOptions"
             :render-after-expand="false"
+            filterable
             placeholder="请选择样品种类"
-            style="width: 240px"
+            class="!w-240px"
           />
           <!-- <el-select v-model="queryParams.sampleTypes" clearable class="!w-240px" placeholder="请选择">
             <el-option

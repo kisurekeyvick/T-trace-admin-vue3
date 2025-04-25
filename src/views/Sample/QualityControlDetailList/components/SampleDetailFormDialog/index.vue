@@ -92,6 +92,7 @@
                     v-model="taskItem.sampleTypeId"
                     :data="sampleTypeOptions"
                     check-strictly
+                    filterable
                     :render-after-expand="false"
                     style="width: 350px"
                   />
