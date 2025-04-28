@@ -284,7 +284,8 @@ const submit = () => {
     },
     managerUserId: userStore.getUser.id,
     instrumentIds: chooseInstrumentRef.value.map(i => i.id).join(','),
-    groupLeaderUserId: chooseUserRef.value.id
+    groupLeaderUserId: chooseUserRef.value.id,
+    ...formData.value
   };
 
   const useApi = props.action === 'add' ? apis.createSamplePlan({

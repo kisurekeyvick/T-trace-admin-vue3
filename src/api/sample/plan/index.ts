@@ -14,7 +14,7 @@ export const updateSamplePlan = (data: any) => {
 
 /** 【采样管理】【采样方案/采样管理】分页 */
 export const getSamplePlanList = (params: any) => {
-  return request.get({ url: 'trace/sampling-plan/list', params })
+  return request.get({ url: 'trace/sampling-plan/page', params })
 }
 
 /** 【采样管理】【采样方案/采样管理】删除 */

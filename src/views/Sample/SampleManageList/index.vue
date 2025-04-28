@@ -110,10 +110,11 @@
             <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
           </template>
         </el-table-column>
-      <el-table-column align="left" min-width="150" label="质控要求" prop="typeFormat" />
+      <el-table-column align="left" min-width="150" label="质控要求" prop="qualityControlRequirementsFormat" />
       <el-table-column align="left" min-width="350" label="备注" prop="remark" />
       <el-table-column align="left" min-width="350" label="释放备注" prop="releaseRemark" />
       <el-table-column 
+        fixed="right"
         label="操作" 
         align="center" 
         prop="type"
@@ -123,7 +124,7 @@
           <el-button link type="primary" size="small" @click="handleBuild(scope.row)">
             生成采样单
           </el-button>
-          <el-button link type="danger" size="small" @click="handleView(scope.row)">
+          <el-button link type="success" size="small" @click="handleView(scope.row)">
             委托单预览
           </el-button>
         </template>
@@ -145,8 +146,9 @@ import dayjs from 'dayjs';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
-import { pick } from 'lodash-es';
+import { omit } from 'lodash-es';
 import { getTestMainBody } from '@/views/Entrust/EntrustFormPage/config';
+import { getQualityDemandOptions } from '@/views/Entrust/EntrustFormPage/components/EntrustInfoForm/config';
 import type { IListItem, IOptions } from './config';
 
 const message = useMessage();
@@ -173,37 +175,65 @@ const flatSampleTypeOptions = ref<IOptions>([]);
 const projectCharacterOptions = ref<IOptions>([]);
 /** 受测主体 */
 const testMainBodyOptions = ref<IOptions>(getTestMainBody())
+/** 质控要求 */
+const qualityDemandOptions = ref<IOptions>(getQualityDemandOptions());
+
+/**
+ * @function
+ * @desc format请求的查询参数
+ */
+ const getTimeQueryStr = (source) => {
+  if (Array.isArray(source) && source.length > 0) {
+    const [start, end] = source;
+    return `${dayjs(start).format('YYYY-MM-DD 00:00:00')},${dayjs(end).format('YYYY-MM-DD 23:59:59')}`
+  } else {
+    return '';
+  }
+}
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const otherPayload = {};
-    const { detectionTime } = queryParams;
-    if (Array.isArray(detectionTime) && detectionTime.length > 0) {
-      const [start, end] = detectionTime;
-      Object.assign(otherPayload, {
-        startTime: dayjs(start).format('YYYY-MM-DD HH:mm:ss'),
-        endTime: dayjs(end).format('YYYY-MM-DD HH:mm:ss'),
-      });
-    }
+    const { entrustDate } = queryParams;
     const payload = {
-      ...pick(queryParams, ['detectionTime']),
-      ...otherPayload,
+      ...omit(queryParams, ['entrustDate']),
+      entrustDate: getTimeQueryStr(entrustDate),
     };
-    const data: IListItem[] = await apis.getSamplePlanList(payload);
-    list.value = data.map(item => {
-      const { sampleTypeId, subject } = item;
+    const { list: dataList, total: totalValue } = await apis.getSamplePlanList(payload);
+    list.value = dataList.map(item => {
+      const { sampleTypeId, entrustContract, instruments } = item;
+      const { 
+        /** 质控要求 */
+        qualityControlRequirements,
+        /** 项目名称 */
+        projectName,
+        /** 受测主体 */
+        subject,
+        /** 委托单位 */
+        entrustOrganization,
+        /** 委托时间 */
+        entrustDate,
+        /** 项目性质 */
+        type,
+      } = entrustContract;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
       const subjectTarget = testMainBodyOptions.value.find(i => i.value === subject);
-      
+      const typeTarget = projectCharacterOptions.value.find(i => Number(i.value) === Number(type));
+      const qualityControlTarget = qualityDemandOptions.value.find(i => Number(i.value) === Number(qualityControlRequirements))
+
       return {
         ...item,
+        typeFormat: typeTarget ? typeTarget.label : type,
+        qualityControlRequirementsFormat: qualityControlTarget ? qualityControlTarget.label : qualityControlRequirements,
+        projectName,
+        entrustOrganization,
+        entrustDateFormat: entrustDate ? dayjs(entrustDate).format('YYYY-MM-DD') : '',
         sampleTypeFormat: target?.label || sampleTypeId,
-        subjectName: subjectTarget?.label || subject
+        subjectName: subjectTarget?.label || subject,
       };
     });
-    total.value = data.length;
+    total.value = totalValue;
   } finally {
     loading.value = false
   }
