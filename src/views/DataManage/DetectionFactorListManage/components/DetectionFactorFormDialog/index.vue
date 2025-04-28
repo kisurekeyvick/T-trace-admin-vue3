@@ -10,7 +10,7 @@
       :model="formData"
       :rules="formRule"
       v-loading="formProps.loading"
-      :label-width="120"
+      :label-width="130"
     >
       <el-form-item label="因子名称:" prop="name">
         <el-input 
@@ -19,10 +19,13 @@
           show-word-limit
         />
       </el-form-item>
-      <el-form-item label="分类:" prop="category">
+      <el-form-item label="分类:" prop="sampleTypeId">
         <el-tree-select
-          v-model="formData.category"
+          v-model="formData.sampleTypeId"
           :data="categoryOptions"
+          check-strictly
+          clearable
+          filterable
           :render-after-expand="false"
           style="width: 240px"
         />
@@ -57,15 +60,15 @@
             controls-position="right"
           />
       </el-form-item>
-      <el-form-item label="是否化合物:" prop="isCompound">
+      <el-form-item label="是否化合物:" prop="compound">
         <el-switch
-          v-model="formData.isCompound"
+          v-model="formData.compound"
           active-text="是"
           inactive-text="否"
         />
       </el-form-item>
-      <template v-if="formData.isCompound">
-        <el-form-item label="化合物关联因子:">
+      <template v-if="formData.compound">
+        <el-form-item label="化合物关联因子:" required>
           <div>
             <template v-for="(detectionFactor, index) in detectionFactorListRef" :key="detectionFactor.id">
               <el-tag 
@@ -163,8 +166,7 @@ const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入', trigger: 'blur' }],
   mediums: [{  required: true, message: '请选择', trigger: 'blur' }],
-  // formJson: [{  required: true, message: '请选择填报表单', trigger: 'change' }],
-  // instrumentMiddleCategories: [{  required: true, message: '请选择', trigger: 'blur' }],
+  sampleTypeId: [{  required: true, message: '请选择', trigger: 'blur' }],
   duration: [{  required: true, message: '请输入', trigger: 'blur' }],
 });
 const formProps = ref<{
@@ -178,9 +180,16 @@ watch(() => props.record, (record) => {
       //@ts-ignore
       formData.value = {
         ...pick(record, [
-          'name', 'mediums', 'duration', 'remark', 'instrumentMiddleCategories'
-        ])
+          'name', 'mediums', 'duration', 'remark', 'instrumentMiddleCategories',
+          'sampleTypeId'
+        ]),
+        compound: Number(record.compound) === 1
       };
+
+      const { compoundDetectionFactors } = record;
+      if (Array.isArray(compoundDetectionFactors)) {
+        detectionFactorListRef.value = compoundDetectionFactors;
+      }
     }
 }, { immediate: true })
 
@@ -240,16 +249,22 @@ const submit = () => {
     }
 
     formProps.value.loading = true;
-    const { instrumentMiddleCategories } = formData.value;
+    const { instrumentMiddleCategories, compound } = formData.value;
+    const compoundValue = compound ? '1' : '0';
+    const compoundDetectionFactorIds = detectionFactorListRef.value.map(i => i.id).join(',');
     const instrumentMiddleCategoriesStr = (instrumentMiddleCategories || []).join(',');
     const useApiFunc = props.action === 'edit' ? apis.updateDetectionFactor({
       id: props.record?.id,
-      ...omit(formData.value, ['formJson', 'instrumentMiddleCategories']),
-      instrumentMiddleCategories: instrumentMiddleCategoriesStr
+      ...omit(formData.value, ['formJson', 'instrumentMiddleCategories', 'compound']),
+      instrumentMiddleCategories: instrumentMiddleCategoriesStr,
+      compoundDetectionFactorIds,
+      compound: compoundValue
       // ...formData.value
     }) : apis.createDetectionFactor({
-      ...omit(formData.value, ['formJson']),
-      instrumentMiddleCategories: instrumentMiddleCategoriesStr
+      ...omit(formData.value, ['formJson', 'instrumentMiddleCategories', 'compound']),
+      instrumentMiddleCategories: instrumentMiddleCategoriesStr,
+      compoundDetectionFactorIds,
+      compound: compoundValue
       // ...formData.value
     });
 

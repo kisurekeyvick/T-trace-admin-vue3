@@ -179,7 +179,7 @@
                   <el-dropdown-item @click="launchAudit(scope.row)">
                     发起审核
                   </el-dropdown-item>
-                  <el-dropdown-item @click="launchPlanAction('add', scope.row)">
+                  <el-dropdown-item @click="launchPlanAction('show', scope.row)">
                     采样方案
                   </el-dropdown-item>
                 </el-dropdown-menu>
@@ -358,20 +358,15 @@ const launchAudit = (record: any) => {
  * @function
  * @desc 发起采样方案
  */
-const launchPlanAction = (action: 'add' | 'edit' | 'close', record?: any) => {
-  if (action === 'add') {
+const launchPlanAction = (action: 'show' | 'close', record?: any) => {
+  if (action === 'show') {
+    const title = record?.samplingPlanId ? '修改采样方案' : '新增采样方案';
+    const action = record?.samplingPlanId ? 'edit' : 'add';
     samplePlanProps.value = {
       show: true,
       record: cloneDeep(record),
-      title: '新增采样方案',
-      action: 'add'
-    };
-  } else if (action === 'edit') {
-    samplePlanProps.value = {
-      show: true,
-      record: cloneDeep(record),
-      title: '修改采样方案',
-      action: 'edit'
+      title,
+      action
     };
   } else if (action === 'close') {
     samplePlanProps.value.show = false;

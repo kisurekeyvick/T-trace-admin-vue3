@@ -40,7 +40,7 @@
               type="success"
               closable
               @close="handleInstrumentAction('clear', index)"
-            >{{ instrument?.name }}</el-tag>
+            >{{ instrument?.name }} <el-divider direction="vertical" /> {{ instrument?.modelNumber }}</el-tag>
           </template>
         </template>
 
@@ -63,6 +63,16 @@
           placeholder="请输入备注"
         />
       </el-form-item>
+
+      <!-- <el-form-item label="释放备注:" prop="releaseRemark">
+        <el-input 
+          v-model="formData.releaseRemark"
+          :rows="5"
+          type="textarea"
+          clearable
+          placeholder="请输入备注"
+        />
+      </el-form-item> -->
     </el-form>  
 
     <template v-if="chooseUserProps.show">
@@ -96,13 +106,17 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import * as apis from '@/api/sample/plan/index';
 import { Plus, EditPen } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 import InstrumentChooseDialog from '@/views/Apparatus/InstrumentListManage/components/InstrumentChooseDialog/index.vue';
+import { useUserStore } from '@/store/modules/user'
 import type { IFormData } from './config';
 import { getInitFormData } from './config';
 const message = useMessage();
+
+const userStore = useUserStore()
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -229,11 +243,69 @@ const handleCompleteInstrumentChooseDialog = (list) => {
 
 /**
  * @function
+ * @desc 获取详情
+ */
+const getDetail = () => {
+  apis.getSamplePlan({
+    id: props.record.samplingPlanId
+  }).then(res => {
+    if (res) {
+      const { instruments, groupLeaderUserId, groupLeaderUserName, remark } = res;
+      chooseInstrumentRef.value = instruments;
+      chooseUserRef.value = {
+        nickname: groupLeaderUserName,
+        id: groupLeaderUserId
+      };
+      formData.value.remark = remark;
+    }
+  })
+}
+
+/**
+ * @function
  * @desc 提交
  */
 const submit = () => {
-  emit('complete');
+  if (chooseInstrumentRef.value.length === 0) {
+    message.warning('请选择至少一个仪器');
+    return;
+  }
+
+  if (!chooseUserRef.value) {
+    message.warning('请选择组长');
+    return;
+  }
+
+  const { id, samplingPlanId } = props.record;
+  const payload = {
+    entrustContractId: id,
+    ...props.action === 'edit' && {
+      id: samplingPlanId
+    },
+    managerUserId: userStore.getUser.id,
+    instrumentIds: chooseInstrumentRef.value.map(i => i.id).join(','),
+    groupLeaderUserId: chooseUserRef.value.id
+  };
+
+  const useApi = props.action === 'add' ? apis.createSamplePlan({
+    ...payload,
+  }) : apis.updateSamplePlan({
+    ...payload
+  })
+
+  useApi.then(res => {
+    if (res) {
+      message.success('保存成功');
+      emit('complete');
+    }
+  });
 }
+
+onMounted(() => {
+  if (props.action === 'edit') {
+    getDetail();
+  }
+})
 </script>
 <script lang="ts">
 export default { name: 'EntrustSamplePlanDialog' };

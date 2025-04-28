@@ -22,10 +22,13 @@
             @keyup.enter="handleQuery"
           />
         </el-form-item>
-        <el-form-item label="分类:" prop="category">
+        <el-form-item label="分类:" prop="sampleTypeId">
           <el-tree-select
-            v-model="queryParams.category"
-            :data="categoryOptions"
+            v-model="queryParams.sampleTypeId"
+            :data="sampleTypeOptions"
+            check-strictly
+            clearable
+            filterable
             :render-after-expand="false"
             style="width: 240px"
           />
@@ -93,12 +96,26 @@
         >
           <el-table-column align="left" type="selection" width="55" />
           <el-table-column align="left" fixed width="150" label="因子名称" prop="name" />
-          <el-table-column align="left" label="分类" prop="category" />
+          <el-table-column align="left" label="分类" prop="sampleTypeFormat" />
           <el-table-column align="left" label="关联介质" prop="mediumsFormat" />
-          <el-table-column align="left" min-width="300" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
+          <el-table-column align="left" min-width="220" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
             <template #default="scope">
-              <template v-for="(item) in scope.row.instrumentMiddleCategoriesList" :key="item.value + '_' + index">
-                <el-tag class="elTag" effect="plain" type="primary">{{ item.label }}</el-tag>
+              <template v-for="(item, index) in scope.row.instrumentMiddleCategoriesList" :key="index">
+                <el-tag class="elTag" type="primary">{{ item.label }}</el-tag>
+              </template>
+              <template v-if="columnDataIsEmpty(scope.row.instrumentMiddleCategoriesList)">
+                <span>无</span>
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" width="100" label="是否化合物" prop="compoundFormat" />
+          <el-table-column align="left" width="220" label="关联化合物" prop="compoundDetectionFactors">
+            <template #default="scope">
+              <template v-for="(item, index) in scope.row.compoundDetectionFactors" :key="index">
+                <el-tag class="elTag" type="primary">{{ item.name }}</el-tag>
+              </template>
+              <template v-if="columnDataIsEmpty(scope.row.compoundDetectionFactors)">
+                <span>无</span>
               </template>
             </template>
           </el-table-column>
@@ -127,12 +144,26 @@
             </template>
           </el-table-column>
           <el-table-column align="left" fixed width="150" label="因子名称" prop="name" />
-          <el-table-column align="left" label="分类" prop="category" />
+          <el-table-column align="left" label="分类" prop="sampleTypeFormat" />
           <el-table-column align="left" label="关联介质" prop="mediumsFormat" />
           <el-table-column align="left" min-width="220" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
             <template #default="scope">
-              <template v-for="(item) in scope.row.instrumentMiddleCategoriesList" :key="item.value + '_' + index">
-                <el-tag class="elTag" effect="plain" type="primary">{{ item.label }}</el-tag>
+              <template v-for="(item, index) in scope.row.instrumentMiddleCategoriesList" :key="index">
+                <el-tag class="elTag" type="primary">{{ item.label }}</el-tag>
+              </template>
+              <template v-if="columnDataIsEmpty(scope.row.instrumentMiddleCategoriesList)">
+                <span>无</span>
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" width="100" label="是否化合物" prop="compoundFormat" />
+          <el-table-column align="left" width="220" label="关联化合物" prop="compoundDetectionFactors">
+            <template #default="scope">
+              <template v-for="(item, index) in scope.row.compoundDetectionFactors" :key="index">
+                <el-tag class="elTag" type="primary">{{ item.name }}</el-tag>
+              </template>
+              <template v-if="columnDataIsEmpty(scope.row.compoundDetectionFactors)">
+                <span>无</span>
               </template>
             </template>
           </el-table-column>
@@ -166,7 +197,7 @@ import * as SampleTypeApis from '@/api/data/sampleType/index';
 import dayjs from 'dayjs';
 import { cloneDeep, omit } from 'lodash-es';
 import { ElTable } from 'element-plus';
-import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
+import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import type { IListItem } from '../../config';
 
 const message = useMessage();
@@ -195,7 +226,7 @@ const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
   name: '',
-  category: '',
+  sampleTypeId: '',
   createTime: undefined,
 })
 const queryFormRef = ref() // 搜索的表单
@@ -204,7 +235,8 @@ const queryFormRef = ref() // 搜索的表单
 const instrumentTypeOptions = ref<any[]>([])
 const mediumOptions = ref<any[]>([])
 /** 分类 */
-const categoryOptions = ref<any>([])
+const sampleTypeOptions = ref<any>([])
+const flatSampleTypeOptions = ref<any[]>([]);
 
 /**
  * @function
@@ -225,6 +257,19 @@ const multipleSelection = ref<any[]>([])
 const multipleTableRef = ref<InstanceType<typeof ElTable>>()
 const handleSelectionChange = (val: any[]) => {
   multipleSelection.value = val;
+}
+
+/**
+ * @function
+ * @desc column数据是否为空
+ * @param data 
+ */
+const columnDataIsEmpty = (data: any) => {
+  if (!data || Array.isArray(data) && data.length === 0) {
+    return true
+  } else {
+    return false;
+  }
 }
 
 /** 查询列表 */
@@ -252,13 +297,16 @@ const getList = () => {
           radio.value = index;
         }
 
-        const { instrumentMiddleCategories, mediums } = item;
+        const { instrumentMiddleCategories, mediums, compound, sampleTypeId } = item;
         const instrumentMiddleCategoriesIdList = instrumentMiddleCategories.split(',');
         const instrumentMiddleCategoriesList = instrumentTypeOptions.value.filter(i => instrumentMiddleCategoriesIdList.includes(i.value));
         const mediumsTarget = mediumOptions.value.find(i => i.value === mediums);
+        const sampleTypeTarget = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
 
         return {
           ...item,
+          sampleTypeFormat: sampleTypeTarget?.label || sampleTypeId,
+          compoundFormat: Number(compound) === 1 ? '是' : '否',
           instrumentMiddleCategoriesList,
           createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',
           mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums
@@ -412,7 +460,8 @@ const loadDictData = () => {
       const [instrumentRes, mediumRes, sampleTypeRes] = res;
       instrumentTypeOptions.value = instrumentRes.list;
       mediumOptions.value = mediumRes.list;
-      categoryOptions.value = formatSampleTypeTree(sampleTypeRes.list);
+      sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
+      flatSampleTypeOptions.value = flatSampleTypeTree(sampleTypeRes.list);
 
       resolve('');
     });

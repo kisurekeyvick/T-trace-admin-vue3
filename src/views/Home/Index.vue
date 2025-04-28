@@ -31,4 +31,7 @@ const { t } = useI18n()
 const userStore = useUserStore()
 const avatar = userStore.getUser.avatar
 const username = userStore.getUser.nickname
+
+console.log('userStore.getUser', userStore.getUser)
+
 </script>

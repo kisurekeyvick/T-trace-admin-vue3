@@ -1,12 +1,11 @@
 export interface IFormData {
   name: string
   mediums: string
-  rmb: number
+  sampleTypeId: string
   instrumentMiddleCategories: string[]
   duration: number | undefined
   remark: string
-  formJson: any
-  isCompound: boolean,
+  compound: boolean,
   [key:string]: any
 }
 
@@ -18,11 +17,10 @@ export const getInitFormData = (): IFormData => {
   return {
     name: '',
     mediums: '',
-    rmb: 0,
+    sampleTypeId: '',
     instrumentMiddleCategories: [],
     duration: undefined,
     remark: '',
-    formJson: null,
-    isCompound: false
+    compound: false
   }
 }

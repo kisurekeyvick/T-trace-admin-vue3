@@ -105,14 +105,12 @@
       <el-table-column align="left" min-width="150" label="委托单位" prop="entrustOrganization" />
       <el-table-column align="left" min-width="150" label="委托时间" prop="entrustDateFormat" />
       <el-table-column align="left" min-width="150" label="项目性质" prop="typeFormat" />
-
       <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
           <template #default="scope">
             <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
           </template>
         </el-table-column>
       <el-table-column align="left" min-width="150" label="质控要求" prop="typeFormat" />
-
       <el-table-column align="left" min-width="350" label="备注" prop="remark" />
       <el-table-column align="left" min-width="350" label="释放备注" prop="releaseRemark" />
       <el-table-column 
@@ -142,7 +140,7 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/metric/entity/index';
+import * as apis from '@/api/sample/plan/index';
 import dayjs from 'dayjs';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
@@ -193,7 +191,7 @@ const getList = async () => {
       ...pick(queryParams, ['detectionTime']),
       ...otherPayload,
     };
-    const data: IListItem[] = await apis.getEntityList(payload);
+    const data: IListItem[] = await apis.getSamplePlanList(payload);
     list.value = data.map(item => {
       const { sampleTypeId, subject } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
@@ -248,7 +246,7 @@ const handleView = (record: any) => {
 //     // 删除的二次确认
 //     await message.confirm(`是否确认删除 "${record.companyName}" ?`, '提示');
     
-//     apis.deleteEntity(record.id).then(() => {
+//     apis.deleteSamplePlan(record.id).then(() => {
 //       message.success('删除成功');
 //       getList();
 //     });
