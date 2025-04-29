@@ -150,6 +150,7 @@ import { omit } from 'lodash-es';
 import { getTestMainBody } from '@/views/Entrust/EntrustFormPage/config';
 import { getQualityDemandOptions } from '@/views/Entrust/EntrustFormPage/components/EntrustInfoForm/config';
 import type { IListItem, IOptions } from './config';
+import router from '@/router';
 
 const message = useMessage();
 
@@ -256,7 +257,7 @@ const resetQuery = () => {
  * @param record 
  */
 const handleBuild = (record: any) => {
-
+  router.push(`/sample/plan/sampleManage/detail?entrustId=${record.entrustContractId}&action=edit`);
 }
 
 /**
