@@ -143,7 +143,7 @@
             </span>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item @click="handlePrint(scope.row)">
+                <el-dropdown-item @click="handlePrintAction('show', scope.row)">
                   打印仪器编码
                 </el-dropdown-item>
                 <el-dropdown-item @click="handleViewRecord(scope.row)">
@@ -184,6 +184,14 @@
         @complete="handleCompleteImport"
       />
     </template>
+
+    <template v-if="browserPrintProps.show">
+      <BrowserPrint
+        :content="browserPrintProps.content"
+        @close="handlePrintAction('close')"
+        @complete="handlePrintAction('complete')"
+      />
+    </template>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
@@ -192,6 +200,7 @@ import * as DictDataApi from '@/api/system/dict/dict.data';
 import * as DeptApis from '@/api/system/dept/index';
 import { handleTree } from '@/utils/tree';
 import dayjs from 'dayjs';
+import BrowserPrint from '@/components/BrowserPrint/index.vue';
 import InstrumentFormDialog from '@/views/Apparatus/InstrumentListManage/components/InstrumentFormDialog/index.vue';
 import InstrumentImportDialog from '@/views/Apparatus/InstrumentListManage/components/InstrumentImportDialog/index.vue';
 import { cloneDeep, pick, omit } from 'lodash-es';
@@ -248,6 +257,14 @@ const apparatusFormProps = ref<{
 const importProps = ref<{
   show: boolean
 }>({ show: false });
+
+const browserPrintProps = ref<{
+  content: string
+  show: boolean
+}>({
+  content: '',
+  show: false 
+});
 
 /** 查询列表 */
 const getList = async () => {
@@ -314,10 +331,16 @@ const handleAdd = () => {
 /**
  * @function
  * @desc 打印仪器编码
- * TODO
  */
-const handlePrint = (record) => {
-  debugger
+const handlePrintAction = (action: 'show' | 'close' | 'complete', record) => {
+  if (action === 'show') {
+    browserPrintProps.value = {
+      show: true,
+      content: record.code
+    };
+  } else if (action === 'close' || action === 'complete') {
+    browserPrintProps.value.show = false;
+  }
 }
 
 /**

@@ -56,3 +56,25 @@ declare global {
     total: number // 总量
   }
 }
+
+declare global {
+  interface Window {
+    BrowserPrint: {
+      ApplicationConfiguration: Function
+      Device: Function
+      bindFieldToReadData: Function
+      convert: Function
+      defaultErrorCallback: Function
+      defaultSuccessCallback: Function
+      getApplicationConfiguration: Function
+      getDefaultDevice: Function
+      getLocalDevices: Function
+      loadFileFromUrl: Function
+      readOnInterval: Function
+      scanImage: Function
+      stopReadOnInterval: Function
+      [key: string]: any
+    }
+    [key: string]: any
+  }
+}
