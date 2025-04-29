@@ -160,17 +160,59 @@ async printLabelById(id: string): Promise<void> {
 }
 
 /**
- * @desc 生成标准ZPL模板，插入动态ID
+ * @desc 生成标准ZPL模板，插入动态ID（适配50×30mm标签，使用 ^CW1 字体映射）
  * @param id - 条码数据
  */
 private generateZplTemplate(id: string): string {
+
   return "^XA" +
-    "^PW400" +
-    "^LL240" +
-    "^CI28" +
-    "^FO20,20^A1N,30,30^FD名称：测试测测试测试体DD打印测试^FS" +
-    "^FO20,70^A1N,28,28^FD规格：50×30mm毫米DD^FS" +
-    "^FO250,20^BQN,2,5^FH\\^FDLA," + id + "^FS" +
+    "^PW400" +                            // 标签宽度：50mm（203dpi ≈ 400dots）
+    "^LL240" +                            // 标签高度：30mm（203dpi ≈ 240dots）
+    "^CI28" +                             // UTF-8 编码，支持中文
+    "^CW1,E:SIMSUN.FNT^FS" +              // 设置字体编号 1 为 SIMSUN.FNT（你上传的中文字体） +
+
+    "^FO20,20" +
+    "^A1N,36,36" +                        // 使用字体编号 1（即 SIMSUN.FNT），字体大小 30x30
+    "^FD采样仪器类型3^FS" +
+
+    "^FO20,70" +
+    "^A1N,28,28" +
+    "^FD型号:L28mm^FS" +
+
+    "^FO250,30" +
+    "^BQN,2,5" +
+    "^FH\\^FDLA," + id + "^FS" +          // 二维码内容
+
+    "^PQ1" +                              // 打印 1 张标签
+    "^XZ";
+}
+
+
+/**
+ * @desc 生成标准ZPL模板，插入动态ID作为条码（适配50×30mm标签，使用 ^CW1 字体映射）
+ * @param id - 条码数据
+ */
+private generateZplWithBarcode(id: string): string {
+  return "^XA" +
+    "^PW400" +                            // 标签宽度：50mm（203dpi ≈ 400dots）
+    "^LL240" +                            // 标签高度：30mm（203dpi ≈ 240dots）
+    "^CI28" +                             // UTF-8 编码，支持中文
+    // "^CW1,E:SIMSUN.FNT^FS" +           // 如果需要支持中文字体，需上传字体后启用
+
+    "^FO20,20" +
+    "^A1N,30,30" +
+    "^FD名称：测试条码打印^FS" +
+
+    "^FO20,70" +
+    "^A1N,28,28" +
+    "^FD规格：50×30mm^FS" +
+
+    "^FO20,120" +
+    "^BY2,2,60" +                         // 设置条码宽度和高度
+    "^BCN,60,Y,N,N" +                     // Code 128 条码，60 高度，有文本，无校验，无条码字符输出
+    "^FD" + id + "^FS" +
+
+    "^PQ1" +                              // 打印 1 张标签
     "^XZ";
 }
 
