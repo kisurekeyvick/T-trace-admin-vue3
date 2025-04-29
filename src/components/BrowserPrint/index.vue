@@ -75,7 +75,7 @@ watch(selectedUid, (uid) => {
 /** 打印动作 */
 const handlePrintLabel = async () => {
   try {
-    await BrowserPrintService.printLabelById(props.content);
+    await BrowserPrintService.printLabelById(props.content,true);
     ElMessage.success('打印成功');
     emit('complete');
     cancel();

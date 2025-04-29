@@ -354,7 +354,7 @@ const handlePrintAction = (action: 'show' | 'close' | 'complete', record) => {
 
 const handleQuickPrint = async (code: string) => {
   try {
-    await BrowserPrintService.printLabelAuto(code);
+    await BrowserPrintService.printLabelAuto("TL@222502181A");
     message.success('快捷打印成功');
   } catch (e) {
     console.error('快捷打印失败：', e);
