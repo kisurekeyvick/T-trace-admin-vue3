@@ -126,7 +126,7 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="150"
+        width="350"
       >
         <template #default="scope">
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
@@ -136,6 +136,11 @@
             删除
           </el-button>
 
+          <el-button type="success" size="small" @click="handleQuickPrint(scope.row.code)">
+            打印标签
+          </el-button>
+
+
           <el-dropdown>
             <span class="el-dropdown-link">
               更多
@@ -144,7 +149,7 @@
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item @click="handlePrintAction('show', scope.row)">
-                  打印仪器编码
+                  预览打印仪器编码
                 </el-dropdown-item>
                 <el-dropdown-item @click="handleViewRecord(scope.row)">
                   生涯
@@ -206,6 +211,8 @@ import InstrumentImportDialog from '@/views/Apparatus/InstrumentListManage/compo
 import { cloneDeep, pick, omit } from 'lodash-es';
 import type { IListItem, IOptions } from './config';
 import { getStatusOptionsList, getCheckTypeOptionsList, whetherExpiredList } from './config';
+import BrowserPrintService from '@/utils/browserPrint';
+
 
 const message = useMessage();
 
@@ -342,6 +349,19 @@ const handlePrintAction = (action: 'show' | 'close' | 'complete', record) => {
     browserPrintProps.value.show = false;
   }
 }
+
+
+
+const handleQuickPrint = async (code: string) => {
+  try {
+    await BrowserPrintService.printLabelAuto(code);
+    message.success('快捷打印成功');
+  } catch (e) {
+    console.error('快捷打印失败：', e);
+    message.error('快捷打印失败，请检查设备连接');
+  }
+};
+
 
 /**
  * @function
