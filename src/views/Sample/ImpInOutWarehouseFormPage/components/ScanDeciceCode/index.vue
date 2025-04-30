@@ -7,7 +7,6 @@
         clearable
         placeholder="请使用扫码枪输入仪器设备编号"
         class="!w-300px"
-        @keydown="debounceKeydown"
       /> 
     </div>
 
@@ -160,37 +159,37 @@ const deleteDevice = (index: number) => {
   deviceList.value.splice(index, 1);
 }
 
-const debounceKeydown = debounce((event) => {
-  const value = event.target.value;
-  console.log('event', event)
-  // formData.deviceCode = value;
-  if (event.key === 'Enter' && value) {
-    const index = deviceList.value.find(item => item.code === value);
-    if (index > -1) {
-      /** 重复扫描 */
-      ElMessageBox.confirm('设备重复扫码，是否重新覆盖？', '提示', {
-        confirmButtonText: '确 认',
-        cancelButtonText: '取 消'
-      }).then(() => {
-        deviceList.value.splice(index, 1);
-        deviceList.value.unshift({
-          code: value,
-          loading: true
-        });
-        loadDeviceInfo(value);
-      }).catch(() => {})
-    } else {
-      /** 非重复扫描 */
-      deviceList.value.unshift({
-        code: value,
-        loading: true
-      });
-      loadDeviceInfo(value);
-    }
+// const debounceKeydown = debounce((event) => {
+//   const value = event.target.value;
+//   console.log('event', event)
+//   // formData.deviceCode = value;
+//   if (event.key === 'Enter' && value) {
+//     const index = deviceList.value.find(item => item.code === value);
+//     if (index > -1) {
+//       /** 重复扫描 */
+//       ElMessageBox.confirm('设备重复扫码，是否重新覆盖？', '提示', {
+//         confirmButtonText: '确 认',
+//         cancelButtonText: '取 消'
+//       }).then(() => {
+//         deviceList.value.splice(index, 1);
+//         deviceList.value.unshift({
+//           code: value,
+//           loading: true
+//         });
+//         loadDeviceInfo(value);
+//       }).catch(() => {})
+//     } else {
+//       /** 非重复扫描 */
+//       deviceList.value.unshift({
+//         code: value,
+//         loading: true
+//       });
+//       loadDeviceInfo(value);
+//     }
 
-    formData.deviceCode = '';
-  }
-}, 100);
+//     formData.deviceCode = '';
+//   }
+// }, 100);
 
 const handlePre = () => {
   emit('pre');
