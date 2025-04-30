@@ -176,7 +176,7 @@ class BrowserPrintService {
       "^A1N,28,28" +
       "^FD规格：50×30mm^FS" +
 
-      "^FO20,120" +
+      "^FO20,130" +
       "^BY2,2,80" +
       "^BCN,80,Y,N,N" +
       "^FD" + id + "^FS" +
