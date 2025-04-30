@@ -38,6 +38,11 @@ import { debounce } from "lodash-es";
 import ScanDeciceCode from './components/ScanDeciceCode/index.vue';
 import ScanSampleCode from './components/ScanSampleCode/index.vue';
 import FormSubmit from './components/FormSubmit/index.vue';
+import { setupScannerListener } from '@/utils/barcode-listener';
+
+
+//扫码枪扫码监听取消函数
+let removeBarCodeListener: (() => void) | undefined;
 
 const router = useRouter();
 const actionRef = ref<'outWarehouse' | 'inWarehouse' | ''>('');
@@ -57,9 +62,19 @@ const stepAction = (action: 'pre' | 'next' | 'finish', activeValue: number) => {
   }
 }
 
+
 onMounted(() => {
   updateByRouteQuery();
+  removeBarCodeListener = setupScannerListener((code) => {
+    console.log('扫码结果：', code);
+  });
 })
+
+onBeforeUnmount(() => {
+  removeBarCodeListener?.();
+});
+
+
 </script>
 <style lang="scss" scoped>
 @import url('./index.scss');

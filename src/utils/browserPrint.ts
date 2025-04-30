@@ -104,7 +104,7 @@ class BrowserPrintService {
       }
     }
 
-    const zpl = useQRcode ? this.generateZplTemplate(id) : this.generateZplWithBarcode(id);
+    const zpl = useQRcode ? await this.generateZplTemplate(id) : await this.generateZplWithBarcode(id);
 
     return new Promise((resolve, reject) => {
       if (!this.selectedDevice) {
@@ -128,7 +128,7 @@ class BrowserPrintService {
       throw new Error('未选择打印机');
     }
 
-    const zpl = useQRcode ? this.generateZplTemplate(id) : this.generateZplWithBarcode(id);
+    const zpl = useQRcode ? await this.generateZplTemplate(id) : await this.generateZplWithBarcode(id);
 
     return new Promise((resolve, reject) => {
       this.selectedDevice.send(zpl,
@@ -162,13 +162,14 @@ class BrowserPrintService {
   }
 
   private generateZplWithBarcode(id: string): string {
-    return "^XA" +
-      "^PW400" +
-      "^LL240" +
-      "^CI28" +
+  return "^XA" +
+   "~SD25" +  //设置打印浓度(需要调试的)
+    "^PW400" +
+    "^LL240" +
+    "^CI28" +
       "^CW1,E:SIMSUN.FNT^FS " +
       "^FO20,20" +
-      "^A@N,30,32,E:SIMSUN.FNT" +
+      "^A@N,32,32,E:SIMSUN.FNT" +
       "^FD名称：我试试看尺寸的问题^FS" +
 
       "^FO20,70" +
@@ -180,9 +181,9 @@ class BrowserPrintService {
       "^BCN,80,Y,N,N" +
       "^FD" + id + "^FS" +
 
-      "^PQ1" +
-      "^XZ";
-  }
+    "^PQ1" +
+    "^XZ";
+}
 }
 
 export default new BrowserPrintService();
