@@ -8,7 +8,7 @@
 
     <el-steps :active="active" finish-status="success" align-center>
       <el-step title="采样单扫码" :icon="Edit" />
-      <el-step title="仪器设备扫码" :icon="Edit" />
+      <el-step title="扫码枪扫描仪器设备" :icon="Edit" />
       <el-step title="确认并提交" :icon="Checked" />
     </el-steps>
     <div class="form-content">

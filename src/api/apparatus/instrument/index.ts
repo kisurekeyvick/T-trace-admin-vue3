@@ -26,3 +26,8 @@ export const deleteInstrument = (id: number) => {
 export const exportInstrument = (data: any) => {
   return request.download({ url: 'trace/instrument/export-excel', data })
 }
+
+/** 【仪器设备】获取仪器详情 */
+export const getInstrument = (params: any) => {
+  return request.get({ url: 'trace/instrument/get', params })
+}

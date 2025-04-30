@@ -1,32 +1,79 @@
 <template>
   <div class="ScanDeciceCode">
     <div class="formItem">
-      <span class="formItem-label">仪器设备编号:</span>
+      <span class="formItem-label">仪器编号:</span>
       <el-input 
         v-model="formData.deviceCode"
         clearable
-        placeholder="请扫码仪器设备"
+        placeholder="请使用扫码枪输入仪器设备编号"
         class="!w-300px"
         @keydown="debounceKeydown"
       /> 
     </div>
 
     <div class="deviceList">
-      <template v-for="device in deviceList" :key="device.code">
+      <template v-for="(device, index) in deviceList" :key="device.code">
         <div 
           class="deviceItem"
           :class="[
-            device.loading ? 'loading' : '',
+            device.isError ? 'isError' : ''
           ]"
-        >
-          {{ device.code }}
+        > 
+          <template v-if="device.loading">
+            <div class="loadingDeviceItem" v-loading="true">
+              <span class="device-label">仪器编号：</span>
+              <span class="device-value">{{ device.code }}</span>
+            </div>
+          </template>
+          <template v-else-if="device.isError">
+            <div class="errorDeviceItem">
+              <div class="device-attr">
+                <span class="device-label">仪器编号：</span>
+                <span class="device-value">{{ device.code }}</span>
+              </div>
+              <el-divider direction="vertical" />
+              <div class="device-attr error">
+                <span class="device-label">原因：</span>
+                <span class="device-value">{{ device.msg }}</span>
+              </div>
+              <div class="device-delete">
+                <el-button type="danger" :icon="Delete" circle @click="deleteDevice(index)" />
+              </div>
+            </div>
+          </template>
+          <template v-else>
+            <div class="contentDeviceItem">
+              <div class="device-attr">
+                <span class="device-label">仪器名称：</span>
+                <span class="device-value">{{ device.name }}</span>
+              </div>
+              <el-divider direction="vertical" />
+              <div class="device-attr">
+                <span class="device-label">仪器编号：</span>
+                <span class="device-value">{{ device.code }}</span>
+              </div>
+              <el-divider direction="vertical" />
+              <div class="device-attr">
+                <span class="device-label">型号规格：</span>
+                <span class="device-value">{{ device.modelNumber }}</span>
+              </div>
+              <el-divider direction="vertical" />
+              <div class="device-attr">
+                <span class="device-label">检定：</span>
+                <span class="device-value">{{ device.verificationAttributeFormat }}</span>
+              </div>
+              <div class="device-delete">
+                <el-button type="danger" :icon="Delete" circle @click="deleteDevice(index)" />
+              </div>
+            </div>
+          </template>
         </div>
       </template>
       <template v-if="deviceList.length === 0">
         <el-empty>
           <template #description>
             <span class="empty-description">
-              请使用扫码枪扫码仪器
+              请使用扫码枪扫描仪器
             </span>  
           </template>
         </el-empty>
@@ -40,9 +87,12 @@
   </div>
 </template>
 <script lang="ts" setup>
+import { Delete } from '@element-plus/icons-vue';
+import * as InstrumentApis from '@/api/apparatus/instrument/index';
 import { debounce } from "lodash-es";
 import type { FormInstance, FormRules } from 'element-plus';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import { IOptions, getCheckTypeOptionsList } from '@/views/Apparatus/InstrumentListManage/config';
 
 const formRef = ref<FormInstance>();
 const formData = reactive<any>({
@@ -55,6 +105,9 @@ const formProps = ref<{
   loading: false
 });
 
+/** 检定选项 */
+const checkTypeOptions = ref<IOptions>(getCheckTypeOptionsList());
+
 /** 设备列表 */
 const deviceList = ref<any[]>([]);
 
@@ -65,7 +118,46 @@ const emit = defineEmits(['pre', 'next']);
  * @desc 加载设备信息
  */
 const loadDeviceInfo = (deviceCode: string) => {
+  const targetIndex = deviceList.value.findIndex(i => i.code === deviceCode);
 
+  InstrumentApis.getInstrument({
+    code: deviceCode
+  }).then(res => {
+    if (res) {    
+      const oldData = deviceList.value[targetIndex];
+      const checkTypeTarget = checkTypeOptions.value.find(i => Number(i.value) === Number(res.verificationAttribute));
+      deviceList.value[targetIndex] = {
+        ...oldData,
+        ...res,
+        loading: false,
+        verificationAttributeFormat: checkTypeTarget ? checkTypeTarget.label : '',
+      };
+    } else {
+      const oldData = deviceList.value[targetIndex];
+      deviceList.value[targetIndex] = {
+        ...oldData,
+        isError: true,
+        loading: false,
+        msg: '未找到对应设备信息，请联系管理员'
+      };
+    }
+  }).catch((err: any) => {
+    const oldData = deviceList.value[targetIndex];
+    deviceList.value[targetIndex] = {
+      ...oldData,
+      isError: true,
+      loading: false,
+      msg: err.message
+    };
+  });
+}
+
+/**
+ * @function
+ * @desc 删除设备
+ */
+const deleteDevice = (index: number) => {
+  deviceList.value.splice(index, 1);
 }
 
 const debounceKeydown = debounce((event) => {
