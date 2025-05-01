@@ -8,54 +8,148 @@
       </el-form-item>
 
       <el-form-item label="标签预览">
-        <div
-          id="div_print"
-          style="width: 640px; height: 480px; border: 1px solid #cccccc; background: white; padding: 8px; color:black; font-size: 18px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif;"
-        >
-          <table style="width: 100%; height: 100%; border: 4px solid #000;   border-collapse: collapse;">
+        <div id="div_print"
+          style="width: 640px; height: 480px; border: 1px solid #cccccc; background: white; padding: 8px; color:black; font-size: 20px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif;">
+          <table style="width: 100%; height: 100%; border: 3px solid #000;   border-collapse: collapse; ">
             <tbody style="border: 2px solid #000;">
               <tr>
-                <td colspan="2" style="text-align: center; font-size: 34px; font-weight: 400;  font-family: 'SimHei'; border: 1px solid #000; letter-spacing: 3px;">{{ data.company }}</td>              </tr>
-              <tr>
-                <td style=" padding-left: 4px; width: 380px;">样品编号: {{ data.sampleCode }}</td>
-                <td style="border: 1px solid #000; padding-left: 4px;">{{ data.sampleType }}</td>
+                <td colspan="2"
+                  style="text-align: center; font-size: 34px; font-weight: 400;  font-family: 'SimHei'; border: 1px solid #000; letter-spacing: 3px;">
+                  {{ data.company }}</td>
               </tr>
-              <tr>
-                <td style="border: 1px solid #000; padding-left: 4px; ">测点(频次): {{ data.point }}</td>
-                <td style="border: 1px solid #000; padding-left: 4px;">固定剂: {{ data.fixative }}</td>
+              <tr style="height: 50px;">
+                <td style="
+    border: 1px solid #000;
+    padding: 4px;
+    width: 380px;
+    height: 50px;
+    box-sizing: border-box;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    position: relative;
+  ">
+                  <div style="
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: calc(100% - 8px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    ">
+                    样品编号: {{ data.sampleCode }}
+                  </div>
+                </td>
+                <td style="
+    border: 1px solid #000;
+    padding: 4px;
+    height: 50px;
+    box-sizing: border-box;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    position: relative;
+  ">
+                  <div style="
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: calc(100% - 8px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    ">
+                    {{ data.sampleType }}
+                  </div>
+                </td>
               </tr>
+
+              <tr style="height: 50px !important; max-height: 50px !important;">
+                <td style="
+    border: 1px solid #000; 
+    padding: 4px; 
+    height: 50px !important;
+    max-height: 50px !important;
+    min-height: 50px !important;
+    box-sizing: border-box;
+    white-space: nowrap;
+    overflow: hidden; 
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    position: relative;
+  ">
+                  <div style="
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: calc(100% - 8px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    ">
+                    测点(频次): {{ data.point }}
+                  </div>
+                </td>
+                <td style="
+    border: 1px solid #000; 
+    padding: 4px;
+    height: 50px !important;
+    max-height: 50px !important;
+    min-height: 50px !important;
+    box-sizing: border-box;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    position: relative;
+  ">
+                  <div style="
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: calc(100% - 8px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    ">
+                    固定剂: {{ data.fixative }}
+                  </div>
+                </td>
+              </tr>
+
               <tr>
-              <!-- 因子列 -->
-              <td
-                style="
+                <!-- 因子列 -->
+                <td style="
                   border: 1px solid #000;
                   padding: 4px;
-        
-                  height: 200px;     
-                  vertical-align: top;
+                  height: 220px;     
+                  vertical-align: center;
                   overflow: hidden;   /* 超出不显示 */
-                "
-              >
-                <p style="
+                ">
+                  <p style="
                   margin: 0;
-                  font-size: 12pt;
+                  font-size: 13pt;
                   line-height: 1.2em;
-                  max-height: 220px;   /* 与 td 一致 */
+                  max-height: 220px;   
                   /* overflow: hidden; */
                 ">
-                  因子：{{ data.factor }}
-                </p>
-              </td>
-              <td style="display: flex; flex-direction: column; align-items: center; gap: 0.5px;">
-                <canvas ref="qrcodeCanvas" style="height: 200px;"></canvas>
-                <span style="font-size: 14pt;">{{ data.qrcodeText }}</span>
-              </td>
-            </tr>
+                    因子：{{ data.factor }}
+                  </p>
+                </td>
+                <td style="display: flex; flex-direction: column; align-items: center; gap: 0.5px;">
+                  <canvas ref="qrcodeCanvas" style="height: 200px;"></canvas>
+                  <span style="font-size: 14pt;">{{ data.qrcodeText }}</span>
+                </td>
+              </tr>
               <tr>
                 <td colspan="2" style="border: 1px solid #000; padding-left: 4px;">
                   样品状态：
-                  <span v-for="state in data.statusList" :key="state.label">
-                    <input type="checkbox" :checked="state.checked"  /> {{ state.label }}
+                  <span v-for="state in data.statusList" :key="state.label"
+                    style="display: inline-block; margin-right: 16px;">
+                    <input type="checkbox" :checked="state.checked" /> {{ state.label }}
                   </span>
                 </td>
               </tr>
@@ -90,10 +184,10 @@ import QRCode from 'qrcode';
 
 
 const props = withDefaults(defineProps<{
-  title?: string; content: string; 
+  title?: string; content: string;
   data: {
     title?: string;
-    content: string 
+    content: string
     company: string;
     sampleCode: string;
     sampleType: string;
@@ -172,7 +266,8 @@ const renderCode = async (content: string) => {
 
   if (qrcodeCanvas.value) {
     await QRCode.toCanvas(qrcodeCanvas.value, content, {
-      width: 200
+      width: 200,
+      margin: 1,
     });
   }
 };
@@ -211,15 +306,15 @@ const handlePrintLabel = async () => {
 
     const blob = await renderElementToHighResBlob(el);
 
-  
+
     const blobUrl = URL.createObjectURL(blob);
     await BrowserPrintService.printImageAsZpl(blobUrl);
 
     // [调试用]下载 Blob 到本地
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = 'label.png'; // 下载文件名
-    a.click();
+    // const a = document.createElement('a');
+    // a.href = blobUrl;
+    // a.download = 'label.png'; // 下载文件名
+    // a.click();
     URL.revokeObjectURL(blobUrl); // 释放 URL
 
     ElMessage.success('打印成功');

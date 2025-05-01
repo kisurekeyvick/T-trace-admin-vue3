@@ -146,7 +146,7 @@ async printImageAsZpl(imageUrl: string): Promise<void> {
         toFormat: 'zpl',
         fromFormat: 'image',
         action: 'print',
-        resizeTo: {
+        resize: {
           width: 640,
           height: 480
         }
