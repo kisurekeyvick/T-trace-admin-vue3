@@ -1,50 +1,67 @@
 <template>
-  <Dialog v-model="dialogVisible" :title="title || '预览打印标签'" width="580" @close="cancel">
+  <Dialog v-model="dialogVisible" :title="title || '预览打印标签'" width="1000" @close="cancel">
     <el-form label-width="80px">
       <el-form-item label="打印机">
         <el-select v-model="selectedUid" placeholder="请选择打印机">
-          <el-option
-            v-for="device in deviceList"
-            :key="device.uid"
-            :label="device.name"
-            :value="device.uid"
-          />
+          <el-option v-for="device in deviceList" :key="device.uid" :label="device.name" :value="device.uid" />
         </el-select>
       </el-form-item>
 
       <el-form-item label="标签预览">
-        <div v-show="previewEnabled" style="border: 1px solid #ccc; padding: 12px;">
-          <div
-            ref="labelRef"
-            class="label-area"
-            style="width: 400px; height: 240px; background: #fff; color: #000; font-size: 14px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between;"
-          >
-            <div>
-              <div style="font-size: 18px; font-weight: bold;">产品编码：{{ props.content }}</div>
-              <div style="margin-top: 4px;">规格尺寸：80×60mm</div>
-            </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px;">
-              <canvas ref="barcodeCanvas" style="height: 60px; width: 260px;"></canvas>
-              <canvas ref="qrcodeCanvas" style="width: 100px; height: 100px;"></canvas>
-
-            </div>
-          </div>
+        <div
+          id="div_print"
+          style="width: 400px; height: 240px; border: 1px solid #000; background: white; padding: 8px; font-size: 12px; font-family: SimSun;"
+        >
+          <table style="width: 100%; height: 100%; border: 1px solid #000; border-collapse: collapse;">
+            <tbody>
+              <tr>
+                <td colspan="2" style="text-align: center; font-size: 14pt; font-weight: bold; border: 1px solid #000;">{{ data.company }}</td>
+              </tr>
+              <tr>
+                <td style="border: 1px solid #000; padding-left: 4px;">样品编号: {{ data.sampleCode }}</td>
+                <td style="border: 1px solid #000; padding-left: 4px;">{{ data.sampleType }}</td>
+              </tr>
+              <tr>
+                <td style="border: 1px solid #000; padding-left: 4px; width: 180px;">测点(频次): {{ data.point }}</td>
+                <td style="border: 1px solid #000; padding-left: 4px;">固定剂: {{ data.fixative }}</td>
+              </tr>
+              <tr>
+                <td style="border: 1px solid #000; padding-left: 4px; width: 180px;">
+                  <p style="font-size: 10pt;">因子：{{ data.factor }}</p>
+                </td>
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
+                    <canvas ref="qrcodeCanvas" style="width: 60px; height:60px;"></canvas>
+                    <span style="font-size: 10pt; line-height: 1;">{{ data.qrcodeText }}</span>
+                  </div>
+              </tr>
+              <tr>
+                <td colspan="2" style="border: 1px solid #000; padding-left: 4px;">
+                  样品状态：
+                  <span v-for="state in data.statusList" :key="state.label">
+                    <input type="checkbox" :checked="state.checked"  /> {{ state.label }}
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2" style="border: 1px solid #000; padding-left: 4px;">
+                  采样日期：{{ data.date }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <el-checkbox v-model="previewEnabled">显示预览</el-checkbox>
       </el-form-item>
     </el-form>
 
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="cancel">取消</el-button>
-        <!-- <el-button :disabled="!selectedUid" type="primary" @click="handlePrintLabel">打印标签</el-button> -->
-        <el-button  type="primary" @click="handlePrintLabel">打印标签</el-button>
-
+        <el-button type="primary" @click="handlePrintLabel">打印标签</el-button>
       </div>
     </template>
   </Dialog>
 </template>
+
 
 <script lang="ts" setup>
 import { ref, onMounted, watch, nextTick } from 'vue';
@@ -54,7 +71,44 @@ import html2canvas from 'html2canvas';
 import JsBarcode from 'jsbarcode';
 import QRCode from 'qrcode';
 
-const props = defineProps<{ title?: string; content: string }>();
+
+const props = withDefaults(defineProps<{
+  title?: string; content: string; 
+  data: {
+    title?: string;
+    content: string 
+    company: string;
+    sampleCode: string;
+    sampleType: string;
+    point: string;
+    fixative: string;
+    factor: string;
+    qrcodeText: string;
+    statusList: { label: string; checked: boolean }[];
+    date: string;
+  };
+}>(), {
+  data: () => ({
+    title: '测试打印title01TK-1',
+    content: 'YZ2504331001TK-1' ,
+    company: '杭州天量检测科技有限公司',
+    sampleCode: 'YZ2504331001TK-1',
+    sampleType: '烟尘气（燃烧）',
+    point: 'DA007(第1次)',
+    fixative: '',
+    factor: '低浓度颗粒物',
+    qrcodeText: '201379725',
+    statusList: [
+      { label: '待测', checked: true },
+      { label: '在测', checked: false },
+      { label: '检毕', checked: false },
+      { label: '留样', checked: false }
+    ],
+    date: '2025-05-01'
+  })
+});
+
+
 const emit = defineEmits(['close', 'complete']);
 
 const dialogVisible = ref(true);
@@ -85,21 +139,21 @@ watch(selectedUid, (uid) => {
   if (uid) BrowserPrintService.selectDeviceByUid(uid);
 });
 
-watch(() => props.content, async (content) => {
-  renderCode(content);
-}, { immediate: true });
+// watch(() => props.content, async (content) => {
+//   renderCode(content);
+// }, { immediate: true });
 
 
 const renderCode = async (content: string) => {
-  if (barcodeCanvas.value) {
-    JsBarcode(barcodeCanvas.value, content, {
-      format: 'CODE128',
-      lineColor: '#000',
-      width: 2,
-      height: 60,
-      displayValue: false
-    });
-  }
+  // if (barcodeCanvas.value) {
+  //   JsBarcode(barcodeCanvas.value, content, {
+  //     format: 'CODE128',
+  //     lineColor: '#000',
+  //     width: 2,
+  //     height: 60,
+  //     displayValue: false
+  //   });
+  // }
 
   if (qrcodeCanvas.value) {
     await QRCode.toCanvas(qrcodeCanvas.value, content, {
@@ -123,15 +177,16 @@ const renderElementToHighResBlob = async (
   const widthPx = Math.round((widthMm / mmToInch) * dpi);
   const heightPx = Math.round((heightMm / mmToInch) * dpi);
 
+  debugger
   const canvas = await html2canvas(el, {
     backgroundColor: '#ffffff',
     width: widthPx,
     height: heightPx,
-    scale: 1,
+    scale: 2,
     useCORS: true,
   });
 
-  return new Promise((resolve, reject) => {
+  return await new Promise((resolve, reject) => {
     canvas.toBlob(blob => {
       if (blob) resolve(blob);
       else reject(new Error('无法生成 PNG Blob'));
@@ -141,10 +196,10 @@ const renderElementToHighResBlob = async (
 
 const handlePrintLabel = async () => {
   try {
-    const el = labelRef.value;
-    if (!el) throw new Error('标签 DOM 未加载');
+    const el = document.getElementById('div_print');
+    if (!el) throw new Error('找不到打印区域 #div_print');
 
-    const blob = await renderElementToHighResBlob(el, 50, 30, 203); // 50x30mm, 203dpi
+    const blob = await renderElementToHighResBlob(el, 50, 30, 203);
     const blobUrl = URL.createObjectURL(blob);
     await BrowserPrintService.printImageAsZpl(blobUrl);
 
