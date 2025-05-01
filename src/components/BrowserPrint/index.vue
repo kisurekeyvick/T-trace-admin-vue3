@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" :title="title || '预览打印标签'" width="1000" @close="cancel">
+  <Dialog v-model="dialogVisible" :title="title || '预览打印标签'" width="800" @close="cancel">
     <el-form label-width="80px">
       <el-form-item label="打印机">
         <el-select v-model="selectedUid" placeholder="请选择打印机">
@@ -10,30 +10,47 @@
       <el-form-item label="标签预览">
         <div
           id="div_print"
-          style="width: 400px; height: 240px; border: 1px solid #000; background: white; padding: 8px; font-size: 12px; font-family: SimSun;"
+          style="width: 640px; height: 480px; border: 1px solid #cccccc; background: white; padding: 8px; color:black; font-size: 18px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif;"
         >
-          <table style="width: 100%; height: 100%; border: 1px solid #000; border-collapse: collapse;">
-            <tbody>
+          <table style="width: 100%; height: 100%; border: 4px solid #000;   border-collapse: collapse;">
+            <tbody style="border: 2px solid #000;">
               <tr>
-                <td colspan="2" style="text-align: center; font-size: 14pt; font-weight: bold; border: 1px solid #000;">{{ data.company }}</td>
-              </tr>
+                <td colspan="2" style="text-align: center; font-size: 34px; font-weight: 400;  font-family: 'SimHei'; border: 1px solid #000; letter-spacing: 3px;">{{ data.company }}</td>              </tr>
               <tr>
-                <td style="border: 1px solid #000; padding-left: 4px;">样品编号: {{ data.sampleCode }}</td>
+                <td style=" padding-left: 4px; width: 380px;">样品编号: {{ data.sampleCode }}</td>
                 <td style="border: 1px solid #000; padding-left: 4px;">{{ data.sampleType }}</td>
               </tr>
               <tr>
-                <td style="border: 1px solid #000; padding-left: 4px; width: 180px;">测点(频次): {{ data.point }}</td>
+                <td style="border: 1px solid #000; padding-left: 4px; ">测点(频次): {{ data.point }}</td>
                 <td style="border: 1px solid #000; padding-left: 4px;">固定剂: {{ data.fixative }}</td>
               </tr>
               <tr>
-                <td style="border: 1px solid #000; padding-left: 4px; width: 180px;">
-                  <p style="font-size: 10pt;">因子：{{ data.factor }}</p>
-                </td>
-                <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
-                    <canvas ref="qrcodeCanvas" style="width: 60px; height:60px;"></canvas>
-                    <span style="font-size: 10pt; line-height: 1;">{{ data.qrcodeText }}</span>
-                  </div>
-              </tr>
+              <!-- 因子列 -->
+              <td
+                style="
+                  border: 1px solid #000;
+                  padding: 4px;
+        
+                  height: 200px;     
+                  vertical-align: top;
+                  overflow: hidden;   /* 超出不显示 */
+                "
+              >
+                <p style="
+                  margin: 0;
+                  font-size: 12pt;
+                  line-height: 1.2em;
+                  max-height: 220px;   /* 与 td 一致 */
+                  /* overflow: hidden; */
+                ">
+                  因子：{{ data.factor }}
+                </p>
+              </td>
+              <td style="display: flex; flex-direction: column; align-items: center; gap: 0.5px;">
+                <canvas ref="qrcodeCanvas" style="height: 200px;"></canvas>
+                <span style="font-size: 14pt;">{{ data.qrcodeText }}</span>
+              </td>
+            </tr>
               <tr>
                 <td colspan="2" style="border: 1px solid #000; padding-left: 4px;">
                   样品状态：
@@ -96,7 +113,7 @@ const props = withDefaults(defineProps<{
     sampleType: '烟尘气（燃烧）',
     point: 'DA007(第1次)',
     fixative: '',
-    factor: '低浓度颗粒物',
+    factor: '低浓度颗粒物 低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物',
     qrcodeText: '201379725',
     statusList: [
       { label: '待测', checked: true },
@@ -114,8 +131,6 @@ const emit = defineEmits(['close', 'complete']);
 const dialogVisible = ref(true);
 const deviceList = ref<any[]>([]);
 const selectedUid = ref<string>('');
-const labelRef = ref<HTMLElement | null>(null);
-const previewEnabled = ref(true);
 const barcodeCanvas = ref<HTMLCanvasElement | null>(null);
 const qrcodeCanvas = ref<HTMLCanvasElement | null>(null);
 
@@ -157,8 +172,7 @@ const renderCode = async (content: string) => {
 
   if (qrcodeCanvas.value) {
     await QRCode.toCanvas(qrcodeCanvas.value, content, {
-      margin: 1,
-      width: 100
+      width: 200
     });
   }
 };
@@ -168,40 +182,45 @@ const renderCode = async (content: string) => {
  * 将 DOM 渲染为高分辨率 PNG Blob
  */
 const renderElementToHighResBlob = async (
-  el: HTMLElement,
-  widthMm: number,
-  heightMm: number,
-  dpi: number = 203
+  el: HTMLElement
 ): Promise<Blob> => {
-  const mmToInch = 25.4;
-  const widthPx = Math.round((widthMm / mmToInch) * dpi);
-  const heightPx = Math.round((heightMm / mmToInch) * dpi);
 
-  debugger
   const canvas = await html2canvas(el, {
     backgroundColor: '#ffffff',
-    width: widthPx,
-    height: heightPx,
-    scale: 2,
+    width: 640,
+    height: 480,
+    scale: 1,
     useCORS: true,
   });
 
-  return await new Promise((resolve, reject) => {
+  const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(blob => {
       if (blob) resolve(blob);
       else reject(new Error('无法生成 PNG Blob'));
     }, 'image/png');
   });
+
+  return blob;
 };
+
 
 const handlePrintLabel = async () => {
   try {
     const el = document.getElementById('div_print');
     if (!el) throw new Error('找不到打印区域 #div_print');
 
-    const blob = await renderElementToHighResBlob(el, 50, 30, 203);
+    const blob = await renderElementToHighResBlob(el);
+
+  
     const blobUrl = URL.createObjectURL(blob);
     await BrowserPrintService.printImageAsZpl(blobUrl);
+
+    // [调试用]下载 Blob 到本地
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = 'label.png'; // 下载文件名
+    a.click();
+    URL.revokeObjectURL(blobUrl); // 释放 URL
 
     ElMessage.success('打印成功');
     emit('complete');
