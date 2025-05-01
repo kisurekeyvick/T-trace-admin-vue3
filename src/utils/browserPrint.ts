@@ -123,6 +123,70 @@ class BrowserPrintService {
     });
   }
 
+
+  /**
+ * 将图片 URL 转为 ZPL 格式并打印（适配 ZD888TA 标签机 50×30mm）
+ * @param imageUrl 图片地址（支持公网 URL 或 Blob 对象）
+ */
+async printImageAsZpl(imageUrl: string): Promise<void> {
+  if (!this.selectedDevice) {
+    try {
+      await this.init(); // 尝试初始化设备
+    } catch (e) {
+      message.error('未连接打印机，无法打印图片');
+      return;
+    }
+  }
+
+  return new Promise((resolve, reject) => {
+    this.BrowserPrint.convert(
+      imageUrl,
+      this.selectedDevice,
+      {
+        toFormat: 'zpl',
+        fromFormat: 'image',
+        action: 'print',
+        resize: {
+          width: 400,
+          height: 240
+        }
+      },
+      () => {
+        // message.success('图片打印成功');
+        resolve();
+      },
+      (err) => {
+        // message.error('图片打印失败：' + err);
+        reject(err);
+      }
+    );
+  });
+}
+
+
+  /**
+ * 直接打印指定 ZPL 字符串（适配 canvas → Z64 的标签）
+ * @param zpl 完整的 ZPL 字符串（如带 ^GFA 图像指令）
+ */
+printZplDirect(zpl: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (!this.selectedDevice) {
+      message.error('未选择打印机');
+      return reject('no printer');
+    }
+
+    this.selectedDevice.send(
+      zpl,
+      () => resolve(),
+      (err: any) => {
+        message.error(`打印失败：${err}`);
+        reject(err);
+      }
+    );
+  });
+}
+
+
   async printLabelById(id: string, useQRcode: boolean = false): Promise<void> {
     if (!this.selectedDevice) {
       throw new Error('未选择打印机');

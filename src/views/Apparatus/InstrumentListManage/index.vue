@@ -140,6 +140,10 @@
             打印标签
           </el-button>
 
+          <el-button type="warning" size="small"  @click="handlePrintAction('show', scope.row)">
+            预览打印标签
+          </el-button>
+
 
           <el-dropdown>
             <span class="el-dropdown-link">
@@ -148,9 +152,6 @@
             </span>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item @click="handlePrintAction('show', scope.row)">
-                  预览打印仪器编码
-                </el-dropdown-item>
                 <el-dropdown-item @click="handleViewRecord(scope.row)">
                   生涯
                 </el-dropdown-item>
