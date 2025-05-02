@@ -238,7 +238,7 @@
                       >
                         {{ factorItem?.productName }}
                       </span>
-                      <span>
+                      <span class="formItemInputNumberBox">
                         <el-input-number
                           class="formItemInputNumber"
                           v-model="factorItem.frequency"
@@ -248,7 +248,7 @@
                           @change="formItemPriceChange"
                         />
                       </span>
-                      <span>
+                      <span class="formItemInputNumberBox">
                         <el-input-number
                           class="formItemInputNumber"
                           v-model="factorItem.points"
@@ -258,7 +258,7 @@
                           @change="formItemPriceChange"
                         />
                       </span>
-                      <span>
+                      <span class="formItemInputNumberBox">
                         <el-input-number
                           class="formItemInputNumber"
                           v-model="factorItem.period"
@@ -268,7 +268,7 @@
                           @change="formItemPriceChange"
                         />
                       </span>
-                      <span>
+                      <span class="formItemInputNumberBox">
                         <el-input-number
                           class="formItemInputNumber"
                           v-model="factorItem.productPrice"
@@ -928,19 +928,19 @@ const validFormData = () => {
  * @function
  * @desc 获取表单数据，用于接口调用
  */
-const onGetFormData = async () => {
+const onGetFormData = async (status: 'draft' | 'audit') => {
   const isValid = await validFormData();
   if (!isValid) {
     return Promise.reject('');
   }
 
-  if (otherFormData.discountPercent < 70) {
+  if (otherFormData.discountPercent < 70 && status === 'audit') {
     return new Promise((resolve, reject) => {
       ElMessageBox({
         title: '提示',
         message: h('div', null, [
             h('p', null, [
-              h('span', null, '已低于正常价格，请确认是否继续提交审核？')
+              h('span', null, '已低于正常价格，请确认是否继续保存并发起审批？')
             ]),
         ]),
         icon: markRaw(Warning),
@@ -952,7 +952,10 @@ const onGetFormData = async () => {
           otherFormData
         });
 
-        resolve(finalFormData);
+        resolve({
+          finalFormData,
+          mustAudit: true
+        });
       }).catch(() => {
         reject(null);
       });
@@ -964,7 +967,10 @@ const onGetFormData = async () => {
       otherFormData
     });
 
-    return finalFormData;
+    return Promise.resolve({
+      finalFormData,
+      mustAudit: status === 'audit'
+    });
   }
 }
 

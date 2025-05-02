@@ -30,7 +30,7 @@
           v-model="panelVisible"
           title="报价单配置"
           direction="rtl"
-          :size="400"
+          :size="550"
         >
           <RightPanelForm 
             ref="RightPanelFormRef"
@@ -141,6 +141,10 @@ const handleRightPanelFormChange = (data: IChangePayload) => {
       value: payload.value
     };
     LeftFormRef.value && LeftFormRef.value.onUpdatePosition(nextData);
+
+    nextTick(() => {
+      panelVisible.value = false;
+    });
   } else if (action === payloadActionEnum.rightPanelCategoryUpdate) {
     /** 分类发生变化 */
     const nextData = {
@@ -148,6 +152,10 @@ const handleRightPanelFormChange = (data: IChangePayload) => {
       value: payload.value
     };
     LeftFormRef.value && LeftFormRef.value.onUpdateCategory(nextData);
+
+    nextTick(() => {
+      panelVisible.value = false;
+    });
   } else if (action === payloadActionEnum.rightPanelFactorUpdate) {
     /** 因子发生变化 */
     const nextData = {
@@ -155,6 +163,10 @@ const handleRightPanelFormChange = (data: IChangePayload) => {
       value: payload.value
     };
     LeftFormRef.value && LeftFormRef.value.onUpdateFactor(nextData);
+
+    nextTick(() => {
+      panelVisible.value = false;
+    });
   }
 }
 
@@ -197,6 +209,25 @@ const loadQuotedPriceConfig = () => {
   });
 }
 
+const launchPriceAudit = (res: any) => {
+  let requestPromise = Promise.resolve('');
+  if (actionRef.value === 'edit') {
+    requestPromise = apis.submitQuotePrice({ id: formIdRef.value});
+  } else {
+    requestPromise = apis.submitQuotePrice({ id: res});
+  }
+
+  return requestPromise
+}
+
+/**
+ * @function
+ * @desc 取消
+ */
+const handleCancel = () => {
+  router.push('/quotedPrice/priceRecordList');
+}
+
 /**
  * @function
  * @desc 保存
@@ -206,7 +237,7 @@ const handleSave = async (status?: string) => {
     return;
   }
 
-  const formData = await LeftFormRef.value.onGetFormData();
+  const { finalFormData: formData } = await LeftFormRef.value.onGetFormData(status);
   const useApi = actionRef.value === 'add' ? 
     apis.createQuotePrice(formData) : 
     apis.updateQuotePrice({
@@ -217,26 +248,21 @@ const handleSave = async (status?: string) => {
     if (res) {
       message.success('保存成功');
 
-      if (actionRef.value === 'edit') {
-        apis.submitQuotePrice({ id: formIdRef.value}).then(() => {
+      if (status === 'audit') {
+        /** 保存并发起审批 */
+        launchPriceAudit(res).then(() => {
           handleCancel();
         });
-      } else {
-        apis.submitQuotePrice({ id: res}).then(() => {
-          handleCancel();
-        });
+        return;
       }
+
+      /** 草稿状态，就直接返回报价记录列表 */
+      handleCancel();
     }
   });
 }
 
-/**
- * @function
- * @desc 取消
- */
-const handleCancel = () => {
-  router.push('/quotedPrice/priceRecordList');
-}
+
 
 onMounted(() => {
   const { query } = router.currentRoute.value;
