@@ -278,6 +278,9 @@ onMounted(() => {
   priceStore.updateCustomerToRightPanel(null);
 })
 </script>
+<script lang="ts">
+export default { name: 'PriceCalculator' };
+</script>
 <style lang="scss" scoped>
 @import url('./index.scss');
 </style>

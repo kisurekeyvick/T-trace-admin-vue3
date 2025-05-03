@@ -52,7 +52,7 @@ export const getInitBaseFormData = (userInfo: any): IBaseFormData => {
 export const getInitOtherFormData = (): IOtherFormData => {
   return {
     detectPrice: 0,
-    discountPercent: 0,
+    discountPercent: 100,
     discountsTestingCost: 0,
     travelPrice: 0,
     expertReviewPrice: 0,

@@ -245,6 +245,7 @@
                           :min="1"
                           controls-position="right"
                           size="small"
+                          :readonly="readable"
                           @change="formItemPriceChange"
                         />
                       </span>
@@ -255,6 +256,7 @@
                           :min="1"
                           controls-position="right"
                           size="small"
+                          :readonly="readable"
                           @change="formItemPriceChange"
                         />
                       </span>
@@ -265,6 +267,7 @@
                           :min="1"
                           controls-position="right"
                           size="small"
+                          :readonly="readable"
                           @change="formItemPriceChange"
                         />
                       </span>
@@ -373,7 +376,7 @@
             :step="0.01"
             controls-position="right"
             size="small"
-            disabled
+            readonly
             @change="formItemPriceChange"
           />
         </el-form-item>
@@ -387,6 +390,7 @@
             :precision="2"
             controls-position="right"
             size="small"
+            :readonly="readable"
             @change="formItemPriceChange"
           />
         </el-form-item>
@@ -401,6 +405,7 @@
             :step="0.01"
             controls-position="right"
             size="small"
+            :readonly="readable"
             @change="formItemPriceChange"
           />
         </el-form-item>
@@ -412,6 +417,7 @@
             :step="0.01"
             controls-position="right"
             size="small"
+            :readonly="readable"
             @change="formItemPriceChange"
           />
         </el-form-item>
@@ -423,6 +429,7 @@
             :step="0.01"
             controls-position="right"
             size="small"
+            :readonly="readable"
             @change="formItemPriceChange"
           />
         </el-form-item>
@@ -436,6 +443,7 @@
             :precision="2"
             controls-position="right"
             size="small"
+            :readonly="readable"
             @change="formItemPriceChange"
           />
         </el-form-item>
