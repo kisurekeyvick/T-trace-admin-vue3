@@ -8,6 +8,15 @@
       class="-mb-15px"
       label-width="100px"
     >
+      <el-form-item label="报价单号" prop="no">
+        <el-input
+          v-model="queryParams.no"
+          class="!w-240px"
+          clearable
+          placeholder="请输入报价单号"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="项目名称" prop="name">
         <el-input
           v-model="queryParams.name"
@@ -175,6 +184,7 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
+  no: '',
   name: '',
   time: [],
   creator: '',

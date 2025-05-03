@@ -90,7 +90,7 @@
         </el-button>
         <el-button @click="handleAdd">
           <Icon class="mr-5px" icon="ep:plus" />
-          新增合同
+          合同起草
         </el-button>
       </el-form-item>
     </el-form>
@@ -140,7 +140,7 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column align="left" label="联系人" prop="contact" />
+      <el-table-column align="left" min-width="150" label="联系人" prop="contact" />
       <el-table-column align="left" width="150" label="联系方式" prop="phone" />
       <el-table-column align="left" width="150" label="合同金额(元)" prop="totalPrice" />
       <el-table-column align="left" width="150" label="已回款金额(元)" prop="totalReceivablePrice" />
@@ -185,19 +185,10 @@
                   </el-dropdown-item>
                 </template>
                 <template v-if="canShowLaunchAudit(scope.row)">
-                  <el-dropdown-item @click="changeStatus(scope.row, 1)">
+                  <el-dropdown-item @click="changeStatus(scope.row)">
                     发起审核
                   </el-dropdown-item>
                 </template>
-                <!-- <el-dropdown-item  @click="changeStatus(scope.row, 1)">
-                  更新为待审核
-                </el-dropdown-item>
-                <el-dropdown-item  @click="changeStatus(scope.row, 2)">
-                  更新为审核退回
-                </el-dropdown-item>
-                <el-dropdown-item  @click="changeStatus(scope.row, 3)">
-                  更新为审核通过
-                </el-dropdown-item> -->
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -433,7 +424,7 @@ const handleDownload = async (record) => {
  * @desc 更新合同状态
  */
 const changeStatus = (record) => {
-  apis.submitContract({ id: record.id }).then(res => {
+  apis.submitContract({ id: record.id }).then(() => {
     message.success('状态更新成功');
     handleQuery();
   })

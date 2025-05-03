@@ -29,27 +29,43 @@
           </template>
 
           <el-col :span="8">
-            <el-form-item label="关联订单:" prop="name">
+            <el-form-item label="关联报价订单:" prop="name">
               <div class="">
-                <template v-if="businessInfo">
+                <template v-if="readable">
+                  <!-- 只读状态 -->
                   <el-tag 
                     class="elTagTaskItem"
                     type="success"
-                    :closable="readable ? false : true"
-                    @close="handleClearPriceOrder()"
-                  >{{ businessInfo?.name }}</el-tag>
+                    :closable="false"
+                    @click="navigatePriceOrderDetail()"
+                  >
+                    <el-icon><Link /></el-icon>
+                    {{ businessInfo?.name }}
+                  </el-tag>
                 </template>
+                <template v-else>
+                  <!-- 编辑状态 -->
+                  <template v-if="businessInfo">
+                    <el-tag 
+                      class="elTagTaskItem"
+                      type="success"
+                      :closable="readable ? false : true"
+                      @close="handleClearPriceOrder()"
+                    >{{ businessInfo?.name }}</el-tag>
+                  </template>
 
-                <el-button 
-                  v-if="!readable"
-                  class="elTagTaskItem-editBtn"
-                  type="primary" 
-                  plain
-                  size="small"
-                  :icon="EditPen"  
-                  circle
-                  @click="handleChoosePriceOrder()"
-                />
+                  <el-button 
+                    class="elTagTaskItem-editBtn"
+                    type="primary" 
+                    plain
+                    size="small"
+                    :icon="EditPen"  
+                    circle
+                    @click="handleChoosePriceOrder()"
+                  />
+
+                  <p class="yellow-msg">注意：只能选择已审核通过，并且没有被关联过的报价单</p>
+                </template>
 
                 <!-- <span @click="handleChoosePriceOrder()">
                   <template v-if="businessInfo">
@@ -170,9 +186,9 @@
 import dayjs from 'dayjs';
 import { type FormInstance, type FormRules } from 'element-plus';
 import { getProjectTypeOptions } from '@/views/Contract/ContractListManage/config';
-import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
+import { Plus, Delete, Flag, EditPen, Link } from '@element-plus/icons-vue';
 import { cloneDeep, debounce, omit, pick } from 'lodash-es';
-import ChoosePriceQuoteDialog from '@/views/Contract/ContractFormPage/components/ChoosePriceQuoteDialog/index.vue';
+import ChoosePriceQuoteDialog from '@/views/PriceQuote/PriceRecordList/components/ChoosePriceQuoteDialog/index.vue';
 import { getInitFormData, formatResponeData } from './config';
 import { IFormData } from './config';
 
@@ -182,6 +198,8 @@ const props = defineProps<{
   title: string
   action: 'add' | 'edit' | 'view'
 }>();
+
+const router = useRouter();
 
 /** 项目类别 */
 const projectTypeOptions = ref<any[]>(getProjectTypeOptions());
@@ -222,12 +240,25 @@ const handleClearPriceOrder = () => {
 
 /**
  * @function
+ * @desc 跳转到订单详情
+ */
+const navigatePriceOrderDetail = () => {
+  const path = router.resolve({ name: 'PriceCalculator', query: {
+    action: 'view',
+    formId: businessInfo.value['id']
+  } }).href;
+
+  window.open(path, '_blank');
+}
+
+/**
+ * @function
  * @desc 选择订单
  */
 const handleChoosePriceOrder = () => {
   chooseBusinessProps.value = {
     show: true,
-    title: '订单选择',
+    title: '报价单选择',
     choosedBusiness: cloneDeep(businessInfo.value)
   };
 }

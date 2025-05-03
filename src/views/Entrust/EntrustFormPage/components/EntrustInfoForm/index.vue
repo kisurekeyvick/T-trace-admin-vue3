@@ -105,7 +105,7 @@
         <div>
           <el-divider content-position="left">受测单位基本信息</el-divider>
 
-          <el-form-item label="受测单位名称:" prop="name">
+          <el-form-item label="受测单位名称:" prop="name" required>
             <template v-if="underTestCustomerRef">
               <el-tag 
                 class="elTagTaskItem"

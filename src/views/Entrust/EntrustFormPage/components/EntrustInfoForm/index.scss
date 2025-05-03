@@ -1,5 +1,12 @@
 .EntrustInfoForm {
   position: relative;
+  margin-top: -50px;
+
+  ::v-deep {
+    .el-card {
+      border-top: none;
+    }
+  }
 
   .elTagTaskItem {
     margin-right: 8px;
