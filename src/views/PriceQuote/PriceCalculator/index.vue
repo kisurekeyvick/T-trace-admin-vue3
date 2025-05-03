@@ -51,7 +51,7 @@
       </template>
     </div>
 
-    <div class="footer">
+    <div class="footer" v-if="!businessKey">
       <template v-if="readableRef">
         <el-button class="big-btn" type="primary" @click="handleCancel">返回报价记录</el-button>
       </template>
@@ -84,6 +84,12 @@ import { priceFormat } from './config';
 
 const message = useMessage();
 const router = useRouter();
+
+/** 传递的参数 */
+const props = defineProps<{
+  /** 流程实例 */
+  businessKey?: string
+}>();
 
 /** price Store */
 const priceStore = usePriceStore();
@@ -262,15 +268,39 @@ const handleSave = async (status?: string) => {
   });
 }
 
-
-
-onMounted(() => {
+/**
+ * @function
+ * @desc 报价详情/编辑的参数获取
+ */
+const updateQueryParamsByRouter = () => {
   const { query } = router.currentRoute.value;
   const { action, formId } = query as any;
   formIdRef.value = formId || '';
   actionRef.value = action || 'add';
   readableRef.value = action === 'view';
+}
 
+/**
+ * @function
+ * @desc 应用于bpmn流程报价单预览
+ */
+const updateQueryParmasByProps = () => {
+  const formId = props.businessKey;
+  formIdRef.value = formId || '';
+  actionRef.value = 'view';
+  readableRef.value = true;
+}
+
+const updateQueryParams = () => {
+  if (props.businessKey) {
+    updateQueryParmasByProps();
+  } else {
+    updateQueryParamsByRouter();
+  }
+}
+
+onMounted(() => {
+  updateQueryParams();
   laodDetail();
   loadQuotedPriceConfig();
 

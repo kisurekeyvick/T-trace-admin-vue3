@@ -35,12 +35,13 @@
                   <el-tag 
                     class="elTagTaskItem"
                     type="success"
-                    closable
+                    :closable="readable ? false : true"
                     @close="handleClearPriceOrder()"
                   >{{ businessInfo?.name }}</el-tag>
                 </template>
 
                 <el-button 
+                  v-if="!readable"
                   class="elTagTaskItem-editBtn"
                   type="primary" 
                   plain
@@ -99,6 +100,7 @@
             <el-form-item label="项目类别:" prop="projectCategory">
               <el-select 
                 v-model="formData.projectCategory" 
+                :disabled="readable"
                 clearable class="!w-240px" placeholder="请选择">
                 <el-option
                   v-for="dict in projectTypeOptions"
@@ -119,6 +121,7 @@
                 format="YYYY-MM-DD HH:mm:ss"
                 date-format="YYYY/MM/DD ddd"
                 time-format="A hh:mm:ss"
+                :readonly="readable"
               />
             </el-form-item>
           </el-col>
@@ -145,6 +148,7 @@
                 type='textarea'
                 :rows="4"
                 v-model="formData.remark"
+                :readonly="readable"
               />
             </el-form-item>
           </el-col>

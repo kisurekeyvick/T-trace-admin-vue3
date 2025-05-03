@@ -3,11 +3,11 @@
     <ContractForm 
       :title="title"
       :action="actionRef"
-      :readable="false"
+      :readable="businessKey ? true : false"
       ref="formRef"
     />
 
-    <div class="footer">
+    <div class="footer" v-if="!businessKey">
       <el-button @click="handleCancel">取消</el-button>
       <el-button type="primary" class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
       <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button>
@@ -25,8 +25,14 @@ import { cloneDeep, omit } from 'lodash-es';
 const message = useMessage();
 const router = useRouter();
 
+/** 传递的参数 */
+const props = defineProps<{
+  /** 流程实例 */
+  businessKey?: string
+}>();
+
 /** 新增/编辑 */
-const actionRef = ref<string>('add');
+const actionRef = ref<'add' | 'edit' | 'view'>('add');
 const formIdRef = ref<string>('');
 const title = ref<string>('');
 
@@ -98,16 +104,44 @@ const handleSave = async (status?: string) => {
   });
 }
 
-onMounted(() => {
+/**
+ * @function
+ * @desc 合同详情/编辑的参数获取
+ */
+const updateQueryParamsByRouter = () => {
   const { query } = router.currentRoute.value;
   const { action, formId } = query as any;
   formIdRef.value = formId || '';
   actionRef.value = action || 'add';
+}
 
-  title.value = buildTitle(actionRef.value);
+/**
+ * @function
+ * @desc 应用于bpmn流程合同单预览
+ */
+const updateQueryParmasByProps = () => {
+  const formId = props.businessKey;
+  formIdRef.value = formId || '';
+  actionRef.value = 'view';
+}
+
+const updateQueryParams = () => {
+  if (props.businessKey) {
+    updateQueryParmasByProps();
+  } else {
+    updateQueryParamsByRouter();
+    title.value = buildTitle(actionRef.value);
+  }
+}
+
+onMounted(() => {
+  updateQueryParams();
 
   laodDetail();
 })
+</script>
+<script lang="ts">
+export default { name: 'ContractFormPage' };
 </script>
 <style lang="scss" scoped>
 @import url('./index.scss');

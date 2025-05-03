@@ -1,13 +1,24 @@
 <template>
-  <div>
+  <div v-if="processInstance">
     <template v-if="processDefinitionKeyEnum.BusinessAudit === queryInfo.processDefinitionKey">
-      <PriceAuditDetailView />
+      <!-- 报价单 -->
+      <PriceAuditDetailView 
+        :processInstance="processInstance"
+      />
+    </template>
+
+    <template v-if="processDefinitionKeyEnum.ContractAudit === queryInfo.processDefinitionKey">
+      <!-- 报价合同 -->
+      <ContractAuditDetailView 
+        :processInstance="processInstance"
+      />
     </template>
   </div>
 </template>
 <script lang="ts" setup>
 import { processDefinitionKeyEnum } from '@/components/BpmnAuditListPage/config';
 import PriceAuditDetailView from '@/views/PriceQuote/BpmnAuditDetail/index.vue';
+import ContractAuditDetailView from '@/views/Contract/BpmnAuditDetail/index.vue';
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -16,9 +27,10 @@ const props = defineProps<{
     taskId: string
     processDefinitionKey: processDefinitionKeyEnum | ''
   }
+  /** 流程实例 */
+  processInstance: any
   skpiUrl?: string
 }>();
-
 </script>
 <script lang="ts">
 export default { name: 'BpmnAuditDetailView' };

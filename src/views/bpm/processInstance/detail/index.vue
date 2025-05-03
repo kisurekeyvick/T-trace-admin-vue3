@@ -40,6 +40,7 @@
           <el-tab-pane label="审批详情" name="detail">
             <BpmnAuditDetailView 
               :queryInfo="queryInfo"
+              :processInstance="backupOriginProcessInstance"
             /> 
           </el-tab-pane>
 
@@ -155,6 +156,7 @@ import runningSvg from '@/assets/svgs/bpm/running.svg'
 import approveSvg from '@/assets/svgs/bpm/approve.svg'
 import rejectSvg from '@/assets/svgs/bpm/reject.svg'
 import cancelSvg from '@/assets/svgs/bpm/cancel.svg'
+import { cloneDeep } from 'lodash-es';
 
 defineOptions({ name: 'BpmProcessInstanceDetail' })
 const props = defineProps<{
@@ -190,6 +192,7 @@ const getQueryInfo = () => {
     id, taskId, processDefinitionKey
   };
 }
+const backupOriginProcessInstance = ref<any>(null);
 
 // ========== 申请信息 ==========
 const fApi = ref<ApiAttrs>() //
@@ -229,6 +232,7 @@ const getApprovalDetail = async () => {
       message.error('查询不到流程信息！')
       return
     }
+    backupOriginProcessInstance.value = cloneDeep(data.processInstance);
     processInstance.value = data.processInstance
     processDefinition.value = data.processDefinition
 
