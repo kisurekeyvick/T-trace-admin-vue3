@@ -3,11 +3,11 @@
     <ContractForm 
       :title="title"
       :action="actionRef"
-      :readable="businessKey ? true : false"
+      :readable="disable"
       ref="formRef"
     />
 
-    <div class="footer" v-if="!businessKey">
+    <div class="footer" v-if="!disable">
       <el-button @click="handleCancel">取消</el-button>
       <el-button type="primary" class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
       <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button>
@@ -35,6 +35,7 @@ const props = defineProps<{
 const actionRef = ref<'add' | 'edit' | 'view'>('add');
 const formIdRef = ref<string>('');
 const title = ref<string>('');
+const disable = ref<boolean>(true);
 
 /** 缓存当前的合同详情数据 */
 const cahceHistoryContract = ref<any>(null);
@@ -113,6 +114,7 @@ const updateQueryParamsByRouter = () => {
   const { action, formId } = query as any;
   formIdRef.value = formId || '';
   actionRef.value = action || 'add';
+  disable.value = actionRef.value === 'view';
 }
 
 /**
@@ -123,6 +125,7 @@ const updateQueryParmasByProps = () => {
   const formId = props.businessKey;
   formIdRef.value = formId || '';
   actionRef.value = 'view';
+  disable.value = true;
 }
 
 const updateQueryParams = () => {

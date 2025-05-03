@@ -1,0 +1,10 @@
+.EntrustAuditDetailView {
+  .card-content {
+    ::v-deep {
+      .el-card {
+        border: none;
+      }
+    }
+  }
+}
+

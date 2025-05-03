@@ -13,12 +13,20 @@
         :processInstance="processInstance"
       />
     </template>
+
+    <template v-if="processDefinitionKeyEnum.EntrustAudit === queryInfo.processDefinitionKey">
+      <!-- 委托单 -->
+      <EntrustAuditDetail 
+        :processInstance="processInstance"
+      />
+    </template>
   </div>
 </template>
 <script lang="ts" setup>
 import { processDefinitionKeyEnum } from '@/components/BpmnAuditListPage/config';
 import PriceAuditDetailView from '@/views/PriceQuote/BpmnAuditDetail/index.vue';
 import ContractAuditDetailView from '@/views/Contract/BpmnAuditDetail/index.vue';
+import EntrustAuditDetail from '@/views/Entrust/BpmnAuditDetail/index.vue';
 
 /** 传递的参数 */
 const props = defineProps<{

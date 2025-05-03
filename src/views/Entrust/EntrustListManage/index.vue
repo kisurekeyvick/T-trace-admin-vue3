@@ -354,7 +354,7 @@ const editEntrustForm = (record) => {
  * @desc 委托单预览
  */
 const handleView = (record: any) => {
-  // TODO
+  router.push(`/entrust/entrustForm?id=${record.id}&action=view&activeTab=entrustInfo`);
 }
 
 /**

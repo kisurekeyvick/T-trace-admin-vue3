@@ -13,6 +13,7 @@
         :model="formData"
         :rules="formRule"
         :label-width="110"
+        :disabled="readable"
       >
         <el-row :gutter="24">
           <template v-if="action !== 'add' && contractInfo">
@@ -116,7 +117,6 @@
             <el-form-item label="项目类别:" prop="projectCategory">
               <el-select 
                 v-model="formData.projectCategory" 
-                :disabled="readable"
                 clearable class="!w-240px" placeholder="请选择">
                 <el-option
                   v-for="dict in projectTypeOptions"
@@ -137,7 +137,6 @@
                 format="YYYY-MM-DD"
                 date-format="YYYY/MM/DD ddd"
                 time-format="A hh:mm:ss"
-                :readonly="readable"
               />
             </el-form-item>
           </el-col>
@@ -164,7 +163,6 @@
                 type='textarea'
                 :rows="4"
                 v-model="formData.remark"
-                :readonly="readable"
               />
             </el-form-item>
           </el-col>
