@@ -48,12 +48,13 @@
       <el-form-item label="报价时间" prop="time">
         <el-date-picker
           v-model="queryParams.time"
-          type="datetimerange"
-          start-placeholder="请选择开始时间"
-          end-placeholder="请选择结束时间"
-          format="YYYY-MM-DD HH:mm:ss"
+          type="daterange"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          format="YYYY-MM-DD"
           date-format="YYYY/MM/DD ddd"
           time-format="A hh:mm:ss"
+          class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
@@ -213,8 +214,8 @@ const getList = async () => {
   if (Array.isArray(queryParams.time) && queryParams.time.length > 0) {
     const [start, end] = queryParams.time;
     Object.assign(timePayload, {
-      startTime: dayjs(new Date(start)).format('YYYY-MM-DD HH:mm:ss'),
-      endTime: dayjs(new Date(end)).format('YYYY-MM-DD HH:mm:ss'),
+      startTime: dayjs(new Date(start)).format('YYYY-MM-DD 00:00:00'),
+      endTime: dayjs(new Date(end)).format('YYYY-MM-DD 23:59:59'),
     });
   }
 

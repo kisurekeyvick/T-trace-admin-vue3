@@ -118,7 +118,7 @@
                 type="daterange"
                 start-placeholder="合同开始时间"
                 end-placeholder="合同结束时间"
-                format="YYYY-MM-DD HH:mm:ss"
+                format="YYYY-MM-DD"
                 date-format="YYYY/MM/DD ddd"
                 time-format="A hh:mm:ss"
                 :readonly="readable"
@@ -266,8 +266,8 @@ const onGetFormData = () => {
       const [ start, end ] = time;
       const payload = {
         ...omit(formData, ['time']),
-        startTime: dayjs(start).format('YYYY-MM-DD HH:mm:ss'),
-        endTime: dayjs(end).format('YYYY-MM-DD HH:mm:ss'),
+        startTime: dayjs(start).format('YYYY-MM-DD 00:00:00'),
+        endTime: dayjs(end).format('YYYY-MM-DD 23:59:59'),
         ...pick(businessInfo.value, [
           'customerId', 'customerName', 'location',
           'ownerUserId', 'ownerUserName', 'contact', 
