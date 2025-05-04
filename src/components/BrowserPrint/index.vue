@@ -9,7 +9,7 @@
 
       <el-form-item label="标签预览">
         <div id="div_print"
-          style="width: 640px; height: 480px; border: 1px solid #cccccc; background: white; padding: 8px; color:black; font-size: 20px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif;">
+          style="width: 640px; height: 480px; border: 1px solid #cccccc; background: white; padding: 8px 20px 8px 8px; color:black; font-size: 20px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif;">
           <table style="width: 100%; height: 100%; border: 3px solid #000;   border-collapse: collapse; ">
             <tbody style="border: 3px solid #000;">
               <tr>
