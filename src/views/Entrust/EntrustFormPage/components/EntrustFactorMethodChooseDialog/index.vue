@@ -75,6 +75,17 @@
           <el-table-column align="left" type="selection" width="55" />
           <el-table-column align="left" label="检测因子" prop="name" />
           <el-table-column align="left" label="检测方法" prop="detectionMethodName" />
+          <el-table-column align="left" width="100" label="是否化合物" prop="compoundFormat" />
+          <el-table-column align="left" width="300" label="关联化合物" prop="compoundDetectionFactors">
+            <template #default="scope">
+              <template v-for="(item, index) in scope.row.compoundDetectionFactors" :key="index">
+                <el-tag class="elTag" type="primary">{{ item.name }}</el-tag>
+              </template>
+              <template v-if="columnDataIsEmpty(scope.row.compoundDetectionFactors)">
+                <span>无</span>
+              </template>
+            </template>
+          </el-table-column>
         </el-table>
 
         <!-- 分页 -->
@@ -184,6 +195,19 @@ const resetQuery = () => {
 }
 
 
+/**
+ * @function
+ * @desc column数据是否为空
+ * @param data 
+ */
+ const columnDataIsEmpty = (data: any) => {
+  if (!data || Array.isArray(data) && data.length === 0) {
+    return true
+  } else {
+    return false;
+  }
+}
+
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
@@ -201,8 +225,13 @@ const getList = async () => {
 
     const { detectionFactors } = item;
     let detectionMethodName = '';
+    let compound = '0';
+    let compoundDetectionFactors = [];
     if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
-      detectionMethodName = detectionFactors[0]['detectionMethodName'];
+      const detectionFactor = detectionFactors[0];
+      detectionMethodName = detectionFactor['detectionMethodName'];
+      compound = detectionFactor['compound'];
+      compoundDetectionFactors = detectionFactor['compoundDetectionFactors'];
     }
 
     if (props.multiple) {
@@ -219,6 +248,8 @@ const getList = async () => {
     
     return {
       ...item,
+      compoundFormat: Number(compound) === 1 ? '是' : '否',
+      compoundDetectionFactors,
       detectionMethodName
     }
   });

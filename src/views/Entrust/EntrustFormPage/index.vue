@@ -19,6 +19,7 @@
         <EntrustInfoForm 
           :entrustRecord="entrustRecord"
           :action="tabInfo.action"
+          :disable="tabInfo.action === 'view'"
           :instrumentTypeOptions="instrumentTypeOptions"
           :sampleTypeOptions="sampleTypeOptions"
           :detectionFactorptions="detectionFactorptions"
@@ -55,11 +56,16 @@ import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/co
 import EntrustInfoForm from './components/EntrustInfoForm/index.vue';
 import EntrustFactorMethod from './components/EntrustFactorMethod/index.vue';
 import MeasurePoints from './components/MeasurePoints/index.vue';
-import type { TabsPaneContext } from 'element-plus';
 import { getTestMainBody, loadEntrustDetail } from './config';
 import type { IActiveTab, IOptions } from './config';
 
 const router = useRouter();
+
+/** 传递的参数 */
+const props = defineProps<{
+  /** 流程实例 */
+  businessKey?: string
+}>();
 
 const tabInfo = ref<{
   id: string
@@ -68,7 +74,7 @@ const tabInfo = ref<{
 }>({
   id: '',
   action: 'add',
-  activeTab: 'entrustInfo'
+  activeTab: 'entrustInfo',
 });
 
 /** 状态选项 */
@@ -160,17 +166,7 @@ const loadDictData = () => {
   });
 }
 
-/**
- * @function
- * @desc 更新tab信息
- */
-const updateTabInfoByRouteQuery = () => {
-  const { query } = router.currentRoute.value;
-  const { id, action, activeTab } = query as any;
-  tabInfo.value = {
-    id, action, activeTab
-  };
-}
+
 
 /**
  * @function
@@ -209,10 +205,44 @@ const getEntrustDetail = () => {
     });
 }
 
+/**
+ * @function
+ * @desc 委托单详情/编辑的参数获取
+ */
+ const updateQueryParamsByRouter = () => {
+  const { query } = router.currentRoute.value;
+  const { id, action, activeTab } = query as any;
+  tabInfo.value = {
+    id, action, activeTab
+  };
+}
+
+/**
+ * @function
+ * @desc 应用于bpmn流程委托单预览
+ */
+const updateQueryParmasByProps = () => {
+  const formId = props.businessKey;
+
+  tabInfo.value = {
+    id: formId || '', 
+    action: 'view', 
+    activeTab: 'entrustInfo',
+  };
+}
+
+const updateQueryParams = () => {
+  if (props.businessKey) {
+    updateQueryParmasByProps();
+  } else {
+    updateQueryParamsByRouter();
+  }
+}
+
 onMounted(() => {
   loading.value = true;
+  updateQueryParams();
   loadDictData().then(() => {
-    updateTabInfoByRouteQuery();
     getEntrustDetail();
   }).finally(() => {
     loading.value = false;

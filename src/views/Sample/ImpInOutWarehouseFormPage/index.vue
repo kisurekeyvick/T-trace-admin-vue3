@@ -73,8 +73,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   removeBarCodeListener?.();
 });
-
-
 </script>
 <style lang="scss" scoped>
 @import url('./index.scss');

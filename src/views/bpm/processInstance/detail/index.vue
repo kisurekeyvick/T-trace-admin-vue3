@@ -37,8 +37,15 @@
         </div>
 
         <el-tabs v-model="activeTab">
+          <el-tab-pane label="审批详情" name="detail">
+            <BpmnAuditDetailView 
+              :queryInfo="queryInfo"
+              :processInstance="backupOriginProcessInstance"
+            /> 
+          </el-tab-pane>
+
           <!-- 表单信息 -->
-          <el-tab-pane label="审批详情" name="form">
+          <el-tab-pane label="审批表单" name="form">
             <div class="form-scroll-area">
               <el-scrollbar>
                 <el-row>
@@ -127,6 +134,9 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
+import BpmnAuditDetailView from './BpmnAuditDetailView/index.vue';
+import { processDefinitionKeyEnum } from '@/components/BpmnAuditListPage/config';
+
 import { formatDate } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
 import { BpmModelType, BpmModelFormType } from '@/utils/constants'
@@ -146,6 +156,7 @@ import runningSvg from '@/assets/svgs/bpm/running.svg'
 import approveSvg from '@/assets/svgs/bpm/approve.svg'
 import rejectSvg from '@/assets/svgs/bpm/reject.svg'
 import cancelSvg from '@/assets/svgs/bpm/cancel.svg'
+import { cloneDeep } from 'lodash-es';
 
 defineOptions({ name: 'BpmProcessInstanceDetail' })
 const props = defineProps<{
@@ -165,6 +176,23 @@ const auditIconsMap = {
   [TaskStatusEnum.REJECT]: rejectSvg,
   [TaskStatusEnum.CANCEL]: cancelSvg
 }
+
+const router = useRouter();
+const queryInfo = ref<{
+  id: string
+  taskId: string
+  processDefinitionKey: processDefinitionKeyEnum | ''
+}>({
+  id: '', taskId: '', processDefinitionKey: ''
+});
+const getQueryInfo = () => {
+  const { query } = router.currentRoute.value;
+  const { id, taskId, processDefinitionKey } = query as any;
+  queryInfo.value = {
+    id, taskId, processDefinitionKey
+  };
+}
+const backupOriginProcessInstance = ref<any>(null);
 
 // ========== 申请信息 ==========
 const fApi = ref<ApiAttrs>() //
@@ -204,6 +232,7 @@ const getApprovalDetail = async () => {
       message.error('查询不到流程信息！')
       return
     }
+    backupOriginProcessInstance.value = cloneDeep(data.processInstance);
     processInstance.value = data.processInstance
     processDefinition.value = data.processDefinition
 
@@ -301,6 +330,8 @@ const activeTab = ref('form')
 /** 初始化 */
 const userOptions = ref<UserApi.UserVO[]>([]) // 用户列表
 onMounted(async () => {
+  getQueryInfo();
+
   getDetail()
   // 获得用户列表
   userOptions.value = await UserApi.getSimpleUserList()
@@ -351,5 +382,9 @@ $process-header-height: 194px;
   :deep(.el-card) {
     border: none;
   }
+}
+
+.flex-col {
+    padding-right: 24px;
 }
 </style>

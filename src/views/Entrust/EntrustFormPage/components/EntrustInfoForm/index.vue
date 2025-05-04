@@ -5,28 +5,45 @@
         ref="formRef"
         :model="formData"
         :rules="formRule"
+        :disabled="disable"
         label-width="160px"
         v-loading="formProps.loading"
       >
         <el-form-item label="关联合同:" required>
-          <template v-if="contractRef">
+          <template v-if="disable">
+            <!-- 只读状态 -->
             <el-tag 
               class="elTagTaskItem"
               type="success"
-              closable
-              @close="handleContractAction('clear')"
-            >{{ contractRef?.name }}</el-tag>
+              :closable="false"
+              @click="navigatePriceOrderDetail()"
+            >
+              <el-icon><Link /></el-icon>
+              {{ contractRef?.name }}
+            </el-tag>
           </template>
+          <template v-else>
+            <!-- 编辑状态 -->
+            <template v-if="contractRef">
+              <el-tag 
+                class="elTagTaskItem"
+                type="success"
+                :closable="disable ? false : true"
+                @close="handleContractAction('clear')"
+              >{{ contractRef?.name }}</el-tag>
+            </template>
 
-          <el-button 
-            class="elTagTaskItem-editBtn"
-            type="primary" 
-            plain
-            size="small"
-            :icon="EditPen"  
-            circle
-            @click="handleContractAction('choose')"
-          />
+            <el-button 
+              v-if="!disable"
+              class="elTagTaskItem-editBtn"
+              type="primary" 
+              plain
+              size="small"
+              :icon="EditPen"  
+              circle
+              @click="handleContractAction('choose')"
+            />
+          </template>
         </el-form-item>
 
         <el-row :gutter="24">
@@ -105,17 +122,18 @@
         <div>
           <el-divider content-position="left">受测单位基本信息</el-divider>
 
-          <el-form-item label="受测单位名称:" prop="name">
+          <el-form-item label="受测单位名称:" prop="name" required>
             <template v-if="underTestCustomerRef">
               <el-tag 
                 class="elTagTaskItem"
                 type="success"
-                closable
+                :closable="disable ? false : true"
                 @close="handleUnderTestCustomerAction('clear')"
               >{{ underTestCustomerRef?.name }}</el-tag>
             </template>
 
             <el-button 
+              v-if="!disable"
               class="elTagTaskItem-editBtn"
               type="primary" 
               plain
@@ -380,7 +398,7 @@
       />
     </template>
 
-    <div class="footer">
+    <div class="footer" v-if="action !== 'view'">
       <el-button class="big-btn" @click="cancel">返回</el-button>
       <el-button class="big-btn" type="primary" @click="submit">保存</el-button>
     </div>
@@ -389,7 +407,7 @@
 <script lang="ts" setup>
 import dayjs from 'dayjs';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
-import { Plus, EditPen } from '@element-plus/icons-vue';
+import { Plus, EditPen, Link } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import * as apis from '@/api/entrust/entrustList/index';
 import { cloneDeep, omit } from 'lodash-es';
@@ -406,6 +424,7 @@ const router = useRouter();
 const props = defineProps<{
   entrustRecord: any
   action: 'add' | 'edit' | 'view'
+  disable: boolean
   instrumentTypeOptions: IOptions
   sampleTypeOptions: IOptions
   detectionFactorptions: IOptions
@@ -480,6 +499,19 @@ const emit = defineEmits(['close', 'complete']);
  */
 const cancel = () => {
   router.push('/entrust/entrustListManage');
+}
+
+/**
+ * @function
+ * @desc 跳转到合同详情
+ */
+ const navigatePriceOrderDetail = () => {
+  const path = router.resolve({ name: 'ContractFormPage', query: {
+    action: 'view',
+    formId: contractRef.value['id']
+  } }).href;
+
+  window.open(path, '_blank');
 }
 
 /**
@@ -693,6 +725,7 @@ watch(() => props.entrustRecord, (entrustRecord) => {
 }, { immediate: true })
 
 onMounted(() => {
+  
 })
 </script>
 <script lang="ts">

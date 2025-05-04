@@ -8,6 +8,16 @@
       class="-mb-15px"
       label-width="100px"
     >
+      <el-form-item label="委托单号" prop="code">
+        <el-input
+          v-model="queryParams.code"
+          class="!w-240px"
+          clearable
+          placeholder="请输入"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+
       <el-form-item label="项目名称" prop="projectName">
         <el-input
           v-model="queryParams.projectName"
@@ -56,33 +66,33 @@
       <el-form-item label="委托时间" prop="entrustDate">
         <el-date-picker
           v-model="queryParams.entrustDate"
-          type="datetimerange"
-          class="!w-350px"
+          type="daterange"
+          class="!w-240px"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
-          format="YYYY-MM-DD HH:mm:ss"
+          format="YYYY-MM-DD"
         />
       </el-form-item>
 
       <el-form-item label="计划完成时间" prop="planCompleteDate">
         <el-date-picker
           v-model="queryParams.planCompleteDate"
-          type="datetimerange"
-          class="!w-350px"
+          type="daterange"
+          class="!w-240px"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
-          format="YYYY-MM-DD HH:mm:ss"
+          format="YYYY-MM-DD"
         />
       </el-form-item>
       
       <el-form-item label="创建时间" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
-          type="datetimerange"
-          class="!w-350px"
+          type="daterange"
+          class="!w-240px"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
-          format="YYYY-MM-DD HH:mm:ss"
+          format="YYYY-MM-DD"
         />
       </el-form-item>
       <el-form-item>
@@ -111,7 +121,8 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" min-width="150" label="项目名称" prop="projectName" />
+      <el-table-column align="left" fixed min-width="200" label="委托单号" prop="code" />
+      <el-table-column align="left" fixed min-width="150" label="项目名称" prop="projectName" />
       <el-table-column align="left" min-width="150" label="委托单位" prop="entrustOrganization" />
       <el-table-column align="left" min-width="150" label="委托时间" prop="entrustDateFormat" />
       <el-table-column align="left" min-width="150" label="计划完成时间" prop="planCompleteDateFormat" />
@@ -343,7 +354,7 @@ const editEntrustForm = (record) => {
  * @desc 委托单预览
  */
 const handleView = (record: any) => {
-  // TODO
+  router.push(`/entrust/entrustForm?id=${record.id}&action=view&activeTab=entrustInfo`);
 }
 
 /**

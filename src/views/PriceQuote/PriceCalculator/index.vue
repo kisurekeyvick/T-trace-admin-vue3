@@ -30,7 +30,7 @@
           v-model="panelVisible"
           title="报价单配置"
           direction="rtl"
-          :size="400"
+          :size="550"
         >
           <RightPanelForm 
             ref="RightPanelFormRef"
@@ -51,7 +51,7 @@
       </template>
     </div>
 
-    <div class="footer">
+    <div class="footer" v-if="!businessKey">
       <template v-if="readableRef">
         <el-button class="big-btn" type="primary" @click="handleCancel">返回报价记录</el-button>
       </template>
@@ -84,6 +84,12 @@ import { priceFormat } from './config';
 
 const message = useMessage();
 const router = useRouter();
+
+/** 传递的参数 */
+const props = defineProps<{
+  /** 流程实例 */
+  businessKey?: string
+}>();
 
 /** price Store */
 const priceStore = usePriceStore();
@@ -141,6 +147,10 @@ const handleRightPanelFormChange = (data: IChangePayload) => {
       value: payload.value
     };
     LeftFormRef.value && LeftFormRef.value.onUpdatePosition(nextData);
+
+    nextTick(() => {
+      panelVisible.value = false;
+    });
   } else if (action === payloadActionEnum.rightPanelCategoryUpdate) {
     /** 分类发生变化 */
     const nextData = {
@@ -148,6 +158,10 @@ const handleRightPanelFormChange = (data: IChangePayload) => {
       value: payload.value
     };
     LeftFormRef.value && LeftFormRef.value.onUpdateCategory(nextData);
+
+    nextTick(() => {
+      panelVisible.value = false;
+    });
   } else if (action === payloadActionEnum.rightPanelFactorUpdate) {
     /** 因子发生变化 */
     const nextData = {
@@ -155,6 +169,10 @@ const handleRightPanelFormChange = (data: IChangePayload) => {
       value: payload.value
     };
     LeftFormRef.value && LeftFormRef.value.onUpdateFactor(nextData);
+
+    nextTick(() => {
+      panelVisible.value = false;
+    });
   }
 }
 
@@ -197,37 +215,15 @@ const loadQuotedPriceConfig = () => {
   });
 }
 
-/**
- * @function
- * @desc 保存
- */
-const handleSave = async (status?: string) => {
-  if (!LeftFormRef.value) {
-    return;
+const launchPriceAudit = (res: any) => {
+  let requestPromise = Promise.resolve('');
+  if (actionRef.value === 'edit') {
+    requestPromise = apis.submitQuotePrice({ id: formIdRef.value});
+  } else {
+    requestPromise = apis.submitQuotePrice({ id: res});
   }
 
-  const formData = await LeftFormRef.value.onGetFormData();
-  const useApi = actionRef.value === 'add' ? 
-    apis.createQuotePrice(formData) : 
-    apis.updateQuotePrice({
-      ...formData,
-      id: formIdRef.value
-    });
-  useApi.then(res => {
-    if (res) {
-      message.success('保存成功');
-
-      if (actionRef.value === 'edit') {
-        apis.submitQuotePrice({ id: formIdRef.value}).then(() => {
-          handleCancel();
-        });
-      } else {
-        apis.submitQuotePrice({ id: res}).then(() => {
-          handleCancel();
-        });
-      }
-    }
-  });
+  return requestPromise
 }
 
 /**
@@ -238,19 +234,82 @@ const handleCancel = () => {
   router.push('/quotedPrice/priceRecordList');
 }
 
-onMounted(() => {
+/**
+ * @function
+ * @desc 保存
+ */
+const handleSave = async (status?: string) => {
+  if (!LeftFormRef.value) {
+    return;
+  }
+
+  const { finalFormData: formData } = await LeftFormRef.value.onGetFormData(status);
+  const useApi = actionRef.value === 'add' ? 
+    apis.createQuotePrice(formData) : 
+    apis.updateQuotePrice({
+      ...formData,
+      id: formIdRef.value
+    });
+  useApi.then(res => {
+    if (res) {
+      message.success('保存成功');
+
+      if (status === 'audit') {
+        /** 保存并发起审批 */
+        launchPriceAudit(res).then(() => {
+          handleCancel();
+        });
+        return;
+      }
+
+      /** 草稿状态，就直接返回报价记录列表 */
+      handleCancel();
+    }
+  });
+}
+
+/**
+ * @function
+ * @desc 报价详情/编辑的参数获取
+ */
+const updateQueryParamsByRouter = () => {
   const { query } = router.currentRoute.value;
   const { action, formId } = query as any;
   formIdRef.value = formId || '';
   actionRef.value = action || 'add';
   readableRef.value = action === 'view';
+}
 
+/**
+ * @function
+ * @desc 应用于bpmn流程报价单预览
+ */
+const updateQueryParmasByProps = () => {
+  const formId = props.businessKey;
+  formIdRef.value = formId || '';
+  actionRef.value = 'view';
+  readableRef.value = true;
+}
+
+const updateQueryParams = () => {
+  if (props.businessKey) {
+    updateQueryParmasByProps();
+  } else {
+    updateQueryParamsByRouter();
+  }
+}
+
+onMounted(() => {
+  updateQueryParams();
   laodDetail();
   loadQuotedPriceConfig();
 
   /** 重置store */
   priceStore.updateCustomerToRightPanel(null);
 })
+</script>
+<script lang="ts">
+export default { name: 'PriceCalculator' };
 </script>
 <style lang="scss" scoped>
 @import url('./index.scss');

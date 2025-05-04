@@ -14,6 +14,15 @@
         class="-mb-15px"
         label-width="100px"
       >
+      <el-form-item label="报价单号" prop="no">
+        <el-input
+          v-model="queryParams.no"
+          class="!w-240px"
+          clearable
+          placeholder="请输入报价单号"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
         <el-form-item label="项目名称" prop="name">
           <el-input
             v-model="queryParams.name"
@@ -47,6 +56,14 @@
 
     <!-- 列表 -->
     <ContentWrap>
+      <el-alert 
+        :closable="false"
+        title="注意：只能选择已审核通过，并且没有被关联过的报价单" type="warning" show-icon>
+        <template #icon>
+          <Bell />
+        </template>
+      </el-alert>
+      
       <div class="table-head">
         <span>当前选择报价单：</span>
         <template v-if="selectedPriceOrder">
@@ -113,6 +130,7 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/quotedPrice/record/index';
+import { Bell } from '@element-plus/icons-vue';
 import { priceFormat } from '@/views/PriceQuote/PriceCalculator/config';
 import { getRecordAbnormalOptions, recordStatusList } from '@/views/PriceQuote/PriceRecordList/config';
 import type { IListItem, IOptions } from '@/views/PriceQuote/PriceRecordList/config';
@@ -133,6 +151,7 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
+  no: '',
   name: '',
   customerName: '',
   signContract: false,

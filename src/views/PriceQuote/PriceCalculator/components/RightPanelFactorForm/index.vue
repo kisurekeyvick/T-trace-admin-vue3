@@ -1,22 +1,62 @@
 <template>
   <div class="RightPanelFormItem">
     <el-collapse v-model="activeName" accordion>
-      <el-collapse-item title="选择因子" name="1">
-        <div class="factorBox" v-loading="loading">
-          <div class="selected-factor" v-if="selectFactor">
-            当前选择因子：
-            <el-tag  
-              closable
-              type="success"
-              @close="handleCancelFactor()"
-            >
-              <span class="factorBox-item">
-                {{ selectFactor.name }}
-                <el-divider direction="vertical" />
-                {{ selectFactor.price }}元
-              </span>
-            </el-tag>
+      <el-collapse-item title="方法因子选择" name="1">
+        <div class="choosedFactorBox">
+          <div class="choosedFactorBox-left">
+            <template v-if="selectFactor">
+              <el-tag  
+                closable
+                type="primary"
+                @close="handleCancelFactor()"
+              >
+                <span class="factorBox-item">
+                  {{ selectFactor.name }}
+                  <el-divider direction="vertical" />
+                  {{ selectFactor.price }}元
+                </span>
+              </el-tag>
+            </template>
+            <template v-else>
+              <span class="placeholderTxt">请选择方法因子</span>
+            </template>
           </div>
+
+          <el-button 
+            class="choosedFactorBox-submit"
+            type="text" 
+            size='small' 
+            @click="handleComplete">提交配置</el-button>
+        </div>
+
+        <div class="factorBox" v-loading="loading">
+          <!-- 搜索工作栏 -->
+          <el-form
+            ref="queryFormRef"
+            :inline="true"
+            :model="queryParams"
+            class="-mb-15px"
+            label-width="75px"
+          >
+            <el-form-item label="" prop="name">
+              <el-input
+                v-model="queryParams.name"
+                class="!w-200px"
+                clearable
+                placeholder="请输入方法因子名称"
+              />
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" @click="handleQuery">
+                <Icon class="mr-5px" icon="ep:search" />
+                搜索
+              </el-button>
+              <el-button  @click="resetQuery">
+                <Icon class="mr-5px" icon="ep:refresh" />
+                重置
+              </el-button>
+            </el-form-item>
+          </el-form>
 
           <div class="factorBox-treeList">
             <template v-for="factorItem in list" :key="factorItem.id">
@@ -50,11 +90,11 @@
               @pagination="getList"
             />
           </div>
-
-          <div class="footer">
-              <el-button type="primary" @click="handleComplete">提交配置</el-button>
-          </div>
         </div>
+
+        <!-- <div class="footer">
+            <el-button type="primary" @click="handleComplete">提交配置</el-button>
+        </div> -->
       </el-collapse-item>
     </el-collapse>
   </div>
@@ -80,11 +120,11 @@ const activeName = ref<string>('');
 /** 选择的因子 */
 const selectFactor = ref<any>(null);
 /** 查询参数 */
+const queryFormRef = ref() // 搜索的表单
 const queryParams = reactive<any>({
   pageNo: 1,
-  pageSize: 30,
+  pageSize: 50,
   name: '',
-  type: '',
 });
 const total = ref(20) // 列表的总页数
 const list = ref<any[]>([]) // 列表的数据
@@ -113,6 +153,17 @@ const handleSelectFactor = (factor: any) => {
  */
 const handleCancelFactor = () => {
   selectFactor.value = null;
+}
+
+/** 搜索按钮操作 */
+const handleQuery = () => {
+  getList()
+}
+
+/** 重置按钮操作 */
+const resetQuery = () => {
+  queryFormRef.value.resetFields()
+  handleQuery()
 }
 
 /**

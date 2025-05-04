@@ -2,6 +2,7 @@
   <div class="bpmnAuditBox">
     <BpmnAuditListPage 
       processDefinitionKey="business-audit"
+      :showAdvancedFilter="false"
     />
   </div>
 </template>

@@ -12,7 +12,7 @@
         :inline="true"
         :model="queryParams"
         class="-mb-15px"
-        label-width="100px"
+        label-width="80px"
       >
         <el-form-item label="合同编号" prop="no">
           <el-input
@@ -64,11 +64,12 @@
         </el-form-item>
         <el-form-item label="签约时间" prop="time">
           <el-date-picker
+            class="!w-240px"
             v-model="queryParams.time"
-            type="datetimerange"
-            start-placeholder="请选择开始时间"
-            end-placeholder="请选择结束时间"
-            format="YYYY-MM-DD HH:mm:ss"
+            type="daterange"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            format="YYYY-MM-DD"
             date-format="YYYY/MM/DD ddd"
             time-format="A hh:mm:ss"
           />
@@ -155,7 +156,7 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column align="left" label="联系人" prop="contact" />
+        <el-table-column align="left" min-width="150" label="联系人" prop="contact" />
         <el-table-column align="left" width="150" label="联系方式" prop="phone" />
         <el-table-column align="left" width="150" label="合同金额(元)" prop="totalPrice" />
         <el-table-column align="left" width="150" label="已回款金额(元)" prop="totalReceivablePrice" />

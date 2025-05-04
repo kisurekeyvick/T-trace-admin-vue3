@@ -8,6 +8,27 @@
   }
 }
 
+@mixin inputNumberStyle {
+  ::v-deep {
+    .el-input-number__decrease,
+    .el-input-number__increase {
+      display: none;
+    }
+
+    .el-input__wrapper {
+      box-shadow: none;
+      // border-bottom: 1px solid #dcdfe6;
+      background-color: transparent;
+      border-radius: 0;
+      padding: 0;
+    }
+
+    .el-input__inner {
+      font-size: 15px;
+    }
+  }
+}
+
 .elTagTaskItem {
   margin-right: 8px;
 }
@@ -89,25 +110,15 @@
           position: relative;
         }
 
+        .formItemInputNumberBox {
+          padding: 0;
+        }
+
         .formItemInputNumber {
-          margin: -12px;
-          width: 80px;
+          height: 100%;
+          width: 100%;
           overflow: hidden;
-
-          ::v-deep {
-            .el-input-number__decrease,
-            .el-input-number__increase {
-              display: none;
-            }
-
-            .el-input__wrapper {
-              box-shadow: none;
-              // border-bottom: 1px solid #dcdfe6;
-              background-color: transparent;
-              border-radius: 0;
-              padding: 0;
-            }
-          }
+          @include inputNumberStyle;
         }
 
         .tableBody-factorOperation {
@@ -168,21 +179,7 @@
 
 .otheFormItemInputNumber {
   border-bottom: 1px solid #dcdfe6;
-
-  ::v-deep {
-    .el-input-number__decrease,
-    .el-input-number__increase {
-      display: none;
-    }
-
-    .el-input__wrapper {
-      box-shadow: none;
-      // border-bottom: 1px solid #dcdfe6;
-      background-color: transparent;
-      border-radius: 0;
-      padding: 0;
-    }
-  }
+  @include inputNumberStyle;
 }
 
 .yellow-weight {
