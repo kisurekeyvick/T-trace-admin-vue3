@@ -223,11 +223,11 @@ const handlePrintLabel = async () => {
     await BrowserPrintService.printImageAsZpl(blobUrl);
 
     // [调试用]下载 Blob 到本地
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = 'label.png'; // 下载文件名
-    a.click();
-    URL.revokeObjectURL(blobUrl); // 释放 URL
+    // const a = document.createElement('a');
+    // a.href = blobUrl;
+    // a.download = 'label.png'; // 下载文件名
+    // a.click();
+    // URL.revokeObjectURL(blobUrl); // 释放 URL
 
     ElMessage.success('打印成功');
     emit('complete');
