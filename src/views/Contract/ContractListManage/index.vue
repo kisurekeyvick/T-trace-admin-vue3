@@ -185,7 +185,7 @@
                   </el-dropdown-item>
                 </template>
                 <template v-if="canShowLaunchAudit(scope.row)">
-                  <el-dropdown-item @click="changeStatus(scope.row)">
+                  <el-dropdown-item @click="launchAudit(scope.row)">
                     发起审核
                   </el-dropdown-item>
                 </template>
@@ -421,11 +421,11 @@ const handleDownload = async (record) => {
 
 /**
  * @function
- * @desc 更新合同状态
+ * @desc 发起审核
  */
-const changeStatus = (record) => {
+const launchAudit = (record) => {
   apis.submitContract({ id: record.id }).then(() => {
-    message.success('状态更新成功');
+    message.success('发起审核成功');
     handleQuery();
   })
 }

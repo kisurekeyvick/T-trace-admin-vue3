@@ -362,7 +362,10 @@ const handleView = (record: any) => {
  * @desc 发起审核
  */
 const launchAudit = (record: any) => {
-  // TODO
+  apis.submitEntrust({ id: record.id }).then(() => {
+    message.success('发起审核成功');
+    handleQuery();
+  })
 }
 
 /**

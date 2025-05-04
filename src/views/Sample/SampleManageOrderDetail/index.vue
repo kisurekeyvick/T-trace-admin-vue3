@@ -60,6 +60,8 @@
           :title="orderModalProps.title"
           :record="orderModalProps.record"
           :action="orderModalProps.action"
+          :samplePlanDetail="samplePlanDetail"
+          :flatSampleTypeOptions="flatSampleTypeOptions"
           @close="handleSampleAction('close')"
           @complete="handleCompleteSampleDetailForm"
         />
@@ -69,6 +71,7 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/entrust/entrustSample/index';
+import * as SamplePlanApis from '@/api/sample/plan/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
@@ -90,6 +93,11 @@ const queryParams = reactive<any>({
   entrustContractId: ''
 });
 const actionRef = ref<string>('');
+
+/** 采样计划信息 */
+const samplePlanId = ref<string>('');
+const samplePlanDetail = ref<any>({});
+
 
 /** 样品种类 */
 const sampleTypeOptions = ref<IOptions>([]);
@@ -206,13 +214,29 @@ const loadDictData = () => {
  */
 const updateTabInfoByRouteQuery = () => {
   const { query } = router.currentRoute.value;
-  const { entrustId, action } = query as any;
+  const { entrustId, action, samplePlanId: samplePlanIdValue } = query as any;
   queryParams.entrustContractId = entrustId;
   actionRef.value = action;
+  samplePlanId.value = samplePlanIdValue;
+}
+
+/**
+ * @function
+ * @desc 加载采样计划详情
+ */
+const getSamplePlanDetail = () => {
+  SamplePlanApis.getSamplePlan({
+    id: samplePlanId.value
+  }).then(res => {
+    if (res) {
+      samplePlanDetail.value = res;
+    }
+  });
 }
 
 onMounted(() => {
   updateTabInfoByRouteQuery();
+  getSamplePlanDetail();
   loadDictData().then(() => {
     getList();
   });

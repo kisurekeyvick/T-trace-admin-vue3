@@ -11,9 +11,9 @@
       label-width="90px"
       v-loading="formProps.loading"
     >
-      <el-form-item label="采样日期:" prop="sampleDate">
+      <el-form-item label="采样日期:" prop="samplingDate">
         <el-date-picker
-          v-model="formData.sampleDate"
+          v-model="formData.samplingDate"
           type="datetime"
           class="!w-350px"
           placeholder="请选择时间"
@@ -62,6 +62,16 @@
           @click="handleUserAction('choose', 'auditUser')"
         />
       </el-form-item>
+
+      <el-form-item label="备注:" prop="remark">
+        <el-input 
+          :rows="5"
+          type="textarea"
+          v-model="formData.remark"
+          placeholder="请输入备注"
+          clearable
+        />
+      </el-form-item>
     </el-form>
 
     <template v-if="chooseUserProps.show">
@@ -84,11 +94,13 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import * as apis from '@/api/sample/order/index';
 import { Plus, EditPen } from '@element-plus/icons-vue';
-import type { FormInstance } from 'element-plus';
+import { dayjs, type FormInstance } from 'element-plus';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 import { getInitFormData } from './config';
 import type { IOptions, IFormData } from './config';
+import { pick } from 'min-dash';
 
 const message = useMessage();
 
@@ -97,6 +109,8 @@ const props = defineProps<{
   record: any
   action: 'add' | 'edit'
   title: string
+  samplePlanDetail: any
+  flatSampleTypeOptions: any[]
 }>();
 
 const dialogVisible = ref<boolean>(true);
@@ -196,7 +210,80 @@ const handleCompleteChooseUserDialog = (list) => {
  * @desc 提交
  */
 const submit = () => {
+  formRef.value?.validate((valid) => {
+    if (!valid) {
+      return;
+    }
 
+    if (!sampleUserRef.value) {
+      message.warning('请选择采样人员');
+      return;
+    }
+
+    if (!auditUserRef.value) {
+      message.warning('请选择审核人员');
+      return;
+    }
+
+    formProps.value.loading = true;
+
+    const { detectionSampleCode, sampleTypeId } = props.record;
+    const { samplingDate, remark } = formData;
+    const { id: samplingPlanId, entrustContract } = props.samplePlanDetail;
+    const { projectCode, projectName, entrustOrganization, entrustOrganizationCustomerId,
+      testedOrganizationCustomerId, testedOrganization
+    } = entrustContract;
+    const target = props.flatSampleTypeOptions.find(samp => samp.value === sampleTypeId);
+    const payload = {
+      code: detectionSampleCode,
+      ...pick(props.record, [
+        'entrustContractId',
+        'detectionId', 'detectionName', 'attribute', 'frequency', 'cycle',
+        'sampleTypeId'
+      ]),
+      sampleTypeName: target?.label || '',
+      samplingPlanId,
+
+      ...props.action === 'add' && {
+        samplingStatus: 0,
+      },
+      ...props.action === 'add' && {
+        auditStatus: 0
+      },
+
+      projectCode,
+      projectName,
+      /** 委托单位 */
+      entrustOrganizationCustomerId,
+      entrustOrganization,
+      /** 受测单位 */
+      customerId: testedOrganizationCustomerId,
+      customerName: testedOrganization,
+
+      samplingDate: dayjs(samplingDate).format('YYYY-MM-DD HH:mm:ss'),
+      samplingUserId: sampleUserRef.value.id,
+      samplingUserName: sampleUserRef.value.nickname,
+      auditorUserId: auditUserRef.value.id,
+      auditorUserName: auditUserRef.value.nickname,
+      remark
+    };
+
+    const useApiFunc = props.action === 'add' ? apis.createSampleOrder({
+        ...payload,
+      }) : apis.updateSampleOrder({
+        ...payload,
+      });
+
+    useApiFunc.then(res => {
+      if (res) {
+        message.success('保存成功');
+
+        emit('complete');
+      }
+    }).finally(() => {
+      formProps.value.loading = false;
+    });
+  });
 }
 </script>
 <script lang="ts">

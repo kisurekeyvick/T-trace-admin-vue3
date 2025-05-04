@@ -8,9 +8,9 @@
       class="-mb-15px"
       label-width="80px"
     >
-      <el-form-item label="采样单号" prop="sampleOrder">
+      <el-form-item label="采样单号" prop="code">
         <el-input
-          v-model="queryParams.sampleOrder"
+          v-model="queryParams.code"
           class="!w-240px"
           clearable
           placeholder="请输入"
@@ -36,11 +36,11 @@
       <el-form-item label="采样日期" prop="sampleDate">
         <el-date-picker
           v-model="queryParams.sampleDate"
-          type="datetimerange"
-          class="!w-350px"
+          type="daterange"
+          class="!w-240px"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
-          format="YYYY-MM-DD HH:mm:ss"
+          format="YYYY-MM-DD"
         />
       </el-form-item>
 
@@ -112,23 +112,33 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" min-width="150" label="采样单号" prop="projectName" />
-      <el-table-column align="left" min-width="150" label="项目名称" prop="entrustOrganization" />
-      <el-table-column align="left" min-width="150" label="被测单位" prop="entrustOrganization" />
-      <el-table-column align="left" min-width="150" label="测点名称" prop="entrustOrganization" />
-      <el-table-column align="left" min-width="150" label="周期" prop="entrustOrganization" />
-      <el-table-column align="left" min-width="150" label="属性" prop="entrustOrganization" />
-      <el-table-column align="left" min-width="150" label="采样日期" prop="entrustOrganization" />
-      <el-table-column align="left" min-width="150" label="采样状态" prop="entrustOrganization" />
-      <el-table-column align="left" min-width="150" label="采样员" prop="entrustOrganization" />
-      <el-table-column align="left" min-width="150" label="审核状态" prop="entrustOrganization" />
-      <el-table-column align="left" min-width="150" label="审核人员" prop="entrustOrganization" />
-      <el-table-column align="left" min-width="350" label="退回备注" prop="remark" />
+      <el-table-column align="left" fixed="left" min-width="150" label="采样单号" prop="code" />
+      <el-table-column align="left" min-width="150" label="样品种类" prop="sampleTypeName" />
+      <el-table-column align="left" min-width="150" label="项目名称" prop="projectName" />
+      <el-table-column align="left" min-width="150" label="被测单位" prop="customerName" />
+      <el-table-column align="left" min-width="150" label="测点名称" prop="detectionName" />
+      <el-table-column align="left" min-width="150" label="周期" prop="cycleFormat" />
+      <el-table-column align="left" min-width="150" label="属性" prop="attribute" />
+      <el-table-column align="left" width="180" label="采样日期" prop="samplingDateFormat" />
+      <el-table-column align="left" min-width="150" label="采样状态" prop="samplingStatus">
+        <template #default="scope">
+          <el-tag :type="scope.row.samplingStatusTagType">{{ scope.row.samplingStatusFormat }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column align="left" min-width="150" label="采样员" prop="samplingUserName" />
+      <el-table-column align="left" min-width="150" label="审核状态" prop="auditStatus">
+        <template #default="scope">
+          <el-tag :type="scope.row.auditStatusTagType">{{ scope.row.auditStatusFormat }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column align="left" min-width="150" label="审核人员" prop="auditorUserName" />
+      <el-table-column align="left" min-width="350" label="备注" prop="remark" />
       <el-table-column 
         label="操作" 
         align="center" 
         prop="type"
         width="180"
+        fixed="right"
       >
         <template #default="scope">
           <el-button link type="primary" size="small" @click="handleTag(scope.row)">
@@ -154,11 +164,12 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/metric/entity/index';
+import * as apis from '@/api/sample/order/index';
 import dayjs from 'dayjs';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
-import { pick } from 'lodash-es';
+import { pick, omit } from 'lodash-es';
+import { getAuditStatusOptions, getAuditStatusList, getSamplingStatusOptions, getSamplingStatusList } from './config';
 import type { IListItem, IOptions } from './config';
 
 const loading = ref(true) // 列表的加载中
@@ -167,19 +178,20 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  projectName: '',
-  entrustOrganization: '',
-  type: '',
-  entrustDate: '',
+  code: '',
   sampleTypeId: '',
-  subject: '',
+  sampleDate: [],
+  projectName: '',
+  status: '',
+  sampleLocation: '',
+  auditStatus: '',
 });
 const queryFormRef = ref() // 搜索的表单
 
 /** 审核状态 */
-const auditStatusOptions = ref<IOptions>([]);
+const auditStatusOptions = ref<IOptions>(getAuditStatusOptions());
 /** 采样状态 */
-const sampleStatusOptions = ref<IOptions>([]);
+const sampleStatusOptions = ref<IOptions>(getSamplingStatusOptions());
 /** 样品种类 */
 const sampleTypeOptions = ref<IOptions>([]);
 const flatSampleTypeOptions = ref<IOptions>([]);
@@ -189,29 +201,35 @@ const getList = async () => {
   loading.value = true
   try {
     const otherPayload = {};
-    const { detectionTime } = queryParams;
-    if (Array.isArray(detectionTime) && detectionTime.length > 0) {
-      const [start, end] = detectionTime;
+    const { sampleDate } = queryParams;
+    if (Array.isArray(sampleDate) && sampleDate.length > 0) {
+      const [start, end] = sampleDate;
       Object.assign(otherPayload, {
-        startTime: dayjs(start).format('YYYY-MM-DD HH:mm:ss'),
-        endTime: dayjs(end).format('YYYY-MM-DD HH:mm:ss'),
+        startTime: dayjs(dayjs(start).format('YYYY-MM-DD 00:00:00')).valueOf(),
+        endTime: dayjs(dayjs(end).format('YYYY-MM-DD 23:59:59')).valueOf(),
       });
     }
     const payload = {
-      ...pick(queryParams, ['detectionTime']),
-      ...otherPayload,
+      ...omit(queryParams, ['sampleDate']),
+      ...otherPayload
     };
-    const data: IListItem[] = await apis.getEntityList(payload);
-    list.value = data.map(item => {
-      const { sampleTypeId } = item;
+    const { list: dataList, total: totalValue } = await apis.getSampleOrderList(payload);
+    list.value = dataList.map(item => {
+      const { sampleTypeId, samplingDate, cycle, samplingStatus, auditStatus } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
 
       return {
         ...item,
         sampleTypeFormat: target?.label || sampleTypeId,
+        samplingDateFormat: samplingDate ? dayjs(samplingDate).format('YYYY-MM-DD HH:mm:ss') : '',
+        cycleFormat: `第${cycle}周期`,
+        samplingStatusTagType: getSamplingStatusList[samplingStatus]['tagType'],
+        samplingStatusFormat: getSamplingStatusList[samplingStatus]['label'],
+        auditStatusTagType: getAuditStatusList[auditStatus]['tagType'],
+        auditStatusFormat: getAuditStatusList[auditStatus]['label'],
       };
     });
-    total.value = data.length;
+    total.value = totalValue;
   } finally {
     loading.value = false
   }

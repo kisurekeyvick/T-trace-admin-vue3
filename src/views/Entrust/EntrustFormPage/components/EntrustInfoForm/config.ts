@@ -86,7 +86,7 @@ export const formatChoosedContract = (contractInfo: any): any => {
     const result = {
       ...cloneDeep(contractInfo),
       customerInfo: {
-        entrustOrganizationID: contractInfo['customerId'],
+        entrustOrganizationCustomerId: contractInfo['customerId'],
         entrustOrganization: contractInfo['customerName'],
         entrustOrganizationAddress: contractInfo['address'],
         entrustContacts: contractInfo['contact'],
@@ -106,7 +106,7 @@ export const formatChoosedContract = (contractInfo: any): any => {
       if (res) {
         const { id, name, facsimile, phone, contacts, address } = res;
         result.customerInfo = {
-          entrustOrganizationID: id,
+          entrustOrganizationCustomerId: id,
           entrustOrganization: name,
           entrustOrganizationAddress: address,
           entrustContacts: contacts,

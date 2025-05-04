@@ -257,7 +257,7 @@ const resetQuery = () => {
  * @param record 
  */
 const handleBuild = (record: any) => {
-  router.push(`/sample/plan/sampleManage/detail?entrustId=${record.entrustContractId}&action=edit`);
+  router.push(`/sample/plan/sampleManage/detail?entrustId=${record.entrustContractId}&action=edit&samplePlanId=${record.id}`);
 }
 
 /**
