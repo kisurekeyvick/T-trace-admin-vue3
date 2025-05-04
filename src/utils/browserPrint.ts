@@ -128,40 +128,55 @@ class BrowserPrintService {
  * 将图片 URL 转为 ZPL 格式并打印（适配 ZD888TA 标签机 50×30mm）
  * @param imageUrl 图片地址（支持公网 URL 或 Blob 对象）
  */
-async printImageAsZpl(imageUrl: string): Promise<void> {
-  if (!this.selectedDevice) {
-    try {
+  async printImageAsZpl(imageUrl: string): Promise<void> {
+    if (!this.selectedDevice) {
+      try {
       await this.init(); // 尝试初始化设备
-    } catch (e) {
-      message.error('未连接打印机，无法打印图片');
-      return;
-    }
-  }
-
-  return new Promise((resolve, reject) => {
-    this.BrowserPrint.convert(
-      imageUrl,
-      this.selectedDevice,
-      {
-        toFormat: 'zpl',
-        fromFormat: 'image',
-        action: 'print',
-        resize: {
-          width: 640,
-          height: 480
-        }
-      },
-      () => {
-        // message.success('图片打印成功');
-        resolve();
-      },
-      (err) => {
-        // message.error('图片打印失败：' + err);
-        reject(err);
+      } catch (e) {
+        message.error('未连接打印机，无法打印图片');
+        return;
       }
-    );
-  });
-}
+    }
+  
+    return new Promise((resolve, reject) => {
+      this.BrowserPrint.convert(
+        imageUrl,
+        this.selectedDevice,
+        {
+          toFormat: 'zpl',
+          fromFormat: 'image',
+          action: 'return',
+          resize: {
+            width: 640,
+            height: 480
+          }
+        },
+        (result) => {
+          const zplData = result.data;
+          const zpl =
+            "^XA\n" +
+            "^PW640\n" +
+            "^LL480\n" +
+            zplData + "\n" +
+            "^XZ";
+  
+          this.selectedDevice.send(
+            zpl,
+            () => resolve(),
+            (err: any) => {
+              message.error("图片发送失败：" + err);
+              reject(err);
+            }
+          );
+        },
+        (err) => {
+          message.error("图片转换失败：" + err);
+          reject(err);
+        }
+      );
+    });
+  }
+    
 
 
   /**

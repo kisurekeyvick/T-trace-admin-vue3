@@ -1,4 +1,4 @@
-<template>
+1px<template>
   <Dialog v-model="dialogVisible" :title="title || '预览打印标签'" width="800" @close="cancel">
     <el-form label-width="80px">
       <el-form-item label="打印机">
@@ -9,146 +9,58 @@
 
       <el-form-item label="标签预览">
         <div id="div_print"
-          style="width: 640px; height: 480px; border: 1px solid #cccccc; background: white; padding: 8px; color:black; font-size: 20px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif;">
+          style="width: 640px; height: 480px; border: 1px solid #cccccc; background: white; padding: 8px 20px 8px 8px; color:black; font-size: 20px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif;">
           <table style="width: 100%; height: 100%; border: 3px solid #000;   border-collapse: collapse; ">
-            <tbody style="border: 2px solid #000;">
+            <tbody style="border: 3px solid #000;">
               <tr>
                 <td colspan="2"
                   style="text-align: center; font-size: 34px; font-weight: 400;  font-family: 'SimHei'; border: 1px solid #000; letter-spacing: 3px;">
                   {{ data.company }}</td>
               </tr>
               <tr style="height: 50px;">
-                <td style="
-    border: 1px solid #000;
-    padding: 4px;
-    width: 380px;
-    height: 50px;
-    box-sizing: border-box;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    vertical-align: middle;
-    position: relative;
-  ">
-                  <div style="
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: calc(100% - 8px);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    ">
+                <td style="border: 1px solid #000; padding: 4px; width: 380px; height: 50px; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; position: relative;">
+                  <div style="position: absolute; top: 50%; transform: translateY(-50%); width: calc(100% - 8px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                     样品编号: {{ data.sampleCode }}
                   </div>
                 </td>
-                <td style="
-    border: 1px solid #000;
-    padding: 4px;
-    height: 50px;
-    box-sizing: border-box;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    vertical-align: middle;
-    position: relative;
-  ">
-                  <div style="
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: calc(100% - 8px);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    ">
+                <td style="border: 1px solid #000; padding: 4px; height: 50px; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; position: relative;">
+                  <div style="position: absolute; top: 50%; transform: translateY(-50%); width: calc(100% - 8px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                     {{ data.sampleType }}
                   </div>
                 </td>
               </tr>
 
-              <tr style="height: 50px !important; max-height: 50px !important;">
-                <td style="
-    border: 1px solid #000; 
-    padding: 4px; 
-    height: 50px !important;
-    max-height: 50px !important;
-    min-height: 50px !important;
-    box-sizing: border-box;
-    white-space: nowrap;
-    overflow: hidden; 
-    text-overflow: ellipsis;
-    vertical-align: middle;
-    position: relative;
-  ">
-                  <div style="
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: calc(100% - 8px);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    ">
+              <tr style="height: 50px;">
+                <td style="border: 1px solid #000; padding: 4px; height: 50px; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; position: relative;">
+                  <div style="position: absolute; top: 50%; transform: translateY(-50%); width: calc(100% - 8px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                     测点(频次): {{ data.point }}
                   </div>
                 </td>
-                <td style="
-    border: 1px solid #000; 
-    padding: 4px;
-    height: 50px !important;
-    max-height: 50px !important;
-    min-height: 50px !important;
-    box-sizing: border-box;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    vertical-align: middle;
-    position: relative;
-  ">
-                  <div style="
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: calc(100% - 8px);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    ">
+                <td style="border: 1px solid #000; padding: 4px; height: 50px; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; position: relative;">
+                  <div style="position: absolute; top: 50%; transform: translateY(-50%); width: calc(100% - 8px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                     固定剂: {{ data.fixative }}
                   </div>
                 </td>
               </tr>
 
               <tr>
-                <!-- 因子列 -->
-                <td style="
-                  border: 1px solid #000;
-                  padding: 4px;
-                  height: 220px;     
-                  vertical-align: center;
-                  overflow: hidden;   /* 超出不显示 */
-                ">
-                  <p style="
-                  margin: 0;
-                  font-size: 13pt;
-                  line-height: 1.2em;
-                  max-height: 220px;   
-                  /* overflow: hidden; */
-                ">
+                <td style="border: 1px solid #000; padding: 4px; height: 220px; vertical-align: center; overflow: hidden;">
+                  <p style="margin: 0; font-size: 13pt; line-height: 1.2em; max-height: 220px;">
                     因子：{{ data.factor }}
                   </p>
                 </td>
-                <td style="display: flex; flex-direction: column; align-items: center; gap: 0.5px;">
+                <td style="border: 1px solid #000; padding: 4px; vertical-align: middle;">
+                <div style="display: flex; flex-direction: column; align-items: center;">
                   <canvas ref="qrcodeCanvas" style="height: 200px;"></canvas>
                   <span style="font-size: 14pt;">{{ data.qrcodeText }}</span>
-                </td>
+                </div>
+              </td>
+
               </tr>
               <tr>
                 <td colspan="2" style="border: 1px solid #000; padding-left: 4px;">
                   样品状态：
-                  <span v-for="state in data.statusList" :key="state.label"
-                    style="display: inline-block; margin-right: 16px;">
+                  <span v-for="state in data.statusList" :key="state.label" style="display: inline-block; margin-right: 16px;">
                     <input type="checkbox" :checked="state.checked" /> {{ state.label }}
                   </span>
                 </td>
@@ -207,7 +119,7 @@ const props = withDefaults(defineProps<{
     sampleType: '烟尘气（燃烧）',
     point: 'DA007(第1次)',
     fixative: '',
-    factor: '低浓度颗粒物 低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物低浓度颗粒物',
+    factor: '低浓度颗粒物',
     qrcodeText: '201379725',
     statusList: [
       { label: '待测', checked: true },
@@ -284,7 +196,7 @@ const renderElementToHighResBlob = async (
     backgroundColor: '#ffffff',
     width: 640,
     height: 480,
-    scale: 1,
+    scale: 4,
     useCORS: true,
   });
 
@@ -311,10 +223,10 @@ const handlePrintLabel = async () => {
     await BrowserPrintService.printImageAsZpl(blobUrl);
 
     // [调试用]下载 Blob 到本地
-    // const a = document.createElement('a');
-    // a.href = blobUrl;
-    // a.download = 'label.png'; // 下载文件名
-    // a.click();
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = 'label.png'; // 下载文件名
+    a.click();
     URL.revokeObjectURL(blobUrl); // 释放 URL
 
     ElMessage.success('打印成功');
@@ -342,8 +254,13 @@ export default {
 };
 </script>
 
+
 <style scoped>
-.label-area canvas {
-  image-rendering: pixelated;
+#div_print,
+#div_print * {
+  image-rendering: pixelated !important;
+  -ms-interpolation-mode: nearest-neighbor;
+  font-smooth: never;
+  -webkit-font-smoothing: none;
 }
 </style>
