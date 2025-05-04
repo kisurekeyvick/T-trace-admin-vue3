@@ -105,11 +105,11 @@
       <el-table-column align="left" min-width="150" label="委托单位" prop="entrustOrganization" />
       <el-table-column align="left" min-width="150" label="委托时间" prop="entrustDateFormat" />
       <el-table-column align="left" min-width="150" label="项目性质" prop="typeFormat" />
-      <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
+      <!-- <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
           <template #default="scope">
             <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
           </template>
-        </el-table-column>
+        </el-table-column> -->
       <el-table-column align="left" min-width="150" label="质控要求" prop="qualityControlRequirementsFormat" />
       <el-table-column align="left" min-width="350" label="备注" prop="remark" />
       <el-table-column align="left" min-width="350" label="释放备注" prop="releaseRemark" />
@@ -125,7 +125,7 @@
             生成采样单
           </el-button>
           <el-button link type="success" size="small" @click="handleView(scope.row)">
-            委托单预览
+            委托单
           </el-button>
         </template>
       </el-table-column>
@@ -265,7 +265,7 @@ const handleBuild = (record: any) => {
  * @desc 查看委托单
  */
 const handleView = (record: any) => {
-
+  router.push(`/entrust/entrustForm?id=${record.entrustContractId}&action=view&activeTab=entrustInfo`)
 }
 
 /**
