@@ -9,7 +9,7 @@
 
       <el-form-item label="标签预览">
         <div id="div_print"
-          style="width: 640px; height: 480px; border: 1px solid #cccccc; background: white; padding: 8px 20px 8px 8px; color:black; font-size: 20px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif;">
+          style="width: 640px; height: 480px; border: 1px solid #cccccc; background: white; padding: 12px 20px 8px 8px; color:black; font-size: 20px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif;">
           <table style="width: 100%; height: 100%; border: 3px solid #000;   border-collapse: collapse; ">
             <tbody style="border: 3px solid #000;">
               <tr>
@@ -59,11 +59,20 @@
               </tr>
               <tr>
                 <td colspan="2" style="border: 1px solid #000; padding-left: 4px;">
-                  样品状态：
-                  <span v-for="state in data.statusList" :key="state.label" style="display: inline-block; margin-right: 16px;">
-                    <input type="checkbox" :checked="state.checked" /> {{ state.label }}
-                  </span>
-                </td>
+  样品状态：
+  <span
+    v-for="state in data.statusList"
+    :key="state.label"
+    style="display: inline-block; margin-right: 16px;"
+  >
+    <label class="checkbox-wrapper">
+      <input type="checkbox" :checked="state.checked" />
+      <span class="custom-checkbox"></span>
+      {{ state.label }}
+    </label>
+  </span>
+</td>
+
               </tr>
               <tr>
                 <td colspan="2" style="border: 1px solid #000; padding-left: 4px;">
@@ -263,4 +272,45 @@ export default {
   font-smooth: never;
   -webkit-font-smoothing: none;
 }
+
+.checkbox-wrapper {
+  position: relative;
+  padding-left: 24px;
+  cursor: default;
+  font-size: 20px;
+  line-height: 1;
+  user-select: none;
+}
+
+.checkbox-wrapper input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.checkbox-wrapper .custom-checkbox {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  height: 18px;
+  width: 18px;
+  border: 2px solid #000;
+  border-radius: 0px;
+  background-color: #fff;
+}
+
+.checkbox-wrapper input[type="checkbox"]:checked + .custom-checkbox::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 0px;
+  width: 8px;
+  height: 14px;
+  border: solid #000;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
 </style>
