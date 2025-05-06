@@ -26,6 +26,16 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="合同状态" prop="status">
+        <el-select v-model="queryParams.status" clearable class="!w-240px" placeholder="请选择合同状态">
+          <el-option
+            v-for="dict in contractStatusOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="业务员" prop="ownerUserName">
         <el-input
           v-model="queryParams.ownerUserName"
@@ -75,6 +85,14 @@
       <el-table-column align="left" fixed width="200" label="合同编号" prop="no" />
       <el-table-column align="left" fixed width="150" label="项目名称" prop="name" />
       <el-table-column align="left" fixed width="150" label="业务员" prop="ownerUserName" />
+      <el-table-column align="left" label="合同状态" prop="statusFormat">
+        <template #default="scope">
+          <el-tag 
+            :type="scope.row.statusTag">
+            {{ scope.row.statusFormat }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
       <el-table-column align="left" label="备注" prop="remark" />
       <el-table-column 
@@ -84,9 +102,26 @@
         prop="type"
         width="200"
       >
-        <!-- <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
-          删除
-        </el-button> -->
+        <template #default="scope">  
+          <el-button link type="success" size="small" @click="purchaseFormAction('view', scope.row)">
+            查看
+          </el-button> 
+          <template v-if="canShowEdit(scope.row)">
+            <el-button link type="primary" size="small" @click="purchaseFormAction('edit', scope.row)">
+              编辑
+            </el-button> 
+          </template>
+          <template v-if="canShowDelete(scope.row)">
+            <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
+              删除
+            </el-button>
+          </template>
+          <template v-if="canShowLaunchAudit(scope.row)">
+            <el-button link type="primary" size="small" @click="launchAudit(scope.row)">
+              发起审核
+            </el-button> 
+          </template>
+        </template>
       </el-table-column>
     </el-table>
 
@@ -104,6 +139,9 @@ import * as apis from '@/api/contract/contractList/index';
 import dayjs from 'dayjs';
 import download from '@/utils/download';
 import { cloneDeep, omit } from 'lodash-es';
+import { getContractStatusOptions, contractStatusList,
+  canShowLaunchAudit, canShowEdit, canShowDelete
+} from './config';
 import type { IListItem } from './config';
 
 const message = useMessage();
@@ -124,6 +162,9 @@ const queryParams = reactive<any>({
   // rangeTime: [],
   status: undefined
 });
+
+/** 合同状态 */
+const contractStatusOptions = ref<any[]>(getContractStatusOptions());
 
 const purchaseFormProps = ref<{
   show: boolean
@@ -169,9 +210,10 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { createTime } = item;
+    const { createTime, status } = item;
     return {
       ...item,
+      statusFormat: contractStatusList[status]?.label || status,
       createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD') : '无',
     }
   });
@@ -193,6 +235,17 @@ const purchaseFormAction = (action: 'add' | 'edit', record: any) => {
     return url;
   }
   router.push(getUrl());
+}
+
+/**
+ * @function
+ * @desc 发起审核
+ */
+const launchAudit = (record) => {
+  apis.submitContract({ id: record.id }).then(() => {
+    message.success('发起审核成功');
+    handleQuery();
+  })
 }
 
 /**

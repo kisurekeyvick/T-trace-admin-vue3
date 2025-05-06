@@ -155,7 +155,7 @@
         <template #default="scope">  
           <el-button link type="success" @click="handleView(scope.row)">查看</el-button>
 
-          <template v-if="canEdit(scope.row)">
+          <template v-if="canShowEdit(scope.row)">
             <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
               编辑
             </el-button>
@@ -234,7 +234,7 @@ import { cloneDeep, omit } from 'lodash-es';
 import UploadContract from '@/views/Contract/ContractListManage//components/UploadContract/index.vue';
 import ContractDetailDrawer from '@/views/Contract/ContractListManage/components/ContractDetailDrawer/index.vue';
 import { getContractStatusOptions, contractStatusList, getProjectTypeOptions,
-  projectTypeList, canShowDownlaod, canShowUpload, canShowDelete, canEdit,
+  projectTypeList, canShowDownlaod, canShowUpload, canShowDelete, canShowEdit,
   canShowLaunchAudit } from './config';
 import type { IListItem } from './config';
 
@@ -364,11 +364,12 @@ const handleDelete = async (record) => {
  * @desc 查看合同
  */
 const handleView = (record) => {
-  contractDetailProps.value = {
-    show: true,
-    record: cloneDeep(record),
-    title: `查看 "${record.name}" 详情`
-  };
+  // contractDetailProps.value = {
+  //   show: true,
+  //   record: cloneDeep(record),
+  //   title: `查看 "${record.name}" 详情`
+  // };
+  router.push(`/sale/contract/contractForm?action=view&formId=${record.id}`);
 }
 
 /**

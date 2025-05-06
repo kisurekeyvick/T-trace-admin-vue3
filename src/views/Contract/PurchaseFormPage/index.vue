@@ -7,10 +7,12 @@
       ref="formRef"
     />
 
-    <div class="footer" v-if="!disable">
-      <el-button @click="handleCancel">取消</el-button>
-      <el-button type="primary" class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
-      <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button>
+    <div class="footer" v-if="!businessKey">
+      <el-button :class="[ disable ? 'big-btn' : '' ]" @click="handleCancel">{{ disable ? '返回' : '取消' }}</el-button>
+      <template v-if="!disable">
+        <el-button type="primary" class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
+        <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button>
+      </template>
     </div>
   </ContentWrap>
 </template>

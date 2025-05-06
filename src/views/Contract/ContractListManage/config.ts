@@ -83,7 +83,7 @@ export const canShowUpload = (record: any) => {
 export const canShowDelete = (record: any) => {
   const { status } = record;
   const numStatus = Number(status);
-  return [0, 20].includes(numStatus);
+  return [0].includes(numStatus);
 }
 
 /**
@@ -91,7 +91,7 @@ export const canShowDelete = (record: any) => {
  * @desc 是否能够编辑合同
  *        草稿、审核退回  允合同编辑
  */
-export const canEdit = (record: any) => {
+export const canShowEdit = (record: any) => {
   const { status } = record;
   const numStatus = Number(status);
   return [0, 20].includes(numStatus);
