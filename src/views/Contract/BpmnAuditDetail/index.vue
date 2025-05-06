@@ -3,7 +3,7 @@
     <el-card>
       <template #header>
         <div class="card-header">
-          <span>合同详情</span>
+          <span>检测委托合同详情</span>
         </div>
       </template>
 
