@@ -12,7 +12,7 @@
         ref="formRef"
         :model="formData"
         :rules="formRule"
-        :label-width="110"
+        :label-width="120"
         :disabled="readable"
       >
         <el-row :gutter="24">

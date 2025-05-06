@@ -57,7 +57,7 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button @click="handleAdd">
+        <el-button @click="purchaseFormAction('add')">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
@@ -107,6 +107,7 @@ import { cloneDeep, omit } from 'lodash-es';
 import type { IListItem } from './config';
 
 const message = useMessage();
+const router = useRouter();
 
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
@@ -175,6 +176,23 @@ const getList = async () => {
     }
   });
   total.value = totalValue;
+}
+
+/**
+ * @function
+ * @desc 对合同申请弹窗
+ */
+const purchaseFormAction = (action: 'add' | 'edit', record: any) => {
+  const getUrl = () => {
+    let url = `/sale/contract/purchaseFormPage?action=${action}`;
+
+    if (action === 'edit') {
+      url += `&id=${record}`;
+    }
+
+    return url;
+  }
+  router.push(getUrl());
 }
 
 /**

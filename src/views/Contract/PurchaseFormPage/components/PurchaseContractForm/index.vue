@@ -1,0 +1,332 @@
+<template>
+  <div class="PurchaseContractForm">
+    <p class="PurchaseContractForm-title" v-if="title">
+      {{ title }}
+    </p>
+
+    <el-divider content-position="left">
+      基本信息
+    </el-divider>
+
+    <div class="basic-form">
+      <el-form
+        ref="formRef"
+        :model="formData"
+        :rules="formRule"
+        :label-width="110"
+        :disabled="readable"
+      >
+        <el-row :gutter="24">
+          <el-col :span="8">
+            <el-form-item label="项目名称:" prop="name">
+              <el-input 
+                v-model="formData.name" 
+                placeholder="请输入"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="业务员:" required>
+              <template v-if="readable">
+                <!-- 查看状态 -->
+                <span class="formBorderBottom">{{ salesmanRef?.nickname }}</span>
+              </template>
+              <template v-else>
+                <template v-if="salesmanRef">
+                  <el-tag 
+                    class="elTagTaskItem"
+                    type="success"
+                    closable
+                    @close="handleSalesmanAction('clear')"
+                  >{{ salesmanRef?.nickname }}</el-tag>
+                </template>
+
+                <el-button 
+                  class="elTagTaskItem-editBtn"
+                  type="primary" 
+                  plain
+                  size="small"
+                  :icon="EditPen"  
+                  circle
+                  @click="handleSalesmanAction('choose')"
+                />
+              </template>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="合同单位:" required>
+              <template v-if="readable">
+                <span class="formBorderBottom">{{ customerRef?.name }}</span>
+              </template>
+              <template v-else>
+                <div class="">
+                  <template v-if="customerRef">
+                    <el-tag 
+                      class="elTagTaskItem"
+                      type="success"
+                      closable
+                      @close="handleCustomerAction('clear')"
+                    >{{ customerRef?.name }}</el-tag>
+                  </template>
+
+                  <el-button 
+                    class="elTagTaskItem-editBtn"
+                    type="primary" 
+                    plain
+                    size="small"
+                    :icon="EditPen"  
+                    circle
+                    @click="handleCustomerAction('choose')"
+                  />
+                </div>
+              </template>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="联系人:" prop="contact">
+              <span class="formBorderBottom">{{ customerRef?.contact }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="联系方式:" prop="phone">
+              <span class="formBorderBottom">{{ customerRef?.phone }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="传真:">
+              <span class="formBorderBottom">{{ customerRef?.fax }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="电话:">
+              <span class="formBorderBottom">{{ customerRef?.phone }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="邮箱:">
+              <span class="formBorderBottom">{{ customerRef?.email }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="地址:" class="formItemBlock">
+              <span class="formBorderBottom formAddress">{{ customerRef?.location }}</span>
+            </el-form-item>
+          </el-col>
+
+          <el-col :span="24">
+            <el-form-item label="合同文件:" prop="fileUrls">
+              <UploadFile 
+                v-model="formData.fileUrls"
+                :limit="100"
+                :fileSize="50"
+              />
+            </el-form-item>
+          </el-col>
+
+          <el-col :span="24">
+            <el-form-item label="备注:" prop="remark">
+              <el-input
+                type='textarea'
+                :rows="4"
+                v-model="formData.remark"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+
+      <template v-if="chooseSalesmanProps.show">
+        <ChooseUserDialog 
+          :title="chooseSalesmanProps.title"
+          :choosedPerson="chooseSalesmanProps.choosedPerson"
+          :multiple="true"
+          :range="{ min: 1, max: 1 }"
+          @close="handleSalesmanAction('close')"
+          @complete="handleCompleteChooseUserDialog"
+        />
+      </template>
+
+      <template v-if="chooseCustomerProps.show">
+        <ChooseCustomerDialog 
+          :title="chooseCustomerProps.title"
+          :choosedCustomer="chooseCustomerProps.choosedCustomer"
+          @close="handleCustomerAction('close')"
+          @complete="handleCompleteChooseCustomer"
+        />
+      </template>
+    </div>
+  </div>
+</template>
+<script lang="ts" setup>
+import dayjs from 'dayjs';
+import { type FormInstance, type FormRules } from 'element-plus';
+import { cloneDeep, omit, pick } from 'lodash-es';
+import { UploadFile } from '@/components/UploadFile'
+import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
+import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
+import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
+import type { IFormData } from './config';
+import { getInitFormData, formatResponeData } from './config';
+
+/** 传递的参数 */
+const props = defineProps<{
+  readable: boolean
+  title: string
+  action: 'add' | 'edit' | 'view'
+}>();
+
+const router = useRouter();
+const message = useMessage();
+
+/** 表单配置 */
+const formRef = ref<FormInstance>();
+const formData = reactive<IFormData>(getInitFormData());
+const formRule = reactive<FormRules<any>>({
+  name: [{  required: true, message: '请输入项目名称', trigger: 'blur' }],
+  fileUrls: [{  required: true, message: '请上传文件', trigger: 'blur' }],
+});
+
+/** 当前选择的客户 */
+const customerRef = ref<any>(null);
+/** 选择客户弹窗 */
+const chooseCustomerProps = ref<{
+  show: boolean
+  title: string
+  choosedCustomer: any,
+}>({
+  show: false,
+  title: '',
+  choosedCustomer: null,
+});
+
+/**
+ * @function
+ * @desc 针对选择客户的操作
+ */
+ const handleCustomerAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清空选择的客户 */
+    customerRef.value = null;
+  } else if (action === 'choose') {
+    /** 清空选择的客户 */
+    chooseCustomerProps.value = {
+      show: true,
+      title: '客户选择',
+      choosedCustomer: cloneDeep(customerRef.value)
+    };
+  } else if (action === 'close') {
+    /** 关闭选择客户 */
+    chooseCustomerProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成客户选择
+ */
+const handleCompleteChooseCustomer = (choosedCustomerValue) => {
+  handleCustomerAction('close');
+  
+  customerRef.value = {
+    ...choosedCustomerValue,
+    contact: choosedCustomerValue.contacts,
+    fax: choosedCustomerValue.facsimile,
+    location: choosedCustomerValue.address
+  };
+}
+
+/** 当前选择的业务员 */
+const salesmanRef = ref<any>(null);
+/** 选择采样员弹窗 */
+const chooseSalesmanProps = ref<{
+  show: boolean
+  title: string
+  choosedPerson: any[],
+}>({
+  show: false,
+  title: '',
+  choosedPerson: [],
+}); 
+
+/**
+ * @function
+ * @desc 针对业务人员操作
+ */
+const handleSalesmanAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 删除业务人员 */
+    salesmanRef.value = null;
+  } else if (action === 'choose') {
+    /** 选择业务人员 */
+    chooseSalesmanProps.value = {
+      show: true,
+      title: '业务人员选择',
+      choosedPerson: salesmanRef.value ? [cloneDeep(salesmanRef.value)] : [],
+    };
+  } else if (action === 'close') {
+    /** 取消选择业务人员 */
+    chooseSalesmanProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成业务人员选择
+ */
+const handleCompleteChooseUserDialog = (list) => {
+  handleSalesmanAction('close');
+  salesmanRef.value = list[0];
+}
+
+
+/**
+ * @function
+ * @desc 获取表单数据
+ */
+const onGetFormData = () => {
+  if (!salesmanRef.value) {
+    message.warning('请选择业务人员');
+    return Promise.reject();
+  }
+
+  if (!customerRef.value) {
+    message.warning('请选择客户');
+    return Promise.reject();
+  }
+
+  return new Promise((resolve, reject) => {
+    formRef.value?.validate().then(res => {
+      const payload = {
+        ...formData,
+      };
+      
+      resolve(payload);
+    });
+  })
+}
+
+/**
+ * @function
+ * @desc 初始化表单数据
+ */
+const onInitFormData = async (resData: any) => {
+  const { nextFormData, nextCustomerInfo, nextSalesmanInfo } = await formatResponeData(resData);
+  Object.assign(formData, {
+    ...nextFormData
+  });
+  customerRef.value = nextCustomerInfo;
+  salesmanRef.value = nextSalesmanInfo;
+}
+
+defineExpose({
+  'onGetFormData': onGetFormData,
+  'onInitFormData': onInitFormData
+})
+
+</script>
+<script lang="ts">
+export default { name: 'PurchaseContractForm' };
+</script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>

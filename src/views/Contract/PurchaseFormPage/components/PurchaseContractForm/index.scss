@@ -1,0 +1,29 @@
+.PurchaseContractForm {
+  &-title {
+    text-align: center;
+    padding: 12px;
+    margin: -20px -20px 36px -20px;
+    font-size: 18px;
+    border-bottom: 1px solid #e4e7ed;
+  }
+
+  .elTagTaskItem {
+    margin-right: 8px;
+  }
+
+  .formItemBlock {
+    display: flex;
+  
+    .formAddress {
+      width: 60%;
+    }  
+  }
+
+  .formBorderBottom {
+    border-bottom: 1px solid #dcdfe6;
+    display: inline-block;
+    min-width: 180px;
+    min-height: 30px;
+  }
+}
+

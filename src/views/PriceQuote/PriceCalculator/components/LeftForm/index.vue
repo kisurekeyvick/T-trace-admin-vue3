@@ -29,7 +29,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="客户:">
+            <el-form-item label="客户:" required>
               <template v-if="readable">
                 <span class="formBorderBottom">{{ customerInfo?.name }}</span>
               </template>
@@ -83,7 +83,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="业务员:">
+            <el-form-item label="业务员:" required>
               <template v-if="readable">
                 <!-- 查看状态 -->
                 <span class="formBorderBottom">{{ baseFormData?.salesman?.nickname }}</span>
