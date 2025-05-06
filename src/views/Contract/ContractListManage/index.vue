@@ -376,7 +376,7 @@ const handleView = (record) => {
  * @desc 编辑报价单
  */
 const handleEdit = (record) => {
-  router.push(`/contract/contractForm?action=edit&formId=${record.id}`);
+  router.push(`/sale/contract/contractForm?action=edit&formId=${record.id}`);
 }
 
 /**
@@ -384,7 +384,7 @@ const handleEdit = (record) => {
  * @desc 新增合同
  */
 const handleAdd = () => {
-  router.push(`/contract/contractForm?action=add`);
+  router.push(`/sale/contract/contractForm?action=add`);
 }
 
 /**

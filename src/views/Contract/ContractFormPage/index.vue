@@ -48,7 +48,7 @@ const formRef = ref<any>(null);
  * @desc 取消
  */
 const handleCancel = () => {
-  router.push('/contract/contractListManage');
+  router.push('/sale/contract/contractListManage');
 }
 
 /**

@@ -84,7 +84,7 @@ const navigatePriceOrderDetail = () => {
   } }).href;
 
   window.open(path, '_blank');
-  // router.push(`/quotedPrice/priceCalculator?action=view&formId=${detail.value.businessId}`);
+  // router.push(`/sale/quotedPrice/priceCalculator?action=view&formId=${detail.value.businessId}`);
 }
 
 /**

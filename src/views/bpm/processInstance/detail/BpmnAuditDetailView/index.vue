@@ -1,25 +1,31 @@
 <template>
-  <div v-if="processInstance">
-    <template v-if="processDefinitionKeyEnum.BusinessAudit === queryInfo.processDefinitionKey">
-      <!-- 报价单 -->
-      <PriceAuditDetailView 
-        :processInstance="processInstance"
-      />
-    </template>
+  <div class="bpmnAuthDetailBox">
+    <div class="bpmnAuthDetailBox-left" v-if="processInstance">
+      <template v-if="processDefinitionKeyEnum.BusinessAudit === queryInfo.processDefinitionKey">
+        <!-- 报价单 -->
+        <PriceAuditDetailView 
+          :processInstance="processInstance"
+        />
+      </template>
 
-    <template v-if="processDefinitionKeyEnum.ContractAudit === queryInfo.processDefinitionKey">
-      <!-- 报价合同 -->
-      <ContractAuditDetailView 
-        :processInstance="processInstance"
-      />
-    </template>
+      <template v-if="processDefinitionKeyEnum.ContractAudit === queryInfo.processDefinitionKey">
+        <!-- 报价合同 -->
+        <ContractAuditDetailView 
+          :processInstance="processInstance"
+        />
+      </template>
 
-    <template v-if="processDefinitionKeyEnum.EntrustAudit === queryInfo.processDefinitionKey">
-      <!-- 委托单 -->
-      <EntrustAuditDetail 
-        :processInstance="processInstance"
-      />
-    </template>
+      <template v-if="processDefinitionKeyEnum.EntrustAudit === queryInfo.processDefinitionKey">
+        <!-- 委托单 -->
+        <EntrustAuditDetail 
+          :processInstance="processInstance"
+        />
+      </template>
+    </div>
+
+    <div class="bpmnAuthDetailBox-right">
+      <slot></slot>
+    </div>
   </div>
 </template>
 <script lang="ts" setup>
@@ -44,5 +50,6 @@ const props = defineProps<{
 export default { name: 'BpmnAuditDetailView' };
 </script> 
 <style lang="scss" scoped>
-
+  @import './index.scss';
 </style>
+

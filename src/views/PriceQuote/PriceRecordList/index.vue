@@ -213,7 +213,7 @@ const resetQuery = () => {
  * @desc 试算价格
  */
 const handleAdd = () => {
-  router.push('/quotedPrice/priceCalculator?action=add');
+  router.push('/sale/quotedPrice/priceCalculator?action=add');
 }
 
 /** 查询列表 */
@@ -270,7 +270,7 @@ const handleDelete = async (record) => {
  * @desc 查看报价单
  */
 const handleView = (record) => {
-  router.push(`/quotedPrice/priceCalculator?action=view&formId=${record.id}`);
+  router.push(`/sale/quotedPrice/priceCalculator?action=view&formId=${record.id}`);
 }
 
 /**
@@ -278,7 +278,7 @@ const handleView = (record) => {
  * @desc 编辑报价单
  */
 const handleEdit = (record) => {
-  router.push(`/quotedPrice/priceCalculator?action=edit&formId=${record.id}`);
+  router.push(`/sale/quotedPrice/priceCalculator?action=edit&formId=${record.id}`);
 }
 
 /**
@@ -286,7 +286,7 @@ const handleEdit = (record) => {
  * @desc 复制报价单
  */
 const handleCopy = (record) => {
-  router.push(`/quotedPrice/priceCalculator?action=add&formId=${record.id}`);
+  router.push(`/sale/quotedPrice/priceCalculator?action=add&formId=${record.id}`);
 }
 
 /**
