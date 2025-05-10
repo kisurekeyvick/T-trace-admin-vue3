@@ -81,7 +81,7 @@ const setMenuTheme = (color: string) => {
     // 左侧菜单选中字体颜色
     leftMenuTextActiveColor: isDarkColor ? '#fff' : 'var(--el-color-primary)',
     // logo字体颜色
-    logoTitleTextColor: isDarkColor ? '#fff' : 'inherit',
+    logoTitleTextColor: isDarkColor ? '#fff' : '#191970',
     // logo边框颜色
     logoBorderColor: isDarkColor ? color : '#eee'
   }

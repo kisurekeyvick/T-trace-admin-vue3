@@ -67,13 +67,14 @@ watch(
       to="/"
     >
       <img
-        class="h-[calc(var(--logo-height)-10px)] w-[calc(var(--logo-height)-10px)]"
+        class="object-contain max-h-[calc(var(--logo-height)-10px)] max-w-full"
         src="@/assets/imgs/logo.png"
+        alt="logo"
       />
       <div
         v-if="show"
         :class="[
-          'ml-10px text-16px font-700',
+          'mt-1 text-14px font-700 text-center',
           {
             'text-[var(--logo-title-text-color)]': layout === 'classic',
             'text-[var(--top-header-text-color)]':
@@ -81,7 +82,7 @@ watch(
           }
         ]"
       >
-        {{ title }}
+        T-Trace<br/>数字化检测管理
       </div>
     </router-link>
   </div>
