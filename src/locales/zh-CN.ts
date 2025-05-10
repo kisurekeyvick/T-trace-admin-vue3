@@ -114,7 +114,7 @@ export default {
     small: '小'
   },
   login: {
-    welcome: '欢迎使用本系统',
+    welcome: '欢迎使用T-Trace数字化检测管理平台',
     message: '',
     tenantname: '租户名称',
     username: '用户名',
