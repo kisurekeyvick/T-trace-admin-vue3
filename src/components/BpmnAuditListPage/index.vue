@@ -17,10 +17,31 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
+      <template v-if="Array.isArray(processDefinitionKeyList) && processDefinitionKeyList.length > 0"> 
+        <el-form-item label="" prop="processDefinitionKey">
+          <el-select 
+            v-model="queryParams.processDefinitionKey" 
+            clearable 
+            class="!w-240px" 
+            placeholder="请选择"
+          >
+            <el-option
+              v-for="dict in processDefinitionKeyList"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </el-form-item>
+      </template>
       <el-form-item>
-        <el-button @click="handleQuery">
+        <el-button type="primary" @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
+        </el-button>
+        <el-button @click="resetQuery">
+          <Icon class="mr-5px" icon="ep:refresh" />
+          重置
         </el-button>
       </el-form-item>
 
@@ -172,7 +193,10 @@ const { push } = useRouter() // 路由
 
 /** 传递的参数 */
 const props = defineProps<{
-  processDefinitionKey: string
+  processDefinitionKeyList: Array<{
+    label: string; value: any
+  }>
+  category: string
   showAdvancedFilter: boolean
 }>();
 
@@ -198,8 +222,8 @@ const getList = async () => {
   try {
     const data = await TaskApi.getTaskTodoPage({
       ...queryParams,
-      ...props.processDefinitionKey && {
-        processDefinitionKey: props.processDefinitionKey
+      ...props.category && {
+        category: props.category
       }
     })
     list.value = data.list

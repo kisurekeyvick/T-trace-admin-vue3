@@ -1,6 +1,9 @@
 <template>
   <div class="bpmnAuditBox">
-    <BpmnAuditListPage />
+    <BpmnAuditListPage 
+      :processDefinitionKeyList="[]"
+      category=""
+    />
   </div>
 </template>
 <script lang="ts" setup>
