@@ -24,6 +24,7 @@ import { useRouter } from 'vue-router';
 import ContractReviewForm from '@/views/Contract/ContractReviewFormPage/components/ContractReviewForm/index.vue';
 import { buildTitle } from './config';
 import { cloneDeep, omit } from 'lodash-es';
+import { pick } from 'min-dash';
 
 const message = useMessage();
 const router = useRouter();
@@ -86,10 +87,61 @@ const laodDetail = () => {
 
 /**
  * @function
+ * @desc 保存草稿
+ */
+const saveDraft = (payload: any) => {
+  return new Promise((resolve) => {
+    apis.createContractReview(payload).then(res => {
+      if (res) {
+        debugger
+        resolve(res)
+      }
+    })
+  })
+}
+
+/**
+ * @function
+ * @desc 保存并发起审批
+ */
+const saveAudit = async (payload) => {
+  const newId = await saveDraft(payload);
+  apis.submitContractReview({ id: newId }).then(res => {
+    if (res) {
+      message.success('保存并发起审批成功');
+      handleCancel();
+    }
+  })
+}
+
+/**
+ * @function
  * @desc 保存
  */
 const handleSave = async (status?: string) => {
+  // 烤鱼测试项目1
+  // TLBJ20250502000001
+  // HT20250503000001
   const formData = await formRef?.value.onGetFormData();
+
+  const draftPayload = {
+      ...pick(formData, [
+        'projectName', 'projectCode', 'contractNo','remark'
+      ]),
+      planStartTime: dayjs(formData.planStartTime).format('YYYY-MM-DD'),
+      reviewTime: dayjs(formData.reviewTime).format('YYYY-MM-DD'),
+      ...formIdRef.value && {
+        id: Number(formIdRef.value)
+      }
+  };
+  if (status === 'draft') {
+    saveDraft(draftPayload).then(() => {
+      message.success('保存成功');
+      handleCancel();
+    });
+  } else if (status === 'audit') {
+    saveAudit(draftPayload);
+  }
 }
 
 /**

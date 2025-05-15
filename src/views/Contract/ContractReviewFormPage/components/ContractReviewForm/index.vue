@@ -14,10 +14,15 @@
       >
         <div class="baseData">
           <el-row :gutter="24">
-            <!-- prop="projectName" -->
             <el-col :span="24" class="baseDataCol first">
-              <el-form-item label="项目名称:">
-                <template v-if="contractRef">
+              <el-form-item label="项目名称:" prop="projectName">
+                <el-input 
+                  v-model="formData.projectName" 
+                  placeholder="请输入" 
+                  class="!w-240px" 
+                  clearable 
+                />
+                <!-- <template v-if="contractRef">
                   <el-tag 
                     class="elTagTaskItem"
                     type="success"
@@ -34,17 +39,29 @@
                   :icon="EditPen"  
                   circle
                   @click="handleContractAction('choose')"
-                />
+                /> -->
               </el-form-item>
             </el-col>
             <el-col :span="12" class="baseDataCol">
               <el-form-item label="项目编号:" prop="projectCode">
-                {{ contractRef?.businessno }}
+                <!-- {{ contractRef?.businessno }} -->
+                <el-input 
+                  v-model="formData.projectCode" 
+                  placeholder="请输入" 
+                  class="!w-240px" 
+                  clearable 
+                />
               </el-form-item>
             </el-col>
             <el-col :span="12" class="baseDataCol">
               <el-form-item label="合同编号:" prop="contractNo">
-                {{ contractRef?.no }}
+                <!-- {{ contractRef?.no }} -->
+                <el-input 
+                  v-model="formData.contractNo" 
+                  placeholder="请输入" 
+                  class="!w-240px" 
+                  clearable 
+                />
               </el-form-item>
             </el-col>
             <el-col :span="12" class="baseDataCol">
@@ -64,6 +81,16 @@
                   placeholder="选择日期"
                   type="date"
                   class="!w-240px"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="24" class="baseDataCol textarea">
+              <el-form-item label="备注:" prop="remark">
+                <el-input 
+                  :rows="5"
+                  type="textarea"
+                  v-model="formData.remark"
+                  placeholder="请输入" clearable label=''
                 />
               </el-form-item>
             </el-col>
@@ -566,6 +593,13 @@ const message = useMessage();
 /** 表单配置 */
 const formRef = ref<FormInstance>();
 const formData = reactive<IFormData>(getInitFormData());
+const formRule = reactive<FormRules<any>>({
+  projectName: [{  required: true, message: '请输入项目名称', trigger: 'blur' }],
+  projectCode: [{  required: true, message: '请输入项目编号', trigger: 'blur' }],
+  contractNo: [{  required: true, message: '请输入合同编号', trigger: 'blur' }],
+  planStartTime: [{  required: true, message: '请选择计划开展时间', trigger: 'blur' }],
+  reviewTime: [{  required: true, message: '请选择评审时间', trigger: 'blur' }],
+});
 
 /** 选择合同 */
 const contractRef = ref<any>(null); 
