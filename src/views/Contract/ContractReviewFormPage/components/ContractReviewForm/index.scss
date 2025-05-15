@@ -1,0 +1,164 @@
+@mixin inpuStyle {
+  ::v-deep {
+    .el-input__wrapper,
+    .el-textarea__inner {
+      box-shadow: none;
+      // border-bottom: 1px solid #dcdfe6;
+      background-color: transparent;
+      border-radius: 0;
+      padding: 0;
+    }
+
+    .el-input__inner {
+      font-size: 14px;
+    }
+
+  }
+}
+
+// .ContractReviewForm {
+//   min-width: 1200px;
+// }
+
+.elTagTaskItem {
+  margin-right: 8px;
+}
+
+.baseData {
+  margin: 24px 12px;
+
+  .el-row {
+    border: 1px solid #dadada;
+    border-right: none;
+  }
+
+  .baseDataCol {
+    border-top: 1px solid #dadada;
+    border-right: 1px solid #dadada;
+    display: flex;
+    align-items: center;
+    padding: 12px;
+
+    &.first {
+      border-top: none;
+    }
+
+    ::v-deep {
+      .el-form-item  {
+        margin-bottom: 0 !important;
+      }
+    }
+  }
+}
+
+.opinionBox {
+  display: flex;
+  flex-direction: row;
+  margin-bottom: 24px;
+  border: 1px solid #dadada;
+
+  .staticItem {
+    p {
+      text-align: center;
+      border-bottom: 1px solid #dadada;
+      line-height: 47px;
+      font-size: 14px;
+    }
+
+    & > p:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .activeItem {
+    border-left: 1px solid #dadada;
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    flex-direction: column;
+    font-size: 14px;
+
+    @include inpuStyle;
+
+    &-title {
+      line-height: 47px;
+      text-align: center;
+      border-bottom: 1px solid #dadada;
+    }
+
+    .activeItemFormItem {
+      padding: 0 12px;
+      margin-bottom: 0;
+      border-bottom: 1px solid #dadada;
+      height: 48px;
+
+      ::v-deep {
+        .el-form-item__content {
+          margin-left: 0 !important;
+          display: grid;
+          grid-template-columns: 30px 1fr;
+        }
+      }
+
+      &.last {
+        border-bottom: none;
+      }
+    }
+  }
+}
+
+.resultSign {
+  margin-bottom: 24px;
+  border: 1px solid #dadada;
+
+  .departmentList {
+    display: flex;
+    flex-direction: row;
+
+    .department-item {
+      flex: 1;
+      display: flex;
+    }
+  }
+
+  .conclusion {
+    border-top: 1px solid #dadada;
+    display: flex;
+
+    .activeItemFormItem {
+      margin-bottom: 0;
+      width: 100%;
+    }
+
+    ::v-deep {
+      .el-form-item__content {
+        margin-left: 0 !important;
+        
+      }
+
+      .el-textarea__inner {
+        padding: 12px !important;
+      }
+    }
+
+    @include inpuStyle;
+  }
+
+  .itemLabel {
+    padding: 12px;
+    border-right: 1px solid #dadada;
+    border-left: 1px solid #dadada;
+
+    &.first {
+      border-left: none;
+    }
+
+    &.conclusionLabel {
+      padding: 12px 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+  }
+}

@@ -1,0 +1,692 @@
+<template>
+  <div class="ContractReviewForm">
+    <p class="ContractReviewForm-title" v-if="title">
+      {{ title }}
+    </p>
+
+    <div class="basic-form">
+      <el-form
+        ref="formRef"
+        :model="formData"
+        :rules="formRule"
+        :label-width="110"
+        :disabled="readable"
+      >
+        <div class="baseData">
+          <el-row :gutter="24">
+            <!-- prop="projectName" -->
+            <el-col :span="24" class="baseDataCol first">
+              <el-form-item label="项目名称:">
+                <template v-if="contractRef">
+                  <el-tag 
+                    class="elTagTaskItem"
+                    type="success"
+                    closable
+                    @close="handleContractAction('clear')"
+                  >{{ contractRef?.businessName }}</el-tag>
+                </template>
+
+                <el-button 
+                  class="elTagTaskItem-editBtn"
+                  type="primary" 
+                  plain
+                  size="small"
+                  :icon="EditPen"  
+                  circle
+                  @click="handleContractAction('choose')"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12" class="baseDataCol">
+              <el-form-item label="项目编号:" prop="projectCode">
+                {{ contractRef?.businessno }}
+              </el-form-item>
+            </el-col>
+            <el-col :span="12" class="baseDataCol">
+              <el-form-item label="合同编号:" prop="contractNo">
+                {{ contractRef?.no }}
+              </el-form-item>
+            </el-col>
+            <el-col :span="12" class="baseDataCol">
+              <el-form-item label="计划开展时间:" prop="planStartTime">
+                <el-date-picker
+                  v-model="formData.planStartTime"
+                  placeholder="选择日期"
+                  type="date"
+                  class="!w-240px"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12" class="baseDataCol">
+              <el-form-item label="评审时间:" prop="reviewTime">
+                <el-date-picker
+                  v-model="formData.reviewTime"
+                  placeholder="选择日期"
+                  type="date"
+                  class="!w-240px"
+                />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </div>
+
+        <el-divider content-position="left" v-if="reviewVisible">
+          项目合同信息评审
+        </el-divider>
+
+        <div class="opinionBox" v-if="reviewVisible">
+          <div class="opinionBoxItem staticItem">
+            <p>评审要求</p>
+            <p>项目合同内容清楚、明确</p>
+            <p>监测方案内容与排污许可证一致(频次、点位、因子、采样个数等)</p>
+            <p>检测内容符合相关法规、技术规范要求，分析方法及评价标准选用准确、合适</p>
+            <p>完成时间要求应满足</p>
+            <p>资源应满足项目开展要求</p>
+            <p>分包和协作单位工作条件应满足要求</p>
+            <p>委托方要求与合同草案无差异，委托方附加要求合理</p>
+          </div>
+          <div class="opinionBoxItem activeItem" v-if="visibleBlock.market">
+            <p class="activeItem-title">市场意见</p>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.marketOpinion.contractClearCheck" label="" 
+                @change="clearInput('marketOpinion', 'contractClear')"
+              />
+
+              <template v-if="!formData.marketOpinion.contractClearCheck">
+                <el-input 
+                  v-model="formData.marketOpinion.contractClear"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.marketOpinion.planMatchesPermitCheck" label="" 
+                @change="clearInput('marketOpinion', 'planMatchesPermit')"
+              />
+
+              <template v-if="!formData.marketOpinion.planMatchesPermitCheck">
+                <el-input 
+                  v-model="formData.marketOpinion.planMatchesPermit"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.marketOpinion.contentCompliesRegulationCheck" label="" 
+                @change="clearInput('marketOpinion', 'contentCompliesRegulation')"
+              />
+
+              <template v-if="!formData.marketOpinion.contentCompliesRegulationCheck">
+                <el-input 
+                  v-model="formData.marketOpinion.contentCompliesRegulation"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.marketOpinion.timeRequirementMetCheck" label="" 
+                @change="clearInput('marketOpinion', 'timeRequirementMet')"
+              />
+
+              <template v-if="!formData.marketOpinion.timeRequirementMetCheck">
+                <el-input 
+                  v-model="formData.marketOpinion.timeRequirementMet"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.marketOpinion.resourceSufficientCheck" label="" 
+                @change="clearInput('marketOpinion', 'resourceSufficient')"
+              />
+
+              <template v-if="!formData.marketOpinion.resourceSufficientCheck">
+                <el-input 
+                  v-model="formData.marketOpinion.resourceSufficient"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.marketOpinion.subcontractorQualifiedCheck" label="" 
+                @change="clearInput('marketOpinion', 'subcontractorQualified')"
+              />
+
+              <template v-if="!formData.marketOpinion.subcontractorQualifiedCheck">
+                <el-input 
+                  v-model="formData.marketOpinion.subcontractorQualified"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem last">
+              <el-checkbox 
+                v-model="formData.marketOpinion.clientNoObjectionCheck" label="" 
+                @change="clearInput('marketOpinion', 'clientNoObjection')"
+              />
+
+              <template v-if="!formData.marketOpinion.clientNoObjectionCheck">
+                <el-input 
+                  v-model="formData.marketOpinion.clientNoObjection"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+          </div>
+          <div class="opinionBoxItem activeItem" v-if="visibleBlock.field">
+            <p class="activeItem-title">外场意见</p>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.fieldOpinion.contractClearCheck" label="" 
+                @change="clearInput('fieldOpinion', 'contractClear')"
+              />
+
+              <template v-if="!formData.fieldOpinion.contractClearCheck">
+                <el-input 
+                  v-model="formData.fieldOpinion.contractClear"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.fieldOpinion.planMatchesPermitCheck" label="" 
+                @change="clearInput('fieldOpinion', 'planMatchesPermit')"
+              />
+
+              <template v-if="!formData.fieldOpinion.planMatchesPermitCheck">
+                <el-input 
+                  v-model="formData.fieldOpinion.planMatchesPermit"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.fieldOpinion.contentCompliesRegulationCheck" label="" 
+                @change="clearInput('fieldOpinion', 'contentCompliesRegulation')"
+              />
+
+              <template v-if="!formData.fieldOpinion.contentCompliesRegulationCheck">
+                <el-input 
+                  v-model="formData.fieldOpinion.contentCompliesRegulation"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.fieldOpinion.timeRequirementMetCheck" label="" 
+                @change="clearInput('fieldOpinion', 'timeRequirementMet')"
+              />
+
+              <template v-if="!formData.fieldOpinion.timeRequirementMetCheck">
+                <el-input 
+                  v-model="formData.fieldOpinion.timeRequirementMet"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.fieldOpinion.resourceSufficientCheck" label="" 
+                @change="clearInput('fieldOpinion', 'resourceSufficient')"
+              />
+
+              <template v-if="!formData.fieldOpinion.resourceSufficientCheck">
+                <el-input 
+                  v-model="formData.fieldOpinion.resourceSufficient"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.fieldOpinion.subcontractorQualifiedCheck" label="" 
+                @change="clearInput('fieldOpinion', 'subcontractorQualified')"
+              />
+
+              <template v-if="!formData.fieldOpinion.subcontractorQualifiedCheck">
+                <el-input 
+                  v-model="formData.fieldOpinion.subcontractorQualified"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem last">
+              <el-checkbox 
+                v-model="formData.fieldOpinion.clientNoObjectionCheck" label="" 
+                @change="clearInput('fieldOpinion', 'clientNoObjection')"
+              />
+
+              <template v-if="!formData.fieldOpinion.clientNoObjectionCheck">
+                <el-input 
+                  v-model="formData.fieldOpinion.clientNoObjection"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+          </div>
+          <div class="opinionBoxItem activeItem" v-if="visibleBlock.lab">
+            <p class="activeItem-title">实验室意见</p>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.labOpinion.contractClearCheck" label="" 
+                @change="clearInput('labOpinion', 'contractClear')"
+              />
+
+              <template v-if="!formData.labOpinion.contractClearCheck">
+                <el-input 
+                  v-model="formData.labOpinion.contractClear"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.labOpinion.planMatchesPermitCheck" label="" 
+                @change="clearInput('labOpinion', 'planMatchesPermit')"
+              />
+
+              <template v-if="!formData.labOpinion.planMatchesPermitCheck">
+                <el-input 
+                  v-model="formData.labOpinion.planMatchesPermit"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.labOpinion.contentCompliesRegulationCheck" label="" 
+                @change="clearInput('labOpinion', 'contentCompliesRegulation')"
+              />
+
+              <template v-if="!formData.labOpinion.contentCompliesRegulationCheck">
+                <el-input 
+                  v-model="formData.labOpinion.contentCompliesRegulation"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.labOpinion.timeRequirementMetCheck" label="" 
+                @change="clearInput('labOpinion', 'timeRequirementMet')"
+              />
+
+              <template v-if="!formData.labOpinion.timeRequirementMetCheck">
+                <el-input 
+                  v-model="formData.labOpinion.timeRequirementMet"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.labOpinion.resourceSufficientCheck" label="" 
+                @change="clearInput('labOpinion', 'resourceSufficient')"
+              />
+
+              <template v-if="!formData.labOpinion.resourceSufficientCheck">
+                <el-input 
+                  v-model="formData.labOpinion.resourceSufficient"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.labOpinion.subcontractorQualifiedCheck" label="" 
+                @change="clearInput('labOpinion', 'subcontractorQualified')"
+              />
+
+              <template v-if="!formData.labOpinion.subcontractorQualifiedCheck">
+                <el-input 
+                  v-model="formData.labOpinion.subcontractorQualified"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem last">
+              <el-checkbox 
+                v-model="formData.labOpinion.clientNoObjectionCheck" label="" 
+                @change="clearInput('labOpinion', 'clientNoObjection')"
+              />
+
+              <template v-if="!formData.labOpinion.clientNoObjectionCheck">
+                <el-input 
+                  v-model="formData.labOpinion.clientNoObjection"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+          </div>
+          <div class="opinionBoxItem activeItem" v-if="visibleBlock.composite">
+            <p class="activeItem-title">综合室意见</p>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.compositeOpinion.contractClearCheck" label="" 
+                @change="clearInput('compositeOpinion', 'contractClear')"
+              />
+
+              <template v-if="!formData.compositeOpinion.contractClearCheck">
+                <el-input 
+                  v-model="formData.compositeOpinion.contractClear"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.compositeOpinion.planMatchesPermitCheck" label="" 
+                @change="clearInput('compositeOpinion', 'planMatchesPermit')"
+              />
+
+              <template v-if="!formData.compositeOpinion.planMatchesPermitCheck">
+                <el-input 
+                  v-model="formData.compositeOpinion.planMatchesPermit"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.compositeOpinion.contentCompliesRegulationCheck" label="" 
+                @change="clearInput('compositeOpinion', 'contentCompliesRegulation')"
+              />
+
+              <template v-if="!formData.compositeOpinion.contentCompliesRegulationCheck">
+                <el-input 
+                  v-model="formData.compositeOpinion.contentCompliesRegulation"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.compositeOpinion.timeRequirementMetCheck" label="" 
+                @change="clearInput('compositeOpinion', 'timeRequirementMet')"
+              />
+
+              <template v-if="!formData.compositeOpinion.contentCompliesRegulationCheck">
+                <el-input 
+                  v-model="formData.compositeOpinion.timeRequirementMet"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.compositeOpinion.resourceSufficientCheck" label="" 
+                @change="clearInput('compositeOpinion', 'resourceSufficient')"
+              />
+
+              <template v-if="!formData.compositeOpinion.resourceSufficientCheck">
+                <el-input 
+                  v-model="formData.compositeOpinion.resourceSufficient"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem">
+              <el-checkbox 
+                v-model="formData.compositeOpinion.subcontractorQualifiedCheck" label="" 
+                @change="clearInput('compositeOpinion', 'subcontractorQualified')"
+              />
+
+              <template v-if="!formData.compositeOpinion.subcontractorQualifiedCheck">
+                <el-input 
+                  v-model="formData.compositeOpinion.subcontractorQualified"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+            <el-form-item class="activeItemFormItem last">
+              <el-checkbox 
+                v-model="formData.compositeOpinion.clientNoObjectionCheck" label="" 
+                @change="clearInput('compositeOpinion', 'clientNoObjection')"
+              />
+
+              <template v-if="!formData.compositeOpinion.clientNoObjectionCheck">
+                <el-input 
+                  v-model="formData.compositeOpinion.clientNoObjection"
+                  placeholder="请输入" clearable label=''
+                  :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+                />
+              </template>
+            </el-form-item>
+          </div>
+        </div>
+
+        <div class="resultSign" v-if="visibleBlock.comment">
+          <!-- <div class="departmentList">
+            <div class="department-item" v-if="visibleBlock.market">
+              <span class="itemLabel first">市场部</span>
+              <span></span>
+            </div>
+            <div class="department-item" v-if="visibleBlock.field">
+              <span class="itemLabel">现场室</span>
+              <span></span>
+            </div>
+            <div class="department-item" v-if="visibleBlock.lab">
+              <span class="itemLabel">实验室</span>
+              <span></span>
+            </div>
+            <div class="department-item" v-if="visibleBlock.composite">
+              <span class="itemLabel">综合室</span>
+              <span></span>
+            </div>
+          </div> -->
+          <div class="conclusion">
+            <span class="itemLabel first conclusionLabel">结论</span>
+            <el-form-item class="activeItemFormItem">
+              <el-input 
+                :rows="5"
+                type="textarea"
+                v-model="formData.reviewConclusion"
+                placeholder="请输入" clearable label=''
+                style="{{  width: '100%' }}"
+                :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+              />
+            </el-form-item>
+          </div>
+        </div>
+      </el-form>
+
+      <template v-if="chooseContractProps.show">
+        <ContractChooseDialog 
+          :title="chooseContractProps.title"
+          :choosedContract="chooseContractProps.choosedContract"
+          @close="handleContractAction('close')"
+          @complete="handleCompleteChooseContract"
+        />
+      </template>
+    </div>
+  </div>
+</template>
+<script lang="ts" setup>
+import dayjs from 'dayjs';
+import { type FormInstance, type FormRules } from 'element-plus';
+import { cloneDeep, omit, pick } from 'lodash-es';
+import { Plus, EditPen } from '@element-plus/icons-vue';
+import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
+import type { IFormData } from './config';
+import { getInitFormData, formatResponeData } from './config';
+
+/** 传递的参数 */
+const props = defineProps<{
+  readable: boolean
+  title: string
+  action: 'add' | 'edit' | 'view'
+  visibleBlock: {
+    market: boolean,
+    field: boolean,
+    lab: boolean,
+    composite: boolean,
+    comment: boolean
+  }
+}>();
+
+const router = useRouter();
+const message = useMessage();
+
+/** 表单配置 */
+const formRef = ref<FormInstance>();
+const formData = reactive<IFormData>(getInitFormData());
+
+/** 选择合同 */
+const contractRef = ref<any>(null); 
+const chooseContractProps = ref<{
+  show: boolean
+  title: string
+  choosedContract: any,
+}>({
+  show: false,
+  title: '',
+  choosedContract: null,
+});
+
+/** 签名列表 */
+const signPicList = ref<{
+  market: string
+  field: string
+  lab: string
+  composite: string
+}>({
+  market: '',
+  field: '',
+  lab: '',
+  composite: '',
+})
+
+/** 是否展示部门评审信息 */
+const reviewVisible = ref<boolean>(false);
+watch(() => props.visibleBlock, (visibleBlock) => {
+  const { market, field, lab, composite } = visibleBlock;
+  reviewVisible.value = market || field || lab || composite;
+}, { immediate: true })
+
+/**
+ * @function
+ * @desc 针对选择关联的操作
+ */
+const handleContractAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清除选择的合同 */
+    contractRef.value = null;
+  } else if (action === 'choose') {
+    /** 开始选择合同 */
+    chooseContractProps.value = {
+      show: true,
+      title: '合同选择',
+      choosedContract: contractRef.value || null
+    };
+  } else if (action === 'close') {
+    /** 取消选择合同 */
+    chooseContractProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成选择合同
+ */
+const handleCompleteChooseContract = async(contractInfo) => {
+  handleContractAction('close');
+  if (contractInfo) {
+    console.log('contractInfo', contractInfo)
+    contractRef.value = cloneDeep(contractInfo);
+  }
+}
+
+/**
+ * @function
+ * @desc 清除输入框
+ */
+const clearInput = (parentKey: string, childKey: string) => {
+  formData[parentKey][childKey] = undefined;
+}
+
+/**
+ * @function
+ * @desc 获取表单数据
+ */
+ const onGetFormData = () => {
+  // if (!salesmanRef.value) {
+  //   message.warning('请选择业务人员');
+  //   return Promise.reject();
+  // }
+
+  // if (!customerRef.value) {
+  //   message.warning('请选择客户');
+  //   return Promise.reject();
+  // }
+
+  return new Promise((resolve, reject) => {
+    formRef.value?.validate().then(res => {
+      const payload = {
+        ...formData,
+      };
+      
+      resolve(payload);
+    });
+  })
+}
+
+/**
+ * @function
+ * @desc 初始化表单数据
+ */
+const onInitFormData = async (resData: any) => {
+  // const { nextFormData, nextCustomerInfo, nextSalesmanInfo } = await formatResponeData(resData);
+  Object.assign(formData, {
+    
+  });
+  // customerRef.value = nextCustomerInfo;
+  // salesmanRef.value = nextSalesmanInfo;
+}
+
+defineExpose({
+  'onGetFormData': onGetFormData,
+  'onInitFormData': onInitFormData
+})
+</script>
+<script lang="ts">
+export default { name: 'ContractReviewForm' };
+</script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>
