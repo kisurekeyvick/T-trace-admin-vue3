@@ -26,6 +26,18 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="风险等级" prop="riskLevel">
+        <el-select 
+          v-model="queryParams.riskLevel" 
+          clearable class="!w-240px" placeholder="请选择">
+          <el-option
+            v-for="dict in riskStatusOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="联系电话" prop="phone">
         <el-input
           v-model="queryParams.phone"
@@ -60,6 +72,14 @@
       :width="1400"
     >
       <el-table-column align="left" fixed width="300" label="供应商名称" prop="name" />
+      <el-table-column align="left" fixed label="风险等级" prop="riskLevel">
+        <template #default="scope">
+          <el-tag 
+            :type="scope.row.riskLevelTag">
+            {{ scope.row.riskLevelFormat }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column align="left" width="150" label="法人代表" prop="legalPerson" />
       <el-table-column align="left" width="150" label="代理人" prop="contacts" />
       <el-table-column align="left" width="120" label="联系电话" prop="phone" />
@@ -100,6 +120,7 @@
         :record="providerFormProps.record"
         :title="providerFormProps.title"
         :action="providerFormProps.action"
+        :riskOptions="riskStatusOptions"
         @close="handleProviderAction('close')"
         @complete="handleCompleteProviderForm"
       />
@@ -112,6 +133,7 @@ import dayjs from 'dayjs';
 import { cloneDeep } from 'lodash-es';
 import ProviderFormDialog from '@/views/Custom/ProviderListManage/components/ProviderFormDialog/index.vue';
 import type { IListItem, IOptions } from './config';
+import { riskStatusList, getRiskList } from './config';
 const message = useMessage();
 
 const loading = ref(true) // 列表的加载中
@@ -121,10 +143,15 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   name: '',
+  legalPerson: '',
+  riskLevel: '',
   contacts: '',
-  phone: ''
+  phone: '',
 })
+
 const queryFormRef = ref() // 搜索的表单
+/** 风险状态 */
+const riskStatusOptions = ref<IOptions>(getRiskList());
 
 /** 供应商表单弹窗 */
 const providerFormProps = ref<{
@@ -147,10 +174,15 @@ const getList = async () => {
       ...queryParams
     };
     const { list: dataList, total: totalValue } = await apis.getProviderList(payload);
-    list.value = dataList.map(item => ({
-      ...item,
-      createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
-    }));
+    list.value = dataList.map(item => {
+      const { riskLevel } = item;
+      return {
+        ...item,
+        riskFormat: riskStatusList[riskLevel]?.label || status,
+        riskTag: riskStatusList[riskLevel]?.tagType || 'info',
+        createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
+      }
+    });
     total.value = totalValue;
   } finally {
     loading.value = false

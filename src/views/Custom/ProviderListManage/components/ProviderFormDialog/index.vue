@@ -75,6 +75,32 @@
           </el-form-item>
         </el-col>
 
+        <el-col :span="8">
+          <el-form-item label="风险等级" prop="riskLevel">
+            <el-select 
+              v-model="formData.riskLevel" 
+              clearable 
+              placeholder="请选择">
+              <el-option
+                v-for="dict in riskOptions"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+
+        <el-col :span="8">
+          <el-form-item label="邮政编码:" prop="postalCode">
+              <el-input 
+                placeholder="请输入"
+                v-model="formData.postalCode"
+                clearable
+              />
+            </el-form-item>
+        </el-col>
+
         <el-col :span="24">
           <el-form-item label="地址:" prop="address">
             <el-input 
@@ -167,6 +193,7 @@ const props = defineProps<{
   record: any
   action: 'add' | 'edit'
   title: string
+  riskOptions: any[]
 }>();
 
 const dialogVisible = ref(true);

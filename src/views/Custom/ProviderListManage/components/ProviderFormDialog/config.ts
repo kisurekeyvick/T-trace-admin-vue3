@@ -5,6 +5,8 @@ export interface IFormData {
   phone: string
   address: string
   email: string
+  riskLevel: string
+  postalCode: string
   invoiceCompanyName: string
   invoiceTax: string
   invoiceCompanyAddress: string
@@ -25,6 +27,8 @@ export const getInitFormData = (): IFormData => {
     phone: '',
     address: '',
     email: '',
+    riskLevel: '',
+    postalCode: '',
     invoiceCompanyName: '',
     invoiceTax: '',
     invoiceCompanyAddress: '',
