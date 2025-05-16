@@ -1,9 +1,10 @@
 <template>
-  <ContentWrap>
+  <div class="PurchaseContractForm">
     <PurchaseContractForm 
       :title="title"
       :action="actionRef"
-      :readable="disable"
+      :readable="false"
+      @change="handleFormChange"
       ref="formRef"
     />
 
@@ -13,15 +14,20 @@
         <el-button type="primary" class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
         <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button>
       </template>
+
+      <div class="footer-price">
+        本单报价金额（元）：
+        <span class="price-value">{{ priceFormat(finalPrice) }}</span>
+      </div>
     </div>
-  </ContentWrap>
+  </div>
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs';
 import * as apis from '@/api/contract/purchaseList/index';
 import { useRouter } from 'vue-router';
 import PurchaseContractForm from '@/views/Contract/PurchaseFormPage/components/PurchaseContractForm/index.vue';
-import { buildTitle } from './config';
+import { buildTitle, priceFormat } from './config';
 import { cloneDeep, omit } from 'lodash-es';
 
 const message = useMessage();
@@ -45,12 +51,19 @@ const cahceHistoryContract = ref<any>(null);
 /** 实例 */
 const formRef = ref<any>(null);
 
+/** 最终价格 */
+const finalPrice = ref<number | undefined>(undefined);
+
 /**
  * @function
  * @desc 取消
  */
 const handleCancel = () => {
   router.push('/sale/contract/purchaseListManage');
+}
+
+const handleFormChange = (price: number) => {
+  finalPrice.value = price;
 }
 
 /**
