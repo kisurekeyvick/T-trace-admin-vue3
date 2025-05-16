@@ -179,7 +179,6 @@
                         v-model="tableFormItem.name"
                         size="small"
                         :readonly="readable"
-                        @change="formItemPriceChange"
                       />
                     </span>
                     <!-- 品牌 -->
@@ -189,7 +188,6 @@
                         v-model="tableFormItem.brand"
                         size="small"
                         :readonly="readable"
-                        @change="formItemPriceChange"
                       />
                     </span>
                     <!-- 型号 -->
@@ -199,7 +197,6 @@
                         v-model="tableFormItem.model"
                         size="small"
                         :readonly="readable"
-                        @change="formItemPriceChange"
                       />
                     </span>
                     <!-- 数量 -->
@@ -237,7 +234,6 @@
                         v-model="tableFormItem.remark"
                         size="small"
                         :readonly="readable"
-                        @change="formItemPriceChange"
                       />
                     </span>
 
@@ -245,19 +241,6 @@
                       class="tableBody-operation"
                       v-if="!readable"
                     >
-                      <el-tooltip
-                        effect="dark"
-                        content="向下添加一行"
-                        placement="top-start"
-                      >
-                        <el-button
-                          type="success" size="small" :icon="Plus" circle 
-                          @click="handleAddRow({
-                            type: 'tr',
-                            index: tdIndex
-                          })"
-                        />
-                      </el-tooltip>
                       <template v-if="tableData.formList.length > 1">
                         <el-tooltip
                           effect="dark"
@@ -273,12 +256,40 @@
                           />
                         </el-tooltip>
                       </template>
+                      <el-tooltip
+                        effect="dark"
+                        content="向下添加一行"
+                        placement="top-start"
+                      >
+                        <el-button
+                          type="success" size="small" :icon="Plus" circle 
+                          @click="handleAddRow({
+                            type: 'tr',
+                            index: tdIndex
+                          })"
+                        />
+                      </el-tooltip>
                     </div>
                   </div>
                 </template>
               </div>
             </div>
           </div>
+
+          <el-col :span="24">
+            <el-form-item label="折扣系数(%):" prop="discountPercent">
+              <el-input-number
+                v-model="formData.discountPercent"
+                :min="0"
+                :max="100"
+                :step="0.01"
+                :precision="2"
+                controls-position="right"
+                :readonly="readable"
+                @change="formItemPriceChange"
+              />
+            </el-form-item>
+          </el-col>
 
           <el-divider content-position="left">
             其他
@@ -331,14 +342,14 @@
 <script lang="ts" setup>
 import dayjs from 'dayjs';
 import { type FormInstance, type FormRules } from 'element-plus';
-import { cloneDeep, omit, pick } from 'lodash-es';
+import { cloneDeep, omit, pick, debounce } from 'lodash-es';
 import { UploadFile } from '@/components/UploadFile'
 import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
-import type { IFormData } from './config';
+import type { IFormData, IChangePayload } from './config';
 import { getInitFormData, formatResponeData, buildInitFormListData,
-  buildTrData, getCalcluatorPriceInfo
+  buildTrData, getCalcluatorPriceInfo, payloadActionEnum
 } from './config';
 
 /** 传递的参数 */
@@ -347,6 +358,9 @@ const props = defineProps<{
   title: string
   action: 'add' | 'edit' | 'view'
 }>();
+
+/** emit事件 */
+const emit = defineEmits(['change']);
 
 const router = useRouter();
 const message = useMessage();
@@ -468,15 +482,32 @@ const handleCompleteChooseUserDialog = (list) => {
  * @desc 发起价格计算
  */
 const launchCalcluatorPrice = () => {
-  // const {  
-  //   formList, totalPrice, discountsTestingCost
-  // } = getCalcluatorPriceInfo({
-  //   formList: tableData.value.formList,
-  //   discountsTestingCost: 0.7
-  // });
+  const {  
+    formList, totalPrice
+  } = getCalcluatorPriceInfo({
+    formList: tableData.value.formList,
+    discountPercent: formData.discountPercent
+  });
 
-  // tableData.value.formList = formList;
+  tableData.value.formList = formList;
+
+  const payload: IChangePayload = {
+    action: payloadActionEnum.priceUpdate,
+    payload: {
+      value: totalPrice
+    }
+  };
+  emit('change', payload);
 }
+
+/**
+ * @function
+ * @desc 基于数量变价重新计算价格
+ */
+const formItemPriceChange = debounce(() => {
+  launchCalcluatorPrice();
+}, 200);
+
 
 /**
  * @function

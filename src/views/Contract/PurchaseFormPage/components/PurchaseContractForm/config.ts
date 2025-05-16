@@ -1,4 +1,6 @@
 import { generateUUID } from '@/utils'
+import { cloneDeep } from 'lodash-es'
+import Decimal from 'decimal.js';
 
 export interface IFormData {
   remark: string
@@ -6,6 +8,7 @@ export interface IFormData {
   signTime: any
   validTime: any
   signAddress: string
+  discountPercent: number
   [key: string]: any
 }
 
@@ -21,6 +24,7 @@ export const getInitFormData = () => {
     signTime: undefined,
     validTime: undefined,
     signAddress: '',
+    discountPercent: 100
   }
 }
 
@@ -45,13 +49,26 @@ export const buildTrData = () => {
     model: undefined,
     count: undefined,
     price: undefined,
-    tital: undefined,
+    total: undefined,
     remark: undefined
   }
 }
 
 export const buildInitFormListData = () => {
   return [buildTrData(), buildTrData(), buildTrData()]
+}
+
+export enum payloadActionEnum {
+  /** 价格更新 */
+  priceUpdate = 'priceUpdate',
+}
+
+export interface IChangePayload {
+  action: payloadActionEnum
+  payload: {
+    [key: string]: any
+  }
+  [key: string]: any
 }
 
 /**
@@ -61,10 +78,30 @@ export const buildInitFormListData = () => {
  * @returns 
  */
 export const getCalcluatorPriceInfo = ({
-  formList, discountsTestingCost
+  formList, discountPercent
 }: {
-  formList: any[]
-  discountsTestingCost: number
-}) => {
-  
+  formList: Array<ReturnType<typeof buildTrData>>
+  discountPercent: number
+}): any => {
+  const nextFormList = cloneDeep(formList).map((item: any) => {
+    const { price, count } = item;
+    let totalValue: number | undefined = undefined;
+    if (price >= 0 && count >= 0) {
+      totalValue = price * count;
+    }
+    return {
+      ...item,
+      total: totalValue
+    }
+  });
+
+  const nextFinalPrice = nextFormList.reduce((pre, cur) => {
+    pre += (cur.total || 0);
+    return pre;
+  }, 0);
+
+  return {
+    formList: nextFormList,
+    totalPrice: new Decimal(nextFinalPrice * discountPercent * 0.01).toFixed(2),
+  }
 }

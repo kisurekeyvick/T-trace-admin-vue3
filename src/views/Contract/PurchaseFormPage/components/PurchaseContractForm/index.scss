@@ -80,6 +80,7 @@
 .tableListBox {
   min-width: 800px;
   padding-left: 70px;
+  margin-bottom: 24px;
 
   table {
     width: 100%;
@@ -169,9 +170,8 @@
           transform: translate(0, -50%);
           opacity: 0;
           transition: all 0.5s;
-          text-align: left;
           display: flex;
-          justify-self: flex-start;
+          justify-content: flex-end;
 
           button:not(:first-child) {
             margin-left: 8px;

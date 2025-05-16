@@ -16,7 +16,7 @@
       </template>
 
       <div class="footer-price">
-        本单报价金额（元）：
+        合计人民币（元）：
         <span class="price-value">{{ priceFormat(finalPrice) }}</span>
       </div>
     </div>
@@ -27,8 +27,11 @@ import dayjs from 'dayjs';
 import * as apis from '@/api/contract/purchaseList/index';
 import { useRouter } from 'vue-router';
 import PurchaseContractForm from '@/views/Contract/PurchaseFormPage/components/PurchaseContractForm/index.vue';
+import type { IChangePayload } from '@/views/Contract/PurchaseFormPage/components/PurchaseContractForm/config';
+import { payloadActionEnum } from '@/views/Contract/PurchaseFormPage/components/PurchaseContractForm/config';
 import { buildTitle, priceFormat } from './config';
 import { cloneDeep, omit } from 'lodash-es';
+
 
 const message = useMessage();
 const router = useRouter();
@@ -62,8 +65,10 @@ const handleCancel = () => {
   router.push('/sale/contract/purchaseListManage');
 }
 
-const handleFormChange = (price: number) => {
-  finalPrice.value = price;
+const handleFormChange = (event: IChangePayload) => {
+  if (event.action === payloadActionEnum.priceUpdate) {
+    finalPrice.value = event.payload.value;
+  } 
 }
 
 /**
