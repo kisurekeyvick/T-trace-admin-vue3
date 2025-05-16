@@ -55,3 +55,39 @@ export const getEncryptorInfo = (strInfo: string): {
     encryptedAesKey, encryptedStr
   };
 }
+
+/**
+ * @function
+ * @desc 校验手机号
+ * @param rule 
+ * @param value 
+ * @param callback 
+ */
+export const validatePhone = (rule, value, callback) => {
+  const reg = /^1[3-9]\d{9}$/;
+  if (value === '') {
+    callback(new Error('手机号不能为空'));
+  } else if (!reg.test(value)) {
+    callback(new Error('请输入正确的手机号'));
+  } else {
+    callback();
+  }
+}
+
+/**
+ * @function
+ * @desc 校验邮箱
+ * @param rule 
+ * @param value 
+ * @param callback 
+ */
+export const validateEmail = (rule, value, callback) => {
+  const reg = /^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z]{2,4})+$/;
+  if (value === '') {
+    callback();
+  } else if (!reg.test(value)) {
+    callback(new Error('请输入正确的手机号'));
+  } else {
+    callback();
+  }
+}

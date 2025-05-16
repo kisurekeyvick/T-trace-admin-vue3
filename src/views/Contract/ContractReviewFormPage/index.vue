@@ -128,8 +128,8 @@ const handleSave = async (status?: string) => {
       ...pick(formData, [
         'projectName', 'projectCode', 'contractNo','remark'
       ]),
-      planStartTime: dayjs(formData.planStartTime).format('YYYY-MM-DD'),
-      reviewTime: dayjs(formData.reviewTime).format('YYYY-MM-DD'),
+      planStartTime: new Date(dayjs(formData.planStartTime).format('YYYY-MM-DD')).getTime(),
+      reviewTime: new Date(dayjs(formData.reviewTime).format('YYYY-MM-DD')).getTime(),
       ...formIdRef.value && {
         id: Number(formIdRef.value)
       }

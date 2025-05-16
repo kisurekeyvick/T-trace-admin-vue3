@@ -237,7 +237,8 @@ import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import AMapSelect from '@/components/AMap/index.vue';
 import type { IPointLocation } from '@/components/AMap/config';
 import type { UploadProps } from 'element-plus';
-import { validatePhone, validateEmail, initPointFormData } from './config';
+import { validatePhone, validateEmail } from '@/utils/common';
+import { initPointFormData } from './config';
 
 const message = useMessage();
 
