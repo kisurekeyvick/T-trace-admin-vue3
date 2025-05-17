@@ -8,6 +8,7 @@ export interface IFormData {
   signTime: any
   validTime: any
   signAddress: string
+  totalPrice: number
   discountPercent: number
   [key: string]: any
 }
@@ -24,6 +25,7 @@ export const getInitFormData = () => {
     signTime: undefined,
     validTime: undefined,
     signAddress: '',
+    totalPrice: 0,
     discountPercent: 100
   }
 }
@@ -104,4 +106,10 @@ export const getCalcluatorPriceInfo = ({
     formList: nextFormList,
     totalPrice: new Decimal(nextFinalPrice * discountPercent * 0.01).toFixed(2),
   }
+}
+
+export const getDiscountPrice = ({
+  discountPercent, totalPrice
+}: { discountPercent: number, totalPrice: number }) => {
+  return new Decimal(totalPrice * discountPercent * 0.01).toFixed(2);
 }

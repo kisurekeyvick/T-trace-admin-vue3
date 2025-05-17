@@ -5,7 +5,7 @@
     </p>
 
     <el-divider content-position="left">
-      基本信息 {{ readable ? '只读' : '编辑' }}
+      基本信息
     </el-divider>
 
     <div class="basic-form">
@@ -149,136 +149,155 @@
             </el-form-item>
           </el-col> -->
 
-          <el-divider content-position="left">
-            产品名称、型号、规格、数量、金额
-          </el-divider>
+          <template v-if="false">
+            <el-divider content-position="left">
+              产品名称、型号、规格、数量、金额
+            </el-divider>
 
-          <div class="tableListBox">
-            <div class="table-body">
-              <div class="tableHead">
-                <template v-for="(head, index) in tableData.tableHead" :key="index">
-                  <span
-                    :class="[
-                      index === 1 ? 'secondTh' : '',
-                      index === 2 ? 'thirdTh' : '',
-                    ]">{{ head }}</span>
-                </template>
-              </div>
-              <div class="tableBody">
-                <template 
-                  v-for="(tableFormItem, trIndex) in tableData.formList" 
-                  :key="tableFormItem.key"
-                >
-                  <div class="tableBody-item">
-                    <!-- 序号 -->
-                    <span class="formItemOrder">{{ trIndex + 1 }}</span>
-                    <!-- 名称 -->
-                    <span class="formItemInputTxtBox">
-                      <el-input
-                        class="formItemInputTxt"
-                        v-model="tableFormItem.name"
-                        size="small"
-                        :readonly="readable"
-                      />
-                    </span>
-                    <!-- 品牌 -->
-                    <span class="formItemInputTxtBox">
-                      <el-input
-                        class="formItemInputTxt"
-                        v-model="tableFormItem.brand"
-                        size="small"
-                        :readonly="readable"
-                      />
-                    </span>
-                    <!-- 型号 -->
-                    <span class="formItemInputTxtBox">
-                      <el-input
-                        class="formItemInputTxt"
-                        v-model="tableFormItem.model"
-                        size="small"
-                        :readonly="readable"
-                      />
-                    </span>
-                    <!-- 数量 -->
-                    <span class="formItemInputNumberBox">
-                      <el-input-number
-                        class="formItemInputNumber"
-                        v-model="tableFormItem.count"
-                        :min="1"
-                        controls-position="right"
-                        size="small"
-                        :readonly="readable"
-                        @change="formItemPriceChange"
-                      />
-                    </span>
-                    <!-- 单价(元) -->
-                    <span class="formItemInputNumberBox">
-                      <el-input-number
-                        class="formItemInputNumber"
-                        v-model="tableFormItem.price"
-                        :min="1"
-                        controls-position="right"
-                        size="small"
-                        :readonly="readable"
-                        @change="formItemPriceChange"
-                      />
-                    </span>
-                    <!-- 总价(元) -->
-                    <span class="formItemPriceTotal">{{ tableFormItem.total }}</span>
-                    <!-- 备注 -->
-                    <span class="formItemInputTxtBox">
-                      <el-input
-                        class="formItemInputTxt"
-                        type='textarea'
-                        :rows="2"
-                        v-model="tableFormItem.remark"
-                        size="small"
-                        :readonly="readable"
-                      />
-                    </span>
+            <div class="tableListBox">
+              <div class="table-body">
+                <div class="tableHead">
+                  <template v-for="(head, index) in tableData.tableHead" :key="index">
+                    <span
+                      :class="[
+                        index === 1 ? 'secondTh' : '',
+                        index === 2 ? 'thirdTh' : '',
+                      ]">{{ head }}</span>
+                  </template>
+                </div>
+                <div class="tableBody">
+                  <template 
+                    v-for="(tableFormItem, trIndex) in tableData.formList" 
+                    :key="tableFormItem.key"
+                  >
+                    <div class="tableBody-item">
+                      <!-- 序号 -->
+                      <span class="formItemOrder">{{ trIndex + 1 }}</span>
+                      <!-- 名称 -->
+                      <span class="formItemInputTxtBox">
+                        <el-input
+                          class="formItemInputTxt"
+                          v-model="tableFormItem.name"
+                          size="small"
+                          :readonly="readable"
+                        />
+                      </span>
+                      <!-- 品牌 -->
+                      <span class="formItemInputTxtBox">
+                        <el-input
+                          class="formItemInputTxt"
+                          v-model="tableFormItem.brand"
+                          size="small"
+                          :readonly="readable"
+                        />
+                      </span>
+                      <!-- 型号 -->
+                      <span class="formItemInputTxtBox">
+                        <el-input
+                          class="formItemInputTxt"
+                          v-model="tableFormItem.model"
+                          size="small"
+                          :readonly="readable"
+                        />
+                      </span>
+                      <!-- 数量 -->
+                      <span class="formItemInputNumberBox">
+                        <el-input-number
+                          class="formItemInputNumber"
+                          v-model="tableFormItem.count"
+                          :min="1"
+                          controls-position="right"
+                          size="small"
+                          :readonly="readable"
+                          @change="formItemPriceChange"
+                        />
+                      </span>
+                      <!-- 单价(元) -->
+                      <span class="formItemInputNumberBox">
+                        <el-input-number
+                          class="formItemInputNumber"
+                          v-model="tableFormItem.price"
+                          :min="1"
+                          controls-position="right"
+                          size="small"
+                          :readonly="readable"
+                          @change="formItemPriceChange"
+                        />
+                      </span>
+                      <!-- 总价(元) -->
+                      <span class="formItemPriceTotal">{{ tableFormItem.total }}</span>
+                      <!-- 备注 -->
+                      <span class="formItemInputTxtBox">
+                        <el-input
+                          class="formItemInputTxt"
+                          type='textarea'
+                          :rows="2"
+                          v-model="tableFormItem.remark"
+                          size="small"
+                          :readonly="readable"
+                        />
+                      </span>
 
-                    <div 
-                      class="tableBody-operation"
-                      v-if="!readable"
-                    >
-                      <template v-if="tableData.formList.length > 1">
+                      <div 
+                        class="tableBody-operation"
+                        v-if="!readable"
+                      >
+                        <template v-if="tableData.formList.length > 1">
+                          <el-tooltip
+                            effect="dark"
+                            content="删除当前一行"
+                            placement="top-start"
+                          >
+                            <el-button
+                              type="danger" size="small" :icon="Delete" circle 
+                              @click="handleDeleteRow({
+                                type: 'tr',
+                                index: tdIndex
+                              })"
+                            />
+                          </el-tooltip>
+                        </template>
                         <el-tooltip
                           effect="dark"
-                          content="删除当前一行"
+                          content="向下添加一行"
                           placement="top-start"
                         >
                           <el-button
-                            type="danger" size="small" :icon="Delete" circle 
-                            @click="handleDeleteRow({
+                            type="success" size="small" :icon="Plus" circle 
+                            @click="handleAddRow({
                               type: 'tr',
                               index: tdIndex
                             })"
                           />
                         </el-tooltip>
-                      </template>
-                      <el-tooltip
-                        effect="dark"
-                        content="向下添加一行"
-                        placement="top-start"
-                      >
-                        <el-button
-                          type="success" size="small" :icon="Plus" circle 
-                          @click="handleAddRow({
-                            type: 'tr',
-                            index: tdIndex
-                          })"
-                        />
-                      </el-tooltip>
+                      </div>
                     </div>
-                  </div>
-                </template>
+                  </template>
+                </div>
               </div>
             </div>
-          </div>
+          </template>
 
-          <el-col :span="24">
+          <el-col :span="8">
+            <el-form-item label="合计金额:" prop="totalPrice">
+              <el-input-number
+                class="!w-240px"
+                v-model="formData.totalPrice"
+                :min="0"
+                :max="100"
+                :step="0.01"
+                :precision="2"
+                controls-position="right"
+                :readonly="readable"
+                @change="formItemPriceChange"
+              />
+            </el-form-item>
+          </el-col>
+
+          <el-col :span="8">
             <el-form-item label="折扣系数(%):" prop="discountPercent">
               <el-input-number
+                class="!w-240px"
                 v-model="formData.discountPercent"
                 :min="0"
                 :max="100"
@@ -291,9 +310,9 @@
             </el-form-item>
           </el-col>
 
-          <el-divider content-position="left">
+          <!-- <el-divider content-position="left">
             其他
-          </el-divider>
+          </el-divider> -->
 
           <el-col :span="24">
             <el-form-item label="合同附件:" prop="fileUrls">
@@ -349,7 +368,7 @@ import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/in
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import type { IFormData, IChangePayload } from './config';
 import { getInitFormData, formatResponeData, buildInitFormListData,
-  buildTrData, getCalcluatorPriceInfo, payloadActionEnum
+  buildTrData, getCalcluatorPriceInfo, payloadActionEnum, getDiscountPrice
 } from './config';
 
 /** 传递的参数 */
@@ -374,6 +393,7 @@ const formRule = reactive<FormRules<any>>({
   signTime: [{  required: true, message: '请选择签订时间', trigger: 'blur' }],
   validTime: [{  required: true, message: '请选择合同有效期', trigger: 'blur' }],
   signAddress: [{  required: true, message: '请输入签阅地点', trigger: 'blur' }],
+  totalPrice: [{  required: true, message: '请输入合计金额', trigger: 'blur' }],
 });
 
 /** 当前选择的客户 */
@@ -482,14 +502,18 @@ const handleCompleteChooseUserDialog = (list) => {
  * @desc 发起价格计算
  */
 const launchCalcluatorPrice = () => {
-  const {  
-    formList, totalPrice
-  } = getCalcluatorPriceInfo({
-    formList: tableData.value.formList,
-    discountPercent: formData.discountPercent
-  });
+  // const {  
+  //   formList, totalPrice
+  // } = getCalcluatorPriceInfo({
+  //   formList: tableData.value.formList,
+  //   discountPercent: formData.discountPercent
+  // });
 
-  tableData.value.formList = formList;
+  // tableData.value.formList = formList;
+  const totalPrice = getDiscountPrice({
+    totalPrice: formData.totalPrice,
+    discountPercent: formData.discountPercent
+  })
 
   const payload: IChangePayload = {
     action: payloadActionEnum.priceUpdate,

@@ -69,7 +69,7 @@
         </el-button>
         <el-button @click="purchaseFormAction('add')">
           <Icon class="mr-5px" icon="ep:plus" />
-          新增
+          新增购销合同
         </el-button>
       </el-form-item>
     </el-form>
