@@ -76,6 +76,16 @@
         </el-col>
 
         <el-col :span="8">
+          <el-form-item label="邮政编码:" prop="postalCode">
+              <el-input 
+                placeholder="请输入"
+                v-model="formData.postalCode"
+                clearable
+              />
+            </el-form-item>
+        </el-col>
+
+        <el-col :span="8">
           <el-form-item label="风险等级" prop="riskLevel">
             <el-select 
               v-model="formData.riskLevel" 
@@ -91,14 +101,16 @@
           </el-form-item>
         </el-col>
 
-        <el-col :span="8">
-          <el-form-item label="邮政编码:" prop="postalCode">
-              <el-input 
-                placeholder="请输入"
-                v-model="formData.postalCode"
-                clearable
-              />
-            </el-form-item>
+        <el-col :span="24">
+          <el-form-item label="风险处置措施:" prop="disposalMeasures">
+            <el-input 
+              :rows="3"
+              type="textarea"
+              placeholder="请输入"
+              v-model="formData.disposalMeasures"
+              clearable
+            />
+          </el-form-item>
         </el-col>
 
         <el-col :span="24">

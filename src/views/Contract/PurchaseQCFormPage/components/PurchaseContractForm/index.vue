@@ -295,7 +295,7 @@
             其他
           </el-divider>
 
-          <el-col :span="24">
+          <!-- <el-col :span="24">
             <el-form-item label="合同附件:" prop="fileUrls">
               <UploadFile 
                 v-model="formData.fileUrls"
@@ -303,7 +303,7 @@
                 :fileSize="50"
               />
             </el-form-item>
-          </el-col>
+          </el-col> -->
 
           <el-col :span="24">
             <el-form-item label="备注:" prop="remark">

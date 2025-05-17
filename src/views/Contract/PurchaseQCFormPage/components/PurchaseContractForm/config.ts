@@ -4,7 +4,7 @@ import Decimal from 'decimal.js';
 
 export interface IFormData {
   remark: string
-  fileUrls: any
+  // fileUrls: any
   signTime: any
   validTime: any
   signAddress: string
@@ -20,7 +20,7 @@ export interface IFormData {
 export const getInitFormData = () => {
   return {
     remark: '',
-    fileUrls: undefined,
+    // fileUrls: undefined,
     signTime: undefined,
     validTime: undefined,
     signAddress: '',

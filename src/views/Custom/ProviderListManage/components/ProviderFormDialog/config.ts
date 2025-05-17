@@ -3,6 +3,7 @@ export interface IFormData {
   legalPerson: string
   contact: string
   phone: string
+  disposalMeasures: string
   address: string
   email: string
   riskLevel: string
@@ -25,6 +26,7 @@ export const getInitFormData = (): IFormData => {
     legalPerson: '',
     contact: '',
     phone: '',
+    disposalMeasures: '',
     address: '',
     email: '',
     riskLevel: '',

@@ -1,10 +1,10 @@
 export const buildTitle = (action: string) => {
   if (action === 'add') {
-    return '新增购销合同';
+    return '新增购销起草合同';
   } else if (action === 'edit') {
-    return '编辑购销合同';
+    return '编辑购销起草合同';
   } else {
-    return '查看购销合同';
+    return '查看购销起草合同';
   }
 }
 
