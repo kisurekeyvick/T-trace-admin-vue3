@@ -26,6 +26,16 @@
         </el-col>
 
         <el-col :span="8">
+          <el-form-item label="法人:" prop="legalPerson">
+            <el-input 
+              v-model="formData.legalPerson"
+              clearable
+              placeholder="请输入"
+            />
+          </el-form-item>
+        </el-col>
+
+        <el-col :span="8">
           <el-form-item label="联系人:" prop="contacts">
             <el-input 
               v-model="formData.contacts"
@@ -56,6 +66,16 @@
         </el-col>
 
         <el-col :span="8">
+          <el-form-item label="固定电话:" prop="fixedPhone">
+            <el-input 
+              v-model="formData.fixedPhone"
+              clearable
+              placeholder="请输入"
+            />
+          </el-form-item>
+        </el-col>
+
+        <el-col :span="8">
           <el-form-item label="邮箱:" prop="email">
             <el-input 
               v-model="formData.email"
@@ -63,6 +83,16 @@
               placeholder="请输入"
             />
           </el-form-item>
+        </el-col>
+
+        <el-col :span="8">
+          <el-form-item label="邮政编码:" prop="postalCode">
+              <el-input 
+                placeholder="请输入"
+                v-model="formData.postalCode"
+                clearable
+              />
+            </el-form-item>
         </el-col>
 
         <el-col :span="24">
@@ -263,6 +293,7 @@ const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入企业名称', trigger: 'blur' }],
+  legalPerson: [{  required: true, message: '请输入法人代表', trigger: 'blur' }],
   contacts: [{  required: true, message: '请输入联系人', trigger: 'blur' }],
   phone: [{  required: true, message: '请输入正确的联系人手机号', trigger: 'blur', validator: validatePhone }],
   email: [{  required: false, message: '请输入正确的邮箱地址', trigger: ['blur'], validator: validateEmail }],
