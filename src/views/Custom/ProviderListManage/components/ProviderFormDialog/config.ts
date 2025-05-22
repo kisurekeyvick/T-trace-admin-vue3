@@ -1,16 +1,17 @@
 export interface IFormData {
   name: string
   legalPerson: string
-  contact: string
+  agentPerson: string
   phone: string
-  disposalMeasures: string
-  address: string
+  fax: string
+  riskManagementMeasure: string
+  location: string
   email: string
   riskLevel: string
-  postalCode: string
+  zipCode: string
   invoiceCompanyName: string
   invoiceTax: string
-  invoiceCompanyAddress: string
+  invoiceCompanyLocation: string
   invoiceBank: string
   invoiceBankAccount: string
   [key:string]: any
@@ -24,16 +25,17 @@ export const getInitFormData = (): IFormData => {
   return {
     name: '',
     legalPerson: '',
-    contact: '',
+    agentPerson: '',
     phone: '',
-    disposalMeasures: '',
-    address: '',
+    fax: '',
+    riskManagementMeasure: '',
+    location: '',
     email: '',
     riskLevel: '',
-    postalCode: '',
+    zipCode: '',
     invoiceCompanyName: '',
     invoiceTax: '',
-    invoiceCompanyAddress: '',
+    invoiceCompanyLocation: '',
     invoiceBank: '',
     invoiceBankAccount: '',
   }

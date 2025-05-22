@@ -246,7 +246,7 @@ const handleSyncDB = async (row: CodegenApi.CodegenTableVO) => {
 /** 生成代码操作 */
 const handleGenTable = async (row: CodegenApi.CodegenTableVO) => {
   const res = await CodegenApi.downloadCodegen(row.id)
-  download.zip(res, 'codegen-' + row.className + '.zip')
+  download.zip(res.data, 'codegen-' + row.className + '.zip')
 }
 
 /** 初始化 **/

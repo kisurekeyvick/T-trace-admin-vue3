@@ -36,9 +36,9 @@
         </el-col>
 
         <el-col :span="8">
-          <el-form-item label="代理人:" prop="contacts">
+          <el-form-item label="代理人:" prop="agentPerson">
             <el-input 
-              v-model="formData.contacts"
+              v-model="formData.agentPerson"
               clearable
               placeholder="请输入"
             />
@@ -46,9 +46,9 @@
         </el-col>
 
         <el-col :span="8">
-          <el-form-item label="传真:" prop="facsimile">
+          <el-form-item label="传真:" prop="fax">
             <el-input 
-              v-model="formData.facsimile"
+              v-model="formData.fax"
               clearable
               placeholder="请输入"
             />
@@ -76,10 +76,10 @@
         </el-col>
 
         <el-col :span="8">
-          <el-form-item label="邮政编码:" prop="postalCode">
+          <el-form-item label="邮政编码:" prop="zipCode">
               <el-input 
                 placeholder="请输入"
-                v-model="formData.postalCode"
+                v-model="formData.zipCode"
                 clearable
               />
             </el-form-item>
@@ -102,24 +102,24 @@
         </el-col>
 
         <el-col :span="24">
-          <el-form-item label="风险处置措施:" prop="disposalMeasures">
+          <el-form-item label="风险处置措施:" prop="riskManagementMeasure">
             <el-input 
               :rows="3"
               type="textarea"
               placeholder="请输入"
-              v-model="formData.disposalMeasures"
+              v-model="formData.riskManagementMeasure"
               clearable
             />
           </el-form-item>
         </el-col>
 
         <el-col :span="24">
-          <el-form-item label="地址:" prop="address">
+          <el-form-item label="地址:" prop="location">
             <el-input 
               :rows="3"
               type="textarea"
               placeholder="请输入"
-              v-model="formData.address"
+              v-model="formData.location"
               clearable
             />
           </el-form-item>
@@ -149,9 +149,9 @@
           </el-form-item>
         </el-col>
         <el-col :span="8">
-          <el-form-item label="开票单位地址:" prop="invoiceCompanyAddress">
+          <el-form-item label="开票单位地址:" prop="invoiceCompanyLocation">
             <el-input 
-              v-model="formData.invoiceCompanyAddress"
+              v-model="formData.invoiceCompanyLocation"
               clearable
               placeholder="请输入"
             />
@@ -219,10 +219,10 @@ const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入企业名称', trigger: 'blur' }],
   legalPerson: [{  required: true, message: '请输入法人代表', trigger: 'blur' }],
-  contacts: [{  required: true, message: '请输入联系人', trigger: 'blur' }],
+  agentPerson: [{  required: true, message: '请输入联系人', trigger: 'blur' }],
   phone: [{  required: true, message: '请输入正确的联系人手机号', trigger: 'blur', validator: validatePhone }],
   email: [{  required: false, message: '请输入正确的邮箱地址', trigger: ['blur'], validator: validateEmail }],
-  address: [{  required: true, message: '请输入地址', trigger: 'blur' }],
+  location: [{  required: true, message: '请输入地址', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
