@@ -171,7 +171,7 @@ import download from '@/utils/download'
 import * as apis from '@/api/ledger/customerCredit/customerAnnualCredit/index';
 import LedgerCustomerCreditGrantForm from './components/LedgerCustomerCreditGrantForm/index.vue';
 import UploadLedgerFile from '@/views/Ledger/common/components/UploadFile/index.vue';
-import { getFileNameByHeader } from '@/views/Ledger/common/utils/index';
+
 
 const message = useMessage() // 消息弹窗
 
@@ -268,10 +268,9 @@ const handleExport = async () => {
     downFileProps.value.show = false;
     getList();
   } else if (action === 'download') {
-    const { getFileName, download } = event;
-    const { data, info } = await apis.getImportTemplate();
-    const fileName = getFileName(info, '客户年度授信管理模版.xlsx');
-    download.excel(data, fileName);
+    const { download } = event;
+    const data = await apis.getImportTemplate();
+    download.excel(data, '客户年度授信管理模版.xlsx');
   }
 }
 

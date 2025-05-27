@@ -173,7 +173,7 @@ import download from '@/utils/download'
 import * as apis from '@/api/ledger/contractPerformance/contractCreditEvaluation/index';
 import LedgerContractPerformanceRatingForm from './components/LedgerContractPerformanceRatingForm/index.vue';
 import UploadLedgerFile from '@/views/Ledger/common/components/UploadFile/index.vue';
-import { getFileNameByHeader } from '@/views/Ledger/common/utils/index';
+
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
@@ -271,10 +271,9 @@ const uploadLedgerFileAction = async (action: 'add' | 'close' | 'complete' | 'do
     downFileProps.value.show = false;
     getList();
   } else if (action === 'download') {
-    const { getFileName, download } = event;
-    const { data, info } = await apis.getImportTemplate();
-    const fileName = getFileName(info, '合同交易主体履约信用评价模版.xlsx');
-    download.excel(data, fileName);
+    const { download } = event;
+    const data = await apis.getImportTemplate();
+    download.excel(data, '合同交易主体履约信用评价模版.xlsx');
   }
 }
 

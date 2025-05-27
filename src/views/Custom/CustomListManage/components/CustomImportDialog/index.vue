@@ -96,36 +96,12 @@ const emit = defineEmits(['close', 'complete']);
 
 const activeStep = ref<number>(0);
 
-/**【下载模板】指标索引 */
-// const loadIndicatorIndexTemplate = async () => {
-//   const res = await apis.getIndicatorImportTemplate();
-//   download.excel(res, '指标索引.xls');
-// };
 
-/**
- * @function
- * @desc 获取文件名
- */
-const getFileName = (info: any, defaultName: string) => {
-  const content = info.headers['content-disposition'];
-  if (!content) {
-    return defaultName;
-  }
-
-  let fileName = content.split('filename=')[1];
-  if (!fileName) {
-    return defaultName;
-  }
-
-  fileName = decodeURIComponent(fileName);
-  return fileName
-}
 
 /**【下载模板】获得客户导入模板 */
 const loadIndicatorLayerTemplate = async () => {
-  const { data, info } = await apis.getCustomerImportTemplate();
-  const fileName = getFileName(info, '客户模板.xlsx');
-  download.excel(data, fileName);
+  const data = await apis.getCustomerImportTemplate();
+  download.excel(data, '客户模板.xlsx');
 };
 
 /**

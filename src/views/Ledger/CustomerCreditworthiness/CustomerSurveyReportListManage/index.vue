@@ -186,7 +186,7 @@ import * as apis from '@/api/ledger/customerCredit/customerSurveyReport/index';
 import LedgerCustomerCreditSurveyForm from './components/LedgerCustomerCreditSurveyForm/index.vue'
 import dayjs from 'dayjs';
 import UploadLedgerFile from '@/views/Ledger/common/components/UploadFile/index.vue';
-import { getFileNameByHeader } from '@/views/Ledger/common/utils/index';
+
 
 const message = useMessage() // 消息弹窗
 
@@ -290,10 +290,9 @@ const uploadLedgerFileAction = async (action: 'add' | 'close' | 'complete' | 'do
     downFileProps.value.show = false;
     getList();
   } else if (action === 'download') {
-    const { getFileName, download } = event;
-    const { data, info } = await apis.getImportTemplate();
-    const fileName = getFileName(info, '客户资信调查报告模版.xlsx');
-    download.excel(data, fileName);
+    const { download } = event;
+    const data = await apis.getImportTemplate();
+    download.excel(data, '客户资信调查报告模版.xlsx');
   }
 }
 

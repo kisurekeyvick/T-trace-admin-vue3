@@ -116,39 +116,6 @@ const emit = defineEmits(['close', 'complete']);
 
 const activeStep = ref<number>(0);
 
-/**
- * @function
- * @desc 获取文件名
- */
- const getFileName = (info: any, defaultName: string) => {
-  const content = info.headers['content-disposition'];
-  if (!content) {
-    return defaultName;
-  }
-
-  let fileName = content.split('filename=')[1];
-  if (!fileName) {
-    return defaultName;
-  }
-
-  fileName = decodeURIComponent(fileName);
-  return fileName
-}
-
-// /**【下载模板】获得指标索引导入模板 */
-// const loadIndicatorLayerTemplate = async () => {
-//   const { data, info } = await apis.getCategoryImportTemplate();
-//   const fileName = getFileName(info, '指标索引导模板.xlsx');
-//   download.excel(data, fileName);
-// };
-
-/**
- * @function
- * @desc 下载模版
- */
-// const handleLoadTemplate = () => {
-//   loadIndicatorLayerTemplate();
-// };
 
 /** 上传错误提示 */
 const submitFormError = (): void => {

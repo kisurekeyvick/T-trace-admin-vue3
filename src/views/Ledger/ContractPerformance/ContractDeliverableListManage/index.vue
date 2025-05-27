@@ -236,7 +236,7 @@ import * as apis from '@/api/ledger/contractPerformance/contractDeliverable/inde
 import LedgerContractDeliveryForm from './components/LedgerContractDeliveryForm/index.vue';
 import dayjs from 'dayjs';
 import UploadLedgerFile from '@/views/Ledger/common/components/UploadFile/index.vue';
-import { getFileNameByHeader } from '@/views/Ledger/common/utils/index';
+
 
 const message = useMessage() // 消息弹窗
 
@@ -345,10 +345,9 @@ const handleExport = async () => {
     downFileProps.value.show = false;
     getList();
   } else if (action === 'download') {
-    const { getFileName, download } = event;
-    const { data, info } = await apis.getImportTemplate();
-    const fileName = getFileName(info, '合同标的物交付信息管理模版.xlsx');
-    download.excel(data, fileName);
+    const { download } = event;
+    const data = await apis.getImportTemplate();
+    download.excel(data, '合同标的物交付信息管理模版.xlsx');
   }
 }
 
