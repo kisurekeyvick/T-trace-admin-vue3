@@ -193,6 +193,7 @@ import download from '@/utils/download'
 import * as apis from '@/api/ledger/customerCredit/customerReceivables/index';
 import LedgerCustomerArAnalysisForm from './components/LedgerCustomerArAnalysisForm/index.vue';
 import UploadLedgerFile from '@/views/Ledger/common/components/UploadFile/index.vue';
+import { getFileNameByHeader } from '@/views/Ledger/common/utils/index';
 
 const message = useMessage() // 消息弹窗
 
@@ -271,7 +272,10 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerCustomerArAnalysis(queryParams)
-    download.excel(data, '客户应收账款、逾期账款分析.xls')
+    download.excel(data, getFileNameByHeader({
+      headers: data.info.headers,
+      otherName: '客户应收账款、逾期账款分析.xlsx'
+    }));
   } catch {
   } finally {
     exportLoading.value = false

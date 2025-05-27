@@ -211,6 +211,7 @@ import * as apis from '@/api/ledger/contractPerformance/contractPayment/index';
 import LedgerContractPaymentApprovalForm from './components/LedgerContractPaymentApprovalForm/index.vue';
 import dayjs from 'dayjs';
 import UploadLedgerFile from '@/views/Ledger/common/components/UploadFile/index.vue';
+import { getFileNameByHeader } from '@/views/Ledger/common/utils/index';
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
@@ -299,7 +300,10 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerContractPaymentApproval(queryParams)
-    download.excel(data, '合同付款申请、审批管理.xls')
+    download.excel(data, getFileNameByHeader({
+      headers: data.info.headers,
+      otherName: '合同付款申请、审批管理.xlsx'
+    }));
   } catch {
   } finally {
     exportLoading.value = false

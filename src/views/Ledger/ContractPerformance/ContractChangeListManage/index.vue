@@ -213,6 +213,7 @@ import LedgerContractChangeForm from './components/LedgerContractChangeForm/inde
 import dayjs from 'dayjs';
 import { approvalStatusList, getApprovalStatusOptions, signStatusList, getSignStatusOptions } from './config';
 import UploadLedgerFile from '@/views/Ledger/common/components/UploadFile/index.vue';
+import { getFileNameByHeader } from '@/views/Ledger/common/utils/index';
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
@@ -305,7 +306,10 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerContractChange(queryParams)
-    download.excel(data, '合同变更信息管理.xls')
+    download.excel(data, getFileNameByHeader({
+      headers: data.info.headers,
+      otherName: '合同变更信息管理.xlsx'
+    }));
   } catch {
   } finally {
     exportLoading.value = false

@@ -158,6 +158,7 @@ import download from '@/utils/download'
 import * as apis from '@/api/ledger/customerCredit/customerRiskAssess/index';
 import LedgerCustomerRiskDisposalForm from './components/LedgerCustomerRiskDisposalForm/index.vue';
 import UploadLedgerFile from '@/views/Ledger/common/components/UploadFile/index.vue';
+import { getFileNameByHeader } from '@/views/Ledger/common/utils/index';
 
 const message = useMessage() // 消息弹窗
 
@@ -232,7 +233,10 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerCustomerRiskDisposal(queryParams)
-    download.excel(data, '客户风险评估及分类处置.xls')
+    download.excel(data, getFileNameByHeader({
+      headers: data.info.headers,
+      otherName: '客户风险评估及分类处置.xlsx'
+    }));
   } catch {
   } finally {
     exportLoading.value = false

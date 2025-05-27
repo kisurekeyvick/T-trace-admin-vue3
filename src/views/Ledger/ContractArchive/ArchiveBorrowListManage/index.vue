@@ -188,6 +188,7 @@ import dayjs from 'dayjs';
 import * as apis from '@/api/ledger/contractArchive/archiveBorrow/index';
 import LedgerContractLendingForm from './components/LedgerContractLendingForm/index.vue';
 import UploadLedgerFile from '@/views/Ledger/common/components/UploadFile/index.vue';
+import { getFileNameByHeader } from '@/views/Ledger/common/utils/index';
 
 const message = useMessage() // 消息弹窗
 
@@ -272,7 +273,10 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await  apis.exportLedgerContractLending(queryParams)
-    download.excel(data, '合同借阅与归还信息管理.xls')
+    download.excel(data, getFileNameByHeader({
+      headers: data.info.headers,
+      otherName: '合同借阅与归还信息管理.xlsx'
+    }));
   } catch {
   } finally {
     exportLoading.value = false

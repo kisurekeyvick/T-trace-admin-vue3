@@ -173,6 +173,7 @@ import download from '@/utils/download'
 import * as apis from '@/api/ledger/contractPerformance/contractCreditEvaluation/index';
 import LedgerContractPerformanceRatingForm from './components/LedgerContractPerformanceRatingForm/index.vue';
 import UploadLedgerFile from '@/views/Ledger/common/components/UploadFile/index.vue';
+import { getFileNameByHeader } from '@/views/Ledger/common/utils/index';
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
@@ -250,7 +251,10 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerContractPerformanceRating(queryParams)
-    download.excel(data, '合同交易主体履约信用评价.xls')
+    download.excel(data, getFileNameByHeader({
+      headers: data.info.headers,
+      otherName: '合同交易主体履约信用评价.xlsx'
+    }));
   } catch {
   } finally {
     exportLoading.value = false

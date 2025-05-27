@@ -195,6 +195,7 @@ import download from '@/utils/download'
 import * as apis from '@/api/ledger/contractPerformance/contractRisk/index';
 import LedgerContractRiskMonitorForm from './components/LedgerContractRiskMonitorForm/index.vue';
 import UploadLedgerFile from '@/views/Ledger/common/components/UploadFile/index.vue';
+import { getFileNameByHeader } from '@/views/Ledger/common/utils/index';
 
 const message = useMessage() // 消息弹窗
 
@@ -272,7 +273,10 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerContractRiskMonitor(queryParams)
-    download.excel(data, '合同履约风险监测.xls')
+    download.excel(data, getFileNameByHeader({
+      headers: data.info.headers,
+      otherName: '合同履约风险监测.xlsx'
+    }));
   } catch {
   } finally {
     exportLoading.value = false

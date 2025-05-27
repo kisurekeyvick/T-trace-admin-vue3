@@ -196,6 +196,7 @@ import download from '@/utils/download'
 import * as apis from '@/api/ledger/customerCredit/customerCredit';
 import LedgerCustomerCreditProfileForm from './components/LedgerCustomerCreditProfileForm/index.vue';
 import UploadLedgerFile from '@/views/Ledger/common/components/UploadFile/index.vue';
+import { getFileNameByHeader } from '@/views/Ledger/common/utils/index';
 
 const message = useMessage() // 消息弹窗
 
@@ -274,7 +275,10 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerCustomerCreditProfile(queryParams)
-    download.excel(data, '客户信用信息档案.xls')
+    download.excel(data, getFileNameByHeader({
+      headers: data.info.headers,
+      otherName: '客户信用信息档案.xlsx'
+    }));
   } catch {
   } finally {
     exportLoading.value = false
