@@ -10,6 +10,7 @@
       :model="formData"
       :rules="formRule"
       :label-width="110"
+      :disabled="disable"
       v-loading="formProps.loading"
     >
       <el-row :gutter="24">
@@ -203,11 +204,12 @@ const message = useMessage();
 /** 传递的参数 */
 const props = defineProps<{
   record: any
-  action: 'add' | 'edit'
+  action: 'add' | 'edit' | 'view'
   title: string
   riskOptions: any[]
 }>();
 
+const disable = props.action === 'view';
 const dialogVisible = ref(true);
 
 /** emit事件 */

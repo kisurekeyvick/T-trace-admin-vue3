@@ -71,7 +71,7 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="300" label="供应商名称" prop="name" />
+      <el-table-column align="left" fixed width="250" label="供应商名称" prop="name" />
       <el-table-column align="left" fixed label="风险等级" prop="riskLevel">
         <template #default="scope">
           <el-tag 
@@ -81,17 +81,17 @@
         </template>
       </el-table-column>
       <el-table-column align="left" width="150" label="法人代表" prop="legalPerson" />
-      <el-table-column align="left" width="150" label="代理人" prop="contacts" />
+      <el-table-column align="left" width="150" label="代理人" prop="agentPerson" />
       <el-table-column align="left" width="120" label="联系电话" prop="phone" />
       <el-table-column align="left" width="200" label="邮箱" prop="email" />
-      <el-table-column align="left" min-width="250" label="地址" prop="address" />
+      <el-table-column align="left" min-width="250" label="地址" prop="location" />
       <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 
         align="center" 
         prop="type"
-        width="250"
+        width="200"
       >
         <template #default="scope">
           <el-button link type="primary" size="small" @click="handleProviderAction('view', scope.row)">
@@ -124,7 +124,15 @@
         @close="handleProviderAction('close')"
         @complete="handleCompleteProviderForm"
       />
-  </template>
+    </template>
+
+    <template v-if="providerViewProps.show">
+      <DetailView 
+        :title="providerViewProps.title"
+        :record="providerViewProps.record"
+        @close="handleProviderAction('close')"
+      />
+    </template>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
@@ -132,6 +140,7 @@ import * as apis from '@/api/custom/providerList/index';
 import dayjs from 'dayjs';
 import { cloneDeep } from 'lodash-es';
 import ProviderFormDialog from '@/views/Custom/ProviderListManage/components/ProviderFormDialog/index.vue';
+import DetailView from '@/views/Custom/ProviderListManage/components/DetailView/index.vue';
 import type { IListItem, IOptions } from './config';
 import { riskStatusList, getRiskList } from './config';
 const message = useMessage();
@@ -158,12 +167,23 @@ const providerFormProps = ref<{
   show: boolean
   record: any
   title: string
-  action: 'add' | 'edit'
+  action: 'add' | 'edit' | 'view'
 }>({
   show: false,
   record: null,
   title: '',
   action: 'add'
+});
+
+/** 查看供应商详情 */
+const providerViewProps = ref<{
+  show: boolean
+  record: any
+  title: string
+}>({
+  show: false,
+  record: null,
+  title: ''
 });
 
 /** 查询列表 */
@@ -176,10 +196,11 @@ const getList = async () => {
     const { list: dataList, total: totalValue } = await apis.getProviderList(payload);
     list.value = dataList.map(item => {
       const { riskLevel } = item;
+      const riskLevelTarget = riskStatusList[riskLevel];
       return {
         ...item,
-        riskFormat: riskStatusList[riskLevel]?.label || status,
-        riskTag: riskStatusList[riskLevel]?.tagType || 'info',
+        riskLevelFormat: riskLevelTarget?.label || '-',
+        riskLevelTag: riskLevelTarget?.tagType || 'info',
         createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
       }
     });
@@ -220,14 +241,14 @@ const handleProviderAction = (action: 'add' | 'edit' | 'view' | 'close', record?
       action: 'edit'
     };
   } else if (action === 'view') {
-    providerFormProps.value = {
+    providerViewProps.value = {
       show: true,
       record: cloneDeep(record),
       title: '预览供应商',
-      action: 'edit'
     };
   } else if (action === 'close') {
     providerFormProps.value.show = false;
+    providerViewProps.value.show = false;
   }
 }
 
