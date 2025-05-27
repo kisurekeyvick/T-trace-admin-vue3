@@ -89,12 +89,6 @@ const emit = defineEmits(['close', 'complete', 'download']);
 const activeStep = ref<number>(0);
 
 
-// /**【下载模板】获得指标索引导入模板 */
-// const loadIndicatorLayerTemplate = async () => {
-
-
-// };
-
 /**
  * @function
  * @desc 下载模版

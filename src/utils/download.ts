@@ -28,14 +28,14 @@ const download = {
   excel: (raw: { data: Blob, info?: any }, otherName?: string) => {
     const { data, info = {} } = raw || {};
     const headers = info.headers || {};
-    const filename = getFileNameByHeader(headers, otherName || '下载文件.xlsx');
+    const filename = getFileNameByHeader(headers, otherName || 'download.xlsx');
     download0(data, filename, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   },
 
   word: (raw: { data: Blob, info?: any }, otherName?: string) => {
     const { data, info = {} } = raw || {};
     const headers = info.headers || {};
-    const filename = getFileNameByHeader(headers, otherName || '下载文件.docx');
+    const filename = getFileNameByHeader(headers, otherName || 'download.docx');
     download0(data, filename, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
   },
 
@@ -45,7 +45,7 @@ const download = {
   zip: (raw: { data: Blob, info?: any }, otherName?: string) => {
     const { data, info = {} } = raw || {};
     const headers = info.headers || {};
-    const filename = getFileNameByHeader(headers, otherName || '下载文件.zip');
+    const filename = getFileNameByHeader(headers, otherName || 'download.zip');
     download0(data, filename, 'application/zip');
   },
 
@@ -53,7 +53,7 @@ const download = {
   html: (raw: { data: Blob, info?: any }, otherName?: string) => {
     const { data, info = {} } = raw || {};
     const headers = info.headers || {};
-    const filename = getFileNameByHeader(headers, otherName || '下载文件.html');
+    const filename = getFileNameByHeader(headers, otherName || 'download.html');
     download0(data, filename, 'text/html');
   },
 
@@ -61,7 +61,7 @@ const download = {
   markdown: (raw: { data: Blob, info?: any }, otherName?: string) => {
     const { data, info = {} } = raw || {};
     const headers = info.headers || {};
-    const filename = getFileNameByHeader(headers, otherName || '下载文件.md');
+    const filename = getFileNameByHeader(headers, otherName || 'download.md');
     download0(data, filename, 'text/markdown');
   },
 
