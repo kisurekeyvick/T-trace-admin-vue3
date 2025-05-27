@@ -1,9 +1,13 @@
 :root {
   --login-bg-color: #293146;
 
-  --left-menu-max-width: 200px;
+  --left-menu-max-width: 250px;
 
-  --left-menu-min-width: 64px;
+  --left-menu-min-width: 50px !important;
+
+  --el-menu-base-level-padding: 12px !important;
+
+  --el-menu-level-padding: 12px !important;
 
   --left-menu-bg-color: #001529;
 
