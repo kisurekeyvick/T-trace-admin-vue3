@@ -111,6 +111,13 @@
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
         </el-button>
+        <el-button
+          type="success"
+          plain
+          @click="uploadLedgerFileAction('add')"
+        >
+          <Icon icon="ep:upload" class="mr-5px" /> 上传
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -165,6 +172,16 @@
 
   <!-- 表单弹窗：添加/修改 -->
   <LedgerContractDestroyForm ref="formRef" @success="getList" />
+
+  <template v-if="downFileProps.show">
+    <UploadLedgerFile 
+      title="上传合同销毁"
+      importUrl="trace/ledger-contract-destroy/import"
+      @download="uploadLedgerFileAction('download', $event)"
+      @close="uploadLedgerFileAction('close')"
+      @complete="uploadLedgerFileAction('complete')"
+    />
+  </template>
   <!-- <div>
     合同销毁
     序号	销毁日期	合同编号	合同名称	销毁原因	销毁方式	经办人	审批人
@@ -178,6 +195,7 @@ import download from '@/utils/download'
 import LedgerContractDestroyForm from './components/LedgerContractDestroyForm/index.vue';
 import * as apis from '@/api/ledger/contractArchive/archiveDestroy/index';
 import dayjs from 'dayjs';
+import UploadLedgerFile from '@/views/Ledger/common/components/UploadFile/index.vue';
 
 const message = useMessage() // 消息弹窗
 
@@ -199,6 +217,11 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
+
+/** 上传文件 */
+const downFileProps = ref<{
+  show: boolean
+}>({ show: false })
 
 /** 查询列表 */
 const getList = async () => {
@@ -261,6 +284,26 @@ const handleExport = async () => {
   } catch {
   } finally {
     exportLoading.value = false
+  }
+}
+
+/**
+ * @function
+ * @desc 处理上传操作
+ */
+ const uploadLedgerFileAction = async (action: 'add' | 'close' | 'complete' | 'download', event: any) => {
+  if (action === 'add') {
+    downFileProps.value.show = true;
+  } else if (action === 'close') {
+    downFileProps.value.show = false;
+  } else if (action === 'complete') {
+    downFileProps.value.show = false;
+    getList();
+  } else if (action === 'download') {
+    const { getFileName, download } = event;
+    const { data, info } = await apis.getImportTemplate();
+    const fileName = getFileName(info, '合同销毁信息管理模版.xlsx');
+    download.excel(data, fileName);
   }
 }
 

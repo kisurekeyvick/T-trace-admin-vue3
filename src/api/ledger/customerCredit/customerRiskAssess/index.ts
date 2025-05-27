@@ -31,3 +31,7 @@ export const deleteLedgerCustomerRiskDisposal = (id: number) => {
 export const exportLedgerCustomerRiskDisposal = (params) => {
   return request.download({ url: `/trace/ledger-customer-risk-disposal/export-excel`, params })
 }
+
+export const getImportTemplate = (params: any = {}) => {
+  return request.download({ url: `/trace/ledger-customer-risk-disposal/getImportTemplate`, params })
+}

@@ -31,3 +31,7 @@ export const deleteLedgerCustomerYearlyEvaluation = (id: number) => {
 export const exportLedgerCustomerYearlyEvaluation = (params) => {
   return request.download({ url: `/trace/ledger-customer-yearly-evaluation/export-excel`, params })
 }
+
+export const getImportTemplate = (params: any = {}) => {
+  return request.download({ url: `/trace/ledger-customer-yearly-evaluation/getImportTemplate`, params })
+}

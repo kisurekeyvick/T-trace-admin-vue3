@@ -31,3 +31,7 @@ export const deleteLedgerContractInvoice = (id: number) => {
 export const exportLedgerContractInvoice = (params) => {
   return request.download({ url: `/trace/ledger-contract-invoice/export-excel`, params })
 }
+
+export const getImportTemplate = (params: any = {}) => {
+  return request.download({ url: `/trace/ledger-contract-invoice/getImportTemplate`, params })
+}

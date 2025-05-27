@@ -31,3 +31,7 @@ export const deleteLedgerCustomerArAnalysis = (id: number) => {
 export const exportLedgerCustomerArAnalysis = (params) => {
   return request.download({ url: `/trace/ledger-customer-ar-analysis/export-excel`, params })
 }
+
+export const getImportTemplate = (params: any = {}) => {
+  return request.download({ url: `/trace/ledger-customer-ar-analysis/getImportTemplate`, params })
+}

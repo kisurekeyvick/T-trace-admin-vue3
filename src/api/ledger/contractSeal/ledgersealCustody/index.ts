@@ -31,3 +31,7 @@ export const deleteLedgerSealStorage = (id: number) => {
 export const exportLedgerSealStorage = (params) => {
   return request.download({ url: `/trace/ledger-seal-storage/export-excel`, params })
 }
+
+export const getImportTemplate = (params: any = {}) => {
+  return request.download({ url: `/trace/ledger-seal-storage/getImportTemplate`, params })
+}

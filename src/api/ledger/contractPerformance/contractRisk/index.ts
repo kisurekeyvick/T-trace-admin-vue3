@@ -31,3 +31,7 @@ export const deleteLedgerContractRiskMonitor = (id: number) => {
 export const exportLedgerContractRiskMonitor = (params) => {
   return request.download({ url: `/trace/ledger-contract-risk-monitor/export-excel`, params })
 }
+
+export const getImportTemplate = (params: any = {}) => {
+  return request.download({ url: `/trace/ledger-contract-risk-monitor/getImportTemplate`, params })
+}

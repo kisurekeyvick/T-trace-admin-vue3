@@ -109,6 +109,13 @@
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
         </el-button>
+        <el-button
+          type="success"
+          plain
+          @click="uploadLedgerFileAction('add')"
+        >
+          <Icon icon="ep:upload" class="mr-5px" /> 上传
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -162,6 +169,17 @@
 
   <!-- 表单弹窗：添加/修改 -->
   <LedgerSupplierAccountForm ref="formRef" @success="getList" />
+  
+  <template v-if="downFileProps.show">
+    <UploadLedgerFile 
+      title="上传供应商商账管理"
+      importUrl="trace/ledger-supplier-account/import"
+      @download="uploadLedgerFileAction('download', $event)"
+      @close="uploadLedgerFileAction('close')"
+      @complete="uploadLedgerFileAction('complete')"
+    />
+  </template>
+
   <!-- <div>
     供应商商账管理
     序号	客户名称	合同份数	币种	应付金额	已付金额	逾期应付	逾期账龄
@@ -172,6 +190,7 @@ import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import LedgerSupplierAccountForm from './components/LedgerSupplierAccountForm/index.vue';
 import * as apis from '@/api/ledger/providerCredit/providerAccounts/index';
+import UploadLedgerFile from '@/views/Ledger/common/components/UploadFile/index.vue';
 
 const message = useMessage() // 消息弹窗
 
@@ -193,6 +212,11 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
+
+/** 上传文件 */
+const downFileProps = ref<{
+  show: boolean
+}>({ show: false })
 
 /** 查询列表 */
 const getList = async () => {
@@ -249,6 +273,26 @@ const handleExport = async () => {
   } catch {
   } finally {
     exportLoading.value = false
+  }
+}
+
+/**
+ * @function
+ * @desc 处理上传操作
+ */
+ const uploadLedgerFileAction = async (action: 'add' | 'close' | 'complete' | 'download', event: any) => {
+  if (action === 'add') {
+    downFileProps.value.show = true;
+  } else if (action === 'close') {
+    downFileProps.value.show = false;
+  } else if (action === 'complete') {
+    downFileProps.value.show = false;
+    getList();
+  } else if (action === 'download') {
+    const { getFileName, download } = event;
+    const { data, info } = await apis.getImportTemplate();
+    const fileName = getFileName(info, '供应商商账管理模版.xlsx');
+    download.excel(data, fileName);
   }
 }
 

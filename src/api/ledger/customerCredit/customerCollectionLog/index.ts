@@ -31,3 +31,7 @@ export const deleteLedgerCustomerCollectionRecord = (id: number) => {
 export const exportLedgerCustomerCollectionRecord = (params) => {
   return request.download({ url: `/trace/ledger-customer-collection-record/export-excel`, params })
 }
+
+export const getImportTemplate = (params: any = {}) => {
+  return request.download({ url: `/trace/ledger-customer-collection-record/getImportTemplate`, params })
+}

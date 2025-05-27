@@ -31,3 +31,7 @@ export const deleteLedgerSupplierAccount = (id: number) => {
 export const exportLedgerSupplierAccount = (params) => {
   return request.download({ url: `/trace/ledger-supplier-account/export-excel`, params })
 }
+
+export const getImportTemplate = (params: any = {}) => {
+  return request.download({ url: `/trace/ledger-supplier-account/getImportTemplate`, params })
+}

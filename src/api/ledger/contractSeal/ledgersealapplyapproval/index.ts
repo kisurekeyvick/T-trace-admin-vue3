@@ -31,3 +31,7 @@ export const  deleteLedgerSealApplyApproval = (id: number) => {
 export const exportLedgerSealApplyApproval = (params) => {
   return  request.download({ url: `/trace/ledger-seal-apply-approval/export-excel`, params })
 }
+
+export const getImportTemplate = (params: any = {}) => {
+  return  request.download({ url: `/trace/ledger-seal-apply-approval/getImportTemplate`, params })
+}
