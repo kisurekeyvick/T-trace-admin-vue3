@@ -278,10 +278,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerCustomerCollectionRecord(queryParams)
-    download.excel(data, getFileNameByHeader({
-      headers: data.info.headers,
-      otherName: '商账催收记录.xlsx'
-    }));
+    download.excel(data, '商账催收记录.xlsx');
   } catch {
   } finally {
     exportLoading.value = false

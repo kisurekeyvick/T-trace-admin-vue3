@@ -241,10 +241,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerSupplierYearlyEvaluation(queryParams)
-    download.excel(data, getFileNameByHeader({
-      headers: data.info.headers,
-      otherName: '供应商年度资信评估.xlsx'
-    }));
+    download.excel(data, '供应商年度资信评估.xlsx');
   } catch {
   } finally {
     exportLoading.value = false

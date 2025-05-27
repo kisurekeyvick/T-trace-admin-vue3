@@ -270,10 +270,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerCustomerCreditSurvey(queryParams)
-    download.excel(data, getFileNameByHeader({
-      headers: data.info.headers,
-      otherName: '客户资信调查报告.xlsx'
-    }));
+    download.excel(data, '客户资信调查报告.xlsx');
   } catch {
   } finally {
     exportLoading.value = false

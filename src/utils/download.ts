@@ -1,39 +1,71 @@
-const download0 = (data: Blob, fileName: string, mineType: string) => {
-  // 创建 blob
-  const blob = new Blob([data], { type: mineType })
-  // 创建 href 超链接，点击进行下载
-  window.URL = window.URL || window.webkitURL
-  const href = URL.createObjectURL(blob)
-  const downA = document.createElement('a')
-  downA.href = href
-  downA.download = fileName
-  downA.click()
-  // 销毁超连接
-  window.URL.revokeObjectURL(href)
+
+function getFileNameByHeader(headers: any, fallback: string): string {
+  const disposition = headers['content-disposition'] || headers['Content-Disposition'] || '';
+  let filename = fallback;
+  const matches = disposition.match(/filename\*=utf-8''([^;]+)|filename="?([^"]+)"?/i);
+  if (matches) {
+    filename = decodeURIComponent(matches[1] || matches[2]);
+  }
+  return filename;
 }
 
+
+function download0(blob: Blob, fileName: string, mimeType: string) {
+  const realBlob = blob instanceof Blob ? blob : new Blob([blob], { type: mimeType });
+  const url = window.URL.createObjectURL(realBlob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+}
+
+
 const download = {
-  // 下载 Excel 方法
-  excel: (data: Blob, fileName: string) => {
-    download0(data, fileName, 'application/vnd.ms-excel')
+
+  excel: (raw: { data: Blob, info?: any }, otherName?: string) => {
+    const { data, info = {} } = raw || {};
+    const headers = info.headers || {};
+    const filename = getFileNameByHeader(headers, otherName || '下载文件.xlsx');
+    download0(data, filename, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   },
-  // 下载 Word 方法
-  word: (data: Blob, fileName: string) => {
-    download0(data, fileName, 'application/msword')
+
+  word: (raw: { data: Blob, info?: any }, otherName?: string) => {
+    const { data, info = {} } = raw || {};
+    const headers = info.headers || {};
+    const filename = getFileNameByHeader(headers, otherName || '下载文件.docx');
+    download0(data, filename, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
   },
-  // 下载 Zip 方法
-  zip: (data: Blob, fileName: string) => {
-    download0(data, fileName, 'application/zip')
+
+  /**
+   * Zip 文件下载
+   */
+  zip: (raw: { data: Blob, info?: any }, otherName?: string) => {
+    const { data, info = {} } = raw || {};
+    const headers = info.headers || {};
+    const filename = getFileNameByHeader(headers, otherName || '下载文件.zip');
+    download0(data, filename, 'application/zip');
   },
-  // 下载 Html 方法
-  html: (data: Blob, fileName: string) => {
-    download0(data, fileName, 'text/html')
+
+
+  html: (raw: { data: Blob, info?: any }, otherName?: string) => {
+    const { data, info = {} } = raw || {};
+    const headers = info.headers || {};
+    const filename = getFileNameByHeader(headers, otherName || '下载文件.html');
+    download0(data, filename, 'text/html');
   },
-  // 下载 Markdown 方法
-  markdown: (data: Blob, fileName: string) => {
-    download0(data, fileName, 'text/markdown')
+
+
+  markdown: (raw: { data: Blob, info?: any }, otherName?: string) => {
+    const { data, info = {} } = raw || {};
+    const headers = info.headers || {};
+    const filename = getFileNameByHeader(headers, otherName || '下载文件.md');
+    download0(data, filename, 'text/markdown');
   },
-  // 下载图片（允许跨域）
+
+ 
   image: ({
     url,
     canvasWidth,
@@ -41,31 +73,30 @@ const download = {
     drawWithImageSize = true
   }: {
     url: string
-    canvasWidth?: number // 指定画布宽度
-    canvasHeight?: number // 指定画布高度
-    drawWithImageSize?: boolean // 将图片绘制在画布上时带上图片的宽高值, 默认是要带上的
+    canvasWidth?: number
+    canvasHeight?: number
+    drawWithImageSize?: boolean
   }) => {
-    const image = new Image()
-    // image.setAttribute('crossOrigin', 'anonymous')
-    image.src = url
+    const image = new Image();
+    image.src = url;
     image.onload = () => {
-      const canvas = document.createElement('canvas')
-      canvas.width = canvasWidth || image.width
-      canvas.height = canvasHeight || image.height
-      const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
-      ctx?.clearRect(0, 0, canvas.width, canvas.height)
+      const canvas = document.createElement('canvas');
+      canvas.width = canvasWidth || image.width;
+      canvas.height = canvasHeight || image.height;
+      const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+      ctx?.clearRect(0, 0, canvas.width, canvas.height);
       if (drawWithImageSize) {
-        ctx.drawImage(image, 0, 0, image.width, image.height)
+        ctx.drawImage(image, 0, 0, image.width, image.height);
       } else {
-        ctx.drawImage(image, 0, 0)
+        ctx.drawImage(image, 0, 0);
       }
-      const url = canvas.toDataURL('image/png')
-      const a = document.createElement('a')
-      a.href = url
-      a.download = 'image.png'
-      a.click()
+      const url2 = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url2;
+      a.download = 'image.png';
+      a.click();
     }
   }
 }
 
-export default download
+export default download;

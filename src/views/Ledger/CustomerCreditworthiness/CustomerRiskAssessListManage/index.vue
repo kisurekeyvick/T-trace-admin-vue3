@@ -233,10 +233,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerCustomerRiskDisposal(queryParams)
-    download.excel(data, getFileNameByHeader({
-      headers: data.info.headers,
-      otherName: '客户风险评估及分类处置.xlsx'
-    }));
+    download.excel(data, '客户风险评估及分类处置.xlsx');
   } catch {
   } finally {
     exportLoading.value = false

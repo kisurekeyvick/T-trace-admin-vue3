@@ -322,10 +322,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerContractTermination(queryParams)
-    download.excel(data, getFileNameByHeader({
-      headers: data.info.headers,
-      otherName: '合同解除信息管理.xlsx'
-    }));
+    download.excel(data, '合同解除信息管理.xlsx');
   } catch {
   } finally {
     exportLoading.value = false

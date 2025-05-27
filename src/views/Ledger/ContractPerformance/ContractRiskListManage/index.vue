@@ -273,10 +273,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerContractRiskMonitor(queryParams)
-    download.excel(data, getFileNameByHeader({
-      headers: data.info.headers,
-      otherName: '合同履约风险监测.xlsx'
-    }));
+    download.excel(data, '合同履约风险监测.xlsx');
   } catch {
   } finally {
     exportLoading.value = false

@@ -272,10 +272,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerCustomerArAnalysis(queryParams)
-    download.excel(data, getFileNameByHeader({
-      headers: data.info.headers,
-      otherName: '客户应收账款、逾期账款分析.xlsx'
-    }));
+    download.excel(data, '客户应收账款、逾期账款分析.xlsx');
   } catch {
   } finally {
     exportLoading.value = false

@@ -281,10 +281,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerSealStorage(queryParams)
-    download.excel(data, getFileNameByHeader({
-      headers: data.info.headers,
-      otherName: '印章保管台账.xlsx'
-    }));
+    download.excel(data, '印章保管台账.xlsx');
   } catch {
   } finally {
     exportLoading.value = false

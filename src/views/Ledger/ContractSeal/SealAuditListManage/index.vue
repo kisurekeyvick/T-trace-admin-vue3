@@ -322,10 +322,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerSealApplyApproval(queryParams)
-    download.excel(data, getFileNameByHeader({
-      headers: data.info.headers,
-      otherName: '合同用印申请、审批管理.xlsx'
-    }));
+    download.excel(data, '合同用印申请、审批管理.xlsx');
   } catch {
   } finally {
     exportLoading.value = false

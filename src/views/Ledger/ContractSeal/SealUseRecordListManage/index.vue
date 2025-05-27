@@ -266,10 +266,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await apis.exportLedgerSealRegister(queryParams)
-    download.excel(data, getFileNameByHeader({
-      headers: data.info.headers,
-      otherName: '合同章使用登记台账.xlsx'
-    }));
+    download.excel(data, '合同章使用登记台账.xlsx');
   } catch {
   } finally {
     exportLoading.value = false
