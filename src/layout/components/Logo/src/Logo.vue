@@ -62,7 +62,7 @@ watch(
       :class="[
         prefixCls,
         layout !== 'classic' ? `${prefixCls}__Top` : '',
-        'flex !h-[var(--logo-height)] items-center cursor-pointer pl-8px relative decoration-none overflow-hidden'
+        'flex !h-[var(--logo-height)] items-center cursor-pointer pl-8px relative decoration-none overflow-hidden topNavLink'
       ]"
       to="/"
     >
@@ -82,8 +82,15 @@ watch(
           }
         ]"
       >
-        T-Trace<br/>数字化检测管理
+        T-Trace 数字化检测管理
       </div>
     </router-link>
   </div>
 </template>
+<style lang="scss">
+  .topNavLink {
+    display: flex;
+    justify-content: center;
+    padding-left: 0 !important;
+  }
+</style>
