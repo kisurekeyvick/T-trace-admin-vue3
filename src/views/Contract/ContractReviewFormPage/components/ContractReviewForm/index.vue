@@ -707,7 +707,10 @@ const clearInput = (parentKey: string, childKey: string) => {
 const onInitFormData = async (resData: any) => {
   // const { nextFormData, nextCustomerInfo, nextSalesmanInfo } = await formatResponeData(resData);
   Object.assign(formData, {
-    
+    ...pick(resData, [
+      'projectName', 'projectCode', 'contractNo',
+      'planStartTime', 'reviewTime', 'remark'
+    ])
   });
   // customerRef.value = nextCustomerInfo;
   // salesmanRef.value = nextSalesmanInfo;

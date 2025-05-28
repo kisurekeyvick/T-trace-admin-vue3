@@ -79,7 +79,6 @@ const laodDetail = () => {
 
   apis.getContractReviewDetail({ id: formIdRef.value }).then(res => {
     if (res) {
-      // cahceHistoryContract.value = cloneDeep(res);
       formRef.value && formRef.value.onInitFormData(res);
     }
   });
@@ -119,9 +118,6 @@ const saveAudit = async (payload) => {
  * @desc 保存
  */
 const handleSave = async (status?: string) => {
-  // 烤鱼测试项目1
-  // TLBJ20250502000001
-  // HT20250503000001
   const formData = await formRef?.value.onGetFormData();
 
   const draftPayload = {

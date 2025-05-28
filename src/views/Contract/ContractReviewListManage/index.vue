@@ -87,15 +87,16 @@
       <el-table-column align="left" min-width="150" label="项目名称" prop="projectName" />
       <el-table-column align="left" min-width="150" label="项目编号" prop="projectCode" />
       <el-table-column align="left" min-width="150" label="合同编号" prop="contractNo" />
-      <el-table-column align="left" width="170" label="计划开展时间" prop="planStartTimeFormat" />
-      <el-table-column align="left" width="170" label="评审时间" prop="reviewTimeFormat" />
+      <el-table-column align="left" width="120" label="计划开展时间" prop="planStartTimeFormat" />
+      <el-table-column align="left" width="120" label="评审时间" prop="reviewTimeFormat" />
+      <el-table-column align="left" label="状态" prop="status" />
       <el-table-column align="left" label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
         label="操作" 
         align="center" 
         prop="type"
-        width="200"
+        width="210"
       >
         <template #default="scope">
           <el-button link type="success" @click="contractPreviewFormAction('view', scope.row)">查看</el-button>
@@ -238,7 +239,7 @@ const contractPreviewFormAction = (action: 'add' | 'edit' | 'view', record: any)
     let url = `/sale/contract/contractReviewFormPage?action=${action}`;
 
     if (action === 'edit') {
-      url += `&id=${record}`;
+      url += `&formId=${record.id}`;
     }
 
     return url;
@@ -251,9 +252,11 @@ const contractPreviewFormAction = (action: 'add' | 'edit' | 'view', record: any)
  * @desc 发起审核
  */
 const launchAudit = (record) => {
-  apis.submitContractReview({ id: record.id }).then(() => {
-    message.success('发起审核成功');
-    handleQuery();
+  apis.submitContractReview({ id: record.id }).then((res) => {
+    if (res) {
+      message.success('发起审核成功');
+      handleQuery();
+    }
   })
 }
 
