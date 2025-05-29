@@ -496,7 +496,7 @@
                 @change="clearInput('compositeOpinion', 'timeRequirementMet')"
               />
 
-              <template v-if="!formData.compositeOpinion.contentCompliesRegulationCheck">
+              <template v-if="!formData.compositeOpinion.timeRequirementMetCheck">
                 <el-input 
                   v-model="formData.compositeOpinion.timeRequirementMet"
                   placeholder="请输入" clearable label=''

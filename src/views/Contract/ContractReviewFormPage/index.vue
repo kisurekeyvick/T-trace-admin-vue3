@@ -25,7 +25,7 @@ import dayjs from 'dayjs';
 import * as apis from '@/api/contract/contractReview/index';
 import { useRouter } from 'vue-router';
 import ContractReviewForm from '@/views/Contract/ContractReviewFormPage/components/ContractReviewForm/index.vue';
-import { buildTitle } from './config';
+import { buildTitle, getBpmnFormData } from './config';
 import { cloneDeep, omit } from 'lodash-es';
 import { pick } from 'min-dash';
 import { BpmnContractReviewStepEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
@@ -141,13 +141,25 @@ const saveAudit = async (payload) => {
 
 /**
  * @function
+ * @desc bpmn的数据保存
+ */
+const handleBpmnSave = (formData: any) => {
+  const payload = getBpmnFormData({
+    formData, 
+    todoTask: props.processDetail.todoTask
+  });
+  debugger
+}
+
+/**
+ * @function
  * @desc 保存
  */
 const handleSave = async (action?: string) => {
   const formData = await formRef?.value.onGetFormData();
 
   if (action === 'bpmnSave') {
-    debugger
+    handleBpmnSave(formData)
     return
   }
 
