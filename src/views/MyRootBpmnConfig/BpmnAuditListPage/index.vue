@@ -197,7 +197,7 @@ const props = defineProps<{
     label: string; value: any
   }>
   category: string
-  showAdvancedFilter: boolean
+  showAdvancedFilter?: boolean
 }>();
 
 const loading = ref(true) // 列表的加载中

@@ -40,7 +40,7 @@
           <el-tab-pane label="审批详情" name="detail">
             <BpmnAuditDetailView 
               :queryInfo="queryInfo"
-              :processInstance="backupOriginProcessInstance"
+              :processDetail="backupProcessDetail"
             >
               <ProcessInstanceTimeline :activity-nodes="activityNodes" />
             </BpmnAuditDetailView>
@@ -132,8 +132,8 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import BpmnAuditDetailView from './BpmnAuditDetailView/index.vue';
-import { processDefinitionKeyEnum } from '@/components/BpmnAuditListPage/config';
+import BpmnAuditDetailView from '@/views/MyRootBpmnConfig/BpmnAuditDetailView/index.vue';
+import { BpmnProcessDefinitionKeyEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
 
 import { formatDate } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
@@ -179,7 +179,7 @@ const router = useRouter();
 const queryInfo = ref<{
   id: string
   taskId: string
-  processDefinitionKey: processDefinitionKeyEnum | ''
+  processDefinitionKey: BpmnProcessDefinitionKeyEnum | ''
 }>({
   id: '', taskId: '', processDefinitionKey: ''
 });
@@ -190,7 +190,7 @@ const getQueryInfo = () => {
     id, taskId, processDefinitionKey
   };
 }
-const backupOriginProcessInstance = ref<any>(null);
+const backupProcessDetail = ref<any>(null);
 
 // ========== 申请信息 ==========
 const fApi = ref<ApiAttrs>() //
@@ -230,7 +230,7 @@ const getApprovalDetail = async () => {
       message.error('查询不到流程信息！')
       return
     }
-    backupOriginProcessInstance.value = cloneDeep(data.processInstance);
+    backupProcessDetail.value = cloneDeep(data);
     processInstance.value = data.processInstance
     processDefinition.value = data.processDefinition
 

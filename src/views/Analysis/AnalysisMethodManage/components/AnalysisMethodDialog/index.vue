@@ -99,10 +99,10 @@ const message = useMessage();
 
 /** 传递的参数 */
 const props = defineProps<{
-  record: any
-  action: 'add' | 'edit'
-  title: string
-  boolOptions: any[]
+  record?: any
+  action?: 'add' | 'edit'
+  title?: string
+  boolOptions?: any[]
 }>();
 
 /** 表单数据 */

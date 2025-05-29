@@ -7,5 +7,6 @@
   </div>
 </template>
 <script lang="ts" setup>
-import BpmnAuditListPage from '@/components/BpmnAuditListPage/index.vue';
+import BpmnAuditListPage from '@/views/MyRootBpmnConfig/BpmnAuditListPage/index.vue';
+import { BpmnProcessDefinitionKeyEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
 </script>

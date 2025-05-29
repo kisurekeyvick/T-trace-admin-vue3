@@ -8,10 +8,12 @@
   </div>
 </template>
 <script lang="ts" setup>
-import BpmnAuditListPage from '@/components/BpmnAuditListPage/index.vue';
+import BpmnAuditListPage from '@/views/MyRootBpmnConfig/BpmnAuditListPage/index.vue';
+import { BpmnProcessDefinitionKeyEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
+
 const processDefinitionKeyList = ref<Array<{
   label: string; value: any
 }>>([
-  // { label: '报价审批', value: 'pricingReview' },
+  // { label: '报价审批', value: BpmnProcessDefinitionKeyEnum.pricingReview },
 ]);
 </script>

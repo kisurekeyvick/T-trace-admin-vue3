@@ -249,6 +249,9 @@ onMounted(() => {
   });
 })
 </script>
+<script lang="ts">
+export default { name: 'EntrustFormPage' };
+</script>
 <style lang="scss" scoped>
 @import url('./index.scss');
 </style>

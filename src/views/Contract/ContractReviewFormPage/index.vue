@@ -31,8 +31,10 @@ const router = useRouter();
 
 /** 传递的参数 */
 const props = defineProps<{
-  /** 流程实例 */
+  /** 流程实例中的表单id */
   businessKey?: string
+  /** 流程详情信息 */
+  processDetail: any
 }>();
 
 /** 新增/编辑 */
@@ -92,7 +94,6 @@ const saveDraft = (payload: any) => {
   return new Promise((resolve) => {
     apis.createContractReview(payload).then(res => {
       if (res) {
-        debugger
         resolve(res)
       }
     })

@@ -1,14 +1,15 @@
 <template>
-  <div class="PriceAuditDetailView">
+  <div class="ContractAuditDetailView">
     <el-card>
       <template #header>
         <div class="card-header">
-          <span>报价单详情</span>
+          <span>检测委托合同详情</span>
         </div>
       </template>
 
       <div class="card-content">
-        <PriceCalculator 
+        <ContractFormPage 
+          :title="''"
           :businessKey="processInstance.businessKey"
         />
       </div>
@@ -16,7 +17,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import PriceCalculator from '../PriceCalculator/index.vue';
+import ContractFormPage from '@/views/Contract/ContractFormPage/index.vue';
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -26,7 +27,7 @@ const props = defineProps<{
 
 </script>
 <script lang="ts">
-export default { name: 'PriceAuditDetailView' };
+export default { name: 'ContractAuditDetailView' };
 </script>
 <style lang="scss" scoped>
 @import url('./index.scss');

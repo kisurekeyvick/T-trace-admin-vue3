@@ -16,7 +16,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import EntrustFormPage from '../EntrustFormPage/index.vue';
+import EntrustFormPage from '@/views/Entrust/EntrustFormPage/index.vue';
 
 /** 传递的参数 */
 const props = defineProps<{
