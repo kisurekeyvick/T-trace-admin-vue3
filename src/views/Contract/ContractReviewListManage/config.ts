@@ -6,14 +6,13 @@ export type IOptions = Array<{ label: string; value: any }>
 
 /**
  * @function
- * @desc 是否能够删除合同
- *        草稿、审核退回  允合同删除
+ * @desc 是否能够删除合同评审
+ *        草稿、允许删除
  */
 export const canShowDelete = (record: any) => {
-  return true;
-  // const { status } = record;
-  // const numStatus = Number(status);
-  // return [0].includes(numStatus);
+  const { status } = record;
+  const numStatus = Number(status);
+  return [0].includes(numStatus);
 }
 
 
@@ -33,11 +32,24 @@ export const canShowEdit = (record: any) => {
  * @function
  * @desc 是否能够发起审核
  * @param record 
- *        草稿、审核退回  允许同发起审核
+ *        草稿、允许发起审核
  */
 export const canShowLaunchAudit = (record: any) => {
-  return true;
-  // const { status } = record;
-  // const numStatus = Number(status);
-  // return [0, 20].includes(numStatus);
+  const { status } = record;
+  const numStatus = Number(status);
+  return [0].includes(numStatus);
+}
+
+export const statusList = {
+  '0': { label: '草稿', tagType: 'info', },
+  '10': { label: '审核中', tagType: 'warning', },
+  '20': { label: '审核完成', tagType: 'success', },
+}
+
+export const getStatusOptions = () => {
+  return [
+    { label: '草稿', value: 0 },
+    { label: '审核中', value: 10 },
+    { label: '审核完成', value: 20 },
+  ]
 }

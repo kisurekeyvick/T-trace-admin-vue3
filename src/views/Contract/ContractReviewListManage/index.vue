@@ -59,6 +59,20 @@
           time-format="A hh:mm:ss"
         />
       </el-form-item>
+      <el-form-item label="评审状态" prop="status">
+        <el-select 
+          v-model="queryParams.status" 
+          clearable 
+          class="!w-240px" 
+          placeholder="请选择评审状态">
+          <el-option
+            v-for="dict in statusOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
 
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
@@ -87,10 +101,19 @@
       <el-table-column align="left" min-width="150" label="项目名称" prop="projectName" />
       <el-table-column align="left" min-width="150" label="项目编号" prop="projectCode" />
       <el-table-column align="left" min-width="150" label="合同编号" prop="contractNo" />
-      <el-table-column align="left" width="120" label="计划开展时间" prop="planStartTimeFormat" />
-      <el-table-column align="left" width="120" label="评审时间" prop="reviewTimeFormat" />
-      <el-table-column align="left" label="状态" prop="status" />
-      <el-table-column align="left" label="备注" prop="remark" />
+      <el-table-column align="left" width="150" label="计划开展时间" prop="planStartTimeFormat" />
+      <el-table-column align="left" width="150" label="评审时间" prop="reviewTimeFormat" />
+      <el-table-column align="left" label="评审状态" prop="statusFormat">
+        <template #default="scope">
+          <template v-if="scope.row.statusFormat">
+            <el-tag 
+              :type="scope.row.statusTag">
+              {{ scope.row.statusFormat }}
+            </el-tag>
+          </template>
+        </template>
+      </el-table-column>
+      <el-table-column min-width="250" align="left" label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -99,7 +122,7 @@
         width="210"
       >
         <template #default="scope">
-          <el-button link type="success" @click="contractPreviewFormAction('view', scope.row)">查看</el-button>
+          <!-- <el-button link type="success" @click="contractPreviewFormAction('view', scope.row)">查看</el-button> -->
 
           <template v-if="canShowEdit(scope.row)">
             <el-button link type="primary" size="small" @click="contractPreviewFormAction('edit', scope.row)">
@@ -114,10 +137,33 @@
           </template>
 
           <template v-if="canShowLaunchAudit(scope.row)">
-            <el-button link type="primary" size="small" @click="launchAudit(scope.row)">
+            <el-button link type="success" size="small" @click="launchAudit(scope.row)">
               发起审核
             </el-button>
           </template>
+
+          <el-dropdown
+            @command="(command) => handleCommand(command, scope.row)"
+          >
+            <el-button type="primary" link size="small" class="moreBtn">
+              <Icon icon="ep:d-arrow-right" :size="12" /> 
+              更多
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item
+                  command="view"
+                >
+                  查看
+                </el-dropdown-item>
+                <el-dropdown-item
+                  command="download"
+                >
+                  下载合同评审
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </template>
       </el-table-column>
     </el-table>
@@ -135,7 +181,9 @@
 import * as apis from '@/api/contract/contractReview/index';
 import dayjs from 'dayjs';
 import { cloneDeep, omit } from 'lodash-es';
-import { canShowEdit, canShowDelete, canShowLaunchAudit } from './config';
+import { canShowEdit, canShowDelete, canShowLaunchAudit, statusList, 
+  getStatusOptions
+} from './config';
 import type { IListItem } from './config';
 
 const message = useMessage();
@@ -155,6 +203,8 @@ const queryParams = reactive<any>({
 });
 
 const queryFormRef = ref() // 搜索的表单
+
+const statusOptions = ref<any[]>(getStatusOptions());
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
@@ -204,9 +254,11 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { planStartTime, reviewTime } = item;
+    const { planStartTime, reviewTime, status } = item;
     return {
       ...item,
+      statusFormat: statusList[status]?.label || '',
+      statusTag: statusList[status]?.tagType || 'info',
       planStartTimeFormat: planStartTime ? dayjs(planStartTime).format('YYYY-MM-DD') : '-',
       reviewTimeFormat: reviewTime ? dayjs(reviewTime).format('YYYY-MM-DD') : '-',
     }
@@ -221,7 +273,7 @@ const getList = async () => {
 const handleDelete = async (record) => {
   try {
     // 删除的二次确认
-    await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
+    await message.confirm(`是否确认删除 "${record.projectName}" ?`, '提示');
     
     apis.deleteContractReview(record.id).then(() => {
       message.success('删除成功');
@@ -234,17 +286,38 @@ const handleDelete = async (record) => {
  * @function
  * @desc 合同评审操作
  */
-const contractPreviewFormAction = (action: 'add' | 'edit' | 'view', record: any) => {
-  const getUrl = () => {
-    let url = `/sale/contract/contractReviewFormPage?action=${action}`;
+const contractPreviewFormAction = (action: 'add' | 'edit' | 'view' | 'download', record?: any) => {
+  if (action === 'download') {
+    /** 下载合同 */
+  } else {
+    const getUrl = () => {
+      let url = `/sale/contract/contractReviewFormPage?action=${action}`;
 
-    if (action === 'edit') {
-      url += `&formId=${record.id}`;
+      if (action === 'edit') {
+        url += `&formId=${record.id}`;
+      }
+
+      return url;
     }
-
-    return url;
+    router.push(getUrl());
   }
-  router.push(getUrl());
+}
+
+/**
+ * @function
+ * @desc 更多操作
+ */
+const handleCommand = (command: string, record: any) => {
+  switch (command) {
+    case 'download':
+      contractPreviewFormAction('download', record)
+      break
+    case 'view':
+      contractPreviewFormAction('view', record);
+      break
+    default:
+      break
+  }
 }
 
 /**
