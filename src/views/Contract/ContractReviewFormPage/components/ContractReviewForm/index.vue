@@ -16,12 +16,17 @@
           <el-row :gutter="24">
             <el-col :span="24" class="baseDataCol first">
               <el-form-item label="项目名称:" prop="projectName">
-                <el-input 
-                  v-model="formData.projectName" 
-                  placeholder="请输入" 
-                  class="!w-240px" 
-                  clearable 
-                />
+                <template v-if="action === 'audit'">
+                  <span class="formItemValue">{{ formData.projectName }}</span>
+                </template>
+                <template v-else>
+                  <el-input 
+                    v-model="formData.projectName" 
+                    placeholder="请输入" 
+                    class="!w-240px" 
+                    clearable 
+                  />
+                </template>
                 <!-- <template v-if="contractRef">
                   <el-tag 
                     class="elTagTaskItem"
@@ -45,53 +50,79 @@
             <el-col :span="12" class="baseDataCol">
               <el-form-item label="项目编号:" prop="projectCode">
                 <!-- {{ contractRef?.businessno }} -->
-                <el-input 
-                  v-model="formData.projectCode" 
-                  placeholder="请输入" 
-                  class="!w-240px" 
-                  clearable 
-                />
+                <template v-if="action === 'audit'">
+                  <span class="formItemValue">{{ formData.projectCode }}</span>
+                </template>
+                <template v-else>
+                  <el-input 
+                    v-model="formData.projectCode" 
+                    placeholder="请输入" 
+                    class="!w-240px" 
+                    clearable 
+                  />
+                </template>
+                
               </el-form-item>
             </el-col>
             <el-col :span="12" class="baseDataCol">
               <el-form-item label="合同编号:" prop="contractNo">
                 <!-- {{ contractRef?.no }} -->
-                <el-input 
-                  v-model="formData.contractNo" 
-                  placeholder="请输入" 
-                  class="!w-240px" 
-                  clearable 
-                />
+                <template v-if="action === 'audit'">
+                  <span class="formItemValue">{{ formData.contractNo }}</span>
+                </template>
+                <template v-else>
+                  <el-input 
+                    v-model="formData.contractNo" 
+                    placeholder="请输入" 
+                    class="!w-240px" 
+                    clearable 
+                  />
+                </template>
               </el-form-item>
             </el-col>
             <el-col :span="12" class="baseDataCol">
               <el-form-item label="计划开展时间:" prop="planStartTime">
-                <el-date-picker
-                  v-model="formData.planStartTime"
-                  placeholder="选择日期"
-                  type="date"
-                  class="!w-240px"
-                />
+                <template v-if="action === 'audit'">
+                  <span class="formItemValue">{{ formData.planStartTime }}</span>
+                </template>
+                <template v-else>
+                  <el-date-picker
+                    v-model="formData.planStartTime"
+                    placeholder="选择日期"
+                    type="date"
+                    class="!w-240px"
+                  />
+                </template>
               </el-form-item>
             </el-col>
             <el-col :span="12" class="baseDataCol">
               <el-form-item label="评审时间:" prop="reviewTime">
-                <el-date-picker
-                  v-model="formData.reviewTime"
-                  placeholder="选择日期"
-                  type="date"
-                  class="!w-240px"
-                />
+                <template v-if="action === 'audit'">
+                  <span class="formItemValue">{{ formData.reviewTime }}</span>
+                </template>
+                <template v-else>
+                  <el-date-picker
+                    v-model="formData.reviewTime"
+                    placeholder="选择日期"
+                    type="date"
+                    class="!w-240px"
+                  />
+                </template>
               </el-form-item>
             </el-col>
             <el-col :span="24" class="baseDataCol textarea">
               <el-form-item label="备注:" prop="remark">
-                <el-input 
-                  :rows="5"
-                  type="textarea"
-                  v-model="formData.remark"
-                  placeholder="请输入" clearable label=''
-                />
+                <template v-if="action === 'audit'">
+                  <span class="formItemValue">{{ formData.remark }}</span>
+                </template>
+                <template v-else>
+                  <el-input 
+                    :rows="5"
+                    type="textarea"
+                    v-model="formData.remark"
+                    placeholder="请输入" clearable label=''
+                  />
+                </template>
               </el-form-item>
             </el-col>
           </el-row>
@@ -577,7 +608,7 @@ import { getInitFormData, formatResponeData } from './config';
 const props = defineProps<{
   readable: boolean
   title: string
-  action: 'add' | 'edit' | 'view'
+  action: 'add' | 'edit' | 'view' | 'audit'
   visibleBlock: {
     market: boolean,
     field: boolean,

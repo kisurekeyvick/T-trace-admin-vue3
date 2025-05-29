@@ -309,7 +309,7 @@ const contractPreviewFormAction = async (action: 'add' | 'edit' | 'view' | 'down
     const getUrl = () => {
       let url = `/sale/contract/contractReviewFormPage?action=${action}`;
 
-      if (action === 'edit') {
+      if (['edit', 'view'].includes(action)) {
         url += `&formId=${record.id}`;
       }
 

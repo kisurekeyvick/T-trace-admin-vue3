@@ -8,7 +8,10 @@
       ref="formRef"
     />
 
-    <div class="footer" v-if="!businessKey">
+    <div class="footer" v-if="businessKey">
+      <el-button type="primary" class="big-btn" @click="handleSave('bpmnSave')">提交</el-button>
+    </div>
+    <div class="footer" v-else>
       <el-button :class="[ disable ? 'big-btn' : '' ]" @click="handleCancel">{{ disable ? '返回' : '取消' }}</el-button>
       <template v-if="!disable">
         <el-button type="primary" class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
@@ -25,6 +28,7 @@ import ContractReviewForm from '@/views/Contract/ContractReviewFormPage/componen
 import { buildTitle } from './config';
 import { cloneDeep, omit } from 'lodash-es';
 import { pick } from 'min-dash';
+import { BpmnContractReviewStepEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
 
 const message = useMessage();
 const router = useRouter();
@@ -38,7 +42,7 @@ const props = defineProps<{
 }>();
 
 /** 新增/编辑 */
-const actionRef = ref<'add' | 'edit' | 'view'>('add');
+const actionRef = ref<'add' | 'edit' | 'view' | 'audit'>('add');
 const formIdRef = ref<string>('');
 const title = ref<string>('');
 const disable = ref<boolean>(true);
@@ -49,7 +53,7 @@ const formRef = ref<any>(null);
 /**
  * 展示开关
  */
-const visibleBlock = {
+const visibleBlock = ref<any>({
   /** 市场部 */
   market: false,
   /** 外场 */
@@ -60,7 +64,28 @@ const visibleBlock = {
   composite: false,
   /** 展示评论 */
   comment: false
-}
+})
+
+watch(() => props.processDetail, (processDetail: any) => {
+  if (processDetail) {
+    const { taskDefinitionKey } = processDetail.todoTask;
+
+    const isFinal = taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewFinal;
+
+    visibleBlock.value = {
+        /** 市场部 */
+      market: isFinal || taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewMarket,
+      /** 外场 */
+      field: isFinal || taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewField,
+      /** 实验室 */
+      lab: isFinal || taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewLab,
+      /** 综合室 */
+      composite: isFinal || taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewComposite,
+      /** 展示评论 */
+      comment: isFinal
+    };
+  }
+}, { immediate: true })
 
 /**
  * @function
@@ -118,8 +143,13 @@ const saveAudit = async (payload) => {
  * @function
  * @desc 保存
  */
-const handleSave = async (status?: string) => {
+const handleSave = async (action?: string) => {
   const formData = await formRef?.value.onGetFormData();
+
+  if (action === 'bpmnSave') {
+    debugger
+    return
+  }
 
   const draftPayload = {
       ...pick(formData, [
@@ -131,12 +161,12 @@ const handleSave = async (status?: string) => {
         id: Number(formIdRef.value)
       }
   };
-  if (status === 'draft') {
+  if (action === 'draft') {
     saveDraft(draftPayload).then(() => {
       message.success('保存成功');
       handleCancel();
     });
-  } else if (status === 'audit') {
+  } else if (action === 'audit') {
     saveAudit(draftPayload);
   }
 }
@@ -160,13 +190,14 @@ const handleSave = async (status?: string) => {
 const updateQueryParmasByProps = () => {
   const formId = props.businessKey;
   formIdRef.value = formId || '';
-  actionRef.value = 'view';
-  disable.value = true;
+  disable.value = false;
+  actionRef.value = 'audit';
 }
 
 const updateQueryParams = () => {
   if (props.businessKey) {
     updateQueryParmasByProps();
+    title.value = '';
   } else {
     updateQueryParamsByRouter();
     title.value = buildTitle(actionRef.value);

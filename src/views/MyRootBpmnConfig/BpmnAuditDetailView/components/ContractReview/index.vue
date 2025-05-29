@@ -1,13 +1,13 @@
 <template>
   <div class="ContractAuditDetailView">
-    <el-card>
+    <el-card class="elCard">
       <template #header>
         <div class="card-header">
           <span>合同评审详情</span>
         </div>
       </template>
 
-      <div class="card-content">
+      <div class="card-content" v-if="businessKey">
         <ContractReviewFormPage 
           :title="''"
           :processDetail="processDetail"
