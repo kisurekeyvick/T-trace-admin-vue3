@@ -82,7 +82,7 @@ watch(
           }
         ]"
       >
-        T-Trace 数字化检测管理
+        T-Trace<br/>数字化检测管理
       </div>
     </router-link>
   </div>

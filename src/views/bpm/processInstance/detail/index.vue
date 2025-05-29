@@ -47,11 +47,11 @@
           </el-tab-pane>
 
           <!-- 表单信息 -->
-          <!-- <el-tab-pane label="审批表单" name="form">
+          <el-tab-pane label="审批表单" name="form">
             <div class="form-scroll-area">
               <el-scrollbar>
                 <el-row>
-                  <el-col :span="17" class="!flex !flex-col formCol">表单信息
+                  <el-col :span="17" class="!flex !flex-col formCol">
                     <div
                       v-loading="processInstanceLoading"
                       class="form-box flex flex-col mb-30px flex-1" 流程表单
@@ -63,7 +63,7 @@
                           :option="detailForm.option"
                           :rule="detailForm.rule"
                         />
-                      </el-col>业务表单
+                      </el-col>
                       <div v-if="processDefinition?.formType === BpmModelFormType.CUSTOM">
                         <BusinessFormComponent :id="processInstance.businessKey" />
                       </div>
@@ -75,7 +75,7 @@
                 </el-row>
               </el-scrollbar>
             </div>
-          </el-tab-pane> -->
+          </el-tab-pane>
 
           <!-- 流程图 -->
           <el-tab-pane label="流程图" name="diagram">
