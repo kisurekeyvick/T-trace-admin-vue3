@@ -181,6 +181,8 @@
 import * as apis from '@/api/contract/contractReview/index';
 import dayjs from 'dayjs';
 import { cloneDeep, omit } from 'lodash-es';
+import download from '@/utils/download';
+import { ElMessage } from 'element-plus'
 import { canShowEdit, canShowDelete, canShowLaunchAudit, statusList, 
   getStatusOptions
 } from './config';
@@ -205,6 +207,9 @@ const queryParams = reactive<any>({
 const queryFormRef = ref() // 搜索的表单
 
 const statusOptions = ref<any[]>(getStatusOptions());
+
+/** 导出的加载中 */
+const exportLoading = ref(false);
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
@@ -286,9 +291,20 @@ const handleDelete = async (record) => {
  * @function
  * @desc 合同评审操作
  */
-const contractPreviewFormAction = (action: 'add' | 'edit' | 'view' | 'download', record?: any) => {
+const contractPreviewFormAction = async (action: 'add' | 'edit' | 'view' | 'download', record?: any) => {
   if (action === 'download') {
     /** 下载合同 */
+    const msg = ElMessage({
+      message: '合同评审下载中...',
+      type: 'info',
+      duration: 0,
+      plain: true,
+    })
+    const data = await apis.getContractReviewFile({ id: record.id }).finally(() => {
+      msg.close();
+    });
+    download.word(data);
+    message.success('下载成功');
   } else {
     const getUrl = () => {
       let url = `/sale/contract/contractReviewFormPage?action=${action}`;

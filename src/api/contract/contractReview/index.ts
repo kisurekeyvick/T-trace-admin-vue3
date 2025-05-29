@@ -33,3 +33,7 @@ export const submitContractReview = (data: any) => {
   return request.put({ url: `trace/contract/review/submit?id=${data.id}`, data,  })
 }
 
+/** 【合同评审】导出 */
+export const getContractReviewFile = (params: any = {}) => {
+  return request.download({ url: `/trace/contract/review/export`, params })
+}
