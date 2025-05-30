@@ -91,3 +91,55 @@ export const validateEmail = (rule, value, callback) => {
     callback();
   }
 }
+
+/**
+ * @function
+ * @desc 判断是否为base64格式
+ * @param str 
+ * @returns 
+ */
+export const isBase64 = (str: string) => {
+  // 检查长度是否是4的倍数
+  if (str.length % 4 !== 0) {
+      return false;
+  }
+
+  // 正则表达式检查字符集
+  const base64Regex = /^[A-Za-z0-9+/]+={0,2}$/;
+  return base64Regex.test(str);
+}
+
+/**
+ * @function
+ * @desc 判断是否为http、https链接
+ * @param str 
+ */
+export const isHttpUrl = (str: string) => {
+  return /^https?:\/\//.test(str);
+}
+
+/**
+ * @function
+ * @desc 将图片转化为base64
+ * @param url 
+ */
+export const urlPicToBase64 = async (url: string) => {
+  if (!url || isBase64(url)) {
+    return url;
+  }
+
+  if (isHttpUrl(url)) {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(blob);
+      reader.onloadend = () => {
+          resolve(reader.result);
+      };
+      reader.onerror = reject;
+    });
+  } else {
+    return url;
+  }
+}

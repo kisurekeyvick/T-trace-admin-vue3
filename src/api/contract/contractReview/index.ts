@@ -37,3 +37,10 @@ export const submitContractReview = (data: any) => {
 export const getContractReviewFile = (params: any = {}) => {
   return request.download({ url: `/trace/contract/review/export`, params })
 }
+
+/** 【合同评审】更新评审结论 */
+export const updateContractReviewOpinion = (
+  type: 'labOpinion' | 'marketOpinion' | 'fieldOpinion' | 'compositeOpinion' | 'reviewConclusion', 
+  data: any = {}) => {
+  return request.put({ url: `trace/contract/review/update/${type}`, data})
+}

@@ -1,22 +1,25 @@
 <template>
   <ContentWrap>
-    <ContractReviewForm 
-      :title="title"
-      :action="actionRef"
-      :readable="disable"
-      :visibleBlock="visibleBlock"
-      ref="formRef"
-    />
+    <div v-loading="bpmnLoading">
+      <ContractReviewForm 
+        :title="title"
+        :action="actionRef"
+        :readable="disable"
+        :visibleBlock="visibleBlock"
+        :loginUserInfo="curLoginUserInfo"
+        ref="formRef"
+      />
 
-    <div class="footer" v-if="businessKey">
-      <el-button type="primary" class="big-btn" @click="handleSave('bpmnSave')">提交</el-button>
-    </div>
-    <div class="footer" v-else>
-      <el-button :class="[ disable ? 'big-btn' : '' ]" @click="handleCancel">{{ disable ? '返回' : '取消' }}</el-button>
-      <template v-if="!disable">
-        <el-button type="primary" class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
-        <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button>
-      </template>
+      <div class="footer" v-if="businessKey && !disable">
+        <el-button type="primary" class="big-btn" @click="handleSave('bpmnSave')">提交</el-button>
+      </div>
+      <div class="footer" v-else>
+        <el-button :class="[ disable ? 'big-btn' : '' ]" @click="handleCancel">{{ disable ? '返回' : '取消' }}</el-button>
+        <template v-if="!disable">
+          <el-button type="primary" class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
+          <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button>
+        </template>
+      </div>
     </div>
   </ContentWrap>
 </template>
@@ -25,10 +28,11 @@ import dayjs from 'dayjs';
 import * as apis from '@/api/contract/contractReview/index';
 import { useRouter } from 'vue-router';
 import ContractReviewForm from '@/views/Contract/ContractReviewFormPage/components/ContractReviewForm/index.vue';
-import { buildTitle, getBpmnFormData } from './config';
-import { cloneDeep, omit } from 'lodash-es';
 import { pick } from 'min-dash';
 import { BpmnContractReviewStepEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
+import { buildTitle, getBpmnFormData, formUpdateEnum, initFormByBpmnProcess,
+  getBpmnUseField, getCurrentUserInfo
+} from './config';
 
 const message = useMessage();
 const router = useRouter();
@@ -63,27 +67,49 @@ const visibleBlock = ref<any>({
   /** 综合室 */
   composite: false,
   /** 展示评论 */
-  comment: false
-})
+  final: false,
+  /** 签名 */
+  sign: false
+});
+
+const bpmnLoading = ref<boolean>(false);
+
+/** 当前登录人的信息 */
+const curLoginUserInfo = ref<any>(null);
+
+/**
+ * @function
+ * @desc bpmn流程，基于审核步骤，分别展示对应的表单内容
+ * @param processDetail 
+ */
+const bpmnVisibleBlock = (processDetail: any) => {
+  const { taskDefinitionKey } = processDetail.todoTask;
+
+  const isFinal = taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewFinal;
+  const isMarket = taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewMarket;
+  const isField = taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewField;
+  const isLab = taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewLab;
+  const isComposite = taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewComposite;
+
+  visibleBlock.value = {
+      /** 市场部 */
+    market: isFinal || isMarket,
+    /** 外场 */
+    field: isFinal || isField,
+    /** 实验室 */
+    lab: isFinal || isLab,
+    /** 综合室 */
+    composite: isFinal || isComposite,
+    /** 展示评论 */
+    final: isFinal,
+    /** 是否展示签名 */
+    sign: isMarket || isField || isLab || isComposite
+  };
+}
 
 watch(() => props.processDetail, (processDetail: any) => {
   if (processDetail) {
-    const { taskDefinitionKey } = processDetail.todoTask;
-
-    const isFinal = taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewFinal;
-
-    visibleBlock.value = {
-        /** 市场部 */
-      market: isFinal || taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewMarket,
-      /** 外场 */
-      field: isFinal || taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewField,
-      /** 实验室 */
-      lab: isFinal || taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewLab,
-      /** 综合室 */
-      composite: isFinal || taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewComposite,
-      /** 展示评论 */
-      comment: isFinal
-    };
+    bpmnVisibleBlock(processDetail);
   }
 }, { immediate: true })
 
@@ -97,6 +123,48 @@ const handleCancel = () => {
 
 /**
  * @function
+ * @desc bpmn审核表单详情
+ */
+const loadBpmnDetail = () => {
+  bpmnLoading.value = true;
+
+  const todoTask = props.processDetail.todoTask;
+  const useApiName = getBpmnUseField(todoTask);
+
+  /** 重新加载 */
+  apis.getContractReviewDetail({ id: formIdRef.value }).then(resDetail => {
+    if (resDetail) {
+      const bpmnFormData = initFormByBpmnProcess({
+        updateField: useApiName, resDetail
+      });
+      formRef.value && formRef.value.onInitFormData({
+        source: resDetail,
+        action: formUpdateEnum.bpmnFormUpdate,
+        bpmnFormData
+      });
+    }
+  }).finally(() => {
+    bpmnLoading.value = false;
+  });
+}
+
+/**
+ * @function
+ * @desc 普通表单详情
+ */
+const loadBaseDetail = () => {
+  apis.getContractReviewDetail({ id: formIdRef.value }).then(res => {
+    if (res) {
+      formRef.value && formRef.value.onInitFormData({
+        source: res,
+        action: formUpdateEnum.formDetailUpdate
+      });
+    }
+  });
+}
+
+/**
+ * @function
  * @desc 加载详情数据
  */
 const laodDetail = () => {
@@ -104,11 +172,19 @@ const laodDetail = () => {
     return;
   }
 
-  apis.getContractReviewDetail({ id: formIdRef.value }).then(res => {
+  getCurrentUserInfo().then(res => {
     if (res) {
-      formRef.value && formRef.value.onInitFormData(res);
+      curLoginUserInfo.value = res;
     }
   });
+
+  if (props.businessKey) {
+    /** bpmn审核表单详情 */
+    loadBpmnDetail();
+  } else {
+    /** 普通表单详情 */
+    loadBaseDetail();
+  }
 }
 
 /**
@@ -143,26 +219,56 @@ const saveAudit = async (payload) => {
  * @function
  * @desc bpmn的数据保存
  */
-const handleBpmnSave = (formData: any) => {
-  const payload = getBpmnFormData({
+const handleBpmnSave = async (formData: any) => {
+  const { payload, useApiName } = await getBpmnFormData({
     formData, 
     todoTask: props.processDetail.todoTask
   });
   debugger
+  const { signaturePicture } = formData[useApiName];
+  if (!signaturePicture) {
+    message.warning('请点击按钮进行签名')
+    return;
+  }
+
+  const data = {
+    id: Number(props.businessKey),
+    reviewOpinion: payload
+  };
+
+  bpmnLoading.value = true;
+  apis.updateContractReviewOpinion(useApiName, data).then((res) => {
+    if (res) {
+      message.success('提交成功');
+
+      /** 重新加载 */
+      apis.getContractReviewDetail({ id: formIdRef.value }).then(resDetail => {
+        if (resDetail) {
+          const bpmnFormData = initFormByBpmnProcess({
+            updateField: useApiName, resDetail
+          });
+          formRef.value && formRef.value.onInitFormData({
+            source: resDetail,
+            action: formUpdateEnum.bpmnFormUpdate,
+            bpmnFormData
+          });
+        }
+      }).finally(() => {
+        bpmnLoading.value = false;
+      });
+    }
+  }).catch(() => {
+    bpmnLoading.value = false;
+  });
 }
 
 /**
  * @function
- * @desc 保存
+ * @desc 基础表单数据保存
  */
-const handleSave = async (action?: string) => {
-  const formData = await formRef?.value.onGetFormData();
-
-  if (action === 'bpmnSave') {
-    handleBpmnSave(formData)
-    return
-  }
-
+const baseFormSave = ({ formData, action }: {
+  formData: any; action?: string
+}) => {
   const draftPayload = {
       ...pick(formData, [
         'projectName', 'projectCode', 'contractNo','remark'
@@ -180,6 +286,23 @@ const handleSave = async (action?: string) => {
     });
   } else if (action === 'audit') {
     saveAudit(draftPayload);
+  }
+}
+
+/**
+ * @function
+ * @desc 保存
+ */
+const handleSave = async (action?: string) => {
+  const formData = await formRef?.value.onGetFormData();
+ 
+  if (action === 'bpmnSave') {
+    handleBpmnSave(formData)
+    return
+  } else {
+    baseFormSave({
+      formData, action
+    });
   }
 }
 

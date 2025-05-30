@@ -1,4 +1,7 @@
 import { BpmnContractReviewStepEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
+import * as UserApi from '@/api/system/user';
+import { useUserStore } from '@/store/modules/user';
+import { urlPicToBase64 } from '@/utils/common';
 
 export const buildTitle = (action: string) => {
   if (action === 'add') {
@@ -20,7 +23,56 @@ export const defaultOpinion = {
   'timeRequirementMet': '委托方要求与合同草案无差异，委托方附加要求合理'
 }
 
-export const getBpmnFormData = ({
+/**
+ * @function
+ * @desc 初始化bpmn流程表单的数据
+ * @param param0 
+ * @returns 
+ */
+export const initFormByBpmnProcess = ({
+  updateField, resDetail
+}: { updateField: string; resDetail: any }) => {
+  const opinionData = resDetail[updateField];
+  const fieldsList = Object.keys(defaultOpinion);
+  const result: any = {};
+  fieldsList.forEach(field => {
+    const checkFileName = `${field}Check`;
+    const defaultValue = defaultOpinion[field];
+    const inputValue = opinionData[field];
+    const isDefault = defaultValue === inputValue;
+    Object.assign(result, {
+      [field]: isDefault ? '' : inputValue,
+      [checkFileName]: isDefault
+    });
+  });
+
+  return {
+    [updateField]: result
+  };
+}
+
+/**
+ * @function
+ * @desc 基于流程，获取需要使用的bpmn流程表单字段
+ * @param todoTask 
+ * @returns 
+ */
+export const getBpmnUseField = (todoTask: any) => {
+  const { taskDefinitionKey } = todoTask;
+  const fieldMap = {
+    [BpmnContractReviewStepEnum.ContractReviewMarket]: 'marketOpinion',
+    [BpmnContractReviewStepEnum.ContractReviewField]: 'fieldOpinion',
+    [BpmnContractReviewStepEnum.ContractReviewLab]: 'labOpinion',
+    [BpmnContractReviewStepEnum.ContractReviewComposite]: 'compositeOpinion',
+    [BpmnContractReviewStepEnum.ContractReviewFinal]: 'reviewConclusion'
+  };
+
+  const useField = fieldMap[taskDefinitionKey];
+
+  return useField;
+}
+
+export const getBpmnFormData = async ({
   todoTask, formData
 }: {
   formData: any
@@ -37,7 +89,7 @@ export const getBpmnFormData = ({
 
   const useField = fieldMap[taskDefinitionKey];
   
-  let payload = {};
+  const payload = {};
   if (taskDefinitionKey !== BpmnContractReviewStepEnum.ContractReviewFinal) {
     /** 如果是四个部门的评审 */
     const fieldValueByFormData = formData[useField];
@@ -47,6 +99,7 @@ export const getBpmnFormData = ({
       const fieldValue = fieldValueByFormData[fieldName];
       return checkFieldValue ? defaultOpinion[fieldName] : fieldValue;
     };
+    const signaturePicture = await urlPicToBase64(fieldValueByFormData['signaturePicture']);
     Object.assign(payload, {
       'clientNoObjection':  getValue('clientNoObjection'),
       'contentCompliesRegulation': getValue('contentCompliesRegulation'),
@@ -54,11 +107,35 @@ export const getBpmnFormData = ({
       'planMatchesPermit': getValue('planMatchesPermit'),
       'resourceSufficient': getValue('resourceSufficient'),
       'subcontractorQualified': getValue('subcontractorQualified'),
-      'timeRequirementMet': getValue('timeRequirementMet')
+      'timeRequirementMet': getValue('timeRequirementMet'),
+      signaturePicture
     });
   } else if (taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewFinal) {
     /** 技术负责人评价 */
   }
 
-  return payload;
+  return {
+    payload,
+    useApiName: useField
+  };
+}
+
+export const enum formUpdateEnum {
+  bpmnFormUpdate = 'bpmnFormUpdate',
+  formDetailUpdate = 'formDetailUpdate'
+}
+
+/**
+ * @function
+ * @desc 获取当前登录人员信息
+ */
+export const getCurrentUserInfo = () => {
+  return new Promise((resolve) => {
+    const userStore = useUserStore();
+    const userInfo = userStore.getUser;
+    const userId = userInfo.id;
+    UserApi.getUser(userId).then(res => {
+      resolve(res);
+    })
+  });
 }

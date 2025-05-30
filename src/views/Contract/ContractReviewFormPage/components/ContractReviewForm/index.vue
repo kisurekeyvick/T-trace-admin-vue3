@@ -549,26 +549,70 @@
           </div>
         </div>
 
-        <div class="resultSign" v-if="visibleBlock.comment">
-          <!-- <div class="departmentList">
+        <div class="resultSign">
+          <div class="departmentList" v-if="visibleBlock.sign">
             <div class="department-item" v-if="visibleBlock.market">
               <span class="itemLabel first">市场部</span>
-              <span></span>
+              <span class="itemSignPic">
+                <template v-if="formData.marketOpinion.signaturePicture">
+                  <el-image style="width: 100px; height: 100px" :src="formData.marketOpinion.signaturePicture" fit="fill" />
+                </template>
+                <template v-else>
+                  <el-tooltip
+                    effect="dark" content="点击进行签名" placement="top"
+                  >
+                    <el-button type="primary" :icon="Edit" circle @click="handleSign('marketOpinion')" />
+                  </el-tooltip>
+                </template>
+              </span>
             </div>
             <div class="department-item" v-if="visibleBlock.field">
               <span class="itemLabel">现场室</span>
-              <span></span>
+              <span class="itemSignPic">
+                <template v-if="formData.fieldOpinion.signaturePicture">
+                  <el-image style="width: 100px; height: 100px" :src="formData.fieldOpinion.signaturePicture" fit="fill" />
+                </template>
+                <template v-else>
+                  <el-tooltip
+                    effect="dark" content="点击进行签名" placement="top"
+                  >
+                    <el-button type="primary" :icon="Edit" circle @click="handleSign('fieldOpinion')" />
+                  </el-tooltip>
+                </template>
+              </span>
             </div>
             <div class="department-item" v-if="visibleBlock.lab">
               <span class="itemLabel">实验室</span>
-              <span></span>
+              <span class="itemSignPic">
+                <template v-if="formData.labOpinion.signaturePicture">
+                  <el-image style="width: 100px; height: 100px" :src="formData.labOpinion.signaturePicture" fit="fill" />
+                </template>
+                <template v-else>
+                  <el-tooltip
+                    effect="dark" content="点击进行签名" placement="top"
+                  >
+                    <el-button type="primary" :icon="Edit" circle @click="handleSign('labOpinion')" />
+                  </el-tooltip>
+                </template>
+              </span>
             </div>
             <div class="department-item" v-if="visibleBlock.composite">
               <span class="itemLabel">综合室</span>
-              <span></span>
+              <span class="itemSignPic">
+                <template v-if="formData.compositeOpinion.signaturePicture">
+                  <el-image style="width: 100px; height: 100px" :src="formData.compositeOpinion.signaturePicture" fit="fill" />
+                </template>
+                <template v-else>
+                  <el-tooltip
+                    effect="dark" content="点击进行签名" placement="top"
+                  >
+                    <el-button type="primary" :icon="Edit" circle @click="handleSign('compositeOpinion')" />
+                  </el-tooltip>
+                </template>
+              </span>
             </div>
-          </div> -->
-          <div class="conclusion">
+          </div>
+          <div class="conclusion" v-if="visibleBlock.final">
             <span class="itemLabel first conclusionLabel">结论</span>
             <el-form-item class="activeItemFormItem">
               <el-input 
@@ -596,13 +640,13 @@
   </div>
 </template>
 <script lang="ts" setup>
-import dayjs from 'dayjs';
 import { type FormInstance, type FormRules } from 'element-plus';
 import { cloneDeep, omit, pick } from 'lodash-es';
-import { Plus, EditPen } from '@element-plus/icons-vue';
+import { Plus, EditPen, Edit } from '@element-plus/icons-vue';
 import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
 import type { IFormData } from './config';
-import { getInitFormData, formatResponeData } from './config';
+import { getInitFormData } from './config';
+import { formUpdateEnum } from '@/views/Contract/ContractReviewFormPage/config';
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -614,12 +658,11 @@ const props = defineProps<{
     field: boolean,
     lab: boolean,
     composite: boolean,
-    comment: boolean
+    final: boolean,
+    sign: boolean
   }
+  loginUserInfo: any
 }>();
-
-const router = useRouter();
-const message = useMessage();
 
 /** 表单配置 */
 const formRef = ref<FormInstance>();
@@ -720,8 +763,8 @@ const clearInput = (parentKey: string, childKey: string) => {
   //   return Promise.reject();
   // }
 
-  return new Promise((resolve, reject) => {
-    formRef.value?.validate().then(res => {
+  return new Promise((resolve) => {
+    formRef.value?.validate().then(() => {
       const payload = {
         ...formData,
       };
@@ -733,16 +776,38 @@ const clearInput = (parentKey: string, childKey: string) => {
 
 /**
  * @function
+ * @desc 执行签名
+ */
+const handleSign = (field: string) => {
+  formData[field]['signaturePicture'] = props.loginUserInfo.signaturePicture || '';
+}
+
+/**
+ * @function
  * @desc 初始化表单数据
  */
-const onInitFormData = async (resData: any) => {
+const onInitFormData = async ({
+  source, action, bpmnFormData
+}: {
+  source: any;
+  action: formUpdateEnum,
+  bpmnFormData: any
+}) => {
   // const { nextFormData, nextCustomerInfo, nextSalesmanInfo } = await formatResponeData(resData);
   Object.assign(formData, {
-    ...pick(resData, [
+    ...pick(source, [
       'projectName', 'projectCode', 'contractNo',
       'planStartTime', 'reviewTime', 'remark'
     ])
   });
+
+  if (action === formUpdateEnum.bpmnFormUpdate) {
+    /** 如果是bpmn流程的回显 */
+    Object.assign(formData, {
+      ...bpmnFormData,
+    });
+  }
+  
   // customerRef.value = nextCustomerInfo;
   // salesmanRef.value = nextSalesmanInfo;
 }

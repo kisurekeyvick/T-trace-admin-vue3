@@ -11,22 +11,38 @@ export interface IFormData {
 
 export interface IOpinion {
   contractClear: string
+  contractClearCheck: boolean
   planMatchesPermit: string
+  planMatchesPermitCheck: boolean
   contentCompliesRegulation: string
+  contentCompliesRegulationCheck: boolean
   timeRequirementMet: string
+  timeRequirementMetCheck: boolean
   resourceSufficient: string
+  resourceSufficientCheck: boolean
   subcontractorQualified: string
+  subcontractorQualifiedCheck: boolean
   clientNoObjection: string
+  clientNoObjectionCheck: boolean
+  signaturePicture: string
 }
 
 const getDefaultOpinion = () => ({
   contractClear: '',
+  contractClearCheck: false,
   planMatchesPermit: '',
+  planMatchesPermitCheck: false,
   contentCompliesRegulation: '',
+  contentCompliesRegulationCheck: false,
   timeRequirementMet: '',
+  timeRequirementMetCheck: false,
   resourceSufficient: '',
+  resourceSufficientCheck: false,
   subcontractorQualified: '',
+  subcontractorQualifiedCheck: false,
   clientNoObjection: '',
+  clientNoObjectionCheck: false,
+  signaturePicture: ''
 })
 
 /**
