@@ -35,16 +35,28 @@ export const initFormByBpmnProcess = ({
   const opinionData = resDetail[updateField];
   const fieldsList = Object.keys(defaultOpinion);
   const result: any = {};
-  fieldsList.forEach(field => {
-    const checkFileName = `${field}Check`;
-    const defaultValue = defaultOpinion[field];
-    const inputValue = opinionData[field];
-    const isDefault = defaultValue === inputValue;
-    Object.assign(result, {
-      [field]: isDefault ? '' : inputValue,
-      [checkFileName]: isDefault
+
+  if (opinionData) {
+    fieldsList.forEach(field => {
+      const checkFileName = `${field}Check`;
+      const defaultValue = defaultOpinion[field];
+      const inputValue = opinionData[field];
+      const isDefault = defaultValue === inputValue;
+      Object.assign(result, {
+        [field]: isDefault ? '' : inputValue,
+        [checkFileName]: isDefault
+      });
     });
-  });
+  } else {
+    /** 没有值的话，则设置默认值 */
+    fieldsList.forEach(field => {
+      const checkFileName = `${field}Check`;
+      Object.assign(result, {
+        [field]: '',
+        [checkFileName]: false
+      });
+    });
+  }
 
   return {
     [updateField]: result
@@ -70,6 +82,24 @@ export const getBpmnUseField = (todoTask: any) => {
   const useField = fieldMap[taskDefinitionKey];
 
   return useField;
+}
+
+/**
+ * @function
+ * @desc 校验数据是否正确
+ *       要么check选中，要么自定义输入
+ */
+export const validOpinion = (source: any) => {
+  let isValid: boolean = true;
+  
+  Object.keys(source).forEach(key => {
+    const value = source[key];
+    if (!value) {
+      isValid = false;
+    }
+  })
+
+  return isValid;
 }
 
 export const getBpmnFormData = async ({

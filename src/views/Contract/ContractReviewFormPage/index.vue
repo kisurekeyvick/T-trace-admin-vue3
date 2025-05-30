@@ -31,7 +31,7 @@ import ContractReviewForm from '@/views/Contract/ContractReviewFormPage/componen
 import { pick } from 'min-dash';
 import { BpmnContractReviewStepEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
 import { buildTitle, getBpmnFormData, formUpdateEnum, initFormByBpmnProcess,
-  getBpmnUseField, getCurrentUserInfo
+  getBpmnUseField, getCurrentUserInfo, validOpinion
 } from './config';
 
 const message = useMessage();
@@ -224,10 +224,16 @@ const handleBpmnSave = async (formData: any) => {
     formData, 
     todoTask: props.processDetail.todoTask
   });
-  debugger
+  
   const { signaturePicture } = formData[useApiName];
   if (!signaturePicture) {
     message.warning('请点击按钮进行签名')
+    return;
+  }
+
+  const isValid = validOpinion(payload);
+  if (!isValid) {
+    message.warning('请继续完善评审意见');
     return;
   }
 
