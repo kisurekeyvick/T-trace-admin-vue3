@@ -317,10 +317,9 @@ const launchAudit = (record, statusValue) => {
  * @desc 下载报价单
  */
 const handleDownload = async (record) => {
-  const payload = {
-    pageNo: 1,
-    pageSize: 10,
-    no: record.no
+  
+  const queryParams = {
+    id: record.id
   };
 
   const messageInstance = ElMessage({
@@ -330,11 +329,10 @@ const handleDownload = async (record) => {
     duration: 0
   });
 
-  const response = await apis.exportQuotePrice(payload).finally(() => {
-    messageInstance.close();
-  });
-  const filename = decodeURI(response.info.headers['content-disposition'].split('filename=')[1]);
-  download.excel(response.data, filename);
+      const data = await apis.exportQuotePrice(queryParams)
+    download.excel(data, '报价单.xlsx');
+
+ messageInstance.close();
 }
 
 /** 初始化 **/

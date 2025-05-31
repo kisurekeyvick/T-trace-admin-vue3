@@ -39,6 +39,6 @@ export const updateQuotePriceStatus = (data: any) => {
 }
 
 /** 【报价管理】【报价单】导出 */
-export const exportQuotePrice = (data: any) => {
-  return request.download({ url: 'trace/business/export-excel', data,  })
+export const exportQuotePrice = (params: any) => {
+  return request.download({ url: '/trace/business/export-excel', params })
 }
