@@ -80,9 +80,8 @@ const matchShowBpmnAuditDetail = (processDefinitionKey: BpmnProcessDefinitionKey
   const includeList = BpmnProcessList[processDefinitionKey]?.['inCludeKeys'] || [];
   if (Array.isArray(includeList) && includeList.length > 0) {
     const lastActivity = props.activityNodes[props.activityNodes.length - 1];
-    const isFinish = NodeType.END_EVENT_NODE === lastActivity.nodeType;
+    const isFinish = NodeType.END_EVENT_NODE === lastActivity.nodeType && lastActivity.status !== -1;
     processFinish.value = isFinish;
-
     if (isFinish && props.processDetail.processDefinition.key === processDefinitionKey) {
       /** 如果流程已经走完了 */
       return true;
