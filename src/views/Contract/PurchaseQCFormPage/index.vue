@@ -3,7 +3,7 @@
     <PurchaseContractForm 
       :title="title"
       :action="actionRef"
-      :readable="false"
+      :readable="disable"
       @change="handleFormChange"
       ref="formRef"
     />
