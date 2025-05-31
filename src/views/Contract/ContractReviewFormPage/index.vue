@@ -5,8 +5,12 @@
         :title="title"
         :action="actionRef"
         :readable="disable"
-        :visibleBlock="visibleBlock"
-        :loginUserInfo="curLoginUserInfo"
+        :processInfo="{
+          'visibleBlock': visibleBlock,
+          'processDetail': processDetail,
+          'processFinish': processFinish,
+          'businessKey': businessKey
+        }"
         ref="formRef"
       />
 
@@ -31,7 +35,7 @@ import ContractReviewForm from '@/views/Contract/ContractReviewFormPage/componen
 import { pick } from 'min-dash';
 import { BpmnContractReviewStepEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
 import { buildTitle, getBpmnFormData, formUpdateEnum, initFormByBpmnProcess,
-  getBpmnUseField, getCurrentUserInfo, validOpinion
+  getBpmnUseField, validOpinion
 } from './config';
 
 const message = useMessage();
@@ -75,9 +79,6 @@ const visibleBlock = ref<any>({
 });
 
 const bpmnLoading = ref<boolean>(false);
-
-/** 当前登录人的信息 */
-const curLoginUserInfo = ref<any>(null);
 
 /**
  * @function
@@ -130,7 +131,7 @@ const bpmnVisibleBlock = (processDetail: any) => {
     /** 展示评论 */
     final: isFinal,
     /** 是否展示签名 */
-    sign: isMarket || isField || isLab || isComposite
+    sign: isMarket || isField || isLab || isComposite || isFinal
   };
 }
 
@@ -180,7 +181,8 @@ const loadBpmnDetail = () => {
         formRef.value && formRef.value.onInitFormData({
           source: resDetail,
           action: formUpdateEnum.bpmnProcessFinish,
-          bpmnFormData
+          bpmnFormData,
+          updateField: 'reviewConclusion'
         });
       } else {
         /** 存在待办任务 */
@@ -191,8 +193,9 @@ const loadBpmnDetail = () => {
         });
         formRef.value && formRef.value.onInitFormData({
           source: resDetail,
-          action: formUpdateEnum.bpmnFormUpdate,
-          bpmnFormData
+          action: formUpdateEnum.bpmnFormMountedUpdate,
+          bpmnFormData,
+          updateField: useApiName
         });
       }
     }
@@ -224,12 +227,6 @@ const laodDetail = () => {
   if (!formIdRef.value) {
     return;
   }
-
-  getCurrentUserInfo().then(res => {
-    if (res) {
-      curLoginUserInfo.value = res;
-    }
-  });
 
   if (props.businessKey) {
     /** bpmn审核表单详情 */
@@ -319,7 +316,7 @@ const handleBpmnSave = async (formData: any) => {
           });
           formRef.value && formRef.value.onInitFormData({
             source: resDetail,
-            action: formUpdateEnum.bpmnFormUpdate,
+            action: formUpdateEnum.bpmnFormSubmitUpdate,
             bpmnFormData
           });
         }

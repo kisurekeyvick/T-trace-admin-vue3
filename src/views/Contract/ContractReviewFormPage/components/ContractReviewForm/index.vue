@@ -130,7 +130,15 @@
           </el-row>
         </div>
 
-        <el-divider content-position="left" v-if="reviewVisible">
+        <template v-if="canShowProcessOpinionForm">
+          <ProcessOpinionForm
+            ref="processOpinionFormRef"
+            :processInfo="processInfo"
+          />
+        </template>
+        
+
+        <!-- <el-divider content-position="left" v-if="reviewVisible">
           项目合同信息评审
         </el-divider>
 
@@ -714,7 +722,7 @@
               />
             </el-form-item>
           </div>
-        </div>
+        </div> -->
       </el-form>
 
       <template v-if="chooseContractProps.show">
@@ -733,6 +741,7 @@ import { type FormInstance, type FormRules } from 'element-plus';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import { Plus, EditPen, Edit } from '@element-plus/icons-vue';
 import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
+import ProcessOpinionForm from '@/views/Contract/ContractReviewFormPage/components/ProcessOpinionForm/index.vue';
 import type { IFormData } from './config';
 import { getInitFormData } from './config';
 import { formUpdateEnum } from '@/views/Contract/ContractReviewFormPage/config';
@@ -742,15 +751,16 @@ const props = defineProps<{
   readable: boolean
   title: string
   action: 'add' | 'edit' | 'view' | 'audit' | 'auditFinish'
-  visibleBlock: {
-    market: boolean,
-    field: boolean,
-    lab: boolean,
-    composite: boolean,
-    final: boolean,
-    sign: boolean
-  }
-  loginUserInfo: any
+  processInfo: any
+  // visibleBlock: {
+  //   market: boolean,
+  //   field: boolean,
+  //   lab: boolean,
+  //   composite: boolean,
+  //   final: boolean,
+  //   sign: boolean
+  // }
+  // loginUserInfo: any
 }>();
 
 /** 表单配置 */
@@ -762,7 +772,7 @@ const formRule = reactive<FormRules<any>>({
   contractNo: [{  required: true, message: '请输入合同编号', trigger: 'blur' }],
   planStartTime: [{  required: true, message: '请选择计划开展时间', trigger: 'blur' }],
   reviewTime: [{  required: true, message: '请选择评审时间', trigger: 'blur' }],
-  reviewConclusion: [{  required: true, message: '请输入结论', trigger: 'blur' }],
+  // reviewConclusion: [{  required: true, message: '请输入结论', trigger: 'blur' }],
 });
 
 /** 选择合同 */
@@ -777,43 +787,33 @@ const chooseContractProps = ref<{
   choosedContract: null,
 });
 
-/** 签名列表 */
-const signPicList = ref<{
-  market: string
-  field: string
-  lab: string
-  composite: string
-}>({
-  market: '',
-  field: '',
-  lab: '',
-  composite: '',
-})
+/** 流程表单实例 */
+const processOpinionFormRef = ref<any>(null);
 
 /** 是否展示部门评审信息 */
-const reviewVisible = ref<boolean>(false);
-watch(() => props.visibleBlock, (visibleBlock) => {
+const canShowProcessOpinionForm = computed(() => {
+  const visibleBlock = props.processInfo.visibleBlock;
   const { market, field, lab, composite } = visibleBlock;
-  reviewVisible.value = market || field || lab || composite;
-}, { immediate: true })
-
-const signFormDisable = computed(() => {
-  if (props.action === 'auditFinish') {
-    return true;
-  }
-
-  const { final } = props.visibleBlock;
-  return !final;
+  return market || field || lab || composite;
 })
 
-const opinionFormDisable = computed(() => {
-  if (props.action === 'auditFinish') {
-    return true;
-  }
+// const signFormDisable = computed(() => {
+//   if (props.action === 'auditFinish') {
+//     return true;
+//   }
 
-  const { final } = props.visibleBlock;
-  return final;
-})
+//   const { final } = props.visibleBlock;
+//   return !final;
+// })
+
+// const opinionFormDisable = computed(() => {
+//   if (props.action === 'auditFinish') {
+//     return true;
+//   }
+
+//   const { final } = props.visibleBlock;
+//   return final;
+// })
 
 /**
  * @function
@@ -848,60 +848,55 @@ const handleCompleteChooseContract = async(contractInfo) => {
   }
 }
 
-/**
- * @function
- * @desc 清除输入框
- */
-const clearInput = (parentKey: string, childKey: string) => {
-  formData[parentKey][childKey] = undefined;
-}
+// /**
+//  * @function
+//  * @desc 清除输入框
+//  */
+// const clearInput = (parentKey: string, childKey: string) => {
+//   formData[parentKey][childKey] = undefined;
+// }
 
 /**
  * @function
  * @desc 获取表单数据
  */
- const onGetFormData = () => {
-  // if (!salesmanRef.value) {
-  //   message.warning('请选择业务人员');
-  //   return Promise.reject();
-  // }
-
-  // if (!customerRef.value) {
-  //   message.warning('请选择客户');
-  //   return Promise.reject();
-  // }
-
+const onGetFormData = () => {
   return new Promise((resolve) => {
-    formRef.value?.validate().then(() => {
+    formRef.value?.validate().then( async () => {
       const payload = {
         ...formData,
       };
-      
+
+      if (props?.processInfo?.businessKey) {
+        const processFormData = await processOpinionFormRef.value.onGetFormData();
+        Object.assign(payload, processFormData);
+      }
+      debugger
       resolve(payload);
     });
   })
 }
 
-/**
- * @function
- * @desc 执行签名
- */
-const handleSign = (field: string) => {
-  formData[field]['signaturePicture'] = props.loginUserInfo.signaturePicture || '';
-}
+// /**
+//  * @function
+//  * @desc 执行签名
+//  */
+// const handleSign = (field: string) => {
+//   formData[field]['signaturePicture'] = props.loginUserInfo.signaturePicture || '';
+// }
 
 /**
  * @function
  * @desc 初始化表单数据
  */
 const onInitFormData = async ({
-  source, action, bpmnFormData
+  source, action, bpmnFormData, updateField
 }: {
   source: any;
   action: formUpdateEnum,
   bpmnFormData: any
+  updateField: string
 }) => {
-  // const { nextFormData, nextCustomerInfo, nextSalesmanInfo } = await formatResponeData(resData);
   Object.assign(formData, {
     ...pick(source, [
       'projectName', 'projectCode', 'contractNo',
@@ -910,17 +905,20 @@ const onInitFormData = async ({
   });
 
   if (
-    action === formUpdateEnum.bpmnFormUpdate ||
+    action === formUpdateEnum.bpmnFormSubmitUpdate ||
+    action === formUpdateEnum.bpmnFormMountedUpdate ||
     action === formUpdateEnum.bpmnProcessFinish
   ) {
-    /** 如果是bpmn流程的回显 */
-    Object.assign(formData, {
-      ...bpmnFormData,
+    processOpinionFormRef.value.updateBpmnFormData({
+      bpmnFormData, action, updateField
     });
+
+
+    /** 如果是bpmn流程的回显 */
+    // Object.assign(formData, {
+    //   ...bpmnFormData,
+    // });
   }
-  
-  // customerRef.value = nextCustomerInfo;
-  // salesmanRef.value = nextSalesmanInfo;
 }
 
 /**

@@ -23,13 +23,22 @@ export const defaultOpinion = {
   'timeRequirementMet': '同意立项'
 }
 
+/** 部门评论表单根级字段 */
+export const enum opinionFieldNameEnum {
+  marketOpinion = 'marketOpinion',
+  fieldOpinion = 'fieldOpinion',
+  labOpinion = 'labOpinion',
+  compositeOpinion = 'compositeOpinion',
+  reviewConclusion = 'reviewConclusion'
+}
+
 export const getFieldMap = () => {
   return {
-    [BpmnContractReviewStepEnum.ContractReviewMarket]: 'marketOpinion',
-    [BpmnContractReviewStepEnum.ContractReviewField]: 'fieldOpinion',
-    [BpmnContractReviewStepEnum.ContractReviewLab]: 'labOpinion',
-    [BpmnContractReviewStepEnum.ContractReviewComposite]: 'compositeOpinion',
-    [BpmnContractReviewStepEnum.ContractReviewFinal]: 'reviewConclusion'
+    [BpmnContractReviewStepEnum.ContractReviewMarket]: opinionFieldNameEnum.marketOpinion,
+    [BpmnContractReviewStepEnum.ContractReviewField]: opinionFieldNameEnum.fieldOpinion,
+    [BpmnContractReviewStepEnum.ContractReviewLab]: opinionFieldNameEnum.labOpinion,
+    [BpmnContractReviewStepEnum.ContractReviewComposite]: opinionFieldNameEnum.compositeOpinion,
+    [BpmnContractReviewStepEnum.ContractReviewFinal]: opinionFieldNameEnum.reviewConclusion
   }
 }
 
@@ -146,13 +155,7 @@ export const getBpmnFormData = async ({
   todoTask: any
 }) => {
   const { taskDefinitionKey } = todoTask;
-  const fieldMap = {
-    [BpmnContractReviewStepEnum.ContractReviewMarket]: 'marketOpinion',
-    [BpmnContractReviewStepEnum.ContractReviewField]: 'fieldOpinion',
-    [BpmnContractReviewStepEnum.ContractReviewLab]: 'labOpinion',
-    [BpmnContractReviewStepEnum.ContractReviewComposite]: 'compositeOpinion',
-    [BpmnContractReviewStepEnum.ContractReviewFinal]: 'reviewConclusion'
-  };
+  const fieldMap = getFieldMap();
 
   const useField = fieldMap[taskDefinitionKey];
   
@@ -192,7 +195,10 @@ export const getBpmnFormData = async ({
 }
 
 export const enum formUpdateEnum {
-  bpmnFormUpdate = 'bpmnFormUpdate',
+  /** bpmn表单提交之后，回调详情重新渲染 */
+  bpmnFormSubmitUpdate = 'bpmnFormSubmitUpdate',
+  /** bpmn表单刷新，初次渲染回调详情重新渲染 */
+  bpmnFormMountedUpdate = 'bpmnFormMountedUpdate',
   formDetailUpdate = 'formDetailUpdate',
   bpmnProcessFinish = 'bpmnProcessFinish'
 }

@@ -1,0 +1,151 @@
+@mixin inpuStyle {
+  ::v-deep {
+    .el-input__wrapper,
+    .el-textarea__inner {
+      box-shadow: none;
+      // border-bottom: 1px solid #dcdfe6;
+      background-color: transparent;
+      border-radius: 0;
+      padding: 0;
+    }
+
+    .el-input__inner {
+      font-size: 14px;
+    }
+
+  }
+}
+
+.opinionBox {
+  display: flex;
+  flex-direction: row;
+  margin-bottom: 24px;
+  border: 1px solid #dadada;
+
+  .staticItem {
+    p {
+      text-align: center;
+      border-bottom: 1px solid #dadada;
+      line-height: 47px;
+      font-size: 14px;
+    }
+
+    & > p:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .activeItem {
+    border-left: 1px solid #dadada;
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    flex-direction: column;
+    font-size: 14px;
+
+    @include inpuStyle;
+
+    &-title {
+      line-height: 47px;
+      text-align: center;
+      border-bottom: 1px solid #dadada;
+    }
+
+    .activeItemFormItem {
+      padding: 0 12px;
+      margin-bottom: 0;
+      border-bottom: 1px solid #dadada;
+      height: 48px;
+
+      ::v-deep {
+        .el-form-item__content {
+          margin-left: 0 !important;
+          display: grid;
+          grid-template-columns: 30px 1fr;
+        }
+      }
+
+      &.last {
+        border-bottom: none;
+      }
+    }
+  }
+}
+
+.resultSign {
+  border: 1px solid #dadada;
+  border-left: none;
+  border-bottom: none;
+
+  .departmentList {
+    display: flex;
+    flex-direction: row;
+    border-bottom: 1px solid #dadada;
+
+    .department-item {
+      flex: 1;
+      display: flex;
+      align-items: center;
+
+      .itemLabel {
+        padding: 50px 12px;
+        border-right: 1px solid #dadada;
+        border-left: 1px solid #dadada;
+        font-size: 14px;
+    
+        &.first {
+          // border-left: none;
+        }
+    
+        &.conclusionLabel {
+          padding: 12px 48px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          white-space: nowrap;
+        }
+      }
+
+      .itemSignPic {
+        padding-left: 24px;
+      }
+    }
+  }
+}
+
+.conclusion {
+  display: flex;
+  border-bottom: 1px solid #dadada;
+  border-right: 1px solid #dadada;
+
+  .conclusionLabel {
+    border-left: 1px solid #dadada;
+    border-right: 1px solid #dadada;
+    padding: 12px 24px;
+    text-align: center;
+    align-items: center;
+    display: inline-flex;
+  }
+
+  .activeItemFormItem {
+    margin-bottom: 0;
+    width: 100%;
+  }
+
+  ::v-deep {
+    .el-form-item__content {
+      margin-left: 0 !important;
+      
+    }
+
+    .el-textarea__inner {
+      padding: 12px !important;
+    }
+  }
+
+  @include inpuStyle;
+}
+
+.formItemValue {
+  font-size: 14px;
+}
