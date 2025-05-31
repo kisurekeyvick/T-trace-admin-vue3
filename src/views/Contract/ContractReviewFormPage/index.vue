@@ -1,6 +1,6 @@
 <template>
   <ContentWrap>
-    <div v-loading="bpmnLoading">
+    <div v-loading="loading">
       <ContractReviewForm 
         :title="title"
         :action="actionRef"
@@ -78,7 +78,7 @@ const visibleBlock = ref<any>({
   sign: false
 });
 
-const bpmnLoading = ref<boolean>(false);
+const loading = ref<boolean>(false);
 
 /**
  * @function
@@ -164,7 +164,7 @@ const handleCancel = () => {
  * @desc bpmn审核表单详情
  */
 const loadBpmnDetail = () => {
-  bpmnLoading.value = true;
+  loading.value = true;
 
   /** 重新加载 */
   apis.getContractReviewDetail({ id: formIdRef.value }).then(resDetail => {
@@ -200,7 +200,7 @@ const loadBpmnDetail = () => {
       }
     }
   }).finally(() => {
-    bpmnLoading.value = false;
+    loading.value = false;
   });
 }
 
@@ -243,11 +243,14 @@ const laodDetail = () => {
  */
 const saveDraft = (payload: any) => {
   return new Promise((resolve) => {
+    loading.value = true;
     apis.createContractReview(payload).then(res => {
       if (res) {
         resolve(res)
       }
-    })
+    }).finally(() => {
+      loading.value = false;
+    });
   })
 }
 
@@ -257,12 +260,15 @@ const saveDraft = (payload: any) => {
  */
 const saveAudit = async (payload) => {
   const newId = await saveDraft(payload);
+  loading.value = true;
   apis.submitContractReview({ id: newId }).then(res => {
     if (res) {
       message.success('保存并发起审批成功');
       handleCancel();
     }
-  })
+  }).finally(() => {
+      loading.value = false;
+  });
 }
 
 /**
@@ -303,7 +309,7 @@ const handleBpmnSave = async (formData: any) => {
     });
   }
 
-  bpmnLoading.value = true;
+  loading.value = true;
   apis.updateContractReviewOpinion(useApiName, data).then((res) => {
     if (res) {
       message.success('提交成功');
@@ -321,11 +327,11 @@ const handleBpmnSave = async (formData: any) => {
           });
         }
       }).finally(() => {
-        bpmnLoading.value = false;
+        loading.value = false;
       });
     }
   }).catch(() => {
-    bpmnLoading.value = false;
+    loading.value = false;
   });
 }
 
@@ -337,15 +343,16 @@ const baseFormSave = ({ formData, action }: {
   formData: any; action?: string
 }) => {
   const draftPayload = {
-      ...pick(formData, [
-        'projectName', 'projectCode', 'contractNo','remark'
-      ]),
-      planStartTime: new Date(dayjs(formData.planStartTime).format('YYYY-MM-DD')).getTime(),
-      reviewTime: new Date(dayjs(formData.reviewTime).format('YYYY-MM-DD')).getTime(),
-      ...formIdRef.value && {
-        id: Number(formIdRef.value)
-      }
+    ...pick(formData, [
+      'projectName', 'projectCode', 'contractNo','remark'
+    ]),
+    planStartTime: new Date(dayjs(formData.planStartTime).format('YYYY-MM-DD')).getTime(),
+    reviewTime: new Date(dayjs(formData.reviewTime).format('YYYY-MM-DD')).getTime(),
+    ...formIdRef.value && {
+      id: Number(formIdRef.value)
+    }
   };
+  
   if (action === 'draft') {
     saveDraft(draftPayload).then(() => {
       message.success('保存成功');
@@ -364,8 +371,7 @@ const handleSave = async (action?: string) => {
   const formData = await formRef?.value.onGetFormData();
  
   if (action === 'bpmnSave') {
-    handleBpmnSave(formData)
-    return
+    handleBpmnSave(formData);
   } else {
     baseFormSave({
       formData, action
