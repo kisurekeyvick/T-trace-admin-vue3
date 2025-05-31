@@ -86,7 +86,7 @@ const getUpdateFieldData = ({
     });
   }
   
-  if (opinionData.signaturePicture) {
+  if (opinionData?.signaturePicture) {
     Object.assign(result, {
       signaturePicture: opinionData.signaturePicture
     });
@@ -122,9 +122,10 @@ export const initFormByBpmnProcess = ({
     });
 
     Object.assign(result, {
-      [updateField]: resDetail[updateField] || ''
+      [updateField]: resDetail[updateField] || '',
+      finalSignaturePicture: resDetail['finalSignaturePicture'] || ''
     });
-
+    
     return result;
   } else if (updateField) {
     /** 只更新某个字段 */
@@ -189,8 +190,10 @@ export const getBpmnFormData = async ({
   } else if (taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewFinal) {
     /** 技术负责人评价 */
     const fieldValueByFormData = formData[useField];
+    const finalSignaturePicture = await urlPicToBase64(formData['finalSignaturePicture']);
     Object.assign(payload, {
-      [useField]: fieldValueByFormData
+      [useField]: fieldValueByFormData,
+      finalSignaturePicture
     });
   }
 

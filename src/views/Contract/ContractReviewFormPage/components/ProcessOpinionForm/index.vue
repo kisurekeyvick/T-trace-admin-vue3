@@ -174,20 +174,37 @@
       </div>
 
       <div class="conclusion" v-if="processInfo.visibleBlock.final">
-        <span class="itemLabel first conclusionLabel">结论</span>
-        <el-form-item class="activeItemFormItem" prop="reviewConclusion">
-          <el-input 
-            :rows="5"
-            type="textarea"
-            v-model="formData.reviewConclusion"
-            placeholder="请输入" clearable label=''
-            style="{{  width: '100%' }}"
-            :disabled="conclusionDisable"
-            :maxlength="150"
-            show-word-limit
-            :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
-          />
-        </el-form-item>
+        <div class="conclusion-item">
+          <span class="itemLabel first conclusionLabel">结论</span>
+          <el-form-item class="activeItemFormItem" prop="reviewConclusion">
+            <el-input 
+              :rows="5"
+              type="textarea"
+              v-model="formData.reviewConclusion"
+              placeholder="请输入" clearable label=''
+              style="{{  width: '100%' }}"
+              :disabled="conclusionDisable"
+              :maxlength="150"
+              show-word-limit
+              :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
+            />
+          </el-form-item>
+        </div>
+        <div class="conclusion-item signBox">
+          <span class="itemLabel first conclusionLabel">技术负责人签名</span>
+          <span class="itemSignPic">
+            <template v-if="formData.finalSignaturePicture">
+              <el-image style="width: 100px; height: 100px" :src="formData.finalSignaturePicture" fit="fill" />
+            </template>
+            <template v-else-if="!conclusionDisable">
+              <el-tooltip
+                effect="dark" content="点击进行签名" placement="top"
+              >
+                <el-button type="primary" :icon="Edit" circle @click="handleFinalSign(formData)" />
+              </el-tooltip>
+            </template>
+          </span>
+        </div>
       </div>
     </el-form>
   </div>
@@ -311,8 +328,16 @@ const clearInput = (formItem: any, childKey: string) => {
  * @function
  * @desc 执行签名
  */
-const handleSign = (formItem: any, field: string) => {
+const handleSign = (formItem: any) => {
   formItem['signaturePicture'] = loginUserInfo.value.signaturePicture || '';
+}
+
+/**
+ * @function
+ * @desc 技术负责人签名
+ */
+const handleFinalSign = () => {
+  formData['finalSignaturePicture'] = loginUserInfo.value.signaturePicture || '';
 }
 
 /**
@@ -323,7 +348,7 @@ const onGetFormData = () => {
   return new Promise((resolve) => {
     formRef.value?.validate().then(() => {
       const payload = {
-        ...pick(formData, ['reviewConclusion']),
+        ...pick(formData, ['reviewConclusion', 'finalSignaturePicture']),
       };
 
       const data = {};
