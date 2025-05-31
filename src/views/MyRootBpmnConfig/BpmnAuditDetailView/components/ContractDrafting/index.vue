@@ -7,10 +7,10 @@
         </div>
       </template>
 
-      <div class="card-content">
+      <div class="card-content" v-if="businessKey">
         <ContractFormPage 
           :title="''"
-          :businessKey="processInstance.businessKey"
+          :businessKey="businessKey"
         />
       </div>
     </el-card>
@@ -22,9 +22,21 @@ import ContractFormPage from '@/views/Contract/ContractFormPage/index.vue';
 /** 传递的参数 */
 const props = defineProps<{
   /** 流程实例 */
-  processInstance: any
+  processDetail: any
 }>();
 
+/**
+ * @desc 列表页某一项的id
+ */
+ const businessKey = ref<string>('')
+
+const updateBussinessKey = () => {
+  businessKey.value = props.processDetail?.processInstance?.businessKey;
+}
+
+onMounted(() => {
+  updateBussinessKey();
+})
 </script>
 <script lang="ts">
 export default { name: 'ContractAuditDetailView' };

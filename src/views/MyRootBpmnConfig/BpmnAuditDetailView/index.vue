@@ -46,7 +46,7 @@
 import ContractDrafting from './components/ContractDrafting/index.vue';
 import ContractReview from './components/ContractReview/index.vue';
 import PricingReview from './components/PricingReview/index.vue';
-import EntrustReview from './components/EntrustReview/index.vue';
+// import EntrustReview from './components/EntrustReview/index.vue';
 import { BpmnProcessDefinitionKeyEnum,
   BpmnProcessList
 } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
@@ -82,6 +82,6 @@ const matchShowBpmnAuditDetail = (processDefinitionKey: BpmnProcessDefinitionKey
 export default { name: 'BpmnAuditDetailView' };
 </script> 
 <style lang="scss" scoped>
-  @import './index.scss';
+  @import url('./index.scss');
 </style>
 

@@ -54,7 +54,7 @@
                   <el-col :span="17" class="!flex !flex-col formCol">
                     <div
                       v-loading="processInstanceLoading"
-                      class="form-box flex flex-col mb-30px flex-1" 流程表单
+                      class="form-box flex flex-col mb-30px flex-1"
                     >
                       <el-col v-if="processDefinition?.formType === BpmModelFormType.NORMAL">
                         <form-create
@@ -69,7 +69,7 @@
                       </div>
                     </div>
                   </el-col>
-                  <el-col :span="7">审批记录时间线
+                  <el-col :span="7">
                     <ProcessInstanceTimeline :activity-nodes="activityNodes" />
                   </el-col>
                 </el-row>
