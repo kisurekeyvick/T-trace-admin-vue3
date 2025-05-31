@@ -142,7 +142,9 @@
             </el-button>
           </template>
 
-          <el-dropdown
+          <el-button link type="success" @click="contractPreviewFormAction('download', scope.row)">下载</el-button>
+
+          <!-- <el-dropdown
             @command="(command) => handleCommand(command, scope.row)"
           >
             <el-button type="primary" link size="small" class="moreBtn">
@@ -163,7 +165,7 @@
                 </el-dropdown-item>
               </el-dropdown-menu>
             </template>
-          </el-dropdown>
+          </el-dropdown> -->
         </template>
       </el-table-column>
     </el-table>
