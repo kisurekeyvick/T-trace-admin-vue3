@@ -403,9 +403,10 @@ const updateBpmnFormData = ({
 
   /** 如果有技术专家的评论语，则进行赋值 */
   const reviewConclusion = bpmnFormData[opinionFieldNameEnum.reviewConclusion];
-  if (reviewConclusion) {
-    formData[opinionFieldNameEnum.reviewConclusion] = reviewConclusion;
-  }
+  Object.assign(formData, {
+    [opinionFieldNameEnum.reviewConclusion]: reviewConclusion || '',
+    finalSignaturePicture: bpmnFormData['finalSignaturePicture']
+  });
 }
 
 defineExpose({
