@@ -321,18 +321,17 @@ const handleDownload = async (record) => {
     id: record.id
   };
 
-  const msg = ElMessage({
-    message: '报价单正在下载中...',
-    type: 'info',
-    duration: 0,
-    plain: true,
+  const messageInstance = ElMessage({
+    message: h('p', { style: 'line-height: 1; font-size: 14px' }, [
+      h('span', null, '文件正在下载中......'),
+    ]),
+    duration: 0
   });
 
-  const data = await apis.exportQuotePrice(queryParams).finally(() => {
-    msg.close();
-  });
+  const data = await apis.exportQuotePrice(queryParams)
   download.excel(data, '报价单.xlsx');
 
+  messageInstance.close();
 }
 
 /** 初始化 **/

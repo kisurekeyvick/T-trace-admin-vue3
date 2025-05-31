@@ -43,7 +43,7 @@ const download = {
     const { data, info = {} } = raw || {};
     const headers = info.headers || {};
     const filename = getFileNameByHeader(headers, otherName || 'download.pdf');
-    download0(data, filename, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    download0(data, filename, 'application/pdf');
   },
 
   /**
