@@ -85,7 +85,13 @@ const getUpdateFieldData = ({
       });
     });
   }
-
+  
+  if (opinionData.signaturePicture) {
+    Object.assign(result, {
+      signaturePicture: opinionData.signaturePicture
+    });
+  }
+  
   return {
     [updateField]: result
   };
