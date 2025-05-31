@@ -35,7 +35,7 @@ export const submitContractReview = (data: any) => {
 
 /** 【合同评审】导出 */
 export const getContractReviewFile = (params: any = {}) => {
-  return request.download({ url: `/trace/contract/review/export`, params })
+  return request.download({ url: `/trace/contract/review/download`, params })
 }
 
 /** 【合同评审】更新评审结论 */
