@@ -297,7 +297,7 @@ const contractPreviewFormAction = async (action: 'add' | 'edit' | 'view' | 'down
   if (action === 'download') {
     /** 下载合同 */
     const msg = ElMessage({
-      message: '合同评审下载中...',
+      message: '合同评审正在下载中...',
       type: 'info',
       duration: 0,
       plain: true,
@@ -305,7 +305,7 @@ const contractPreviewFormAction = async (action: 'add' | 'edit' | 'view' | 'down
     const data = await apis.getContractReviewFile({ id: record.id }).finally(() => {
       msg.close();
     });
-    download.word(data);
+    download.pdf(data, '合同评审.pdf');
     message.success('下载成功');
   } else {
     const getUrl = () => {
