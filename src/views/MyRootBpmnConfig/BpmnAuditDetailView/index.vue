@@ -78,6 +78,7 @@ const processFinish = ref<boolean>(false);
  */
 const matchShowBpmnAuditDetail = (processDefinitionKey: BpmnProcessDefinitionKeyEnum | '') => {
   const includeList = BpmnProcessList[processDefinitionKey]?.['inCludeKeys'] || [];
+
   if (Array.isArray(includeList) && includeList.length > 0) {
     const lastActivity = props.activityNodes[props.activityNodes.length - 1];
     const isFinish = NodeType.END_EVENT_NODE === lastActivity.nodeType && lastActivity.status !== -1;

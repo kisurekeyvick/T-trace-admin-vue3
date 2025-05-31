@@ -33,6 +33,10 @@ export const enum BpmnContractReviewStepEnum {
   ContractReviewFinal = 'ContractReview_final'
 }
 
+export const enum BpmnPricingReviewStepEnum {
+  PricingReview = 'Pricing_review_9tk'
+}
+
 export const BpmnProcessList = {
   [BpmnProcessDefinitionKeyEnum.contractReview]: {
     inCludeKeys: [
@@ -42,6 +46,11 @@ export const BpmnProcessList = {
       BpmnContractReviewStepEnum.ContractReviewComposite,
       BpmnContractReviewStepEnum.ContractReviewFinal,
     ],
+  },
+  [BpmnProcessDefinitionKeyEnum.pricingReview]: {
+    inCludeKeys: [
+      BpmnPricingReviewStepEnum.PricingReview
+    ]
   }
 }
 
