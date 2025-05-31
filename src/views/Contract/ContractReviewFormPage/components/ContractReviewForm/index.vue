@@ -155,6 +155,7 @@
                 <el-input 
                   v-model="formData.marketOpinion.contractClear"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -169,6 +170,7 @@
                 <el-input 
                   v-model="formData.marketOpinion.planMatchesPermit"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -183,6 +185,7 @@
                 <el-input 
                   v-model="formData.marketOpinion.contentCompliesRegulation"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -197,6 +200,7 @@
                 <el-input 
                   v-model="formData.marketOpinion.timeRequirementMet"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -211,6 +215,7 @@
                 <el-input 
                   v-model="formData.marketOpinion.resourceSufficient"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -225,6 +230,7 @@
                 <el-input 
                   v-model="formData.marketOpinion.subcontractorQualified"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -239,6 +245,7 @@
                 <el-input 
                   v-model="formData.marketOpinion.clientNoObjection"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -256,6 +263,7 @@
                 <el-input 
                   v-model="formData.fieldOpinion.contractClear"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -270,6 +278,7 @@
                 <el-input 
                   v-model="formData.fieldOpinion.planMatchesPermit"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -284,6 +293,7 @@
                 <el-input 
                   v-model="formData.fieldOpinion.contentCompliesRegulation"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -298,6 +308,7 @@
                 <el-input 
                   v-model="formData.fieldOpinion.timeRequirementMet"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -312,6 +323,7 @@
                 <el-input 
                   v-model="formData.fieldOpinion.resourceSufficient"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -326,6 +338,7 @@
                 <el-input 
                   v-model="formData.fieldOpinion.subcontractorQualified"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -340,6 +353,7 @@
                 <el-input 
                   v-model="formData.fieldOpinion.clientNoObjection"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -357,6 +371,7 @@
                 <el-input 
                   v-model="formData.labOpinion.contractClear"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -371,6 +386,7 @@
                 <el-input 
                   v-model="formData.labOpinion.planMatchesPermit"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -385,6 +401,7 @@
                 <el-input 
                   v-model="formData.labOpinion.contentCompliesRegulation"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -399,6 +416,7 @@
                 <el-input 
                   v-model="formData.labOpinion.timeRequirementMet"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -413,6 +431,7 @@
                 <el-input 
                   v-model="formData.labOpinion.resourceSufficient"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -427,6 +446,7 @@
                 <el-input 
                   v-model="formData.labOpinion.subcontractorQualified"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -441,6 +461,7 @@
                 <el-input 
                   v-model="formData.labOpinion.clientNoObjection"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -458,6 +479,7 @@
                 <el-input 
                   v-model="formData.compositeOpinion.contractClear"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -472,6 +494,7 @@
                 <el-input 
                   v-model="formData.compositeOpinion.planMatchesPermit"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -486,6 +509,7 @@
                 <el-input 
                   v-model="formData.compositeOpinion.contentCompliesRegulation"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -500,6 +524,7 @@
                 <el-input 
                   v-model="formData.compositeOpinion.timeRequirementMet"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -514,6 +539,7 @@
                 <el-input 
                   v-model="formData.compositeOpinion.resourceSufficient"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -528,6 +554,7 @@
                 <el-input 
                   v-model="formData.compositeOpinion.subcontractorQualified"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -542,6 +569,7 @@
                 <el-input 
                   v-model="formData.compositeOpinion.clientNoObjection"
                   placeholder="请输入" clearable label=''
+                  :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>

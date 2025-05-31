@@ -14,13 +14,13 @@ export const buildTitle = (action: string) => {
 }
 
 export const defaultOpinion = {
-  'clientNoObjection': '项目合同内容清楚、明确',
-  'contentCompliesRegulation': '监测方案内容与排污许可证一致(频次、点位、因子、采样个数等)',
-  'contractClear': '检测内容符合相关法规、技术规范要求，分析方法及评价标准选用准确、合适',
-  'planMatchesPermit': '完成时间要求应满足',
-  'resourceSufficient': '资源应满足项目开展要求',
-  'subcontractorQualified': '分包和协作单位工作条件应满足要求',
-  'timeRequirementMet': '委托方要求与合同草案无差异，委托方附加要求合理'
+  'clientNoObjection': '同意立项',
+  'contentCompliesRegulation': '同意立项',
+  'contractClear': '同意立项',
+  'planMatchesPermit': '同意立项',
+  'resourceSufficient': '同意立项',
+  'subcontractorQualified': '同意立项',
+  'timeRequirementMet': '同意立项'
 }
 
 /**
