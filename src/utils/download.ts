@@ -39,6 +39,13 @@ const download = {
     download0(data, filename, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
   },
 
+  pdf: (raw: { data: Blob, info?: any }, otherName?: string) => {
+    const { data, info = {} } = raw || {};
+    const headers = info.headers || {};
+    const filename = getFileNameByHeader(headers, otherName || 'download.pdf');
+    download0(data, filename, 'application/pdf');
+  },
+
   /**
    * Zip 文件下载
    */

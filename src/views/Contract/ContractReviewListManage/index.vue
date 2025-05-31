@@ -296,17 +296,18 @@ const handleDelete = async (record) => {
 const contractPreviewFormAction = async (action: 'add' | 'edit' | 'view' | 'download', record?: any) => {
   if (action === 'download') {
     /** 下载合同 */
-    const msg = ElMessage({
-      message: '合同评审下载中...',
-      type: 'info',
-      duration: 0,
-      plain: true,
-    })
-    const data = await apis.getContractReviewFile({ id: record.id }).finally(() => {
-      msg.close();
+   const messageInstance = ElMessage({
+      message: h('p', { style: 'line-height: 1; font-size: 14px' }, [
+        h('span', null, '文件正在下载中......'),
+      ]),
+      duration: 0
     });
-    download.word(data);
-    message.success('下载成功');
+    const data = await apis.getContractReviewFile({ id: record.id });
+    download.pdf(data,'合同评审表.pdf');
+    
+    messageInstance.close();
+
+    
   } else {
     const getUrl = () => {
       let url = `/sale/contract/contractReviewFormPage?action=${action}`;
