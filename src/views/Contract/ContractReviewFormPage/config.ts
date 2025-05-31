@@ -23,13 +23,32 @@ export const defaultOpinion = {
   'timeRequirementMet': '同意立项'
 }
 
+export const getFieldMap = () => {
+  return {
+    [BpmnContractReviewStepEnum.ContractReviewMarket]: 'marketOpinion',
+    [BpmnContractReviewStepEnum.ContractReviewField]: 'fieldOpinion',
+    [BpmnContractReviewStepEnum.ContractReviewLab]: 'labOpinion',
+    [BpmnContractReviewStepEnum.ContractReviewComposite]: 'compositeOpinion',
+    [BpmnContractReviewStepEnum.ContractReviewFinal]: 'reviewConclusion'
+  }
+}
+
 /**
  * @function
- * @desc 初始化bpmn流程表单的数据
- * @param param0 
+ * @desc 基于流程，获取需要使用的bpmn流程表单字段
+ * @param todoTask 
  * @returns 
  */
-export const initFormByBpmnProcess = ({
+export const getBpmnUseField = (todoTask: any) => {
+  const { taskDefinitionKey } = todoTask;
+  const fieldMap = getFieldMap();
+
+  const useField = fieldMap[taskDefinitionKey];
+
+  return useField;
+}
+
+const getUpdateFieldData = ({
   updateField, resDetail
 }: { updateField: string; resDetail: any }) => {
   const opinionData = resDetail[updateField];
@@ -65,23 +84,41 @@ export const initFormByBpmnProcess = ({
 
 /**
  * @function
- * @desc 基于流程，获取需要使用的bpmn流程表单字段
- * @param todoTask 
+ * @desc 初始化bpmn流程表单的数据
+ * @param param0 
  * @returns 
  */
-export const getBpmnUseField = (todoTask: any) => {
-  const { taskDefinitionKey } = todoTask;
-  const fieldMap = {
-    [BpmnContractReviewStepEnum.ContractReviewMarket]: 'marketOpinion',
-    [BpmnContractReviewStepEnum.ContractReviewField]: 'fieldOpinion',
-    [BpmnContractReviewStepEnum.ContractReviewLab]: 'labOpinion',
-    [BpmnContractReviewStepEnum.ContractReviewComposite]: 'compositeOpinion',
-    [BpmnContractReviewStepEnum.ContractReviewFinal]: 'reviewConclusion'
-  };
+export const initFormByBpmnProcess = ({
+  updateField, resDetail
+}: { updateField: string; resDetail: any }) => {
+  if (updateField === 'reviewConclusion') {
+    const fieldMap = getFieldMap();
+    const fieldList = Object.keys(fieldMap).map(key => {
+      const fieldName = fieldMap[key];
+      return fieldName;
+    }).filter(i => i !== updateField);
 
-  const useField = fieldMap[taskDefinitionKey];
+    const result = {};
+    fieldList.map(field => {
+      const mapValue = getUpdateFieldData({
+        updateField: field, resDetail
+      });
+      Object.assign(result, mapValue);      
+    });
 
-  return useField;
+    Object.assign(result, {
+      [updateField]: resDetail[updateField] || ''
+    });
+
+    return result;
+  } else if (updateField) {
+    /** 只更新某个字段 */
+    return getUpdateFieldData({
+      updateField, resDetail
+    });
+  } else {
+    
+  }
 }
 
 /**
@@ -142,6 +179,10 @@ export const getBpmnFormData = async ({
     });
   } else if (taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewFinal) {
     /** 技术负责人评价 */
+    const fieldValueByFormData = formData[useField];
+    Object.assign(payload, {
+      [useField]: fieldValueByFormData
+    });
   }
 
   return {
@@ -152,7 +193,8 @@ export const getBpmnFormData = async ({
 
 export const enum formUpdateEnum {
   bpmnFormUpdate = 'bpmnFormUpdate',
-  formDetailUpdate = 'formDetailUpdate'
+  formDetailUpdate = 'formDetailUpdate',
+  bpmnProcessFinish = 'bpmnProcessFinish'
 }
 
 /**

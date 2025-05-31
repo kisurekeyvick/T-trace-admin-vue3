@@ -12,6 +12,7 @@
           :title="''"
           :processDetail="processDetail"
           :businessKey="businessKey"
+          :processFinish="processFinish"
         />
       </div>
     </el-card>
@@ -24,6 +25,7 @@ import ContractReviewFormPage from '@/views/Contract/ContractReviewFormPage/inde
 const props = defineProps<{
   /** 流程实例 */
   processDetail: any
+  processFinish: boolean
 }>();
 
 /**

@@ -10,10 +10,10 @@
         ref="formRef"
       />
 
-      <div class="footer" v-if="businessKey && !disable">
+      <div class="footer" v-if="canShowBpmnSubmitBtn">
         <el-button type="primary" class="big-btn" @click="handleSave('bpmnSave')">提交</el-button>
       </div>
-      <div class="footer" v-else>
+      <div class="footer" v-else-if="canShowCommonSubmitBtn">
         <el-button :class="[ disable ? 'big-btn' : '' ]" @click="handleCancel">{{ disable ? '返回' : '取消' }}</el-button>
         <template v-if="!disable">
           <el-button type="primary" class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
@@ -43,10 +43,12 @@ const props = defineProps<{
   businessKey?: string
   /** 流程详情信息 */
   processDetail: any
+  /** 流程是否已经走完 */
+  processFinish: boolean
 }>();
 
 /** 新增/编辑 */
-const actionRef = ref<'add' | 'edit' | 'view' | 'audit'>('add');
+const actionRef = ref<'add' | 'edit' | 'view' | 'audit' | 'auditFinish'>('add');
 const formIdRef = ref<string>('');
 const title = ref<string>('');
 const disable = ref<boolean>(true);
@@ -83,6 +85,31 @@ const curLoginUserInfo = ref<any>(null);
  * @param processDetail 
  */
 const bpmnVisibleBlock = (processDetail: any) => {
+  if (props.processFinish) {
+    /** 如果流程已经走完了，则只需要纯展示即可 */
+    visibleBlock.value = {
+      /** 市场部 */
+      market: true,
+      /** 外场 */
+      field: true,
+      /** 实验室 */
+      lab: true,
+      /** 综合室 */
+      composite: true,
+      /** 展示评论 */
+      final: true,
+      /** 签名 */
+      sign: true
+    };
+
+    return;
+  }
+
+  if (!processDetail.todoTask) {
+    message.error('当前流程无待办任务!')
+    return;
+  }
+
   const { taskDefinitionKey } = processDetail.todoTask;
 
   const isFinal = taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewFinal;
@@ -107,6 +134,16 @@ const bpmnVisibleBlock = (processDetail: any) => {
   };
 }
 
+/** 是否能展示bpmn提交按钮 */
+const canShowBpmnSubmitBtn = computed(() => {
+  return props.businessKey && !disable.value && !props.processFinish
+});
+
+/** 是否展示通用表单按钮 */
+const canShowCommonSubmitBtn = computed(() => {
+  return !props.businessKey
+});
+
 watch(() => props.processDetail, (processDetail: any) => {
   if (processDetail) {
     bpmnVisibleBlock(processDetail);
@@ -128,20 +165,36 @@ const handleCancel = () => {
 const loadBpmnDetail = () => {
   bpmnLoading.value = true;
 
-  const todoTask = props.processDetail.todoTask;
-  const useApiName = getBpmnUseField(todoTask);
-
   /** 重新加载 */
   apis.getContractReviewDetail({ id: formIdRef.value }).then(resDetail => {
     if (resDetail) {
-      const bpmnFormData = initFormByBpmnProcess({
-        updateField: useApiName, resDetail
-      });
-      formRef.value && formRef.value.onInitFormData({
-        source: resDetail,
-        action: formUpdateEnum.bpmnFormUpdate,
-        bpmnFormData
-      });
+      if (props.processFinish) {
+        /** 设置表单为bpmn流程结束，纯预览 */
+        actionRef.value = 'auditFinish';
+        disable.value = true;
+
+        /** 流程如果已经结束了，则展示全部内容 */
+        const bpmnFormData = initFormByBpmnProcess({
+          updateField: 'reviewConclusion', resDetail
+        });
+        formRef.value && formRef.value.onInitFormData({
+          source: resDetail,
+          action: formUpdateEnum.bpmnProcessFinish,
+          bpmnFormData
+        });
+      } else {
+        /** 存在待办任务 */
+        const todoTask = props.processDetail.todoTask;
+        const useApiName = getBpmnUseField(todoTask);
+        const bpmnFormData = initFormByBpmnProcess({
+          updateField: useApiName, resDetail
+        });
+        formRef.value && formRef.value.onInitFormData({
+          source: resDetail,
+          action: formUpdateEnum.bpmnFormUpdate,
+          bpmnFormData
+        });
+      }
     }
   }).finally(() => {
     bpmnLoading.value = false;
@@ -225,22 +278,33 @@ const handleBpmnSave = async (formData: any) => {
     todoTask: props.processDetail.todoTask
   });
   
-  const { signaturePicture } = formData[useApiName];
-  if (!signaturePicture) {
-    message.warning('请点击按钮进行签名')
-    return;
-  }
+  const data = {}
+  const { taskDefinitionKey } = props.processDetail.todoTask;
+  if (taskDefinitionKey === BpmnContractReviewStepEnum.ContractReviewFinal) {
+    /** 技术负责人最终评审 */
+    Object.assign(data, {
+      id: Number(props.businessKey),
+      ...payload
+    });
+  } else {
+    /** 4个部门人的评审 */
+    const { signaturePicture } = formData[useApiName];
+    if (!signaturePicture) {
+      message.warning('请点击按钮进行签名')
+      return;
+    }
 
-  const isValid = validOpinion(payload);
-  if (!isValid) {
-    message.warning('请继续完善评审意见');
-    return;
-  }
+    const isValid = validOpinion(payload);
+    if (!isValid) {
+      message.warning('请继续完善评审意见');
+      return;
+    }
 
-  const data = {
-    id: Number(props.businessKey),
-    reviewOpinion: payload
-  };
+    Object.assign(data, {
+      id: Number(props.businessKey),
+      reviewOpinion: payload
+    });
+  }
 
   bpmnLoading.value = true;
   apis.updateContractReviewOpinion(useApiName, data).then((res) => {
@@ -346,6 +410,8 @@ const updateQueryParams = () => {
 }
 
 onMounted(() => {
+  formRef.value.onResetFormData();
+
   updateQueryParams();
 
   laodDetail();

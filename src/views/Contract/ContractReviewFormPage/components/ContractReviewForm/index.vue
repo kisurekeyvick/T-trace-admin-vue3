@@ -148,6 +148,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.marketOpinion.contractClearCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('marketOpinion', 'contractClear')"
               />
 
@@ -156,6 +157,7 @@
                   v-model="formData.marketOpinion.contractClear"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -163,6 +165,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.marketOpinion.planMatchesPermitCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('marketOpinion', 'planMatchesPermit')"
               />
 
@@ -170,6 +173,7 @@
                 <el-input 
                   v-model="formData.marketOpinion.planMatchesPermit"
                   placeholder="请输入" clearable label=''
+                  :disabled="processFormDisable"
                   :maxlength="4"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
@@ -178,6 +182,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.marketOpinion.contentCompliesRegulationCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('marketOpinion', 'contentCompliesRegulation')"
               />
 
@@ -186,6 +191,7 @@
                   v-model="formData.marketOpinion.contentCompliesRegulation"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -193,6 +199,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.marketOpinion.timeRequirementMetCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('marketOpinion', 'timeRequirementMet')"
               />
 
@@ -201,6 +208,7 @@
                   v-model="formData.marketOpinion.timeRequirementMet"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -208,6 +216,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.marketOpinion.resourceSufficientCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('marketOpinion', 'resourceSufficient')"
               />
 
@@ -216,6 +225,7 @@
                   v-model="formData.marketOpinion.resourceSufficient"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -223,6 +233,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.marketOpinion.subcontractorQualifiedCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('marketOpinion', 'subcontractorQualified')"
               />
 
@@ -231,6 +242,7 @@
                   v-model="formData.marketOpinion.subcontractorQualified"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -238,6 +250,7 @@
             <el-form-item class="activeItemFormItem last">
               <el-checkbox 
                 v-model="formData.marketOpinion.clientNoObjectionCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('marketOpinion', 'clientNoObjection')"
               />
 
@@ -246,6 +259,7 @@
                   v-model="formData.marketOpinion.clientNoObjection"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -256,6 +270,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.fieldOpinion.contractClearCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('fieldOpinion', 'contractClear')"
               />
 
@@ -264,6 +279,7 @@
                   v-model="formData.fieldOpinion.contractClear"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -271,6 +287,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.fieldOpinion.planMatchesPermitCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('fieldOpinion', 'planMatchesPermit')"
               />
 
@@ -279,6 +296,7 @@
                   v-model="formData.fieldOpinion.planMatchesPermit"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -286,6 +304,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.fieldOpinion.contentCompliesRegulationCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('fieldOpinion', 'contentCompliesRegulation')"
               />
 
@@ -294,6 +313,7 @@
                   v-model="formData.fieldOpinion.contentCompliesRegulation"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -301,6 +321,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.fieldOpinion.timeRequirementMetCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('fieldOpinion', 'timeRequirementMet')"
               />
 
@@ -309,6 +330,7 @@
                   v-model="formData.fieldOpinion.timeRequirementMet"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -316,6 +338,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.fieldOpinion.resourceSufficientCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('fieldOpinion', 'resourceSufficient')"
               />
 
@@ -324,6 +347,7 @@
                   v-model="formData.fieldOpinion.resourceSufficient"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -331,6 +355,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.fieldOpinion.subcontractorQualifiedCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('fieldOpinion', 'subcontractorQualified')"
               />
 
@@ -339,6 +364,7 @@
                   v-model="formData.fieldOpinion.subcontractorQualified"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -346,6 +372,7 @@
             <el-form-item class="activeItemFormItem last">
               <el-checkbox 
                 v-model="formData.fieldOpinion.clientNoObjectionCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('fieldOpinion', 'clientNoObjection')"
               />
 
@@ -354,6 +381,7 @@
                   v-model="formData.fieldOpinion.clientNoObjection"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -364,6 +392,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.labOpinion.contractClearCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('labOpinion', 'contractClear')"
               />
 
@@ -372,6 +401,7 @@
                   v-model="formData.labOpinion.contractClear"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -379,6 +409,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.labOpinion.planMatchesPermitCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('labOpinion', 'planMatchesPermit')"
               />
 
@@ -387,6 +418,7 @@
                   v-model="formData.labOpinion.planMatchesPermit"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -394,6 +426,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.labOpinion.contentCompliesRegulationCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('labOpinion', 'contentCompliesRegulation')"
               />
 
@@ -402,6 +435,7 @@
                   v-model="formData.labOpinion.contentCompliesRegulation"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -409,6 +443,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.labOpinion.timeRequirementMetCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('labOpinion', 'timeRequirementMet')"
               />
 
@@ -417,6 +452,7 @@
                   v-model="formData.labOpinion.timeRequirementMet"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -424,6 +460,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.labOpinion.resourceSufficientCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('labOpinion', 'resourceSufficient')"
               />
 
@@ -432,6 +469,7 @@
                   v-model="formData.labOpinion.resourceSufficient"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -439,6 +477,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.labOpinion.subcontractorQualifiedCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('labOpinion', 'subcontractorQualified')"
               />
 
@@ -447,6 +486,7 @@
                   v-model="formData.labOpinion.subcontractorQualified"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -454,6 +494,7 @@
             <el-form-item class="activeItemFormItem last">
               <el-checkbox 
                 v-model="formData.labOpinion.clientNoObjectionCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('labOpinion', 'clientNoObjection')"
               />
 
@@ -462,6 +503,7 @@
                   v-model="formData.labOpinion.clientNoObjection"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -472,6 +514,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.compositeOpinion.contractClearCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('compositeOpinion', 'contractClear')"
               />
 
@@ -480,6 +523,7 @@
                   v-model="formData.compositeOpinion.contractClear"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -487,6 +531,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.compositeOpinion.planMatchesPermitCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('compositeOpinion', 'planMatchesPermit')"
               />
 
@@ -495,13 +540,15 @@
                   v-model="formData.compositeOpinion.planMatchesPermit"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
             </el-form-item>
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
-                v-model="formData.compositeOpinion.contentCompliesRegulationCheck" label="" 
+                v-model="formData.compositeOpinion.contentCompliesRegulationCheck" label=""
+                :disabled="processFormDisable" 
                 @change="clearInput('compositeOpinion', 'contentCompliesRegulation')"
               />
 
@@ -510,6 +557,7 @@
                   v-model="formData.compositeOpinion.contentCompliesRegulation"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -517,6 +565,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.compositeOpinion.timeRequirementMetCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('compositeOpinion', 'timeRequirementMet')"
               />
 
@@ -525,6 +574,7 @@
                   v-model="formData.compositeOpinion.timeRequirementMet"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -532,6 +582,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.compositeOpinion.resourceSufficientCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('compositeOpinion', 'resourceSufficient')"
               />
 
@@ -540,6 +591,7 @@
                   v-model="formData.compositeOpinion.resourceSufficient"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -547,6 +599,7 @@
             <el-form-item class="activeItemFormItem">
               <el-checkbox 
                 v-model="formData.compositeOpinion.subcontractorQualifiedCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('compositeOpinion', 'subcontractorQualified')"
               />
 
@@ -555,6 +608,7 @@
                   v-model="formData.compositeOpinion.subcontractorQualified"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -562,6 +616,7 @@
             <el-form-item class="activeItemFormItem last">
               <el-checkbox 
                 v-model="formData.compositeOpinion.clientNoObjectionCheck" label="" 
+                :disabled="processFormDisable"
                 @change="clearInput('compositeOpinion', 'clientNoObjection')"
               />
 
@@ -570,6 +625,7 @@
                   v-model="formData.compositeOpinion.clientNoObjection"
                   placeholder="请输入" clearable label=''
                   :maxlength="4"
+                  :disabled="processFormDisable"
                   :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
                 />
               </template>
@@ -577,7 +633,7 @@
           </div>
         </div>
 
-        <div class="resultSign">
+        <div class="resultSign" v-if="visibleBlock.sign || visibleBlock.final">
           <div class="departmentList" v-if="visibleBlock.sign">
             <div class="department-item" v-if="visibleBlock.market">
               <span class="itemLabel first">市场部</span>
@@ -585,7 +641,7 @@
                 <template v-if="formData.marketOpinion.signaturePicture">
                   <el-image style="width: 100px; height: 100px" :src="formData.marketOpinion.signaturePicture" fit="fill" />
                 </template>
-                <template v-else>
+                <template v-else-if="!processFormDisable">
                   <el-tooltip
                     effect="dark" content="点击进行签名" placement="top"
                   >
@@ -600,7 +656,7 @@
                 <template v-if="formData.fieldOpinion.signaturePicture">
                   <el-image style="width: 100px; height: 100px" :src="formData.fieldOpinion.signaturePicture" fit="fill" />
                 </template>
-                <template v-else>
+                <template v-else-if="!processFormDisable">
                   <el-tooltip
                     effect="dark" content="点击进行签名" placement="top"
                   >
@@ -615,7 +671,7 @@
                 <template v-if="formData.labOpinion.signaturePicture">
                   <el-image style="width: 100px; height: 100px" :src="formData.labOpinion.signaturePicture" fit="fill" />
                 </template>
-                <template v-else>
+                <template v-else-if="!processFormDisable">
                   <el-tooltip
                     effect="dark" content="点击进行签名" placement="top"
                   >
@@ -630,7 +686,7 @@
                 <template v-if="formData.compositeOpinion.signaturePicture">
                   <el-image style="width: 100px; height: 100px" :src="formData.compositeOpinion.signaturePicture" fit="fill" />
                 </template>
-                <template v-else>
+                <template v-else-if="!processFormDisable">
                   <el-tooltip
                     effect="dark" content="点击进行签名" placement="top"
                   >
@@ -642,13 +698,14 @@
           </div>
           <div class="conclusion" v-if="visibleBlock.final">
             <span class="itemLabel first conclusionLabel">结论</span>
-            <el-form-item class="activeItemFormItem">
+            <el-form-item class="activeItemFormItem" prop="reviewConclusion">
               <el-input 
                 :rows="5"
                 type="textarea"
                 v-model="formData.reviewConclusion"
                 placeholder="请输入" clearable label=''
                 style="{{  width: '100%' }}"
+                :disabled="processFormDisable"
                 :rules="[{required: true, message: '请输入', trigger: 'blur' }]"
               />
             </el-form-item>
@@ -680,7 +737,7 @@ import { formUpdateEnum } from '@/views/Contract/ContractReviewFormPage/config';
 const props = defineProps<{
   readable: boolean
   title: string
-  action: 'add' | 'edit' | 'view' | 'audit'
+  action: 'add' | 'edit' | 'view' | 'audit' | 'auditFinish'
   visibleBlock: {
     market: boolean,
     field: boolean,
@@ -701,6 +758,7 @@ const formRule = reactive<FormRules<any>>({
   contractNo: [{  required: true, message: '请输入合同编号', trigger: 'blur' }],
   planStartTime: [{  required: true, message: '请选择计划开展时间', trigger: 'blur' }],
   reviewTime: [{  required: true, message: '请选择评审时间', trigger: 'blur' }],
+  reviewConclusion: [{  required: true, message: '请输入结论', trigger: 'blur' }],
 });
 
 /** 选择合同 */
@@ -734,6 +792,10 @@ watch(() => props.visibleBlock, (visibleBlock) => {
   const { market, field, lab, composite } = visibleBlock;
   reviewVisible.value = market || field || lab || composite;
 }, { immediate: true })
+
+const processFormDisable = computed(() => {
+  return props.action === 'auditFinish';
+})
 
 /**
  * @function
@@ -829,7 +891,10 @@ const onInitFormData = async ({
     ])
   });
 
-  if (action === formUpdateEnum.bpmnFormUpdate) {
+  if (
+    action === formUpdateEnum.bpmnFormUpdate ||
+    action === formUpdateEnum.bpmnProcessFinish
+  ) {
     /** 如果是bpmn流程的回显 */
     Object.assign(formData, {
       ...bpmnFormData,
@@ -840,9 +905,18 @@ const onInitFormData = async ({
   // salesmanRef.value = nextSalesmanInfo;
 }
 
+/**
+ * @function
+ * @desc 表单重置
+ */
+const onResetFormData = () => {
+  formRef.value?.resetFields();
+}
+
 defineExpose({
   'onGetFormData': onGetFormData,
-  'onInitFormData': onInitFormData
+  'onInitFormData': onInitFormData,
+  'onResetFormData': onResetFormData
 })
 </script>
 <script lang="ts">

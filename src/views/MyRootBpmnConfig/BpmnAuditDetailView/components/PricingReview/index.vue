@@ -22,6 +22,7 @@ import PriceCalculator from '@/views/PriceQuote/PriceCalculator/index.vue';
 const props = defineProps<{
   /** 流程实例 */
   processDetail: any
+  processFinish: boolean
 }>();
 
 /**

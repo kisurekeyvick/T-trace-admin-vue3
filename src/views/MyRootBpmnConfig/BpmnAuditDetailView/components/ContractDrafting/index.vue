@@ -23,6 +23,7 @@ import ContractFormPage from '@/views/Contract/ContractFormPage/index.vue';
 const props = defineProps<{
   /** 流程实例 */
   processDetail: any
+  processFinish: boolean
 }>();
 
 /**

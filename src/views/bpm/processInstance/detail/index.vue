@@ -41,6 +41,7 @@
             <BpmnAuditDetailView 
               :queryInfo="queryInfo"
               :processDetail="backupProcessDetail"
+              :activityNodes="activityNodes"
             >
               <ProcessInstanceTimeline :activity-nodes="activityNodes" />
             </BpmnAuditDetailView>

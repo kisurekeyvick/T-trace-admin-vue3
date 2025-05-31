@@ -5,6 +5,7 @@
       <template v-if="matchShowBpmnAuditDetail(BpmnProcessDefinitionKeyEnum.pricingReview)">
         <PricingReview 
           :processDetail="processDetail"
+          :processFinish="processFinish"
         />
       </template>
 
@@ -12,6 +13,7 @@
       <template v-if="matchShowBpmnAuditDetail(BpmnProcessDefinitionKeyEnum.contractDrafting)">
         <ContractDrafting 
           :processDetail="processDetail"
+          :processFinish="processFinish"
         />
       </template>
 
@@ -19,6 +21,7 @@
       <template v-if="matchShowBpmnAuditDetail(BpmnProcessDefinitionKeyEnum.contractReview)">
         <ContractReview 
           :processDetail="processDetail"
+          :processFinish="processFinish"
         />
       </template>
 
@@ -50,6 +53,8 @@ import PricingReview from './components/PricingReview/index.vue';
 import { BpmnProcessDefinitionKeyEnum,
   BpmnProcessList
 } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
+import * as ProcessInstanceApi from '@/api/bpm/processInstance';
+import { NodeType, CandidateStrategy } from '@/components/SimpleProcessDesignerV2/src/consts'
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -61,7 +66,10 @@ const props = defineProps<{
   /** 流程实例 */
   processDetail: any
   skpiUrl?: string
+  activityNodes: ProcessInstanceApi.ApprovalNodeInfo[]
 }>();
+
+const processFinish = ref<boolean>(false);
 
 /**
  * @function
@@ -71,6 +79,15 @@ const props = defineProps<{
 const matchShowBpmnAuditDetail = (processDefinitionKey: BpmnProcessDefinitionKeyEnum | '') => {
   const includeList = BpmnProcessList[processDefinitionKey]?.['inCludeKeys'] || [];
   if (Array.isArray(includeList) && includeList.length > 0) {
+    const lastActivity = props.activityNodes[props.activityNodes.length - 1];
+    const isFinish = NodeType.END_EVENT_NODE === lastActivity.nodeType;
+    processFinish.value = isFinish;
+
+    if (isFinish && props.processDetail.processDefinition.key === processDefinitionKey) {
+      /** 如果流程已经走完了 */
+      return true;
+    }
+
     const { taskDefinitionKey } = props?.processDetail?.todoTask || { taskDefinitionKey: '' };
     return includeList.includes(taskDefinitionKey);
   }

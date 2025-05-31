@@ -133,6 +133,7 @@
   .departmentList {
     display: flex;
     flex-direction: row;
+    border-bottom: 1px solid #dadada;
 
     .department-item {
       flex: 1;
@@ -146,7 +147,7 @@
         font-size: 14px;
     
         &.first {
-          border-left: none;
+          // border-left: none;
         }
     
         &.conclusionLabel {
@@ -165,8 +166,16 @@
   }
 
   .conclusion {
-    border-top: 1px solid #dadada;
     display: flex;
+
+    .conclusionLabel {
+      border-left: 1px solid #dadada;
+      border-right: 1px solid #dadada;
+      padding: 12px 24px;
+      text-align: center;
+      align-items: center;
+      display: inline-flex;
+    }
 
     .activeItemFormItem {
       margin-bottom: 0;
