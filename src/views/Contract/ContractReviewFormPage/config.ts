@@ -14,13 +14,13 @@ export const buildTitle = (action: string) => {
 }
 
 export const defaultOpinion = {
-  'clientNoObjection': '\u2714',
-  'contentCompliesRegulation': '\u2714',
-  'contractClear': '\u2714',
-  'planMatchesPermit': '\u2714',
-  'resourceSufficient': '\u2714',
-  'subcontractorQualified': '\u2714',
-  'timeRequirementMet': '\u2714'
+  'clientNoObjection': '\u2713',
+  'contentCompliesRegulation': '\u2713',
+  'contractClear': '\u2713',
+  'planMatchesPermit': '\u2713',
+  'resourceSufficient': '\u2713',
+  'subcontractorQualified': '\u2713',
+  'timeRequirementMet': '\u2713'
 }
 
 /** 部门评论表单根级字段 */
