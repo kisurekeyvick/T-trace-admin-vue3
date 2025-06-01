@@ -16,8 +16,8 @@
       </template>
 
       <div class="footer-price">
-        合计人民币（元）：
-        <span class="price-value">{{ priceFormat(finalPrice) }}</span>
+        合计人民币元（大写）：
+        <span class="price-value">{{ totalPriceText }}</span>
       </div>
     </div>
   </div>
@@ -25,13 +25,13 @@
 <script lang="ts" setup>
 import dayjs from 'dayjs';
 import * as apis from '@/api/contract/purchaseList/index';
+import * as purchaseQCApis from '@/api/contract/purchaseQCList/index';
 import { useRouter } from 'vue-router';
 import PurchaseContractForm from '@/views/Contract/PurchaseFormPage/components/PurchaseContractForm/index.vue';
 import type { IChangePayload } from '@/views/Contract/PurchaseFormPage/components/PurchaseContractForm/config';
 import { payloadActionEnum } from '@/views/Contract/PurchaseFormPage/components/PurchaseContractForm/config';
 import { buildTitle, priceFormat } from './config';
 import { cloneDeep, omit } from 'lodash-es';
-
 
 const message = useMessage();
 const router = useRouter();
@@ -45,6 +45,7 @@ const props = defineProps<{
 /** 新增/编辑 */
 const actionRef = ref<'add' | 'edit' | 'view'>('add');
 const formIdRef = ref<string>('');
+const copyPurchaseQCIdRef = ref<string>('');
 const title = ref<string>('');
 const disable = ref<boolean>(true);
 
@@ -55,7 +56,10 @@ const cahceHistoryContract = ref<any>(null);
 const formRef = ref<any>(null);
 
 /** 最终价格 */
-const finalPrice = ref<number | undefined>(undefined);
+const totalPriceText = ref<string | undefined>('');
+
+/** 最终价格 */
+// const finalPrice = ref<number | undefined>(undefined);
 
 /**
  * @function
@@ -67,7 +71,8 @@ const handleCancel = () => {
 
 const handleFormChange = (event: IChangePayload) => {
   if (event.action === payloadActionEnum.priceUpdate) {
-    finalPrice.value = event.payload.value;
+    // finalPrice.value = event.payload.value;
+    totalPriceText.value = event.payload.totalPriceText;
   } 
 }
 
@@ -76,16 +81,19 @@ const handleFormChange = (event: IChangePayload) => {
  * @desc 加载详情数据
  */
 const laodDetail = () => {
-  if (!formIdRef.value) {
-    return;
+  if (copyPurchaseQCIdRef.value) {
+    purchaseQCApis.getPurchaseQCDetail({ id: copyPurchaseQCIdRef.value }).then(res => {
+      if (res) {
+        formRef.value && formRef.value.onInitFormData(res);
+      }
+    });
+  } else if (formIdRef.value) {
+    apis.getPurchaseDetail({ id: formIdRef.value }).then(res => {
+      if (res) {
+        formRef.value && formRef.value.onInitFormData(res);
+      }
+    });
   }
-
-  apis.getPurchaseDetail({ id: formIdRef.value }).then(res => {
-    if (res) {
-      cahceHistoryContract.value = cloneDeep(res);
-      formRef.value && formRef.value.onInitFormData(res);
-    }
-  });
 }
 
 /**
@@ -94,6 +102,25 @@ const laodDetail = () => {
  */
 const handleSave = async (status?: string) => {
   const formData = await formRef?.value.onGetFormData();
+
+  let useApi: any = Promise.reject('')
+  if (actionRef.value === 'add') {
+    useApi = apis.createPurchase({
+      ...formData
+    });
+  } else {
+    useApi = apis.updatePurchase({
+      ...formData,
+      id: formIdRef.value
+    });
+  }
+
+  useApi.then((res) => {
+    if (res) {
+      message.success('保存成功');
+      handleCancel();
+    }
+  });
 }
 
 /**
@@ -102,8 +129,9 @@ const handleSave = async (status?: string) => {
  */
  const updateQueryParamsByRouter = () => {
   const { query } = router.currentRoute.value;
-  const { action, formId } = query as any;
+  const { action, formId, copyPurchaseQCId } = query as any;
   formIdRef.value = formId || '';
+  copyPurchaseQCIdRef.value = copyPurchaseQCId || '';
   actionRef.value = action || 'add';
   disable.value = actionRef.value === 'view';
 }

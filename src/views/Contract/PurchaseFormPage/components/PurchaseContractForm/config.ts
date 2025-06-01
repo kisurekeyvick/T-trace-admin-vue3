@@ -1,15 +1,16 @@
 import { generateUUID } from '@/utils'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, pick } from 'lodash-es'
 import Decimal from 'decimal.js';
 
 export interface IFormData {
-  remark: string
-  fileUrls: any
-  signTime: any
-  validTime: any
-  signAddress: string
-  totalPrice: number
+  name: string
+  orderDate: any
+  expireTime: any
+  location: string
+  totalProductPrice: number
   discountPercent: number
+  fileUrl: any
+  remark: string
   [key: string]: any
 }
 
@@ -18,15 +19,16 @@ export interface IFormData {
  * @desc 初始化表单数据
  * @returns 
  */
-export const getInitFormData = () => {
+export const getInitFormData = (): any => {
   return {
+    name: '',
+    orderDate: undefined,
+    expireTime: undefined,
+    location: '',
+    totalProductPrice: undefined,
+    discountPercent: 100,
+    fileUrl: undefined,
     remark: '',
-    fileUrls: undefined,
-    signTime: undefined,
-    validTime: undefined,
-    signAddress: '',
-    totalPrice: 0,
-    discountPercent: 100
   }
 }
 
@@ -36,10 +38,23 @@ export const getInitFormData = () => {
  * @param resData 
  */
 export const formatResponeData = async (resData: any) => {
+  const { ownerUserId, ownerUserName, supplierId, supplierName } = resData;
   return Promise.resolve({
-    nextFormData: {}, 
-    nextCustomerInfo: {}, 
-    nextSalesmanInfo: {}
+    nextFormData: {
+      ...pick(resData, [
+        'name', 'orderDate', 'expireTime', 'location', 'totalProductPrice',
+        'discountPercent', 'fileUrl', 'remark',
+        'totalPrice', 'totalPriceText'
+      ])
+    }, 
+    nextSupplierInfo: {
+      id: supplierId,
+      name: supplierName
+    }, 
+    nextSalesmanInfo: {
+      nickname: ownerUserName,
+      id: ownerUserId
+    }
   });
 }
 
@@ -79,37 +94,36 @@ export interface IChangePayload {
  * @param param0 
  * @returns 
  */
+// export const getCalcluatorPriceInfo = ({
+//   formList, discountPercent
+// }: {
+//   formList: Array<ReturnType<typeof buildTrData>>
+//   discountPercent: number
+// }): any => {
+//   const nextFormList = cloneDeep(formList).map((item: any) => {
+//     const { price, count } = item;
+//     let totalValue: number | undefined = undefined;
+//     if (price >= 0 && count >= 0) {
+//       totalValue = price * count;
+//     }
+//     return {
+//       ...item,
+//       total: totalValue
+//     }
+//   });
+
+//   const nextFinalPrice = nextFormList.reduce((pre, cur) => {
+//     pre += (cur.total || 0);
+//     return pre;
+//   }, 0);
+
+//   return {
+//     formList: nextFormList,
+//     totalPrice: new Decimal(nextFinalPrice * discountPercent * 0.01).toFixed(2),
+//   }
+// }
 export const getCalcluatorPriceInfo = ({
-  formList, discountPercent
-}: {
-  formList: Array<ReturnType<typeof buildTrData>>
-  discountPercent: number
-}): any => {
-  const nextFormList = cloneDeep(formList).map((item: any) => {
-    const { price, count } = item;
-    let totalValue: number | undefined = undefined;
-    if (price >= 0 && count >= 0) {
-      totalValue = price * count;
-    }
-    return {
-      ...item,
-      total: totalValue
-    }
-  });
-
-  const nextFinalPrice = nextFormList.reduce((pre, cur) => {
-    pre += (cur.total || 0);
-    return pre;
-  }, 0);
-
-  return {
-    formList: nextFormList,
-    totalPrice: new Decimal(nextFinalPrice * discountPercent * 0.01).toFixed(2),
-  }
-}
-
-export const getDiscountPrice = ({
-  discountPercent, totalPrice
-}: { discountPercent: number, totalPrice: number }) => {
-  return new Decimal(totalPrice * discountPercent * 0.01).toFixed(2);
+  discountPercent, totalProductPrice
+}: { discountPercent: number, totalProductPrice: number }) => {
+  return new Decimal(totalProductPrice * discountPercent * 0.01).toFixed(2);
 }

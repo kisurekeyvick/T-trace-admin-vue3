@@ -45,7 +45,19 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="创建时间" prop="time">
+      <el-form-item label="签订时间" prop="orderDate">
+        <el-date-picker
+          class="!w-240px"
+          v-model="queryParams.orderDate"
+          type="daterange"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          format="YYYY-MM-DD"
+          date-format="YYYY/MM/DD ddd"
+          time-format="A hh:mm:ss"
+        />
+      </el-form-item>
+      <el-form-item label="合同有效期" prop="expireTime">
         <el-date-picker
           class="!w-240px"
           v-model="queryParams.time"
@@ -84,17 +96,23 @@
     >
       <el-table-column align="left" fixed width="200" label="合同编号" prop="no" />
       <el-table-column align="left" fixed width="150" label="项目名称" prop="name" />
+      <el-table-column align="left" fixed width="150" label="供应商" prop="supplierName" />
       <el-table-column align="left" fixed width="150" label="业务员" prop="ownerUserName" />
       <el-table-column align="left" label="合同状态" prop="statusFormat">
         <template #default="scope">
-          <el-tag 
-            :type="scope.row.statusTag">
-            {{ scope.row.statusFormat }}
-          </el-tag>
+          <template v-if="scope.row.statusFormat">
+            <el-tag 
+              :type="scope.row.statusTag">
+              {{ scope.row.statusFormat }}
+            </el-tag>
+          </template>
         </template>
       </el-table-column>
+      <el-table-column align="left" width="150" label="签订时间" prop="orderDateFormat" />
+      <el-table-column align="left" width="150" label="合同有效期" prop="expireTimeFormat" />
+      <el-table-column align="left" width="150" label="签订地点" prop="location" />
       <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
-      <el-table-column align="left" label="备注" prop="remark" />
+      <el-table-column align="left" min-width="200" label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -135,9 +153,10 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/contract/contractList/index';
+import * as apis from '@/api/contract/purchaseList/index';
 import dayjs from 'dayjs';
 import download from '@/utils/download';
+import { getTimeList } from '@/utils/common';
 import { cloneDeep, omit } from 'lodash-es';
 import { getContractStatusOptions, contractStatusList,
   canShowLaunchAudit, canShowEdit, canShowDelete
@@ -156,10 +175,10 @@ const queryParams = reactive<any>({
   pageSize: 10,
   no: '',
   name: '',
+  supplierName: '',
   ownerUserName: '',
-  projectCategory: '',
-  time: [],
-  // rangeTime: [],
+  orderDate: [],
+  expireTime: [],
   status: undefined
 });
 
@@ -193,28 +212,23 @@ const resetQuery = () => {
 const getList = async () => {
   loading.value = true;
 
-  const timePayload = {}
-  if (Array.isArray(queryParams.time) && queryParams.time.length > 0) {
-    const [start, end] = queryParams.time;
-    Object.assign(timePayload, {
-      startTime: dayjs(new Date(start)).format('YYYY-MM-DD 00:00:00'),
-      endTime: dayjs(new Date(end)).format('YYYY-MM-DD 23:59:59'),
-    });
-  }
-
+  const { orderDate, expireTime } = queryParams;
   const payload = {
     ...omit(queryParams, ['time']),
-    ...timePayload
+    ...getTimeList(orderDate, ['orderDateStartTime', 'orderDateEndTime']),
+    ...getTimeList(expireTime, ['expireTimeStartTime', 'expireTimeEndTime']),
   };
-  const { list: dataList, total: totalValue } = await apis.getContractList(payload).finally(() => {
+  const { list: dataList, total: totalValue } = await apis.getPurchaseList(payload).finally(() => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { createTime, status } = item;
+    const { createTime, status, expireTime, orderDate } = item;
     return {
       ...item,
       statusFormat: contractStatusList[status]?.label || status,
       createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD') : '无',
+      expireTimeFormat: expireTime ? dayjs(expireTime).format('YYYY-MM-DD') : '无',
+      orderDateFormat: orderDate ? dayjs(orderDate).format('YYYY-MM-DD') : '无',
     }
   });
   total.value = totalValue;
@@ -226,12 +240,7 @@ const getList = async () => {
  */
 const purchaseFormAction = (action: 'add' | 'edit', record: any) => {
   const getUrl = () => {
-    let url = `/sale/contract/purchaseFormPage?action=${action}`;
-
-    if (action === 'edit') {
-      url += `&id=${record}`;
-    }
-
+    const url = `/sale/contract/purchaseFormPage?action=${action}&formId=${record.id}`;
     return url;
   }
   router.push(getUrl());
@@ -242,7 +251,7 @@ const purchaseFormAction = (action: 'add' | 'edit', record: any) => {
  * @desc 发起审核
  */
 const launchAudit = (record) => {
-  apis.submitContract({ id: record.id }).then(() => {
+  apis.submitPurchase({ id: record.id }).then(() => {
     message.success('发起审核成功');
     handleQuery();
   })
@@ -257,7 +266,7 @@ const handleDelete = async (record) => {
     // 删除的二次确认
     await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
     
-    apis.deleteContract(record.id).then(() => {
+    apis.deletePurchase(record.id).then(() => {
       message.success('删除成功');
       getList();
     });

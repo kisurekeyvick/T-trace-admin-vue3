@@ -1,7 +1,6 @@
 import { generateUUID } from '@/utils'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, omit } from 'lodash-es'
 import Decimal from 'decimal.js';
-import { omit } from 'min-dash';
 
 export interface IFormData {
   name: string

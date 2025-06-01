@@ -586,7 +586,7 @@ const onGetFormData = () => {
         /** 供应商 */
         supplierId: supplierRef.value.id,
         supplierName: supplierRef.value.name,
-        /** 大写金额 todo */
+        /** 大写金额 */
         totalPriceText: priceToChineseCurrency(formData.totalPrice || 0),
       };
       
