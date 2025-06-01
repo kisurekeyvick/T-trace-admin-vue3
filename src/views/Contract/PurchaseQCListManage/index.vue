@@ -83,7 +83,15 @@
       :width="1400"
     >
       <el-table-column align="left" fixed width="150" label="项目名称" prop="name" />
+      <el-table-column align="left" fixed width="150" label="供应商" prop="supplierName" />
+      <el-table-column align="left" fixed width="150" label="联系人" prop="contact" />
       <el-table-column align="left" fixed width="150" label="业务员" prop="ownerUserName" />
+      <el-table-column align="left" width="150" label="签订时间" prop="orderDateFormat" />
+      <el-table-column align="left" width="150" label="合同有效期" prop="expireTimeFormat" />
+      <el-table-column align="left" width="150" label="签订地点" prop="location" />
+      <el-table-column align="left" width="150" label="优惠后金额(元)" prop="totalPrice" />
+      <el-table-column align="left" width="150" label="付款方式" prop="paymentMethod" />
+      <el-table-column align="left" width="150" label="到货时间" prop="arrivalTime" />
       <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
       <el-table-column align="left" label="备注" prop="remark" />
       <el-table-column 
@@ -91,11 +99,17 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="200"
+        width="300"
       >
         <template #default="scope">  
-          <el-button link type="success" size="small" @click="purchaseFormAction('view', scope.row)">
+          <el-button link type="info" size="small" @click="purchaseFormAction('view', scope.row)">
             查看
+          </el-button>
+          <el-button link type="success" size="small" @click="purchaseFormAction('download', scope.row)">
+            下载合同
+          </el-button> 
+          <el-button link type="success" size="small" @click="purchaseFormAction('becomeContract', scope.row)">
+            成为购销合同
           </el-button> 
           <el-button link type="primary" size="small" @click="purchaseFormAction('edit', scope.row)">
             编辑
@@ -119,6 +133,7 @@
 <script lang="ts" setup>
 import * as apis from '@/api/contract/purchaseQCList/index';
 import dayjs from 'dayjs';
+import { ElMessage } from 'element-plus';
 import download from '@/utils/download';
 import { cloneDeep, omit } from 'lodash-es';
 import { getContractStatusOptions, contractStatusList,
@@ -192,11 +207,13 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { createTime, status } = item;
+    const { createTime, status, expireTime, orderDate } = item;
     return {
       ...item,
       statusFormat: contractStatusList[status]?.label || status,
       createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD') : '无',
+      expireTimeFormat: expireTime ? dayjs(expireTime).format('YYYY-MM-DD') : '无',
+      orderDateFormat: orderDate ? dayjs(orderDate).format('YYYY-MM-DD') : '无',
     }
   });
   total.value = totalValue;
@@ -204,19 +221,48 @@ const getList = async () => {
 
 /**
  * @function
+ * @desc 下载报价单
+ */
+ const handleDownload = async (record) => {
+  const queryParams = {
+    id: record.id
+  };
+
+  const messageInstance = ElMessage({
+    message: h('p', { style: 'line-height: 1; font-size: 14px' }, [
+      h('span', null, '文件正在下载中......'),
+    ]),
+    duration: 0
+  });
+
+  const data = await apis.exportPurchaseQC(queryParams).finally(() => {
+    messageInstance.close();
+  });
+  download.word(data, '购销合同起草.doc');
+}
+
+/**
+ * @function
  * @desc 对合同申请弹窗
  */
-const purchaseFormAction = (action: 'add' | 'edit', record: any) => {
-  const getUrl = () => {
-    let url = `/sale/contract/purchaseQCFormPage?action=${action}`;
-
-    if (action === 'edit') {
-      url += `&id=${record}`;
+const purchaseFormAction = (action: 'add' | 'edit' | 'becomeContract' | 'download', record: any) => {
+  if (action === 'download') {
+    /** 下载合同 */
+    handleDownload(record);
+  } else {
+    const getUrl = () => {
+      let url  = '';
+      
+      if (action === 'becomeContract') {
+        url = `/sale/contract/purchaseFormPage?action=add&copyPurchaseQCId=${record.id}`;
+      } else {
+        url = `/sale/contract/purchaseQCFormPage?action=${action}&formId=${record.id}`;
+      }
+      
+      return url;
     }
-
-    return url;
+    router.push(getUrl());
   }
-  router.push(getUrl());
 }
 
 /**

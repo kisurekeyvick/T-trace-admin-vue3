@@ -302,10 +302,10 @@ const contractPreviewFormAction = async (action: 'add' | 'edit' | 'view' | 'down
       ]),
       duration: 0
     });
-    const data = await apis.getContractReviewFile({ id: record.id });
+    const data = await apis.getContractReviewFile({ id: record.id }).finally(() => {
+      messageInstance.close();
+    });;
     download.pdf(data,'合同评审表.pdf');
-    
-    messageInstance.close();
   } else {
     const getUrl = () => {
       let url = `/sale/contract/contractReviewFormPage?action=${action}`;

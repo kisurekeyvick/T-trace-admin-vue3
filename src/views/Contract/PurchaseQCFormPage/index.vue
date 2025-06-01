@@ -15,8 +15,8 @@
       </template>
 
       <div class="footer-price">
-        合计人民币（元）：
-        <span class="price-value">{{ priceFormat(finalPrice) }}</span>
+        合计人民币元（大写）：
+        <span class="price-value">{{ totalPriceText }}</span>
       </div>
     </div>
   </div>
@@ -54,7 +54,7 @@ const cahceHistoryContract = ref<any>(null);
 const formRef = ref<any>(null);
 
 /** 最终价格 */
-const finalPrice = ref<number | undefined>(undefined);
+const totalPriceText = ref<string | undefined>('');
 
 /**
  * @function
@@ -66,7 +66,7 @@ const handleCancel = () => {
 
 const handleFormChange = (event: IChangePayload) => {
   if (event.action === payloadActionEnum.priceUpdate) {
-    finalPrice.value = event.payload.value;
+    totalPriceText.value = event.payload.totalPriceText;
   } 
 }
 

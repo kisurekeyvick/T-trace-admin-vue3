@@ -13,7 +13,7 @@
         ref="formRef"
         :model="formData"
         :rules="formRule"
-        :label-width="110"
+        :label-width="150"
         :disabled="readable"
       >
         <el-row :gutter="24">
@@ -254,6 +254,12 @@
             </el-form-item>
           </el-col>
 
+          <el-col :span="24">
+            <el-form-item label="优惠后金额(元):">
+              <span>{{ formData.totalPrice }}</span>
+            </el-form-item>
+          </el-col>
+
           <el-divider content-position="left">
             其他
           </el-divider>
@@ -481,11 +487,13 @@ const launchCalcluatorPrice = () => {
   /** 更新最终价格 */
   formData.totalProductPrice = Number(totalProductPrice);
   formData.totalPrice = Number(totalPrice);
+  formData.totalPriceText = Number(totalPrice) === 0 ? '-':  priceToChineseCurrency(Number(totalPrice));
 
   const payload: IChangePayload = {
     action: payloadActionEnum.priceUpdate,
     payload: {
-      value: totalPrice
+      value: totalPrice,
+      totalPriceText: formData.totalPriceText
     }
   };
   emit('change', payload);
@@ -552,6 +560,12 @@ const onGetFormData = () => {
     return Promise.reject();
   }
 
+  const isProductInfoValid = tableData.value.formList.every(i => i.count > 0 && i.price > 0);
+  if (!isProductInfoValid) {
+    message.warning('请继续完善 产品名称、型号、规格、数量、金额');
+    return Promise.reject();
+  }
+
   return new Promise((resolve, reject) => {
     formRef.value?.validate().then(res => {
       const productInfo = tableData.value.formList.map(i => {
@@ -559,6 +573,7 @@ const onGetFormData = () => {
           ...omit(i, ['key'])
         }
       });
+      
       const { orderDate, expireTime } = formData;
       const payload = {
         ...formData,
@@ -585,12 +600,21 @@ const onGetFormData = () => {
  * @desc 初始化表单数据
  */
 const onInitFormData = async (resData: any) => {
-  const { nextFormData, nextCustomerInfo, nextSalesmanInfo } = await formatResponeData(resData);
+  const { nextFormData, productInfo, nextSalesmanInfo, nextSupplierInfo } = await formatResponeData(resData);
   Object.assign(formData, {
     ...nextFormData
   });
-  supplierRef.value = nextCustomerInfo;
+  tableData.value.formList = productInfo;
+  supplierRef.value = nextSupplierInfo;
   salesmanRef.value = nextSalesmanInfo;
+
+  const payload: IChangePayload = {
+    action: payloadActionEnum.priceUpdate,
+    payload: {
+      totalPriceText: formData.totalPriceText
+    }
+  };
+  emit('change', payload);
 }
 
 defineExpose({

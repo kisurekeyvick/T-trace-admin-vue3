@@ -1,6 +1,7 @@
 import { generateUUID } from '@/utils'
 import { cloneDeep } from 'lodash-es'
 import Decimal from 'decimal.js';
+import { omit } from 'min-dash';
 
 export interface IFormData {
   name: string
@@ -45,10 +46,28 @@ export const getInitFormData = () => {
  * @param resData 
  */
 export const formatResponeData = async (resData: any) => {
+  const { ownerUserId, ownerUserName, productInfo, supplierId, supplierName } = resData;
+  const nextProductInfo = (productInfo || []).map(item => {
+    return {
+      ...item,
+      key: generateUUID()
+    }
+  })
   return Promise.resolve({
-    nextFormData: {}, 
-    nextCustomerInfo: {}, 
-    nextSalesmanInfo: {}
+    nextFormData: {
+      ...omit(resData, [
+        'ownerUserId', 'ownerUserName', 'productInfo', 'supplierId', 'supplierName'
+      ])
+    }, 
+    productInfo: nextProductInfo.length === 0 ? [buildTrData()] : nextProductInfo,
+    nextSupplierInfo: {
+      id: supplierId,
+      name: supplierName
+    }, 
+    nextSalesmanInfo: {
+      nickname: ownerUserName,
+      id: ownerUserId
+    }
   });
 }
 

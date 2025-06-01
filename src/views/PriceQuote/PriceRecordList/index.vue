@@ -328,10 +328,10 @@ const handleDownload = async (record) => {
     duration: 0
   });
 
-  const data = await apis.exportQuotePrice(queryParams)
+  const data = await apis.exportQuotePrice(queryParams).finally(() => {
+    messageInstance.close();
+  });
   download.excel(data, '报价单.xlsx');
-
-  messageInstance.close();
 }
 
 /** 初始化 **/
