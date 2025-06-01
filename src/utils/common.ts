@@ -1,5 +1,6 @@
 import CryptoJS from 'crypto-js';
 import JSEncrypt from 'jsencrypt';
+import dayjs from 'dayjs';
 
 //get请求参数拼接
 export const getParamsToQuery = (obj: any): string => {
@@ -217,4 +218,21 @@ export const priceToChineseCurrency = (num1: number) => {
   }
 
   return result;
+}
+
+/**
+ * @function
+ * @desc format请求的查询参数
+ */
+export const getTimeList = (source, nameList: string[]) => {
+  if (Array.isArray(source) && source.length > 0) {
+    const [start, end] = source;
+    const [leftName, rightName] = nameList;
+    return {
+      [leftName]: dayjs(start).format('YYYY-MM-DD 00:00:00'), 
+      [rightName]: dayjs(end).format('YYYY-MM-DD 23:59:59')
+    };
+  } else {
+    return {};
+  }
 }

@@ -8,33 +8,23 @@
       class="-mb-15px"
       label-width="100px"
     >
-      <el-form-item label="合同编号" prop="no">
-        <el-input
-          v-model="queryParams.no"
-          class="!w-240px"
-          clearable
-          placeholder="请输入合同编号"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="合同名称" prop="name">
+      <el-form-item label="项目名称" prop="name">
         <el-input
           v-model="queryParams.name"
           class="!w-240px"
           clearable
-          placeholder="请输入合同名称"
+          placeholder="请输入项目名称"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="合同状态" prop="status">
-        <el-select v-model="queryParams.status" clearable class="!w-240px" placeholder="请选择合同状态">
-          <el-option
-            v-for="dict in contractStatusOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
+      <el-form-item label="供应商" prop="supplierName">
+        <el-input
+          v-model="queryParams.supplierName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入业务员姓名"
+          @keyup.enter="handleQuery"
+        />
       </el-form-item>
       <el-form-item label="业务员" prop="ownerUserName">
         <el-input
@@ -45,10 +35,34 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="创建时间" prop="time">
+      <el-form-item label="签订时间" prop="orderDate">
+        <el-date-picker
+          class="!w-240px"
+          v-model="queryParams.orderDate"
+          type="daterange"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          format="YYYY-MM-DD"
+          date-format="YYYY/MM/DD ddd"
+          time-format="A hh:mm:ss"
+        />
+      </el-form-item>
+      <el-form-item label="合同有效期" prop="expireTime">
         <el-date-picker
           class="!w-240px"
           v-model="queryParams.time"
+          type="daterange"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          format="YYYY-MM-DD"
+          date-format="YYYY/MM/DD ddd"
+          time-format="A hh:mm:ss"
+        />
+      </el-form-item>
+      <el-form-item label="到货时间" prop="arrivalTime">
+        <el-date-picker
+          class="!w-240px"
+          v-model="queryParams.arrivalTime"
           type="daterange"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
@@ -135,6 +149,7 @@ import * as apis from '@/api/contract/purchaseQCList/index';
 import dayjs from 'dayjs';
 import { ElMessage } from 'element-plus';
 import download from '@/utils/download';
+import { getTimeList } from '@/utils/common';
 import { cloneDeep, omit } from 'lodash-es';
 import { getContractStatusOptions, contractStatusList,
   canShowLaunchAudit, canShowEdit, canShowDelete
@@ -151,13 +166,12 @@ const queryFormRef = ref() // 搜索的表单
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  no: '',
   name: '',
+  supplierName: '',
   ownerUserName: '',
-  projectCategory: '',
-  time: [],
-  // rangeTime: [],
-  status: undefined
+  orderDate: [],
+  expireTime: [],
+  arrivalTime: []
 });
 
 /** 合同状态 */
@@ -190,18 +204,12 @@ const resetQuery = () => {
 const getList = async () => {
   loading.value = true;
 
-  const timePayload = {}
-  if (Array.isArray(queryParams.time) && queryParams.time.length > 0) {
-    const [start, end] = queryParams.time;
-    Object.assign(timePayload, {
-      startTime: dayjs(new Date(start)).format('YYYY-MM-DD 00:00:00'),
-      endTime: dayjs(new Date(end)).format('YYYY-MM-DD 23:59:59'),
-    });
-  }
-
+  const { orderDate, expireTime, arrivalTime } = queryParams;
   const payload = {
-    ...omit(queryParams, ['time']),
-    ...timePayload
+    ...omit(queryParams, ['orderDate', 'expireTime', 'arrivalTime']),
+    ...getTimeList(orderDate, ['orderDateStartTime', 'orderDateEndTime']),
+    ...getTimeList(expireTime, ['expireTimeStartTime', 'expireTimeEndTime']),
+    ...getTimeList(arrivalTime, ['arrivalTimeStartTime', 'arrivalTimeEndTime']),
   };
   const { list: dataList, total: totalValue } = await apis.getPurchaseQCList(payload).finally(() => {
     loading.value = false
