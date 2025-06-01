@@ -44,7 +44,7 @@ export const formatResponeData = async (resData: any) => {
       ...pick(resData, [
         'name', 'orderDate', 'expireTime', 'location', 'totalProductPrice',
         'discountPercent', 'fileUrl', 'remark',
-        'totalPrice', 'totalPriceText'
+        'totalPrice', 'totalPriceText', 'no'
       ])
     }, 
     nextSupplierInfo: {
