@@ -11,8 +11,7 @@
     <div class="footer" v-if="!businessKey">
       <el-button :class="[ disable ? 'big-btn' : '' ]" @click="handleCancel">{{ disable ? '返回' : '取消' }}</el-button>
       <template v-if="!disable">
-        <el-button type="primary" class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
-        <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button>
+        <el-button type="primary" class="big-btn" @click="handleSave()">保存</el-button>
       </template>
 
       <div class="footer-price">
@@ -24,7 +23,7 @@
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs';
-import * as apis from '@/api/contract/purchaseList/index';
+import * as apis from '@/api/contract/purchaseQCList/index';
 import { useRouter } from 'vue-router';
 import PurchaseContractForm from '@/views/Contract/PurchaseQCFormPage/components/PurchaseContractForm/index.vue';
 import type { IChangePayload } from '@/views/Contract/PurchaseQCFormPage/components/PurchaseContractForm/config';
@@ -62,7 +61,7 @@ const finalPrice = ref<number | undefined>(undefined);
  * @desc 取消
  */
 const handleCancel = () => {
-  router.push('/sale/contract/purchaseListManage');
+  router.push('/sale/contract/purchaseQCListManage');
 }
 
 const handleFormChange = (event: IChangePayload) => {
@@ -80,7 +79,7 @@ const laodDetail = () => {
     return;
   }
 
-  apis.getPurchaseDetail({ id: formIdRef.value }).then(res => {
+  apis.getPurchaseQCDetail({ id: formIdRef.value }).then(res => {
     if (res) {
       cahceHistoryContract.value = cloneDeep(res);
       formRef.value && formRef.value.onInitFormData(res);
@@ -92,8 +91,27 @@ const laodDetail = () => {
  * @function
  * @desc 保存
  */
-const handleSave = async (status?: string) => {
+const handleSave = async () => {
   const formData = await formRef?.value.onGetFormData();
+
+  let useApi: any = Promise.reject('')
+  if (actionRef.value === 'add') {
+    useApi = apis.createPurchaseQC({
+      ...formData
+    });
+  } else {
+    useApi = apis.updatePurchaseQC({
+      ...formData,
+      id: formIdRef.value
+    });
+  }
+
+  useApi.then((res) => {
+    if (res) {
+      message.success('保存成功');
+      handleCancel();
+    }
+  });
 }
 
 /**

@@ -143,3 +143,78 @@ export const urlPicToBase64 = async (url: string) => {
     return url;
   }
 }
+
+export const priceToChineseCurrency = (num1: number) => {
+  let num = num1;
+  // 检查输入是否为合法数字
+  if (isNaN(num) || !num) {
+      return '无效数字';
+  }
+
+  // 处理负数
+  let isNegative = false;
+  if (num < 0) {
+      isNegative = true;
+      num = Math.abs(num);
+  }
+
+  // 转换为字符串并分离整数和小数部分
+  const numStr = num.toString();
+  const parts = numStr.split('.');
+  const integerPart = parts[0];
+  const decimalPart = parts.length > 1 ? parts[1].padEnd(2, '0').substring(0, 2) : '00';
+
+  // 中文大写数字和单位
+  const digits = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'];
+  const units = ['', '拾', '佰', '仟', '万', '拾', '佰', '仟', '亿', '拾', '佰', '仟', '万'];
+
+  // 转换整数部分
+  let chineseInteger = '';
+  const length = integerPart.length;
+  for (let i = 0; i < length; i++) {
+      const digit = parseInt(integerPart[i]);
+      const position = length - i - 1;
+
+      if (digit !== 0) {
+          chineseInteger += digits[digit] + units[position];
+      } else {
+          // 处理零的情况
+          if (i < length - 1 && parseInt(integerPart[i + 1]) !== 0 && !chineseInteger.endsWith('零')) {
+              chineseInteger += '零';
+          }
+      }
+  }
+
+  // 处理整数部分为零的情况
+  if (chineseInteger === '') {
+      chineseInteger = '零';
+  }
+
+  // 转换小数部分（角分）
+  let chineseDecimal = '';
+  const jiao = parseInt(decimalPart[0]);
+  const fen = parseInt(decimalPart[1]);
+
+  if (jiao !== 0) {
+      chineseDecimal += digits[jiao] + '角';
+  }
+
+  if (fen !== 0) {
+      chineseDecimal += digits[fen] + '分';
+  }
+
+  // 组合结果
+  let result = '';
+  if (isNegative) {
+      result += '负';
+  }
+  result += chineseInteger + '元';
+
+  if (chineseDecimal === '') {
+      result += '整';
+  } else {
+      result += chineseDecimal;
+  }
+
+  return result;
+}

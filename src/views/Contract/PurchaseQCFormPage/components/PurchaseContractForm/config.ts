@@ -3,12 +3,18 @@ import { cloneDeep } from 'lodash-es'
 import Decimal from 'decimal.js';
 
 export interface IFormData {
-  remark: string
-  // fileUrls: any
-  signTime: any
-  validTime: any
-  signAddress: string
+  name: string
+  orderDate: any
+  expireTime: any
+  location: string
+
   discountPercent: number
+
+  paymentMethod: string
+  arrivalTime: string
+  deliveryPlace: string
+  contact: string
+  remark: string
   [key: string]: any
 }
 
@@ -19,12 +25,17 @@ export interface IFormData {
  */
 export const getInitFormData = () => {
   return {
+    name: '',
+    orderDate: undefined,
+    expireTime: undefined,
+    location: '',
+    discountPercent: 100,
+
+    paymentMethod: '',
+    arrivalTime: '',
+    deliveryPlace: '',
+    contact: '',
     remark: '',
-    // fileUrls: undefined,
-    signTime: undefined,
-    validTime: undefined,
-    signAddress: '',
-    discountPercent: 100
   }
 }
 
@@ -49,7 +60,7 @@ export const buildTrData = () => {
     model: undefined,
     count: undefined,
     price: undefined,
-    total: undefined,
+    totalPrice: undefined,
     remark: undefined
   }
 }
@@ -91,17 +102,18 @@ export const getCalcluatorPriceInfo = ({
     }
     return {
       ...item,
-      total: totalValue
+      totalPrice: totalValue
     }
   });
 
   const nextFinalPrice = nextFormList.reduce((pre, cur) => {
-    pre += (cur.total || 0);
+    pre += (cur.totalPrice || 0);
     return pre;
   }, 0);
 
   return {
     formList: nextFormList,
     totalPrice: new Decimal(nextFinalPrice * discountPercent * 0.01).toFixed(2),
+    totalProductPrice: nextFinalPrice
   }
 }

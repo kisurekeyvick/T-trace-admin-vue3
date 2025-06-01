@@ -82,17 +82,8 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="200" label="合同编号" prop="no" />
       <el-table-column align="left" fixed width="150" label="项目名称" prop="name" />
       <el-table-column align="left" fixed width="150" label="业务员" prop="ownerUserName" />
-      <el-table-column align="left" label="合同状态" prop="statusFormat">
-        <template #default="scope">
-          <el-tag 
-            :type="scope.row.statusTag">
-            {{ scope.row.statusFormat }}
-          </el-tag>
-        </template>
-      </el-table-column>
       <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
       <el-table-column align="left" label="备注" prop="remark" />
       <el-table-column 
@@ -106,21 +97,12 @@
           <el-button link type="success" size="small" @click="purchaseFormAction('view', scope.row)">
             查看
           </el-button> 
-          <template v-if="canShowEdit(scope.row)">
-            <el-button link type="primary" size="small" @click="purchaseFormAction('edit', scope.row)">
-              编辑
-            </el-button> 
-          </template>
-          <template v-if="canShowDelete(scope.row)">
-            <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
-              删除
-            </el-button>
-          </template>
-          <template v-if="canShowLaunchAudit(scope.row)">
-            <el-button link type="primary" size="small" @click="launchAudit(scope.row)">
-              发起审核
-            </el-button> 
-          </template>
+          <el-button link type="primary" size="small" @click="purchaseFormAction('edit', scope.row)">
+            编辑
+          </el-button> 
+          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
+            删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -135,7 +117,7 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/contract/contractList/index';
+import * as apis from '@/api/contract/purchaseQCList/index';
 import dayjs from 'dayjs';
 import download from '@/utils/download';
 import { cloneDeep, omit } from 'lodash-es';
@@ -206,7 +188,7 @@ const getList = async () => {
     ...omit(queryParams, ['time']),
     ...timePayload
   };
-  const { list: dataList, total: totalValue } = await apis.getContractList(payload).finally(() => {
+  const { list: dataList, total: totalValue } = await apis.getPurchaseQCList(payload).finally(() => {
     loading.value = false
   });
   list.value = dataList.map(item => {
@@ -239,17 +221,6 @@ const purchaseFormAction = (action: 'add' | 'edit', record: any) => {
 
 /**
  * @function
- * @desc 发起审核
- */
-const launchAudit = (record) => {
-  apis.submitContract({ id: record.id }).then(() => {
-    message.success('发起审核成功');
-    handleQuery();
-  })
-}
-
-/**
- * @function
  * @desc 删除
  */
 const handleDelete = async (record) => {
@@ -257,7 +228,7 @@ const handleDelete = async (record) => {
     // 删除的二次确认
     await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
     
-    apis.deleteContract(record.id).then(() => {
+    apis.deletePurchaseQC(record.id).then(() => {
       message.success('删除成功');
       getList();
     });

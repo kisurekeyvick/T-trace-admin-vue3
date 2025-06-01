@@ -17,13 +17,6 @@
         :disabled="readable"
       >
         <el-row :gutter="24">
-          <template v-if="formData.no">
-            <el-col :span="8">
-              <el-form-item label="合同编号:" prop="name">
-                <span>{{ formData.no }}</span>
-              </el-form-item>
-            </el-col>
-          </template>
           <el-col :span="8">
             <el-form-item label="项目名称:" prop="name">
               <el-input 
@@ -35,17 +28,17 @@
           <el-col :span="8">
             <el-form-item label="供应商:" required>
               <template v-if="readable">
-                <span class="formBorderBottom">{{ customerRef?.name }}</span>
+                <span class="formBorderBottom">{{ supplierRef?.name }}</span>
               </template>
               <template v-else>
                 <div class="">
-                  <template v-if="customerRef">
+                  <template v-if="supplierRef">
                     <el-tag 
                       class="elTagTaskItem"
                       type="success"
                       closable
-                      @close="handleCustomerAction('clear')"
-                    >{{ customerRef?.name }}</el-tag>
+                      @close="handleSupplierAction('clear')"
+                    >{{ supplierRef?.name }}</el-tag>
                   </template>
 
                   <el-button 
@@ -55,7 +48,7 @@
                     size="small"
                     :icon="EditPen"  
                     circle
-                    @click="handleCustomerAction('choose')"
+                    @click="handleSupplierAction('choose')"
                   />
                 </div>
               </template>
@@ -90,9 +83,9 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="签订时间:" prop="signTime">
+            <el-form-item label="签订时间:" prop="orderDate">
               <el-date-picker
-                v-model="formData.signTime"
+                v-model="formData.orderDate"
                 placeholder="选择日期"
                 type="date"
                 class="!w-240px"
@@ -100,9 +93,9 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="合同有效期:" prop="validTime">
+            <el-form-item label="合同有效期:" prop="expireTime">
               <el-date-picker
-                v-model="formData.validTime"
+                v-model="formData.expireTime"
                 placeholder="选择日期"
                 type="date"
                 class="!w-240px"
@@ -110,44 +103,14 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="签订地点:" prop="signAddress">
+            <el-form-item label="签订地点:" prop="location">
               <el-input
                 type='textarea'
                 :rows="4"
-                v-model="formData.signAddress"
+                v-model="formData.location"
               />
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="8">
-            <el-form-item label="联系人:" prop="contact">
-              <span class="formBorderBottom">{{ customerRef?.contact }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="联系方式:" prop="phone">
-              <span class="formBorderBottom">{{ customerRef?.phone }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="传真:">
-              <span class="formBorderBottom">{{ customerRef?.fax }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="电话:">
-              <span class="formBorderBottom">{{ customerRef?.phone }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="邮箱:">
-              <span class="formBorderBottom">{{ customerRef?.email }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="地址:" class="formItemBlock">
-              <span class="formBorderBottom formAddress">{{ customerRef?.location }}</span>
-            </el-form-item>
-          </el-col> -->
 
           <el-divider content-position="left">
             产品名称、型号、规格、数量、金额
@@ -224,7 +187,7 @@
                       />
                     </span>
                     <!-- 总价(元) -->
-                    <span class="formItemPriceTotal">{{ tableFormItem.total }}</span>
+                    <span class="formItemPriceTotal">{{ tableFormItem.totalPrice }}</span>
                     <!-- 备注 -->
                     <span class="formItemInputTxtBox">
                       <el-input
@@ -295,16 +258,40 @@
             其他
           </el-divider>
 
-          <!-- <el-col :span="24">
-            <el-form-item label="合同附件:" prop="fileUrls">
-              <UploadFile 
-                v-model="formData.fileUrls"
-                :limit="100"
-                :fileSize="50"
+          <el-col :span="8">
+            <el-form-item label="付款方式:" prop="paymentMethod">
+              <el-input 
+                v-model="formData.paymentMethod" 
+                placeholder="请输入"
               />
             </el-form-item>
-          </el-col> -->
-
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="到货时间:" prop="arrivalTime">
+              <el-input 
+                v-model="formData.arrivalTime" 
+                placeholder="请输入"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="联系人:" prop="contact">
+              <el-input 
+                v-model="formData.contact" 
+                placeholder="请输入"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="交货地点:" prop="deliveryPlace">
+              <el-input 
+                v-model="formData.deliveryPlace" 
+                type='textarea'
+                :rows="4"
+                placeholder="请输入"
+              />
+            </el-form-item>
+          </el-col>
           <el-col :span="24">
             <el-form-item label="备注:" prop="remark">
               <el-input
@@ -328,12 +315,12 @@
         />
       </template>
 
-      <template v-if="chooseCustomerProps.show">
-        <ChooseCustomerDialog 
-          :title="chooseCustomerProps.title"
-          :choosedCustomer="chooseCustomerProps.choosedCustomer"
-          @close="handleCustomerAction('close')"
-          @complete="handleCompleteChooseCustomer"
+      <template v-if="chooseSupplierProps.show">
+        <ChooseSupplierDialog 
+          :title="chooseSupplierProps.title"
+          :choosedCustomer="chooseSupplierProps.chooseSupplier"
+          @close="handleSupplierAction('close')"
+          @complete="handleCompleteChooseSupplier"
         />
       </template>
     </div>
@@ -346,7 +333,8 @@ import { cloneDeep, omit, pick, debounce } from 'lodash-es';
 import { UploadFile } from '@/components/UploadFile'
 import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
-import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
+import ChooseSupplierDialog from '@/views/Custom/ProviderListManage/components/ChooseProviderDialog/index.vue';
+import { priceToChineseCurrency } from '@/utils/common';
 import type { IFormData, IChangePayload } from './config';
 import { getInitFormData, formatResponeData, buildInitFormListData,
   buildTrData, getCalcluatorPriceInfo, payloadActionEnum
@@ -371,22 +359,22 @@ const formData = reactive<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入项目名称', trigger: 'blur' }],
   fileUrls: [{  required: true, message: '请上传文件', trigger: 'blur' }],
-  signTime: [{  required: true, message: '请选择签订时间', trigger: 'blur' }],
-  validTime: [{  required: true, message: '请选择合同有效期', trigger: 'blur' }],
+  orderDate: [{  required: true, message: '请选择签订时间', trigger: 'blur' }],
+  expireTime: [{  required: true, message: '请选择合同有效期', trigger: 'blur' }],
   signAddress: [{  required: true, message: '请输入签阅地点', trigger: 'blur' }],
 });
 
-/** 当前选择的客户 */
-const customerRef = ref<any>(null);
-/** 选择客户弹窗 */
-const chooseCustomerProps = ref<{
+/** 当前选择的供应商 */
+const supplierRef = ref<any>(null);
+/** 选择供应商弹窗 */
+const chooseSupplierProps = ref<{
   show: boolean
   title: string
-  choosedCustomer: any,
+  chooseSupplier: any,
 }>({
   show: false,
   title: '',
-  choosedCustomer: null,
+  chooseSupplier: null,
 });
 
 /** table数据 */
@@ -400,22 +388,22 @@ const tableData = ref<{
 
 /**
  * @function
- * @desc 针对选择客户的操作
+ * @desc 针对选择供应商的操作
  */
- const handleCustomerAction = (action: 'clear' | 'choose' | 'close') => {
+ const handleSupplierAction = (action: 'clear' | 'choose' | 'close') => {
   if (action === 'clear') {
-    /** 清空选择的客户 */
-    customerRef.value = null;
+    /** 清空选择的供应商 */
+    supplierRef.value = null;
   } else if (action === 'choose') {
-    /** 清空选择的客户 */
-    chooseCustomerProps.value = {
+    /** 清空选择的供应商 */
+    chooseSupplierProps.value = {
       show: true,
-      title: '客户选择',
-      choosedCustomer: cloneDeep(customerRef.value)
+      title: '供应商选择',
+      chooseSupplier: cloneDeep(supplierRef.value)
     };
   } else if (action === 'close') {
-    /** 关闭选择客户 */
-    chooseCustomerProps.value.show = false;
+    /** 关闭选择供应商 */
+    chooseSupplierProps.value.show = false;
   }
 }
 
@@ -423,14 +411,14 @@ const tableData = ref<{
  * @function
  * @desc 完成客户选择
  */
-const handleCompleteChooseCustomer = (choosedCustomerValue) => {
-  handleCustomerAction('close');
+const handleCompleteChooseSupplier = (chooseSupplierValue) => {
+  handleSupplierAction('close');
   
-  customerRef.value = {
-    ...choosedCustomerValue,
-    contact: choosedCustomerValue.contacts,
-    fax: choosedCustomerValue.facsimile,
-    location: choosedCustomerValue.address
+  supplierRef.value = {
+    ...chooseSupplierValue,
+    contact: chooseSupplierValue.contacts,
+    fax: chooseSupplierValue.facsimile,
+    location: chooseSupplierValue.address
   };
 }
 
@@ -483,13 +471,16 @@ const handleCompleteChooseUserDialog = (list) => {
  */
 const launchCalcluatorPrice = () => {
   const {  
-    formList, totalPrice
+    formList, totalPrice, totalProductPrice
   } = getCalcluatorPriceInfo({
     formList: tableData.value.formList,
     discountPercent: formData.discountPercent
   });
 
   tableData.value.formList = formList;
+  /** 更新最终价格 */
+  formData.totalProductPrice = Number(totalProductPrice);
+  formData.totalPrice = Number(totalPrice);
 
   const payload: IChangePayload = {
     action: payloadActionEnum.priceUpdate,
@@ -556,15 +547,32 @@ const onGetFormData = () => {
     return Promise.reject();
   }
 
-  if (!customerRef.value) {
+  if (!supplierRef.value) {
     message.warning('请选择客户');
     return Promise.reject();
   }
 
   return new Promise((resolve, reject) => {
     formRef.value?.validate().then(res => {
+      const productInfo = tableData.value.formList.map(i => {
+        return {
+          ...omit(i, ['key'])
+        }
+      });
+      const { orderDate, expireTime } = formData;
       const payload = {
         ...formData,
+        orderDate: dayjs(orderDate).valueOf(),
+        expireTime: dayjs(expireTime).valueOf(),
+        productInfo,
+        /** 业务员 */
+        ownerUserId: salesmanRef.value.id,
+        ownerUserName: salesmanRef.value.nickname,
+        /** 供应商 */
+        supplierId: supplierRef.value.id,
+        supplierName: supplierRef.value.name,
+        /** 大写金额 todo */
+        totalPriceText: priceToChineseCurrency(formData.totalPrice || 0),
       };
       
       resolve(payload);
@@ -581,7 +589,7 @@ const onInitFormData = async (resData: any) => {
   Object.assign(formData, {
     ...nextFormData
   });
-  customerRef.value = nextCustomerInfo;
+  supplierRef.value = nextCustomerInfo;
   salesmanRef.value = nextSalesmanInfo;
 }
 
