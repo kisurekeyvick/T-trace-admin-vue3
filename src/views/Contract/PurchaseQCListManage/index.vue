@@ -230,13 +230,9 @@ const getList = async () => {
 
 /**
  * @function
- * @desc 下载报价单
+ * @desc 下载购销起草合同
  */
  const handleDownload = async (record) => {
-  const queryParams = {
-    id: record.id
-  };
-
   const messageInstance = ElMessage({
     message: h('p', { style: 'line-height: 1; font-size: 14px' }, [
       h('span', null, '文件正在下载中......'),
@@ -244,7 +240,7 @@ const getList = async () => {
     duration: 0
   });
 
-  const data = await apis.exportPurchaseQC(queryParams).finally(() => {
+  const data = await apis.exportPurchaseQC({ id: record.id }).finally(() => {
     messageInstance.close();
   });
   download.word(data, '购销合同起草.doc');

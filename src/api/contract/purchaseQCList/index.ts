@@ -29,6 +29,6 @@ export const deletePurchaseQC = (id: number) => {
 }
 
 /** 【采购管理起草】下载  */
-export const exportPurchaseQC = (data: any) => {
-  return request.download({ url: 'trace/purchase-sale-draft/export', data,  })
+export const exportPurchaseQC = (params: any) => {
+  return request.download({ url: 'trace/purchase-sale-draft/export-doc', params,  })
 }
