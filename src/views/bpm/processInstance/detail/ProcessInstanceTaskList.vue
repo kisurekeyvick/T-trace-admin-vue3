@@ -100,4 +100,12 @@ watch(
     }
   }
 )
+
+const onLoadTasks = async (id: string) => {
+  tasks.value = await TaskApi.getTaskListByProcessInstanceId(id)
+}
+
+defineExpose({
+  'onLoadTasks': onLoadTasks
+})
 </script>

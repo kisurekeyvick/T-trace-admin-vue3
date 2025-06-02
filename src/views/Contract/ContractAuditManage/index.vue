@@ -14,7 +14,7 @@ import type { IProcessOption } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/
 
 const processOptions = ref<Array<IProcessOption>>([
   { 
-    label: '合同组', 
+    label: '合同', 
     value: BpmnProcessGroupEnum.contract,
     parentValue: null,
     type: 'category',
@@ -28,12 +28,12 @@ const processOptions = ref<Array<IProcessOption>>([
     ]
   },
   {
-    label: '采购组', 
+    label: '采购', 
     value: BpmnProcessGroupEnum.purchase,
     parentValue: null,
     type: 'category',
     children: [
-      { label: '采购合同起草', 
+      { label: '采购评审', 
         parentValue:  BpmnProcessGroupEnum.purchase,
         value: BpmnProcessDefinitionKeyEnum.purchaseDrafting, type: 'processDefinitionKey', children: [] },
     ]

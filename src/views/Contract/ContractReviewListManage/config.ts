@@ -22,10 +22,9 @@ export const canShowDelete = (record: any) => {
  *        草稿、审核退回  允合同编辑
  */
 export const canShowEdit = (record: any) => {
-  return true;
-  // const { status } = record;
-  // const numStatus = Number(status);
-  // return [0, 20].includes(numStatus);
+  const { status } = record;
+  const numStatus = Number(status);
+  return [0].includes(numStatus);
 }
 
 /**

@@ -197,10 +197,23 @@
         />
       </template>
     </div>
+
+    <template v-if="action === 'view'">
+      <el-divider content-position="left">
+        审批记录
+      </el-divider>
+
+      <el-scrollbar>
+        <ProcessInstanceTaskList
+          ref="processInstanceTaskListRef"
+        />
+      </el-scrollbar>
+    </template>
   </div>
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs';
+import ProcessInstanceTaskList from '@/views/bpm/processInstance/detail/ProcessInstanceTaskList.vue';
 import { type FormInstance, type FormRules } from 'element-plus';
 import { cloneDeep, omit, pick, debounce } from 'lodash-es';
 import { UploadFile } from '@/components/UploadFile';
@@ -237,6 +250,9 @@ const formRule = reactive<FormRules<any>>({
   signAddress: [{  required: true, message: '请输入签阅地点', trigger: 'blur' }],
   totalProductPrice: [{  required: true, message: '请输入合计金额', trigger: 'blur' }],
 });
+
+/** 流程审批实例 */
+const processInstanceTaskListRef = ref<any>(null);
 
 /** 当前选择的客户 */
 const supplierRef = ref<any>(null);
@@ -446,6 +462,12 @@ const onGetFormData = () => {
   })
 }
 
+const loadBpmnTasks = (id: string) => {
+  if (processInstanceTaskListRef.value) {
+    processInstanceTaskListRef.value.onLoadTasks(id);
+  }
+}
+
 /**
  * @function
  * @desc 初始化表单数据
@@ -465,6 +487,11 @@ const onInitFormData = async (resData: any) => {
     }
   };
   emit('change', payload);
+
+  nextTick(() => {
+    const { processInstanceId } = resData;
+    loadBpmnTasks(processInstanceId);
+  });
 }
 
 defineExpose({

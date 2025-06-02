@@ -224,7 +224,16 @@ const emitUpdateModelValue = () => {
 }
 
 .file-list-item {
+  padding: 0 12px;
   border: 1px dashed var(--el-border-color-darker);
   border-radius: 8px;
+
+  & > span {
+    display: inline-block;
+    max-width: 400px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 </style>

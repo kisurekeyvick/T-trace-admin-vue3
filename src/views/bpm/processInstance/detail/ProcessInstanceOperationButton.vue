@@ -8,6 +8,7 @@
       placement="top-end"
       :width="420"
       trigger="click"
+      popper-class="bpmnFormPopover"
       v-if="runningTask && isHandleTaskStatus() && isShowButton(OperationButtonType.APPROVE)"
     >
       <template #reference>
@@ -19,7 +20,7 @@
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
         <el-form
           label-position="top"
-          class="mb-auto"
+          class="mb-auto bpmnFormBox"
           ref="approveFormRef"
           :model="approveReasonForm"
           :rules="approveReasonRule"
@@ -102,7 +103,7 @@
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
         <el-form
           label-position="top"
-          class="mb-auto"
+          class="mb-auto bpmnFormBox"
           ref="rejectFormRef"
           :model="rejectReasonForm"
           :rules="rejectReasonRule"
@@ -147,7 +148,7 @@
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
         <el-form
           label-position="top"
-          class="mb-auto"
+          class="mb-auto bpmnFormBox"
           ref="copyFormRef"
           :model="copyForm"
           :rules="copyFormRule"
@@ -1111,6 +1112,15 @@ defineExpose({ loadTodoTask })
     &:hover {
       color: #6db5ff;
     }
+  }
+}
+</style>
+<style lang="scss">
+.bpmnFormPopover {
+  width: calc(50vw + 60px) !important;
+
+  .bpmnFormBox {
+    width: 50vw;
   }
 }
 </style>
