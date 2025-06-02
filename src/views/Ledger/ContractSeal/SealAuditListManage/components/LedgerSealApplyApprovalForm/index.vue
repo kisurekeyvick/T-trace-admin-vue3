@@ -125,7 +125,6 @@ const submitForm = async () => {
   formLoading.value = true
   try {
     const data = formData.value as any
-    debugger
     if (formType.value === 'create') {
       await apis.createLedgerSealApplyApproval(data)
       message.success(t('common.createSuccess'))

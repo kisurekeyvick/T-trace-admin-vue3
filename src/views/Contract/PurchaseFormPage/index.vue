@@ -1,5 +1,5 @@
 <template>
-  <div class="PurchaseContractForm">
+  <div class="PurchaseContractForm" v-loading="loading">
     <PurchaseContractForm 
       :title="title"
       :action="actionRef"
@@ -55,6 +55,8 @@ const cahceHistoryContract = ref<any>(null);
 /** 实例 */
 const formRef = ref<any>(null);
 
+const loading = ref<boolean>(false);
+
 /** 最终价格 */
 const totalPriceText = ref<string | undefined>('');
 
@@ -98,29 +100,68 @@ const laodDetail = () => {
 
 /**
  * @function
- * @desc 保存
+ * @desc 保存草稿
  */
-const handleSave = async (status?: string) => {
-  const formData = await formRef?.value.onGetFormData();
+const saveDraft = (payload: any) => {
+  return new Promise((resolve) => {
+    loading.value = true;
 
-  let useApi: any = Promise.reject('')
-  if (actionRef.value === 'add') {
-    useApi = apis.createPurchase({
-      ...formData
-    });
-  } else {
-    useApi = apis.updatePurchase({
-      ...formData,
-      id: formIdRef.value
-    });
-  }
+    let useApi: any = Promise.reject('')
+    if (actionRef.value === 'add') {
+      useApi = apis.createPurchase({
+        ...payload
+      });
+    } else {
+      useApi = apis.updatePurchase({
+        ...payload,
+        id: formIdRef.value
+      });
+    }
 
-  useApi.then((res) => {
+    useApi.then(res => {
+      if (res) {
+        resolve(res)
+      }
+    }).finally(() => {
+      loading.value = false;
+    });
+  })
+}
+
+/**
+ * @function
+ * @desc 保存并发起审批
+ */
+const saveAudit = async (payload) => {
+  const newId = await saveDraft(payload);
+  loading.value = true;
+  apis.submitPurchase({ id: newId }).then(res => {
     if (res) {
-      message.success('保存成功');
+      message.success('保存并发起审批成功');
       handleCancel();
     }
+  }).finally(() => {
+      loading.value = false;
   });
+}
+
+/**
+ * @function
+ * @desc 保存
+ */
+const handleSave = async (action?: string) => {
+  const formData = await formRef?.value.onGetFormData();
+
+  if (action === 'bpmnSave') {
+    /** bpmn流程 */
+  } else if (action === 'audit') {
+    saveAudit(formData);
+  } else if(action === 'draft') {
+    saveDraft(formData).then(() => {
+      message.success('保存成功');
+      handleCancel();
+    });
+  }
 }
 
 /**

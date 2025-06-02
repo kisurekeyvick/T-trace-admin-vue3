@@ -195,7 +195,6 @@ export const getBpmnFormData = async ({
       [useField]: fieldValueByFormData,
       finalSignaturePicture
     });
-    debugger
   }
 
   return {

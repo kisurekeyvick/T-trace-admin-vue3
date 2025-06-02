@@ -3,14 +3,16 @@
     <el-card>
       <template #header>
         <div class="card-header">
-          <span>采购合同详情</span>
+          <span>采购合同审核详情</span>
         </div>
       </template>
 
-      <div class="card-content">
+      <div class="card-content" v-if="businessKey">
         <PurchaseFormPage 
           :title="''"
-          :businessKey="processInstance.businessKey"
+          :processDetail="processDetail"
+          :businessKey="businessKey"
+          :processFinish="processFinish"
         />
       </div>
     </el-card>
@@ -22,9 +24,22 @@ import PurchaseFormPage from '@/views/Contract/PurchaseFormPage/index.vue';
 /** 传递的参数 */
 const props = defineProps<{
   /** 流程实例 */
-  processInstance: any
+  processDetail: any
+  processFinish: boolean
 }>();
 
+/**
+ * @desc 列表页某一项的id
+ */
+const businessKey = ref<string>('')
+
+const updateBussinessKey = () => {
+  businessKey.value = props.processDetail?.processInstance?.businessKey;
+}
+
+onMounted(() => {
+  updateBussinessKey();
+})
 </script>
 <script lang="ts">
 export default { name: 'PurchaseBpmnAuditDetail' };

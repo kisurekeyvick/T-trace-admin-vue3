@@ -211,7 +211,7 @@ const getList = async () => {
     ...getTimeList(expireTime, ['expireTimeStartTime', 'expireTimeEndTime']),
     // ...getTimeList(arrivalTime, ['arrivalTimeStartTime', 'arrivalTimeEndTime']),
   };
-  debugger
+  
   const { list: dataList, total: totalValue } = await apis.getPurchaseQCList(payload).finally(() => {
     loading.value = false
   });

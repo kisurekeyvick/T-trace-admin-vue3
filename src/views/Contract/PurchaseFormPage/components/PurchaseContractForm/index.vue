@@ -423,7 +423,7 @@ const onGetFormData = () => {
     return Promise.reject();
   }
 
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     formRef.value?.validate().then(res => {
       const { orderDate, expireTime, fileUrl } = formData;
       const payload = {
