@@ -17,6 +17,37 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
+
+      <template v-if="Array.isArray(processOptions) && processOptions.length > 0">
+        <el-form-item label="" prop="bpmnProcess">
+          <el-tree-select 
+            v-model="queryParams.bpmnProcess" 
+            :data="processOptions"
+            :check-strictly="true"
+            class="!w-240px"
+            placeholder="请选择"
+          />
+        </el-form-item>
+      </template>
+      
+      <!-- <template v-if="Array.isArray(categoryGroupList) && categoryGroupList.length > 0"> 
+        <el-form-item label="" prop="category">
+          <el-select 
+            v-model="queryParams.category" 
+            clearable 
+            class="!w-240px" 
+            placeholder="请选择流程"
+          >
+            <el-option
+              v-for="dict in categoryGroupList"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </el-form-item>
+      </template>
+
       <template v-if="Array.isArray(processDefinitionKeyList) && processDefinitionKeyList.length > 0"> 
         <el-form-item label="" prop="processDefinitionKey">
           <el-select 
@@ -33,7 +64,7 @@
             />
           </el-select>
         </el-form-item>
-      </template>
+      </template> -->
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
@@ -185,7 +216,9 @@
 import { dateFormatter } from '@/utils/formatTime'
 import * as TaskApi from '@/api/bpm/task'
 import { CategoryApi, CategoryVO } from '@/api/bpm/category'
-import * as DefinitionApi from '@/api/bpm/definition'
+import * as DefinitionApi from '@/api/bpm/definition';
+import type { IProcessOption } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
+import { cloneDeep, omit } from 'lodash-es';
 
 defineOptions({ name: 'BpmTodoTask' })
 
@@ -193,10 +226,8 @@ const { push } = useRouter() // 路由
 
 /** 传递的参数 */
 const props = defineProps<{
-  processDefinitionKeyList: Array<{
-    label: string; value: any
-  }>
-  category: string
+  processOptions: IProcessOption[]
+  defaultCategory: string
   showAdvancedFilter?: boolean
 }>();
 
@@ -208,7 +239,7 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   name: '',
-  category: undefined,
+  bpmnProcess: props.defaultCategory || '',
   processDefinitionKey: '',
   createTime: []
 })
@@ -216,15 +247,61 @@ const queryFormRef = ref() // 搜索的表单
 const categoryList = ref<CategoryVO[]>([]) // 流程分类列表
 const showPopover = ref(false) // 高级筛选是否展示
 
+/**
+ * @function
+ * @desc 获取查询条件
+ */
+const getQueryCategoryInfo = () => {
+  const processOptions = props.processOptions || [];
+  if (Array.isArray(processOptions) && processOptions.length === 0) {
+    return {
+      category: props.defaultCategory
+    };
+  }
+
+  const { bpmnProcess } = queryParams;
+  console.log('processOptions', props.processOptions)
+  
+  let target: any = null;
+  const loopNode = (opt: IProcessOption) => {
+    if (opt.value === bpmnProcess && !target) {
+      target = cloneDeep(opt);
+    } else if (!target) {
+      if (Array.isArray(opt.children) && opt.children.length > 0) {
+        opt.children.forEach(child => loopNode(child));
+      }
+    }
+  }
+
+  props.processOptions.forEach(item => loopNode(item));
+
+  if (target) {
+    const { value, parentValue, type } = target as IProcessOption;
+    if (type === 'category') {
+      return {
+        category: value,
+        processDefinitionKey: '',
+      }
+    } else if (type === 'processDefinitionKey') {
+      return {
+        category: parentValue,
+        processDefinitionKey: value
+      }
+    } else {
+      return {}
+    }
+  }
+
+  return {}
+}
+
 /** 查询任务列表 */
 const getList = async () => {
   loading.value = true
   try {
     const data = await TaskApi.getTaskTodoPage({
-      ...queryParams,
-      ...props.category && {
-        category: props.category
-      }
+      ...omit(queryParams, ['bpmnProcess']),
+      ...getQueryCategoryInfo()
     })
     list.value = data.list
     total.value = data.total
@@ -247,13 +324,15 @@ const resetQuery = () => {
 
 /** 处理审批按钮 */
 const handleAudit = (row: any) => {
+  const { processDefinitionKey } = getQueryCategoryInfo();
+
   push({
     name: 'BpmProcessInstanceDetail',
     query: {
       id: row.processInstance.id,
       taskId: row.id,
-      ...props.processDefinitionKey && {
-        processDefinitionKey: props.processDefinitionKey
+      ...processDefinitionKey && {
+        processDefinitionKey: processDefinitionKey
       }
     }
   })

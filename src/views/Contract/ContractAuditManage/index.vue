@@ -1,23 +1,44 @@
 <template>
   <div class="bpmnAuditBox">
     <BpmnAuditListPage 
-      :processDefinitionKeyList="processDefinitionKeyList"
-      category="contract"
+      :processOptions="processOptions"
+      :defaultCategory="defaultCategory"
+      :showAdvancedFilter="false"
     />
   </div>
 </template>
 <script lang="ts" setup>
 import BpmnAuditListPage from '@/views/MyRootBpmnConfig/BpmnAuditListPage/index.vue';
-import { BpmnProcessDefinitionKeyEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
+import { BpmnProcessDefinitionKeyEnum, BpmnProcessGroupEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
+import type { IProcessOption } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
 
-/**
- * TODO: 不是没个人都拥有着3个模块的审核权限，需要通过代码权限判断是否存在着3个评审
- */
-const processDefinitionKeyList = ref<Array<{
-  label: string; value: any
-}>>([
-  { label: '合同起草', value: BpmnProcessDefinitionKeyEnum.contractDrafting },
-  { label: '合同评审', value: BpmnProcessDefinitionKeyEnum.contractReview },
-  { label: '采购合同起草', value: BpmnProcessDefinitionKeyEnum.purchaseDrafting },
-]);
+const processOptions = ref<Array<IProcessOption>>([
+  { 
+    label: '合同组', 
+    value: BpmnProcessGroupEnum.contract,
+    parentValue: null,
+    type: 'category',
+    children: [
+      { label: '合同起草', 
+        parentValue:  BpmnProcessGroupEnum.contract,
+        value: BpmnProcessDefinitionKeyEnum.contractDrafting, type: 'processDefinitionKey', children: [] },
+      { label: '合同评审', 
+        parentValue:  BpmnProcessGroupEnum.contract,
+        value: BpmnProcessDefinitionKeyEnum.contractReview, type: 'processDefinitionKey', children: [] },
+    ]
+  },
+  {
+    label: '采购组', 
+    value: BpmnProcessGroupEnum.purchase,
+    parentValue: null,
+    type: 'category',
+    children: [
+      { label: '采购合同起草', 
+        parentValue:  BpmnProcessGroupEnum.purchase,
+        value: BpmnProcessDefinitionKeyEnum.purchaseDrafting, type: 'processDefinitionKey', children: [] },
+    ]
+  }
+])
+
+const defaultCategory = ref<any>(BpmnProcessGroupEnum.contract);
 </script>

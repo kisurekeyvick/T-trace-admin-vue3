@@ -1,19 +1,20 @@
 <template>
   <div class="bpmnAuditBox">
     <BpmnAuditListPage 
-      :processDefinitionKeyList="processDefinitionKeyList"
-      category="business"
+      :processOptions="processOptions"
+      :defaultCategory="defaultCategory"
       :showAdvancedFilter="false"
     />
   </div>
 </template>
 <script lang="ts" setup>
 import BpmnAuditListPage from '@/views/MyRootBpmnConfig/BpmnAuditListPage/index.vue';
-import { BpmnProcessDefinitionKeyEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
+import { BpmnProcessDefinitionKeyEnum, BpmnProcessGroupEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
+import type { IProcessOption } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
 
-const processDefinitionKeyList = ref<Array<{
-  label: string; value: any
-}>>([
+const processOptions = ref<Array<IProcessOption>>([
   // { label: '报价审批', value: BpmnProcessDefinitionKeyEnum.pricingReview },
 ]);
+
+const defaultCategory = ref<any>(BpmnProcessGroupEnum.business);
 </script>

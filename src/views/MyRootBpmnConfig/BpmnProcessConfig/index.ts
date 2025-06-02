@@ -5,7 +5,9 @@ export const enum BpmnProcessGroupEnum {
   /** 合同 */
   contract = 'contract',
   /** 报价 */
-  business = 'business'
+  business = 'business',
+  /** 购销 */
+  purchase = 'purchase'
 }
 
 /**
@@ -69,6 +71,14 @@ export const BpmnProcessList = {
       BpmnPurchaseDraftingtepEnum.ContractSeal
     ]
   }
+}
+
+export interface IProcessOption {
+  value: string
+  label: string
+  type: 'category' | 'processDefinitionKey'
+  parentValue: string | null
+  children: IProcessOption[]
 }
 
 // /** 
