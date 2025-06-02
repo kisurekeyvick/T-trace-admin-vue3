@@ -229,8 +229,9 @@ export const getTimeList = (source, nameList: string[] | string) => {
     const [start, end] = source;
     const [leftName, rightName] = nameList;
 
-    const startTime = dayjs(start).format('YYYY-MM-DD 00:00:00')
-    const endTime = dayjs(end).format('YYYY-MM-DD 23:59:59')
+    const startTime = `${new Date(dayjs(start).format('YYYY-MM-DD 00:00:00')).getTime()}`;
+    const endTime = `${new Date(dayjs(end).format('YYYY-MM-DD 23:59:59')).getTime()}`;
+
     if (Array.isArray(nameList)) {
       return {
         [leftName]: startTime, 

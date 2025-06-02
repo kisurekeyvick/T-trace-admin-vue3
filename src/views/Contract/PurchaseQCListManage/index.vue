@@ -204,11 +204,11 @@ const resetQuery = () => {
 const getList = async () => {
   loading.value = true;
 
-  const { orderDate, expireTime, arrivalTime } = queryParams;
+  const { orderDate, expireTime } = queryParams;
   const payload = {
     ...omit(queryParams, ['orderDate', 'expireTime', 'arrivalTime']),
-    ...getTimeList(orderDate, ['orderDateStartTime', 'orderDateEndTime']),
-    ...getTimeList(expireTime, ['expireTimeStartTime', 'expireTimeEndTime']),
+    ...getTimeList(orderDate, ['orderDateStart', 'orderDateEnd']),
+    ...getTimeList(expireTime, ['expireTimeStart', 'expireTimeEnd']),
     // ...getTimeList(arrivalTime, ['arrivalTimeStartTime', 'arrivalTimeEndTime']),
   };
   
