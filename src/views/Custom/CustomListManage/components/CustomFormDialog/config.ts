@@ -17,9 +17,9 @@ export const initPointFormData = (): IPositionFormData => {
 export interface IFormData {
   companyName: string
   contacts: string
-  legalPerson: string
+  legalRepresentative: string
   phone: string
-  fixedPhone: string
+  landline: string
   zipCode: string
   address: string
   pointLocation: IPositionFormData[]
@@ -43,9 +43,9 @@ export const getInitFormData = (): IFormData => {
   return {
     companyName: '',
     contacts: '',
-    legalPerson: '',
+    legalRepresentative: '',
     phone: '',
-    fixedPhone: '',
+    landline: '',
     zipCode: '',
     address: '',
     pointLocation: [initPointFormData()],

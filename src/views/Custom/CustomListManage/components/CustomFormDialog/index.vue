@@ -26,9 +26,9 @@
         </el-col>
 
         <el-col :span="8">
-          <el-form-item label="法人:" prop="legalPerson">
+          <el-form-item label="法人:" prop="legalRepresentative">
             <el-input 
-              v-model="formData.legalPerson"
+              v-model="formData.legalRepresentative"
               clearable
               placeholder="请输入"
             />
@@ -66,9 +66,9 @@
         </el-col>
 
         <el-col :span="8">
-          <el-form-item label="固定电话:" prop="fixedPhone">
+          <el-form-item label="固定电话:" prop="landline">
             <el-input 
-              v-model="formData.fixedPhone"
+              v-model="formData.landline"
               clearable
               placeholder="请输入"
             />
@@ -86,10 +86,10 @@
         </el-col>
 
         <el-col :span="8">
-          <el-form-item label="邮政编码:" prop="postalCode">
+          <el-form-item label="邮政编码:" prop="zipCode">
               <el-input 
                 placeholder="请输入"
-                v-model="formData.postalCode"
+                v-model="formData.zipCode"
                 clearable
               />
             </el-form-item>
@@ -147,7 +147,8 @@
                     </template>
                   </el-table-column>
 
-                  <el-table-column fixed="right" 
+                  <el-table-column
+                    fixed="right" 
                     label="操作" align="center" 
                     prop="type" width="100"
                   >
@@ -293,7 +294,7 @@ const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入企业名称', trigger: 'blur' }],
-  legalPerson: [{  required: true, message: '请输入法人代表', trigger: 'blur' }],
+  legalRepresentative: [{  required: true, message: '请输入法人代表', trigger: 'blur' }],
   contacts: [{  required: true, message: '请输入联系人', trigger: 'blur' }],
   phone: [{  required: true, message: '请输入正确的联系人手机号', trigger: 'blur', validator: validatePhone }],
   email: [{  required: false, message: '请输入正确的邮箱地址', trigger: ['blur'], validator: validateEmail }],
@@ -315,7 +316,7 @@ watch(() => props.record, (record: any) => {
           'name', 'contacts', 'phone', 'address',
           'facsimile', 'email', 'invoiceCompanyName',
           'invoiceTax', 'invoiceCompanyAddress', 'invoiceBank',
-          'invoiceBankAccount'
+          'invoiceBankAccount', 'legalRepresentative', 'landline', 'zipCode'
         ]),
         pointLocation: JSON.parse(record?.pointLocation || '[]')
       };

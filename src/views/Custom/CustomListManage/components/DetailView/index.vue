@@ -12,9 +12,12 @@
         border
       >
         <el-descriptions-item label="企业名称" label-align="center">{{ record.name || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="法人" label-align="center">{{ record.legalRepresentative || '-' }}</el-descriptions-item>
         <el-descriptions-item label="联系人" label-align="center">{{ record.contacts || '-' }}</el-descriptions-item>
         <el-descriptions-item label="传真" label-align="center">{{ record.facsimile || '-' }}</el-descriptions-item>
         <el-descriptions-item label="联系电话" label-align="center">{{ record.phone || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="固定电话" label-align="center">{{ record.landline || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="邮政编码" label-align="center">{{ record.zipCode || '-' }}</el-descriptions-item>
         <el-descriptions-item label="邮箱" label-align="center">{{ record.email || '-' }}</el-descriptions-item>
         <el-descriptions-item label="地址" label-align="center">{{ record.address || '-' }}</el-descriptions-item>
         <el-descriptions-item label="采样点位" width="50" label-align="center">{{ getPointLocation }}</el-descriptions-item>
@@ -67,5 +70,5 @@ const getPointLocation = computed(() => {
 export default { name: 'DetailView' };
 </script>
 <style lang="scss" scoped>
-@import './index.scss';
+@import url('./index.scss');
 </style>

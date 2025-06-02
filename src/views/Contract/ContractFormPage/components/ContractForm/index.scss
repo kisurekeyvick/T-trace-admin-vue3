@@ -29,8 +29,26 @@
   }
 }
 
-.yellow-msg {
-  color: #409eff;
+.form-alert{
+  margin-bottom: 24px;
+}
+
+.priceBox {
+  font-size: 14px;
+
+  &-value {
+    background-color: #f5f5f5;
+    padding: 12px 24px;
+    border-radius: 4px;
+  }
+
+  .yellow-price {
+    color: #ffb16e;
+  }
+}
+
+.marginInput {
+  margin: 0 8px;
 }
 
 .elTagTaskItem {
@@ -49,6 +67,5 @@
 .formBorderBottom {
   border-bottom: 1px solid #dcdfe6;
   display: inline-block;
-  min-width: 180px;
-  min-height: 30px;
+  width: 100%;
 }

@@ -1,7 +1,7 @@
 import dayjs from "dayjs"
-import { pick } from "lodash-es";
+import { cloneDeep, pick } from "lodash-es";
 import * as QuotedPriceApis from '@/api/quotedPrice/record/index';
-
+import * as CustomerApis from '@/api/custom/customList/index';
 export interface IFormData {
   name: string
   projectCategory: string
@@ -74,4 +74,21 @@ export const formatResponeData = async (resData: any) => {
     nextBusinessInfo,
     nextContractInfo
   });
+}
+
+/**
+ * @function
+ * @desc 获取客户信息
+ * @param info 
+ * @returns 
+ */
+export const getCustomerInfo = async (info: any) => {
+  const { customerId } = info;
+
+  const customerInfo = await CustomerApis.getCustomerDetail({ id: customerId });
+  if (customerInfo) {
+    return Promise.resolve(customerInfo);
+  } else {
+    return Promise.resolve(cloneDeep(info));
+  }
 }
