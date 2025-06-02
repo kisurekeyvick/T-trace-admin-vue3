@@ -118,7 +118,7 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="200"
+        width="220"
       >
         <template #default="scope">  
           <el-button link type="success" size="small" @click="purchaseFormAction('view', scope.row)">

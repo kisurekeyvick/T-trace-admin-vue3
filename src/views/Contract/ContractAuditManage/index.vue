@@ -15,5 +15,6 @@ const processDefinitionKeyList = ref<Array<{
 }>>([
   { label: '合同起草', value: BpmnProcessDefinitionKeyEnum.contractDrafting },
   { label: '合同评审', value: BpmnProcessDefinitionKeyEnum.contractReview },
+  { label: '采购合同起草', value: BpmnProcessDefinitionKeyEnum.purchaseDrafting },
 ]);
 </script>

@@ -224,14 +224,23 @@ export const priceToChineseCurrency = (num1: number) => {
  * @function
  * @desc format请求的查询参数
  */
-export const getTimeList = (source, nameList: string[]) => {
+export const getTimeList = (source, nameList: string[] | string) => {
   if (Array.isArray(source) && source.length > 0) {
     const [start, end] = source;
     const [leftName, rightName] = nameList;
-    return {
-      [leftName]: dayjs(start).format('YYYY-MM-DD 00:00:00'), 
-      [rightName]: dayjs(end).format('YYYY-MM-DD 23:59:59')
-    };
+
+    const startTime = dayjs(start).format('YYYY-MM-DD 00:00:00')
+    const endTime = dayjs(end).format('YYYY-MM-DD 23:59:59')
+    if (Array.isArray(nameList)) {
+      return {
+        [leftName]: startTime, 
+        [rightName]: endTime
+      };
+    } else {
+      return {
+        [nameList]: [startTime, endTime]
+      }
+    }
   } else {
     return {};
   }

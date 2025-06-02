@@ -17,7 +17,9 @@ export const enum BpmnProcessDefinitionKeyEnum {
   /** 【合同组】合同评审 */
   contractReview = 'contractReview',
   /** 【报价组】报价审批 */
-  pricingReview = 'pricingReview'
+  pricingReview = 'pricingReview',
+  /** 【采购合同】采购合同审批 */
+  purchaseDrafting = 'purchaseDrafting'
 }
 
 export const enum BpmnContractReviewStepEnum {
@@ -33,8 +35,17 @@ export const enum BpmnContractReviewStepEnum {
   ContractReviewFinal = 'ContractReview_final'
 }
 
+/** 报价审批步骤 */
 export const enum BpmnPricingReviewStepEnum {
   PricingReview = 'Pricing_review_9tk'
+}
+
+/** 购销合同审批步骤 */
+export const enum BpmnPurchaseDraftingtepEnum {
+  /** 采购审批 */
+  PurchaseApproval = 'PurchaseApproval',
+  /** 合同用印 */
+  ContractSeal = 'ContractSeal'
 }
 
 export const BpmnProcessList = {
@@ -50,6 +61,12 @@ export const BpmnProcessList = {
   [BpmnProcessDefinitionKeyEnum.pricingReview]: {
     inCludeKeys: [
       BpmnPricingReviewStepEnum.PricingReview
+    ]
+  },
+  [BpmnProcessDefinitionKeyEnum.purchaseDrafting]: {
+    inCludeKeys: [
+      BpmnPurchaseDraftingtepEnum.PurchaseApproval,
+      BpmnPurchaseDraftingtepEnum.ContractSeal
     ]
   }
 }

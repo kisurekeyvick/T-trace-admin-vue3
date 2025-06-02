@@ -50,7 +50,7 @@
       <el-form-item label="合同有效期" prop="expireTime">
         <el-date-picker
           class="!w-240px"
-          v-model="queryParams.time"
+          v-model="queryParams.expireTime"
           type="daterange"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
@@ -59,7 +59,7 @@
           time-format="A hh:mm:ss"
         />
       </el-form-item>
-      <el-form-item label="到货时间" prop="arrivalTime">
+      <!-- <el-form-item label="到货时间" prop="arrivalTime">
         <el-date-picker
           class="!w-240px"
           v-model="queryParams.arrivalTime"
@@ -70,7 +70,7 @@
           date-format="YYYY/MM/DD ddd"
           time-format="A hh:mm:ss"
         />
-      </el-form-item>
+      </el-form-item> -->
 
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
@@ -171,7 +171,7 @@ const queryParams = reactive<any>({
   ownerUserName: '',
   orderDate: [],
   expireTime: [],
-  arrivalTime: []
+  // arrivalTime: []
 });
 
 /** 合同状态 */
@@ -209,8 +209,9 @@ const getList = async () => {
     ...omit(queryParams, ['orderDate', 'expireTime', 'arrivalTime']),
     ...getTimeList(orderDate, ['orderDateStartTime', 'orderDateEndTime']),
     ...getTimeList(expireTime, ['expireTimeStartTime', 'expireTimeEndTime']),
-    ...getTimeList(arrivalTime, ['arrivalTimeStartTime', 'arrivalTimeEndTime']),
+    // ...getTimeList(arrivalTime, ['arrivalTimeStartTime', 'arrivalTimeEndTime']),
   };
+  debugger
   const { list: dataList, total: totalValue } = await apis.getPurchaseQCList(payload).finally(() => {
     loading.value = false
   });
