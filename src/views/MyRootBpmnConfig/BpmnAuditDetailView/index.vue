@@ -26,11 +26,12 @@
       </template>
 
       <!-- 采购合同审核 -->
-      <!-- <template v-if="">
-        <PurchaseAuditDetailView 
+      <template v-if="matchShowBpmnAuditDetail(BpmnProcessDefinitionKeyEnum.purchaseDrafting)">
+        <PurchaseReview 
           :processDetail="processDetail"
+          :processFinish="processFinish"
         />
-      </template> -->
+      </template>
 
       <!-- 委托单审核 -->
       <!-- <template v-if="">
@@ -49,6 +50,7 @@
 import ContractDrafting from './components/ContractDrafting/index.vue';
 import ContractReview from './components/ContractReview/index.vue';
 import PricingReview from './components/PricingReview/index.vue';
+import PurchaseReview from './components/PurchaseReview/index.vue';
 // import EntrustReview from './components/EntrustReview/index.vue';
 import { BpmnProcessDefinitionKeyEnum,
   BpmnProcessList
@@ -87,7 +89,7 @@ const matchShowBpmnAuditDetail = (processDefinitionKey: BpmnProcessDefinitionKey
       /** 如果流程已经走完了 */
       return true;
     }
-
+    
     const { taskDefinitionKey } = props?.processDetail?.todoTask || { taskDefinitionKey: '' };
     return includeList.includes(taskDefinitionKey);
   }

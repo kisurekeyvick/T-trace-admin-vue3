@@ -1,8 +1,18 @@
-.ContractAuditDetailView {
+.AuditDetailView {
+  .card-header {
+    text-align: center;
+  }
+
   .card-content {
+    margin: -45px -24px -24px -24px;
+
     ::v-deep {
       .el-card {
         border: none;
+      }
+
+      .PurchaseContractForm {
+        padding-top: 3px !important;
       }
     }
   }

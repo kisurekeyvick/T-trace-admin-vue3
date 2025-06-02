@@ -1,5 +1,5 @@
 <template>
-  <div class="ContractAuditDetailView">
+  <div class="AuditDetailView">
     <el-card>
       <template #header>
         <div class="card-header">
