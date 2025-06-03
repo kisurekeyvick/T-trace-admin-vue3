@@ -139,7 +139,7 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="200"
+        width="280"
       >
         <template #default="scope">  
           <el-button link type="success" @click="handleView(scope.row)">查看</el-button>
@@ -153,6 +153,12 @@
           <template v-if="canShowDelete(scope.row)">
             <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
               删除
+            </el-button>
+          </template>
+
+          <template v-if="canShowLaunchAudit(scope.row)">
+            <el-button link type="primary" size="small" @click="launchAudit(scope.row)">
+              发起审核
             </el-button>
           </template>
 
@@ -173,11 +179,7 @@
                     下载合同
                   </el-dropdown-item>
                 </template>
-                <template v-if="canShowLaunchAudit(scope.row)">
-                  <el-dropdown-item @click="launchAudit(scope.row)">
-                    发起审核
-                  </el-dropdown-item>
-                </template>
+                
               </el-dropdown-menu>
             </template>
           </el-dropdown>

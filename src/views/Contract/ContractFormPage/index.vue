@@ -82,7 +82,7 @@ const handleSave = async (status?: string) => {
     apis.createContract(formData) : 
     apis.updateContract({
       ...omit(formData, ['orderDate']),
-      orderDate: cahceHistoryContract.value.orderDate ? cahceHistoryContract.value.orderDate : `${new Date(dayjs().format('YYYY-MM-DD')).getTime()}`,
+      // orderDate: cahceHistoryContract.value.orderDate ? cahceHistoryContract.value.orderDate : `${new Date(dayjs().format('YYYY-MM-DD')).getTime()}`,
       id: Number(formIdRef.value)
     });
     

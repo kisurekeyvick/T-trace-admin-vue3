@@ -6,6 +6,8 @@ import { omit } from "min-dash";
 import { priceToChineseCurrency } from '@/utils/common';
 export interface IFormData {
   name: string
+  projectCategory: string
+  time: any[] | undefined
   reportTitle: string
   reportTitleAddress: string
   invoiceType: number | undefined
@@ -45,6 +47,10 @@ export const getInitFormData = () => {
   return {
     /** 项目名称 */
     name: '',
+    /** 项目类别 */
+    projectCategory: undefined,
+    /** 合同周期 */
+    time: undefined,
     /** 报告抬头 */
     reportTitle: '',
     /** 报告地址 */
@@ -283,16 +289,15 @@ export const formatRequestData = ({
     ...omit(formData, [
       'testCategoryOther', 'sampleCategoryOther', 'time',
       'endTime', 'startTime', 'fileUrl', 'isInspectedSameCustomer',
-      'no', 'processInstanceId', 'status'
+      'no', 'processInstanceId', 'status', 'totalReceivablePrice'
     ]),
     sampleCategory: sampleCategoryOther || sampleCategory,
     testCategory: testCategoryOther || testCategory,
     ...customer,
     ...inspected,
     ...bussiness,
-    startTime: `${new Date(dayjs(start).format('YYYY-MM-DD 00:00:00')).getTime()}`,
-    endTime: `${new Date(dayjs(end).format('YYYY-MM-DD 23:59:59')).getTime()}`,
-    totalReceivablePrice: priceToChineseCurrency(formData.totalPrice)
+    startTime: new Date(dayjs(start).format('YYYY-MM-DD 00:00:00')).getTime(),
+    endTime: new Date(dayjs(end).format('YYYY-MM-DD 23:59:59')).getTime(),
   });
 
   return result;
