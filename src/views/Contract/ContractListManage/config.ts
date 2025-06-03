@@ -1,3 +1,7 @@
+import * as TaskApi from '@/api/bpm/task';
+import { BpmnContractDraftingStepEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig';
+import { downloadFileByPromise } from '@/utils/common';
+import { ElMessage } from 'element-plus';
 export interface IListItem {
   [key: string]: any
 }
@@ -107,4 +111,64 @@ export const canShowLaunchAudit = (record: any) => {
   const { status } = record;
   const numStatus = Number(status);
   return [0, 20].includes(numStatus);
+}
+
+/**
+ * @function
+ * @desc 下载文件
+ * @param processInstanceId 
+ */
+export const downloadProcessFile = async (processInstanceId: string) => {
+  if (!processInstanceId) {
+    return Promise.reject('未经过审核流程，没有可供下载的文件');
+  }
+
+  const messageInstance = ElMessage({
+    message: h('p', { style: 'line-height: 1; font-size: 14px' }, [
+      h('span', null, '文件正在下载中......'),
+    ]),
+    duration: 0
+  });
+
+  const tasks = await TaskApi.getTaskListByProcessInstanceId(processInstanceId);
+  const taskDefinitionKeyList = [BpmnContractDraftingStepEnum.StampContract];
+  const fileFieldsNameList = ['sealedFile'];
+
+  try {
+   const formVariablesList = (tasks as any[]).filter(i => taskDefinitionKeyList.includes(i.taskDefinitionKey)).map(i => i.formVariables).filter(i => i);
+   const fileList: string[] = [];
+   formVariablesList.forEach(i => {
+    Object.keys(i).forEach(key => {
+      if (fileFieldsNameList.includes(key)) {
+        const file = i[key];
+        if (typeof file === 'string') {
+          fileList.push(file);
+        } else if (Array.isArray(file)) {
+          fileList.push(...file);
+        }
+      }
+    });
+   });
+   
+   /** TODO：调用api获取映射文件的名字 */
+   const mapFileList = [...fileList];
+
+   const resFileList = mapFileList.map(i => {
+    return {
+      name: '文件.pdf',
+      url: i
+    }
+   });
+
+   const fileResList = resFileList.map((item) => {
+    const { url, name } = item;
+    return downloadFileByPromise(url, name);
+   });
+
+   Promise.all(fileResList).finally(() => {
+    messageInstance.close();
+   });
+  } catch (error) {
+    messageInstance.close();
+  }
 }

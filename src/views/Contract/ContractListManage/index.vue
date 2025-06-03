@@ -148,6 +148,10 @@
             复制
           </el-button> -->
 
+          <el-button link type="primary" size="small" @click="handleRecordAction('downloadProcessFile', scope.row)">
+            下载
+          </el-button> 
+
           <template v-if="canShowEdit(scope.row)">
             <el-button link type="primary" size="small" @click="handleRecordAction('edit', scope.row)">
               编辑
@@ -230,7 +234,7 @@ import UploadContract from '@/views/Contract/ContractListManage//components/Uplo
 import ContractDetailDrawer from '@/views/Contract/ContractListManage/components/ContractDetailDrawer/index.vue';
 import { getContractStatusOptions, contractStatusList, getProjectTypeOptions,
   projectTypeList, canShowDownlaod, canShowUpload, canShowDelete, canShowEdit,
-  canShowLaunchAudit } from './config';
+  canShowLaunchAudit, downloadProcessFile } from './config';
 import type { IListItem } from './config';
 
 const message = useMessage();
@@ -355,7 +359,7 @@ const handleDelete = async (record) => {
 }
 
 const handleRecordAction = (
-  action: 'add' | 'view' | 'copy' | 'delete' | 'edit' | 'audit' | 'upload', 
+  action: 'add' | 'view' | 'copy' | 'delete' | 'edit' | 'audit' | 'upload' | 'downloadProcessFile', 
   record: any
 ) => {
   if (action === 'add') {
@@ -379,6 +383,8 @@ const handleRecordAction = (
       record: cloneDeep(record),
       title: `上传 "${record.name}" 合同文件`
     })
+  } else if (action === 'downloadProcessFile') {
+    downloadProcessFile(record.processInstanceId);
   }
 }
 

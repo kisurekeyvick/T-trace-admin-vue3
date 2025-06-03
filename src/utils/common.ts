@@ -246,3 +246,33 @@ export const getTimeList = (source, nameList: string[] | string) => {
     return {};
   }
 }
+
+export const downloadFileByPromise = (url: string, filename?: string) => {
+  return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', url, true);
+      xhr.responseType = 'blob';
+      xhr.onload = function () {
+          if (xhr.status === 200) {
+              const blob = new Blob([xhr.response], {
+                  type: xhr.getResponseHeader('Content-Type') || undefined,
+              });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = filename ? filename : '未命名文件';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+              resolve(true);
+          }
+      };
+
+      xhr.onerror = function(err) {
+        reject(err);
+      };
+
+      xhr.send();
+  });
+};
