@@ -37,6 +37,7 @@ const props = defineProps<{
 /** 新增/编辑 */
 const actionRef = ref<'add' | 'edit' | 'view'>('add');
 const formIdRef = ref<string>('');
+const copyFormIdRef = ref<string>('');
 const title = ref<string>('');
 const disable = ref<boolean>(true);
 
@@ -61,19 +62,27 @@ const handleCancel = () => {
  * @desc 加载详情数据
  */
 const laodDetail = () => {
-  if (!formIdRef.value) {
-    return;
+  if (formIdRef.value) {
+    loading.value = true;
+    apis.getContractDetail({ id: formIdRef.value }).then(res => {
+      if (res) {
+        cahceHistoryContract.value = cloneDeep(res);
+        formRef.value && formRef.value.onInitFormData(res);
+      }
+    }).finally(() => {
+      loading.value = false;
+    });
+  } else if (copyFormIdRef.value) {
+    // loading.value = true;
+    // apis.getContractDetail({ id: copyFormIdRef.value }).then(res => {
+    //   if (res) {
+    //     cahceHistoryContract.value = cloneDeep(res);
+    //     formRef.value && formRef.value.onInitFormData(res);
+    //   }
+    // }).finally(() => {
+    //   loading.value = false;
+    // });
   }
-
-  loading.value = true;
-  apis.getContractDetail({ id: formIdRef.value }).then(res => {
-    if (res) {
-      cahceHistoryContract.value = cloneDeep(res);
-      formRef.value && formRef.value.onInitFormData(res);
-    }
-  }).finally(() => {
-    loading.value = false;
-  });
 }
 
 /**
@@ -122,8 +131,9 @@ const handleSave = async (status?: string) => {
  */
 const updateQueryParamsByRouter = () => {
   const { query } = router.currentRoute.value;
-  const { action, formId } = query as any;
+  const { action, formId, copyFormId } = query as any;
   formIdRef.value = formId || '';
+  copyFormIdRef.value = copyFormId || '';
   actionRef.value = action || 'add';
   disable.value = actionRef.value === 'view';
 }

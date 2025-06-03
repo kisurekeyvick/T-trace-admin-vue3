@@ -77,7 +77,7 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button @click="handleAdd">
+        <el-button @click="handleRecordAction('add')">
           <Icon class="mr-5px" icon="ep:plus" />
           合同起草
         </el-button>
@@ -142,10 +142,14 @@
         width="280"
       >
         <template #default="scope">  
-          <el-button link type="success" @click="handleView(scope.row)">查看</el-button>
+          <el-button link type="success" @click="handleRecordAction('view', scope.row)">查看</el-button>
+
+          <!-- <el-button link type="primary" size="small" @click="handleRecordAction('copy', scope.row)">
+            复制
+          </el-button> -->
 
           <template v-if="canShowEdit(scope.row)">
-            <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
+            <el-button link type="primary" size="small" @click="handleRecordAction('edit', scope.row)">
               编辑
             </el-button>
           </template>
@@ -157,7 +161,7 @@
           </template>
 
           <template v-if="canShowLaunchAudit(scope.row)">
-            <el-button link type="primary" size="small" @click="launchAudit(scope.row)">
+            <el-button link type="primary" size="small" @click="handleRecordAction('audit', scope.row)">
               发起审核
             </el-button>
           </template>
@@ -170,7 +174,7 @@
             <template #dropdown>
               <el-dropdown-menu>
                 <template v-if="canShowUpload(scope.row)">
-                  <el-dropdown-item @click="handleUpload(scope.row)">
+                  <el-dropdown-item @click="handleRecordAction('upload', scope.row)">
                     上传合同
                   </el-dropdown-item>
                 </template>
@@ -350,33 +354,32 @@ const handleDelete = async (record) => {
   } catch {}
 }
 
-/**
- * @function
- * @desc 查看合同
- */
-const handleView = (record) => {
-  // contractDetailProps.value = {
-  //   show: true,
-  //   record: cloneDeep(record),
-  //   title: `查看 "${record.name}" 详情`
-  // };
-  router.push(`/sale/contract/contractForm?action=view&formId=${record.id}`);
-}
-
-/**
- * @function
- * @desc 编辑报价单
- */
-const handleEdit = (record) => {
-  router.push(`/sale/contract/contractForm?action=edit&formId=${record.id}`);
-}
-
-/**
- * @function
- * @desc 新增合同
- */
-const handleAdd = () => {
-  router.push(`/sale/contract/contractForm?action=add`);
+const handleRecordAction = (
+  action: 'add' | 'view' | 'copy' | 'delete' | 'edit' | 'audit' | 'upload', 
+  record: any
+) => {
+  if (action === 'add') {
+    router.push(`/sale/contract/contractForm?action=add`);
+  } else if (action === 'view') {
+    router.push(`/sale/contract/contractForm?action=view&formId=${record.id}`);
+  } else if (action === 'edit') {
+    router.push(`/sale/contract/contractForm?action=edit&formId=${record.id}`);
+  } else if (action === 'copy') {
+    router.push(`/sale/contract/contractForm?action=add&copyFormId=${record.id}`);
+  } else if (action === 'delete') {
+    handleDelete(record);
+  } else if (action === 'audit') {
+    apis.submitContract({ id: record.id }).then(() => {
+      message.success('发起审核成功');
+      handleQuery();
+    })
+  } else if (action === 'upload') {
+    Object.assign(uploadContractProps.value, {
+      show: true,
+      record: cloneDeep(record),
+      title: `上传 "${record.name}" 合同文件`
+    })
+  }
 }
 
 /**
@@ -419,18 +422,6 @@ const launchAudit = (record) => {
   apis.submitContract({ id: record.id }).then(() => {
     message.success('发起审核成功');
     handleQuery();
-  })
-}
-
-/**
- * @function
- * @desc 合同上传
- */
-const handleUpload = (record) => {
-  Object.assign(uploadContractProps.value, {
-    show: true,
-    record: cloneDeep(record),
-    title: `上传 "${record.name}" 合同文件`
   })
 }
 
