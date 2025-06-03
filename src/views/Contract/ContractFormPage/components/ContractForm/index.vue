@@ -165,6 +165,27 @@
             <span class="formBorderBottom">{{ inspectedInfo?.phone }}</span>
           </el-form-item>
         </el-col>
+        <el-col :span="24">
+          <el-form-item label="报告抬头:" props="reportTitle">
+            <el-input 
+              v-model="formData.reportTitle" 
+              placeholder="请输入"
+              clearable
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="24">
+          <el-form-item label="报告地址:" props="reportTitleAddress">
+            <el-input 
+              v-model="formData.reportTitleAddress" 
+              type="textarea"
+              placeholder="请输入"
+              clearable
+              :rows="3"
+            />
+          </el-form-item>
+        </el-col>
+        
       </el-row>
       
 
@@ -172,7 +193,7 @@
         2.开票信息  
       </el-divider>
       <el-row>
-        <el-col :span="8">
+        <el-col :span="24">
           <el-form-item label="开票信息类型:" props="invoiceType">
             <el-radio-group v-model="formData.invoiceType">
               <el-radio-button :value="0" label="6%增值税专用发票" />
@@ -259,8 +280,6 @@
             />
           </el-form-item>
         </el-col>
-
-        
         
         <el-col :span="24">
           <el-form-item label="样品类别:" props="sampleCategory">
@@ -529,129 +548,8 @@
         </el-col>
       </el-row>
 
-      <el-alert :closable="false" title="注：如实际检测内容发生变化，按照实际工作量参照附件中的价格进行结算。对于附件中未有明确的检测内容，双方以补充协议的方式另行约定。" type="warning" show-icon />
+      <el-alert class="marginElAlert" :closable="false" title="注：如实际检测内容发生变化，按照实际工作量参照附件中的价格进行结算。对于附件中未有明确的检测内容，双方以补充协议的方式另行约定。" type="warning" show-icon />
     </el-form>
-
-
-
-
-
-
-
-
-
-    <!-- <el-divider content-position="left" v-if="false">
-      基本信息
-    </el-divider>
-    <div class="basic-form" v-if="false">
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="formRule"
-        :label-width="120"
-        :disabled="readable"
-      >
-        <el-row :gutter="24">
-          <template v-if="action !== 'add' && contractInfo">
-            <el-col :span="8">
-              <el-form-item label="合同编号:" prop="no">
-                <span class="formBorderBottom">{{ contractInfo.no }}</span>
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="合同签约时间:" prop="orderDate">
-                <span class="formBorderBottom">{{ contractInfo.orderDateTime }}</span>
-              </el-form-item>
-            </el-col>
-          </template>
-
-          
-          <el-col :span="8">
-            <el-form-item label="合同单位:" >
-              <span class="formBorderBottom">{{ businessInfo?.customerName }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="联系人:" prop="contact">
-              <span class="formBorderBottom">{{ businessInfo?.contact }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="联系方式:" prop="phone">
-              <span class="formBorderBottom">{{ businessInfo?.phone }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="业务员:" prop="ownerUserId">
-              <span class="formBorderBottom">{{ businessInfo?.ownerUserName }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="项目名称:" prop="name">
-              <span class="formBorderBottom">{{ formData?.name }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="项目所在地:" prop="location">
-              <span class="formBorderBottom">{{ businessInfo?.location }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="项目类别:" prop="projectCategory">
-              <el-select 
-                v-model="formData.projectCategory" 
-                clearable class="!w-240px" placeholder="请选择">
-                <el-option
-                  v-for="dict in projectTypeOptions"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="合同周期:" prop="time">
-              <el-date-picker
-                v-model="formData.time"
-                type="daterange"
-                start-placeholder="合同开始时间"
-                end-placeholder="合同结束时间"
-                format="YYYY-MM-DD"
-                date-format="YYYY/MM/DD ddd"
-                time-format="A hh:mm:ss"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="折扣率(%):" prop="discountPercent">
-              <span class="formBorderBottom price-value">{{ businessInfo?.discountPercent }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="人工差旅费(元):" prop="travelPrice">
-              <span class="formBorderBottom price-value">{{ businessInfo?.travelPrice }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="合同金额(元):" prop="phone">
-              <span class="formBorderBottom price-value">{{ businessInfo?.totalPrice }}</span>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="6">
-          <el-col :span="24">
-            <el-form-item label="备注:" prop="remark">
-              <el-input
-                type='textarea'
-                :rows="4"
-                v-model="formData.remark"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
-    </div> -->
 
     <template v-if="chooseBusinessProps.show">
       <ChoosePriceQuoteDialog 
@@ -803,6 +701,7 @@ const formRule = reactive<FormRules<any>>({
 const handlePriceOrderAction = (action: 'clear' | 'choose' | 'close' | 'skip') => {
   if (action === 'clear') {
     businessInfo.value = null;
+    customerInfo.value = null;
   } else if (action === 'choose') {
     chooseBusinessProps.value = {
       show: true,
@@ -873,8 +772,10 @@ const handleCompleteChooseInspected = (choosedInspectedValue) => {
 const handleIsInspectedSameCustomerChange = (event: boolean) => {
   if (event) {
     inspectedInfo.value = cloneDeep(customerInfo.value);
+    formData.reportTitle = customerInfo?.value?.name;
   } else {
     inspectedInfo.value = null;
+    formData.reportTitle= '';
   }
 }
 
