@@ -55,6 +55,14 @@
   margin-bottom: 48px;
 }
 
+.inlineElFormItem {
+  ::v-deep {
+    .el-form-item__content {
+      display: inline;
+    }
+  }
+}
+
 .elTagTaskItem {
   margin-right: 8px;
   cursor: pointer;
@@ -73,4 +81,5 @@
   display: inline-block;
   width: 100%;
   height: 32px;
+  white-space: nowrap;
 }
