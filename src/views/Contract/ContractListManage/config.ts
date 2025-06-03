@@ -165,7 +165,12 @@ export const downloadProcessFile = async (processInstanceId: string) => {
     return downloadFileByPromise(url, name);
    });
 
-   Promise.all(fileResList).finally(() => {
+   Promise.all(fileResList).catch((err) => {
+    ElMessage({
+      message: err,
+      type: 'error'
+    });
+   }).finally(() => {
     messageInstance.close();
    });
   } catch (error) {

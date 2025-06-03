@@ -247,7 +247,7 @@ export const getTimeList = (source, nameList: string[] | string) => {
   }
 }
 
-export const downloadFileByPromise = (url: string, filename?: string) => {
+export const downloadFileByPromise = (url: string, filename: string) => {
   return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open('GET', url, true);
@@ -266,11 +266,13 @@ export const downloadFileByPromise = (url: string, filename?: string) => {
               document.body.removeChild(a);
               URL.revokeObjectURL(url);
               resolve(true);
+          } else {
+            reject(new Error(`Request failed with status ${xhr.status}`));
           }
       };
 
-      xhr.onerror = function(err) {
-        reject(err);
+      xhr.onerror = function() {
+        reject(new Error('Request failed'));
       };
 
       xhr.send();
