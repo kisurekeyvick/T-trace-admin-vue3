@@ -8,14 +8,14 @@
       ref="formRef"
       :model="formData"
       :rules="formRule"
-      :label-width="170"
+      :label-width="120"
       :disabled="readable"
     >
-      <div class="form-alert">
+      <div class="form-alert" v-if="!inBpmnView">
         <el-alert :closable="false" title="注意：只能选择已审核通过，并且没有被关联过的报价单" type="warning" show-icon />
       </div>
       
-      <el-row :gutter="24">
+      <el-row :gutter="12">
         <template v-if="action !== 'add'">
           <el-col :span="8">
             <el-form-item label="合同编号:">
@@ -609,7 +609,7 @@
         </el-col>
       </el-row>
 
-      <el-alert class="marginElAlert" :closable="false" title="注：如实际检测内容发生变化，按照实际工作量参照附件中的价格进行结算。对于附件中未有明确的检测内容，双方以补充协议的方式另行约定。" type="warning" show-icon />
+      <el-alert v-if="!inBpmnView" class="marginElAlert" :closable="false" title="注：如实际检测内容发生变化，按照实际工作量参照附件中的价格进行结算。对于附件中未有明确的检测内容，双方以补充协议的方式另行约定。" type="warning" show-icon />
     
       <el-divider content-position="left">
         9.备注
@@ -628,6 +628,18 @@
         </el-col>
       </el-row>
     </el-form>
+
+    <template v-if="action === 'view' && !inBpmnView">
+      <el-divider content-position="left">
+        审批记录
+      </el-divider>
+
+      <el-scrollbar>
+        <ProcessInstanceTaskList
+          ref="processInstanceTaskListRef"
+        />
+      </el-scrollbar>
+    </template>
 
     <template v-if="chooseBusinessProps.show">
       <ChoosePriceQuoteDialog 
@@ -651,6 +663,7 @@
 <script lang="ts" setup>
 import dayjs from 'dayjs';
 import { type FormInstance, type FormRules } from 'element-plus';
+import ProcessInstanceTaskList from '@/views/bpm/processInstance/detail/ProcessInstanceTaskList.vue';
 import { getProjectTypeOptions } from '@/views/Contract/ContractListManage/config';
 import { Plus, Delete, Flag, EditPen, Link } from '@element-plus/icons-vue';
 import { cloneDeep, debounce, omit, pick } from 'lodash-es';
@@ -668,6 +681,7 @@ const props = defineProps<{
   readable: boolean
   title: string
   action: 'add' | 'edit' | 'view'
+  inBpmnView: boolean
 }>();
 
 const router = useRouter();
@@ -712,6 +726,9 @@ const chooseInspectedProps = ref<{
 const formRef = ref<FormInstance>();
 const formData = reactive<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>(getFormRule());
+
+/** 流程审批实例 */
+const processInstanceTaskListRef = ref<any>(null);
 
 /**
  * @function
@@ -830,6 +847,12 @@ const onGetFormData = () => {
   });
 }
 
+const loadBpmnTasks = (id: string) => {
+  if (processInstanceTaskListRef.value) {
+    processInstanceTaskListRef.value.onLoadTasks(id);
+  }
+}
+
 /**
  * @function
  * @desc 初始化表单数据
@@ -845,6 +868,11 @@ const onInitFormData = async (resData: any) => {
   businessInfo.value = nextBusiness;
   customerInfo.value = nextCustomer;
   inspectedInfo.value = nextInspected;
+
+  nextTick(() => {
+    const { processInstanceId } = resData;
+    loadBpmnTasks(processInstanceId);
+  });
 }
 
 defineExpose({

@@ -198,7 +198,7 @@
       </template>
     </div>
 
-    <template v-if="action === 'view'">
+    <template v-if="action === 'view' && !inBpmnView">
       <el-divider content-position="left">
         审批记录
       </el-divider>
@@ -231,6 +231,7 @@ const props = defineProps<{
   readable: boolean
   title: string
   action: 'add' | 'edit' | 'view'
+  inBpmnView: boolean
 }>();
 
 /** emit事件 */

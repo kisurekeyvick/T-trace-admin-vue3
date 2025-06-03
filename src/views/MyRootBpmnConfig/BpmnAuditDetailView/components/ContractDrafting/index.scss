@@ -1,5 +1,7 @@
 .ContractAuditDetailView {
   .card-content {
+    margin: -24px;
+
     ::v-deep {
       .el-card {
         border: none;

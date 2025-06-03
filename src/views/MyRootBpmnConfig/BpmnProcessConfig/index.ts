@@ -24,6 +24,14 @@ export const enum BpmnProcessDefinitionKeyEnum {
   purchaseDrafting = 'purchaseDrafting'
 }
 
+/** 合同起草步骤 */
+export const enum BpmnContractDraftingStepEnum {
+  ContractReview = 'Contact_review1',
+  StampContract = 'Stamp_Contract_54x',
+  ContactArchiving = 'Contact_Archiving'
+}
+
+/** 合同评审步骤 */
 export const enum BpmnContractReviewStepEnum {
   /** 市场意见 */
   ContractReviewMarket = 'ContractReview_market',
@@ -51,6 +59,15 @@ export const enum BpmnPurchaseDraftingtepEnum {
 }
 
 export const BpmnProcessList = {
+  /** 合同起草 */
+  [BpmnProcessDefinitionKeyEnum.contractDrafting]: {
+    inCludeKeys: [
+      BpmnContractDraftingStepEnum.ContractReview,
+      BpmnContractDraftingStepEnum.StampContract,
+      BpmnContractDraftingStepEnum.ContactArchiving,
+    ],
+  },
+  /** 合同评审 */
   [BpmnProcessDefinitionKeyEnum.contractReview]: {
     inCludeKeys: [
       BpmnContractReviewStepEnum.ContractReviewMarket,
@@ -60,11 +77,13 @@ export const BpmnProcessList = {
       BpmnContractReviewStepEnum.ContractReviewFinal,
     ],
   },
+  /** 报价审批 */
   [BpmnProcessDefinitionKeyEnum.pricingReview]: {
     inCludeKeys: [
       BpmnPricingReviewStepEnum.PricingReview
     ]
   },
+  /** 购销合同审批 */
   [BpmnProcessDefinitionKeyEnum.purchaseDrafting]: {
     inCludeKeys: [
       BpmnPurchaseDraftingtepEnum.PurchaseApproval,

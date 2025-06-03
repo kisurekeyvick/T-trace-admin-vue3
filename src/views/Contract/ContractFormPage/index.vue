@@ -1,9 +1,10 @@
 <template>
-  <ContentWrap>
+  <div class="ContractForm" v-loading="loading">
     <ContractForm 
       :title="title"
       :action="actionRef"
       :readable="disable"
+      :inBpmnView="businessKey ? true : false"
       ref="formRef"
     />
 
@@ -14,7 +15,7 @@
         <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button>
       </template>
     </div>
-  </ContentWrap>
+  </div>
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs';
@@ -45,6 +46,8 @@ const cahceHistoryContract = ref<any>(null);
 /** 实例 */
 const formRef = ref<any>(null);
 
+const loading = ref<boolean>(false);
+
 /**
  * @function
  * @desc 取消
@@ -62,11 +65,14 @@ const laodDetail = () => {
     return;
   }
 
+  loading.value = true;
   apis.getContractDetail({ id: formIdRef.value }).then(res => {
     if (res) {
       cahceHistoryContract.value = cloneDeep(res);
       formRef.value && formRef.value.onInitFormData(res);
     }
+  }).finally(() => {
+    loading.value = false;
   });
 }
 
@@ -77,6 +83,7 @@ const laodDetail = () => {
 const handleSave = async (status?: string) => {
   console.log('formRef?.value', formRef?.value)
 
+  loading.value = true;
   const formData = await formRef?.value.onGetFormData();
   const useApi = actionRef.value === 'add' ? 
     apis.createContract(formData) : 
@@ -104,6 +111,8 @@ const handleSave = async (status?: string) => {
         handleCancel();
       }
     }
+  }).finally(() => {
+    loading.value = false;
   });
 }
 
