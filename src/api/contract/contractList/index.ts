@@ -33,9 +33,14 @@ export const submitContract = (data: any) => {
   return request.put({ url: `trace/contract/submit?id=${data.id}`, data,  })
 }
 
-/** TODO: 【合同管理】下载合同 ----暂时不需要  */
+/** 【合同管理】下载合同  */
 export const exportContract = (data: any) => {
   return request.download({ url: 'trace/contract/export', data,  })
+}
+
+/** 【合同管理】下载合同  */
+export const exportContractList = (data: any) => {
+  return request.download({ url: 'trace/contract/export-excel', data,  })
 }
 
 export const getImportTemplate = (params: any = {}) => {

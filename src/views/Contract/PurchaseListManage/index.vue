@@ -319,7 +319,7 @@ const handleExport = async () => {
     await message.exportConfirm();
     // 发起导出
     exportLoading.value = true;
-    const data = await apis.exportPurchase(queryParams);
+    const data = await apis.exportPurchaseList(queryParams);
     download.excel(data, '购销合同管理.xlsx');
   } catch {
   } finally {

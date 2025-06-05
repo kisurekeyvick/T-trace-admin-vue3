@@ -33,8 +33,8 @@ export const submitPurchase = (data: any) => {
   return request.put({ url: `trace/purchase-sale-contract/submit?id=${data.id}`, data,  })
 }
 
-/** 【采购管理】下载合同 */
-export const exportPurchase = (data: any) => {
+/** 【采购管理】下载合同列表 */
+export const exportPurchaseList = (data: any) => {
   return request.download({ url: 'trace/purchase-sale-contract/export-excel', data,  })
 }
 

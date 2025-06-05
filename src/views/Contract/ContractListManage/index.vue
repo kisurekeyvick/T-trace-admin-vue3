@@ -428,8 +428,8 @@ const handleExport = async () => {
     await message.exportConfirm();
     // 发起导出
     exportLoading.value = true;
-    const data = await apis.exportContract(queryParams);
-    download.excel(data, '合同管理.xlsx');
+    const data = await apis.exportContractList(queryParams);
+    download.excel(data, '委托合同管理.xlsx');
   } catch {
   } finally {
     exportLoading.value = false;
@@ -466,6 +466,7 @@ const handleRecordAction = (
       title: `上传 "${record.name}" 合同文件`
     })
   } else if (action === 'downloadProcessFile') {
+    /** 下载流程中的文件 */
     downloadProcessFile(record.processInstanceId);
   } else if (action === 'export') {
     /** 导出 */
@@ -515,7 +516,7 @@ const handleDownload = async (record) => {
   });
 
   const payload = {
-    // todo:
+    id: record.id
   }
   const response = await apis.exportContract(payload).finally(() => {
     messageInstance.close();
