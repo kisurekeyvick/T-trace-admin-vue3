@@ -26,6 +26,16 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="合同类型" prop="type">
+        <el-select v-model="queryParams.type" clearable class="!w-240px" placeholder="请选择合同类型">
+          <el-option
+            v-for="dict in contractTypeOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="合同状态" prop="status">
         <el-select v-model="queryParams.status" clearable class="!w-240px" placeholder="请选择合同状态">
           <el-option
@@ -79,9 +89,26 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button @click="purchaseFormAction('add')">
+        <el-button 
+          type="primary"
+          plain
+          @click="purchaseFormAction('add')">
           <Icon class="mr-5px" icon="ep:plus" />
           新增购销合同
+        </el-button>
+        <el-button 
+          type="success"
+          plain
+          @click="purchaseFormAction('export')">
+          <Icon icon="ep:download" class="mr-5px" />
+          导出
+        </el-button>
+        <el-button 
+          type="success"
+          plain
+          @click="uploadExcelFileAction('add')">
+          <Icon icon="ep:upload" class="mr-5px" />
+          上传
         </el-button>
       </el-form-item>
     </el-form>
@@ -98,7 +125,15 @@
       <el-table-column align="left" fixed width="150" label="项目名称" prop="name" />
       <el-table-column align="left" fixed width="150" label="供应商" prop="supplierName" />
       <el-table-column align="left" fixed width="150" label="业务员" prop="ownerUserName" />
-      <el-table-column align="left" label="合同状态" prop="statusFormat">
+      <el-table-column align="left" width="120" label="合同类型" prop="typeFormat">
+        <template #default="scope">
+          <el-tag 
+            :type="scope.row.typeTag">
+            {{ scope.row.typeFormat }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column align="left" width="120" label="合同状态" prop="statusFormat">
         <template #default="scope">
           <template v-if="scope.row.statusFormat">
             <el-tag 
@@ -120,22 +155,24 @@
         prop="type"
         width="220"
       >
-        <template #default="scope">  
-          <el-button link type="success" size="small" @click="purchaseFormAction('view', scope.row)">
-            查看
-          </el-button> 
+        <template #default="scope">
+          <template v-if="canShowView(scope.row)">
+            <el-button link type="success" size="small" @click="purchaseFormAction('view', scope.row)">
+              查看
+            </el-button> 
+          </template>
           <template v-if="canShowEdit(scope.row)">
             <el-button link type="primary" size="small" @click="purchaseFormAction('edit', scope.row)">
               编辑
             </el-button> 
           </template>
           <template v-if="canShowDelete(scope.row)">
-            <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
+            <el-button link type="danger" size="small" @click="purchaseFormAction('delete', scope.row)">
               删除
             </el-button>
           </template>
           <template v-if="canShowLaunchAudit(scope.row)">
-            <el-button link type="primary" size="small" @click="launchAudit(scope.row)">
+            <el-button link type="primary" size="small" @click="purchaseFormAction('audit', scope.row)">
               发起审核
             </el-button> 
           </template>
@@ -150,16 +187,30 @@
       :total="total"
       @pagination="getList"
     />
+
+    <template v-if="uploadExcelFileProps.show">
+      <CustomUploadFile
+        title="上传购销"
+        importUrl="trace/contract/import"
+        accept=".xlsx"
+        :showTemplateLink="true"
+        @download="uploadExcelFileAction('download', $event)"
+        @close="uploadExcelFileAction('close')"
+        @complete="uploadExcelFileAction('complete')"
+      />
+    </template>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/contract/purchaseList/index';
 import dayjs from 'dayjs';
 import download from '@/utils/download';
+import CustomUploadFile from '@/components/CustomUploadFile/index.vue';
 import { getTimeList } from '@/utils/common';
 import { cloneDeep, omit } from 'lodash-es';
 import { getContractStatusOptions, contractStatusList,
-  canShowLaunchAudit, canShowEdit, canShowDelete
+  canShowLaunchAudit, canShowEdit, canShowDelete, getContractTypeOptions,
+  contractTypeList, canShowView
 } from './config';
 import type { IListItem } from './config';
 
@@ -182,8 +233,17 @@ const queryParams = reactive<any>({
   status: undefined
 });
 
+const exportLoading = ref(false) // 导出的加载中
+
 /** 合同状态 */
 const contractStatusOptions = ref<any[]>(getContractStatusOptions());
+/** 合同类型 */
+const contractTypeOptions = ref<any[]>(getContractTypeOptions());
+
+/** 上传文件 */
+const uploadExcelFileProps = ref<{
+  show: boolean
+}>({ show: false })
 
 const purchaseFormProps = ref<{
   show: boolean
@@ -222,39 +282,18 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { createTime, status, expireTime, orderDate } = item;
+    const { createTime, status, expireTime, orderDate, type } = item;
     return {
       ...item,
       statusFormat: contractStatusList[status]?.label || status,
       createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD') : '无',
       expireTimeFormat: expireTime ? dayjs(expireTime).format('YYYY-MM-DD') : '无',
       orderDateFormat: orderDate ? dayjs(orderDate).format('YYYY-MM-DD') : '无',
+      typeFormat: contractTypeList[type]?.label || type,
+      typeTag: contractTypeList[type]?.tagType || 'info',
     }
   });
   total.value = totalValue;
-}
-
-/**
- * @function
- * @desc 对合同申请弹窗
- */
-const purchaseFormAction = (action: 'add' | 'edit', record: any) => {
-  const getUrl = () => {
-    const url = `/sale/contract/purchaseFormPage?action=${action}&formId=${record.id}`;
-    return url;
-  }
-  router.push(getUrl());
-}
-
-/**
- * @function
- * @desc 发起审核
- */
-const launchAudit = (record) => {
-  apis.submitPurchase({ id: record.id }).then(() => {
-    message.success('发起审核成功');
-    handleQuery();
-  })
 }
 
 /**
@@ -271,6 +310,67 @@ const handleDelete = async (record) => {
       getList();
     });
   } catch {}
+}
+
+/** 导出按钮操作 */
+const handleExport = async () => {
+  try {
+    // 导出的二次确认
+    await message.exportConfirm();
+    // 发起导出
+    exportLoading.value = true;
+    const data = await apis.exportPurchase(queryParams);
+    download.excel(data, '购销合同管理.xlsx');
+  } catch {
+  } finally {
+    exportLoading.value = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 对合同申请弹窗
+ */
+const purchaseFormAction = (
+  action: 'add' | 'edit' | 'view' | 'delete' | 'audit' | 'export', 
+  record: any
+) => {
+  if (action === 'add') {
+    router.push(`/sale/contract/purchaseFormPage?action=add`);
+  } else if (action === 'edit') {
+    router.push(`/sale/contract/purchaseFormPage?action=edit&formId=${record.id}`);
+  } else if (action === 'view') {
+    router.push(`/sale/contract/purchaseFormPage?action=view&formId=${record.id}`);
+  } else if (action === 'delete') {
+    handleDelete(record);
+  } else if (action === 'audit') {
+    apis.submitPurchase({ id: record.id }).then(() => {
+      message.success('发起审核成功');
+      handleQuery();
+    })
+  } else if (action === 'export') {
+    /** 导出 */
+    handleExport();
+  }
+}
+
+/**
+ * @function
+ * @desc 处理上传操作
+ */
+ const uploadExcelFileAction = async (action: 'add' | 'close' | 'complete' | 'download', event: any) => {
+  if (action === 'add') {
+    uploadExcelFileProps.value.show = true;
+  } else if (action === 'close') {
+    uploadExcelFileProps.value.show = false;
+  } else if (action === 'complete') {
+    uploadExcelFileProps.value.show = false;
+    getList();
+  } else if (action === 'download') {
+    const { download } = event;
+    const data = await apis.getImportTemplate();
+    download.excel(data, '购销合同模版.xlsx');
+  }
 }
 
 /** 初始化 **/

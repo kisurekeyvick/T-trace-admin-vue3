@@ -54,6 +54,18 @@ export const getContractStatusOptions = () => {
   ]
 }
 
+export const contractTypeList = {
+  '0': { label: '默认', tagType: 'primary', },
+  '1': { label: '历史存量导入', tagType: 'warning', },
+}
+
+export const getContractTypeOptions = () => {
+  return [
+    { label: '默认', value: 0 },
+    { label: '历史存量导入', value: 1 },
+  ]
+}
+
 /**
  * @function
  * @desc 是否能够下载合同
@@ -81,6 +93,15 @@ export const canShowUpload = (record: any) => {
 
 /**
  * @function
+ * @desc 是否能够查看
+ */
+export const canShowView = (record: any) => {
+  const { type } = record;
+  return Number(type) === 0;
+}
+
+/**
+ * @function
  * @desc 是否能够删除合同
  *        草稿、审核退回  允合同删除
  */
@@ -96,9 +117,9 @@ export const canShowDelete = (record: any) => {
  *        草稿、审核退回  允合同编辑
  */
 export const canShowEdit = (record: any) => {
-  const { status } = record;
+  const { status, type } = record;
   const numStatus = Number(status);
-  return [0, 20].includes(numStatus);
+  return [0, 20].includes(numStatus) && Number(type) === 0;
 }
 
 /**
@@ -110,7 +131,7 @@ export const canShowEdit = (record: any) => {
 export const canShowLaunchAudit = (record: any) => {
   const { status } = record;
   const numStatus = Number(status);
-  return [0, 20].includes(numStatus);
+  return [0, 20].includes(numStatus) && Number(type) === 0;
 }
 
 /**

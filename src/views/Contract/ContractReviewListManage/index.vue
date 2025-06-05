@@ -83,7 +83,10 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button @click="contractPreviewFormAction('add')">
+        <el-button 
+          type="primary"
+          plain
+          @click="contractPreviewFormAction('add')">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>

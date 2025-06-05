@@ -37,3 +37,7 @@ export const submitContract = (data: any) => {
 export const exportContract = (data: any) => {
   return request.download({ url: 'trace/contract/export', data,  })
 }
+
+export const getImportTemplate = (params: any = {}) => {
+  return request.download({ url: `/trace/contract/getImportTemplate`, params })
+}

@@ -35,5 +35,9 @@ export const submitPurchase = (data: any) => {
 
 /** 【采购管理】下载合同 */
 export const exportPurchase = (data: any) => {
-  return request.download({ url: 'trace/purchase-sale-contract/export', data,  })
+  return request.download({ url: 'trace/purchase-sale-contract/export-excel', data,  })
+}
+
+export const getImportTemplate = (params: any = {}) => {
+  return request.download({ url: `/trace/purchase-sale-contract/getImportTemplate`, params })
 }

@@ -26,6 +26,16 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="合同类型" prop="type">
+        <el-select v-model="queryParams.type" clearable class="!w-240px" placeholder="请选择合同类型">
+          <el-option
+            v-for="dict in contractTypeOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="合同状态" prop="status">
         <el-select v-model="queryParams.status" clearable class="!w-240px" placeholder="请选择合同状态">
           <el-option
@@ -77,9 +87,26 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button @click="handleRecordAction('add')">
+        <el-button
+          type="primary"
+          plain
+          @click="handleRecordAction('add')">
           <Icon class="mr-5px" icon="ep:plus" />
           合同起草
+        </el-button>
+        <el-button 
+          type="success"
+          plain
+          @click="handleRecordAction('export')">
+          <Icon icon="ep:download" class="mr-5px" />
+          导出
+        </el-button>
+        <el-button 
+          type="success"
+          plain
+          @click="uploadExcelFileAction('add')">
+          <Icon icon="ep:upload" class="mr-5px" />
+          上传
         </el-button>
       </el-form-item>
     </el-form>
@@ -121,7 +148,15 @@
           </template>
         </template>
       </el-table-column>
-      <el-table-column align="left" label="合同状态" prop="statusFormat">
+      <el-table-column align="left" width="120" label="合同类型" prop="typeFormat">
+        <template #default="scope">
+          <el-tag 
+            :type="scope.row.typeTag">
+            {{ scope.row.typeFormat }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column align="left" width="120" label="合同状态" prop="statusFormat">
         <template #default="scope">
           <el-tag 
             :type="scope.row.statusTag">
@@ -142,8 +177,10 @@
         width="280"
       >
         <template #default="scope">  
-          <el-button link type="success" @click="handleRecordAction('view', scope.row)">查看</el-button>
-
+          <template v-if="canShowView(scope.row)">
+            <el-button link type="success" @click="handleRecordAction('view', scope.row)">查看</el-button>
+          </template>
+          
           <!-- <el-button link type="primary" size="small" @click="handleRecordAction('copy', scope.row)">
             复制
           </el-button> -->
@@ -159,7 +196,7 @@
           </template>
 
           <template v-if="canShowDelete(scope.row)">
-            <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
+            <el-button link type="danger" size="small" @click="handleRecordAction('delete', scope.row)">
               删除
             </el-button>
           </template>
@@ -219,6 +256,18 @@
         @close="handleCloseContractDetail"
       />
     </template>
+
+    <template v-if="uploadExcelFileProps.show">
+      <CustomUploadFile 
+        title="上传合同"
+        importUrl="trace/contract/import"
+        accept=".xlsx"
+        :showTemplateLink="true"
+        @download="uploadExcelFileAction('download', $event)"
+        @close="uploadExcelFileAction('close')"
+        @complete="uploadExcelFileAction('complete')"
+      />
+    </template>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
@@ -232,9 +281,12 @@ import download from '@/utils/download';
 import { cloneDeep, omit } from 'lodash-es';
 import UploadContract from '@/views/Contract/ContractListManage//components/UploadContract/index.vue';
 import ContractDetailDrawer from '@/views/Contract/ContractListManage/components/ContractDetailDrawer/index.vue';
+import CustomUploadFile from '@/components/CustomUploadFile/index.vue';
 import { getContractStatusOptions, contractStatusList, getProjectTypeOptions,
   projectTypeList, canShowDownlaod, canShowUpload, canShowDelete, canShowEdit,
-  canShowLaunchAudit, downloadProcessFile } from './config';
+  canShowLaunchAudit, downloadProcessFile, canShowView, getContractTypeOptions,
+  contractTypeList
+} from './config';
 import type { IListItem } from './config';
 
 const message = useMessage();
@@ -255,11 +307,20 @@ const queryParams = reactive<any>({
   status: undefined
 });
 
+const exportLoading = ref(false) // 导出的加载中
+
 const queryFormRef = ref() // 搜索的表单
 /** 合同状态 */
 const contractStatusOptions = ref<any[]>(getContractStatusOptions());
+/** 合同类型 */
+const contractTypeOptions = ref<any[]>(getContractTypeOptions());
 /** 项目类别 */
 const projectTypeOptions = ref<any[]>(getProjectTypeOptions());
+
+/** 上传文件 */
+const uploadExcelFileProps = ref<{
+  show: boolean
+}>({ show: false })
 
 /** 合同上传弹窗 */
 const uploadContractProps = ref<{
@@ -330,13 +391,15 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { status, orderDate, projectCategory } = item;
+    const { status, orderDate, projectCategory, type } = item;
     return {
       ...item,
       statusFormat: contractStatusList[status]?.label || status,
       statusTag: contractStatusList[status]?.tagType || 'info',
       orderDateTime: orderDate ? dayjs(orderDate).format('YYYY-MM-DD') : '无',
-      projectCategoryFormat: projectTypeList[projectCategory] || projectCategory
+      projectCategoryFormat: projectTypeList[projectCategory] || projectCategory,
+      typeFormat: contractTypeList[type]?.label || type,
+      typeTag: contractTypeList[type]?.tagType || 'info',
     }
   });
   total.value = totalValue;
@@ -358,8 +421,27 @@ const handleDelete = async (record) => {
   } catch {}
 }
 
+/** 导出按钮操作 */
+const handleExport = async () => {
+  try {
+    // 导出的二次确认
+    await message.exportConfirm();
+    // 发起导出
+    exportLoading.value = true;
+    const data = await apis.exportContract(queryParams);
+    download.excel(data, '合同管理.xlsx');
+  } catch {
+  } finally {
+    exportLoading.value = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 列表项操作
+ */
 const handleRecordAction = (
-  action: 'add' | 'view' | 'copy' | 'delete' | 'edit' | 'audit' | 'upload' | 'downloadProcessFile', 
+  action: 'add' | 'view' | 'copy' | 'delete' | 'edit' | 'audit' | 'upload' | 'downloadProcessFile' | 'export', 
   record: any
 ) => {
   if (action === 'add') {
@@ -385,6 +467,28 @@ const handleRecordAction = (
     })
   } else if (action === 'downloadProcessFile') {
     downloadProcessFile(record.processInstanceId);
+  } else if (action === 'export') {
+    /** 导出 */
+    handleExport();
+  }
+}
+
+/**
+ * @function
+ * @desc 处理上传操作
+ */
+ const uploadExcelFileAction = async (action: 'add' | 'close' | 'complete' | 'download', event: any) => {
+  if (action === 'add') {
+    uploadExcelFileProps.value.show = true;
+  } else if (action === 'close') {
+    uploadExcelFileProps.value.show = false;
+  } else if (action === 'complete') {
+    uploadExcelFileProps.value.show = false;
+    getList();
+  } else if (action === 'download') {
+    const { download } = event;
+    const data = await apis.getImportTemplate();
+    download.excel(data, '委托合同模版.xlsx');
   }
 }
 

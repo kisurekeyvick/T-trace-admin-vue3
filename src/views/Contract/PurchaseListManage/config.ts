@@ -25,6 +25,27 @@ export const getContractStatusOptions = () => {
   ]
 }
 
+export const contractTypeList = {
+  '0': { label: '默认', tagType: 'primary', },
+  '1': { label: '历史存量导入', tagType: 'warning', },
+}
+
+export const getContractTypeOptions = () => {
+  return [
+    { label: '默认', value: 0 },
+    { label: '历史存量导入', value: 1 },
+  ]
+}
+
+/**
+ * @function
+ * @desc 是否能够查看
+ */
+export const canShowView = (record: any) => {
+  const { type } = record;
+  return Number(type) === 0;
+}
+
 /**
  * @function
  * @desc 是否能够删除合同
