@@ -232,7 +232,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerCustomerRiskDisposal(queryParams)
+    const data = await apis.exportLedgerCustomerRiskDisposal({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '客户风险评估及分类处置.xlsx');
   } catch {
   } finally {

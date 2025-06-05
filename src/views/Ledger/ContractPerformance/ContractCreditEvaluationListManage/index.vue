@@ -250,7 +250,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerContractPerformanceRating(queryParams)
+    const data = await apis.exportLedgerContractPerformanceRating({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '合同交易主体履约信用评价.xlsx');
   } catch {
   } finally {

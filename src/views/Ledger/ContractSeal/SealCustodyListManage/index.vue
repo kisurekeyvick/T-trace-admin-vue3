@@ -280,7 +280,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerSealStorage(queryParams)
+    const data = await apis.exportLedgerSealStorage({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '印章保管台账.xlsx');
   } catch {
   } finally {

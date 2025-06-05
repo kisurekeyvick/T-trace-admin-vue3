@@ -265,7 +265,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerSealRegister(queryParams)
+    const data = await apis.exportLedgerSealRegister({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '合同章使用登记台账.xlsx');
   } catch {
   } finally {

@@ -367,7 +367,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerContractInvoice(queryParams)
+    const data = await apis.exportLedgerContractInvoice({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '合同发票信息管理.xlsx');
   } catch {
   } finally {

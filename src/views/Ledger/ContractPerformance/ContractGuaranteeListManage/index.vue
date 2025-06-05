@@ -279,7 +279,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerContractGuarantee(queryParams)
+    const data = await apis.exportLedgerContractGuarantee({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '合同履约保证信息管理.xlsx');
   } catch {
   } finally {

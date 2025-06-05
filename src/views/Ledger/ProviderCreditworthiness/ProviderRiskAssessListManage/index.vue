@@ -246,7 +246,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerSupplierRiskDisposal(queryParams)
+    const data = await apis.exportLedgerSupplierRiskDisposal({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '供应商风险评估及分类处置.xlsx');
   } catch {
   } finally {

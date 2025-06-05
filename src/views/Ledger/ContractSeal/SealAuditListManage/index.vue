@@ -321,7 +321,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerSealApplyApproval(queryParams)
+    const data = await apis.exportLedgerSealApplyApproval({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '合同用印申请、审批管理.xlsx');
   } catch {
   } finally {

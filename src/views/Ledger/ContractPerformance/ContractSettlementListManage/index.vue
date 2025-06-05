@@ -301,7 +301,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerContractSettlement(queryParams)
+    const data = await apis.exportLedgerContractSettlement({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '合同结算过程管理.xlsx');
   } catch {
   } finally {

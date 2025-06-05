@@ -320,7 +320,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerContractDispute(queryParams)
+    const data = await apis.exportLedgerContractDispute({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '合同争议纠纷处理过程管理.xlsx');
   } catch {
   } finally {

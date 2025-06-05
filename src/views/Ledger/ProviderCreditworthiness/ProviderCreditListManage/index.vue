@@ -269,7 +269,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerSupplierCreditProfile(queryParams)
+    const data = await apis.exportLedgerSupplierCreditProfile({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '供应商信用信息档案.xlsx');
   } catch {
   } finally {

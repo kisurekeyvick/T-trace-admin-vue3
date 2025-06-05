@@ -241,7 +241,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerCustomerYearlyEvaluation(queryParams)
+    const data = await apis.exportLedgerCustomerYearlyEvaluation({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '客户年度资信评估.xlsx');
   } catch {
   } finally {

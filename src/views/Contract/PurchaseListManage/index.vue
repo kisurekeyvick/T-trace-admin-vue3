@@ -312,14 +312,19 @@ const handleDelete = async (record) => {
   } catch {}
 }
 
-/** 导出按钮操作 */
+/** 
+ * @function
+ * @desc 导出列表页为excel
+ */
 const handleExport = async () => {
   try {
     // 导出的二次确认
     await message.exportConfirm();
     // 发起导出
     exportLoading.value = true;
-    const data = await apis.exportPurchaseList(queryParams);
+    const data = await apis.exportPurchaseList({
+      ...queryParams, pageSize: -1
+    });
     download.excel(data, '购销合同管理.xlsx');
   } catch {
   } finally {

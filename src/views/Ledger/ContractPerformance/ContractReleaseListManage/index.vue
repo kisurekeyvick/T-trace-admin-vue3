@@ -321,7 +321,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerContractTermination(queryParams)
+    const data = await apis.exportLedgerContractTermination({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '合同解除信息管理.xlsx');
   } catch {
   } finally {

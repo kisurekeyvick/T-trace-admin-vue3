@@ -267,7 +267,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerSupplierCreditSurvey(queryParams)
+    const data = await apis.exportLedgerSupplierCreditSurvey({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '供应商资信调查报告.xlsx');
   } catch {
   } finally {

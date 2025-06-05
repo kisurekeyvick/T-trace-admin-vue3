@@ -324,7 +324,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerContractDelivery(queryParams)
+    const data = await apis.exportLedgerContractDelivery({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '合同标的物交付信息管理.xlsx');
   } catch {
   } finally {

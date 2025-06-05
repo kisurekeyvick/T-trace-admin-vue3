@@ -277,7 +277,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerCustomerCollectionRecord(queryParams)
+    const data = await apis.exportLedgerCustomerCollectionRecord({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '商账催收记录.xlsx');
   } catch {
   } finally {

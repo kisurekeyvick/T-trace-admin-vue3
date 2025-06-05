@@ -271,7 +271,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerCustomerArAnalysis(queryParams)
+    const data = await apis.exportLedgerCustomerArAnalysis({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '客户应收账款、逾期账款分析.xlsx');
   } catch {
   } finally {

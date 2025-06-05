@@ -272,7 +272,9 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await apis.exportLedgerContractLending(queryParams)
+    const data = await apis.exportLedgerContractLending({
+      ...queryParams, pageSize: -1
+    })
     download.excel(data, '合同借阅与归还信息管理.xlsx');
   } catch {
   } finally {
