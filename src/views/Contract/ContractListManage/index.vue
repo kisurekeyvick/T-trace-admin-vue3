@@ -99,14 +99,14 @@
           plain
           @click="handleRecordAction('export')">
           <Icon icon="ep:download" class="mr-5px" />
-          导出
+          导出台账
         </el-button>
         <el-button 
           type="success"
           plain
           @click="uploadExcelFileAction('add')">
           <Icon icon="ep:upload" class="mr-5px" />
-          上传
+          存量上传
         </el-button>
       </el-form-item>
     </el-form>
@@ -123,17 +123,21 @@
       <el-table-column align="left" fixed width="150" label="项目名称" prop="name" />
       <el-table-column align="left" fixed width="150" label="业务员" prop="ownerUserName" />
       <el-table-column align="left" width="150" label="签约日期" prop="orderDateTime" />
-      <el-table-column align="left" width="150" label="客户名称" prop="customerName" />
-      <el-table-column align="left" width="150" label="项目所在地" prop="location" />
-      <el-table-column align="left" width="100" label="项目类别" prop="projectCategory">
+      <el-table-column align="left" width="150" label="履约截止日期" prop="endTime" />
+
+  
+      <el-table-column align="left" width="120" label="合同状态" prop="statusFormat">
         <template #default="scope">
           <el-tag 
-              class="relate-order">
-              {{ scope.row.projectCategoryFormat }}
+            :type="scope.row.statusTag">
+            {{ scope.row.statusFormat }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column align="left" width="200" label="关联订单" prop="businessName">
+    
+      <el-table-column align="left" width="150" label="合同金额(元)" prop="totalPrice" />
+      <el-table-column align="left" width="150" label="已回款金额(元)" prop="totalReceivablePrice" />
+            <el-table-column align="left" width="200" label="关联订单" prop="businessName">
         <template #default="scope">
           <template v-if="scope.row.businessId">
             <el-tag 
@@ -148,7 +152,7 @@
           </template>
         </template>
       </el-table-column>
-      <el-table-column align="left" width="120" label="合同类型" prop="typeFormat">
+          <el-table-column align="left" width="120" label="存量类型" prop="typeFormat">
         <template #default="scope">
           <el-tag 
             :type="scope.row.typeTag">
@@ -156,25 +160,13 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column align="left" width="120" label="合同状态" prop="statusFormat">
-        <template #default="scope">
-          <el-tag 
-            :type="scope.row.statusTag">
-            {{ scope.row.statusFormat }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column align="left" min-width="150" label="联系人" prop="contact" />
-      <el-table-column align="left" width="150" label="联系方式" prop="phone" />
-      <el-table-column align="left" width="150" label="合同金额(元)" prop="totalPrice" />
-      <el-table-column align="left" width="150" label="已回款金额(元)" prop="totalReceivablePrice" />
       <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
         label="操作" 
         align="center" 
         prop="type"
-        width="280"
+        width="120"
       >
         <template #default="scope">  
           <template v-if="canShowView(scope.row)">
@@ -391,15 +383,15 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { status, orderDate, projectCategory, type } = item;
+    const { status, orderDate, projectCategory, stockType } = item;
     return {
       ...item,
       statusFormat: contractStatusList[status]?.label || status,
       statusTag: contractStatusList[status]?.tagType || 'info',
       orderDateTime: orderDate ? dayjs(orderDate).format('YYYY-MM-DD') : '无',
       projectCategoryFormat: projectTypeList[projectCategory] || projectCategory,
-      typeFormat: contractTypeList[type]?.label || type,
-      typeTag: contractTypeList[type]?.tagType || 'info',
+      typeFormat: contractTypeList[stockType]?.label || stockType,
+      typeTag: contractTypeList[stockType]?.tagType || 'info',
     }
   });
   total.value = totalValue;

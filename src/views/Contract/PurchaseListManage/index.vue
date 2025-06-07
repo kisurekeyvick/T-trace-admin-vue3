@@ -26,8 +26,8 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="合同类型" prop="type">
-        <el-select v-model="queryParams.type" clearable class="!w-240px" placeholder="请选择合同类型">
+      <el-form-item label="存量类型" prop="stockType">
+        <el-select v-model="queryParams.stockType" clearable class="!w-240px" placeholder="请选择存量类型">
           <el-option
             v-for="dict in contractTypeOptions"
             :key="dict.value"
@@ -101,14 +101,14 @@
           plain
           @click="purchaseFormAction('export')">
           <Icon icon="ep:download" class="mr-5px" />
-          导出
+          导出台账
         </el-button>
         <el-button 
           type="success"
           plain
           @click="uploadExcelFileAction('add')">
           <Icon icon="ep:upload" class="mr-5px" />
-          上传
+          存量上传
         </el-button>
       </el-form-item>
     </el-form>
@@ -282,15 +282,15 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { createTime, status, expireTime, orderDate, type } = item;
+    const { createTime, status, expireTime, orderDate, stockType } = item;
     return {
       ...item,
       statusFormat: contractStatusList[status]?.label || status,
       createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD') : '无',
       expireTimeFormat: expireTime ? dayjs(expireTime).format('YYYY-MM-DD') : '无',
       orderDateFormat: orderDate ? dayjs(orderDate).format('YYYY-MM-DD') : '无',
-      typeFormat: contractTypeList[type]?.label || type,
-      typeTag: contractTypeList[type]?.tagType || 'info',
+      typeFormat: contractTypeList[stockType]?.label || stockType,
+      typeTag: contractTypeList[stockType]?.tagType || 'info',
     }
   });
   total.value = totalValue;
