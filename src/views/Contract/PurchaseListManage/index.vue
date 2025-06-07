@@ -121,10 +121,10 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="200" label="合同编号" prop="no" />
-      <el-table-column align="left" fixed width="150" label="项目名称" prop="name" />
-      <el-table-column align="left" fixed width="150" label="供应商" prop="supplierName" />
-      <el-table-column align="left" fixed width="150" label="业务员" prop="ownerUserName" />
+      <el-table-column align="left" fixed width="150" label="合同编号" prop="no" />
+      <el-table-column align="left" fixed width="200" label="项目名称" prop="name" />
+      <el-table-column align="left" width="150" label="签订时间" prop="orderDateFormat" />
+      <el-table-column align="left" width="150" label="合同有效期" prop="expireTimeFormat" />
       <el-table-column align="left" width="120" label="合同类型" prop="typeFormat">
         <template #default="scope">
           <el-tag 
@@ -143,9 +143,8 @@
           </template>
         </template>
       </el-table-column>
-      <el-table-column align="left" width="150" label="签订时间" prop="orderDateFormat" />
-      <el-table-column align="left" width="150" label="合同有效期" prop="expireTimeFormat" />
       <el-table-column align="left" width="150" label="签订地点" prop="location" />
+      <el-table-column align="left" width="150" label="供应商" prop="supplierName" />
       <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
       <el-table-column align="left" min-width="200" label="备注" prop="remark" />
       <el-table-column 

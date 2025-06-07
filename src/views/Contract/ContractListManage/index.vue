@@ -119,9 +119,9 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="200" label="合同编号" prop="no" />
-      <el-table-column align="left" fixed width="150" label="项目名称" prop="name" />
-      <el-table-column align="left" fixed width="150" label="业务员" prop="ownerUserName" />
+      <el-table-column align="left" fixed width="180" label="合同编号" prop="no" />
+      <el-table-column align="left" fixed width="200" label="项目名称" prop="name" />
+      <el-table-column align="left" width="150" label="业务员" prop="ownerUserName" />
       <el-table-column align="left" width="150" label="签约日期" prop="orderDateTime" />
       <el-table-column align="left" width="150" label="履约截止日期" prop="endTime" />
 
