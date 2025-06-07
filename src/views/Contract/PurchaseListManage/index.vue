@@ -191,7 +191,7 @@
     <template v-if="uploadExcelFileProps.show">
       <CustomUploadFile
         title="上传购销"
-        importUrl="trace/contract/import"
+        importUrl="trace/purchase-sale-contract/import"
         accept=".xlsx"
         :showTemplateLink="true"
         @download="uploadExcelFileAction('download', $event)"
@@ -374,7 +374,7 @@ const purchaseFormAction = (
   } else if (action === 'download') {
     const { download } = event;
     const data = await apis.getImportTemplate();
-    download.excel(data, '购销合同模版.xlsx');
+    download.excel(data, '采购合同导入模版.xlsx');
   }
 }
 
