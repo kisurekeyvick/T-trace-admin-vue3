@@ -91,8 +91,8 @@
       <el-table-column align="left" fixed width="150" show-overflow-tooltip label="项目名称" prop="name" />
       <el-table-column align="left" width="150" show-overflow-tooltip label="客户" prop="customerName" />
       <el-table-column align="left" min-width="150" label="报价金额(元)" prop="totalPrice" />
-      <el-table-column align="left" width="150" label="联系人" prop="contact" />
-      <el-table-column align="left" width="150" label="电话" prop="phone" />
+      <!-- <el-table-column align="left" width="150" label="联系人" prop="contact" />
+      <el-table-column align="left" width="150" label="电话" prop="phone" /> -->
       <el-table-column align="left" width="150" label="制单人" prop="ownerUserName" />
       <el-table-column align="left" min-width="150" label="状态" prop="statusFormat">
         <template #default="scope">
@@ -133,7 +133,7 @@
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item @click="handleDownload(scope.row)">
-                  下载
+                  下载报价单
                 </el-dropdown-item>
                 <el-dropdown-item  @click="handleCopy(scope.row)">
                   复制

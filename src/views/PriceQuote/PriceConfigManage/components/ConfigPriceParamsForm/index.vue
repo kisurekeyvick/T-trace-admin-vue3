@@ -98,7 +98,7 @@ const handleSave = () => {
 
     useApi.then(res => {
       if (res) {
-        message.success('新增成功');
+        message.success('保存成功');
       }
     }).finally(() => {
       loading.value = false;

@@ -1,7 +1,7 @@
 <template>
   <ContentWrap>
     <el-collapse v-model="activeName" accordion>
-      <el-collapse-item title="配置报价参数" name="1">
+      <el-collapse-item title="配置默认报价参数" name="1">
         <ConfigPriceParamsForm />
       </el-collapse-item>
     </el-collapse>
