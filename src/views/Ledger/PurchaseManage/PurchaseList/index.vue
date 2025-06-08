@@ -138,7 +138,7 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="220"
+        width="80"
       >
         <template #default="scope">
           <template v-if="canShowView(scope.row)">
@@ -279,7 +279,7 @@ const handleExport = async () => {
  */
 const purchaseFormAction = (
   action: 'add' | 'edit' | 'view' | 'delete' | 'audit' | 'export', 
-  record: any
+  record?: any
 ) => {
   if (action === 'view') {
     router.push(`/purchase/purchaseFormPage?action=view&formId=${record.id}`);

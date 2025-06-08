@@ -283,7 +283,7 @@ const handleExport = async () => {
  * @function
  * @desc 处理上传操作
  */
- const uploadLedgerFileAction = async (action: 'add' | 'close' | 'complete' | 'download', event: any) => {
+ const uploadLedgerFileAction = async (action: 'add' | 'close' | 'complete' | 'download', event?: any) => {
   if (action === 'add') {
     downFileProps.value.show = true;
   } else if (action === 'close') {

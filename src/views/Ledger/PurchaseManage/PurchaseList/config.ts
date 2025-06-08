@@ -42,8 +42,8 @@ export const getContractTypeOptions = () => {
  * @desc 是否能够查看
  */
 export const canShowView = (record: any) => {
-  const { type } = record;
-  return Number(type) === 0;
+  const { stockType } = record;
+  return Number(stockType) === 0;
 }
 
 /**
