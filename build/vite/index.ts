@@ -15,8 +15,9 @@ import topLevelAwait from 'vite-plugin-top-level-await'
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons'
 import UnoCSS from 'unocss/vite'
+import { generateVersionPlugin } from '../generateVersionPlugin'
 
-export function createVitePlugins() {
+export function createVitePlugins(isBuild: boolean) {
   const root = process.cwd()
 
   // 路径查找
@@ -24,7 +25,7 @@ export function createVitePlugins() {
     return resolve(root, '.', dir)
   }
 
-  return [
+  const plugins = [
     Vue(),
     VueJsx(),
     UnoCSS(),
@@ -97,4 +98,10 @@ export function createVitePlugins() {
       promiseImportName: (i) => `__tla_${i}`
     })
   ]
+
+  if (isBuild) {
+    plugins.push(generateVersionPlugin())
+  }
+
+  return plugins
 }
