@@ -8,6 +8,7 @@ import { usePageLoading } from '@/hooks/web/usePageLoading'
 import { useDictStoreWithOut } from '@/store/modules/dict'
 import { useUserStoreWithOut } from '@/store/modules/user'
 import { usePermissionStoreWithOut } from '@/store/modules/permission'
+import { checkVersion } from '@/utils/version'
 
 const { start, done } = useNProgress()
 
@@ -60,6 +61,9 @@ const whiteList = [
 router.beforeEach(async (to, from, next) => {
   start()
   loadStart()
+  if (import.meta.env.PROD) {
+    await checkVersion()
+  }
   if (getAccessToken()) {
     if (to.path === '/login') {
       next({ path: '/' })
