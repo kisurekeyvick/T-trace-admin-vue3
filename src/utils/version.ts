@@ -2,7 +2,7 @@ let currentVersion: string | undefined
 
 export async function loadVersion(): Promise<void> {
   try {
-    const res = await fetch('/version.json', { cache: 'no-cache' })
+    const res = await fetch(import.meta.env.VITE_BASE_PATH+'version.json', { cache: 'no-cache' })
     const data = await res.json()
     currentVersion = data.version
   } catch (err) {
@@ -12,7 +12,7 @@ export async function loadVersion(): Promise<void> {
 
 export async function checkVersion(): Promise<void> {
   try {
-    const res = await fetch('/version.json', { cache: 'no-cache' })
+    const res = await fetch(import.meta.env.VITE_BASE_PATH+'version.json', { cache: 'no-cache' })
     const data = await res.json()
     if (currentVersion && data.version !== currentVersion) {
       window.location.reload()
