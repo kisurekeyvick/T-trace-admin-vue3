@@ -37,6 +37,7 @@
             :model="queryParams"
             class="-mb-15px"
             label-width="75px"
+            @submit.prevent="formSubmitPrevent"
           >
             <el-form-item label="" prop="name">
               <el-input
@@ -154,6 +155,8 @@ const handleSelectFactor = (factor: any) => {
 const handleCancelFactor = () => {
   selectFactor.value = null;
 }
+
+const formSubmitPrevent = (event: any) => {}
 
 /** 搜索按钮操作 */
 const handleQuery = () => {

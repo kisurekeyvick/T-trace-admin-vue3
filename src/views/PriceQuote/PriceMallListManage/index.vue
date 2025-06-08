@@ -7,6 +7,7 @@
       :model="queryParams"
       class="-mb-15px"
       label-width="100px"
+      @submit.prevent
     >
       <el-form-item label="检测因子" prop="name">
         <el-input
@@ -14,7 +15,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <!-- <el-form-item label="种类" prop="type">

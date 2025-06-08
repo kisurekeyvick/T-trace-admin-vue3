@@ -14,7 +14,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入报价单号"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="项目名称" prop="name">
@@ -23,7 +22,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入项目名称"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <!-- <el-form-item label="制单人" prop="creator">
@@ -41,7 +39,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入客户"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="报价单状态" prop="status">
@@ -286,7 +283,7 @@ const handleEdit = (record) => {
  * @desc 复制报价单
  */
 const handleCopy = (record) => {
-  router.push(`/sale/quotedPrice/priceCalculator?action=add&formId=${record.id}`);
+  router.push(`/sale/quotedPrice/priceCalculator?action=add&copyFormId=${record.id}`);
 }
 
 /**

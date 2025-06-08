@@ -14,7 +14,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="采样单号" prop="sampleCode">
@@ -23,7 +22,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="操作人" prop="operator">
@@ -32,7 +30,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="入库时间" prop="time">

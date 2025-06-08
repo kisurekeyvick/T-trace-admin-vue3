@@ -14,7 +14,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入合同编号"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="合同名称" prop="name">
@@ -23,7 +22,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入合同名称"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="合同类型" prop="stockType">
@@ -52,7 +50,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入业务员姓名"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="项目类别" prop="projectCategory">

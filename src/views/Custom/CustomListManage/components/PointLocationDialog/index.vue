@@ -7,11 +7,23 @@
     class="PointLocationDialog"
   >
     <div class="schema-content">
-      <code>
+      <!-- <code>
           <pre class='preId'>
               {{ JSON.stringify(JSON.parse(pointLocation), null, 2) }}
           </pre>
-      </code>
+      </code> -->
+      <el-descriptions
+        title=""
+        direction="horizontal"
+        :column="1"
+        border
+      >
+        <template v-for="pointItem in pointList" :key="pointItem.uuid">
+          <el-descriptions-item 
+            :label="pointItem.label" 
+            label-align="center">{{ pointItem.content || '-' }}</el-descriptions-item>
+        </template>
+      </el-descriptions>
     </div>
 
     <template #footer>
@@ -33,6 +45,8 @@ const dialogVisible = ref(true);
 /** emit事件 */
 const emit = defineEmits(['close']);
 
+const pointList = ref<any[]>([])
+
 /**
  * @function
  * @desc 关闭弹窗
@@ -41,6 +55,16 @@ const cancel = () => {
   emit('close');
 }
 
+watch(() => props.pointLocation, (pointLocation) => {
+  if (pointLocation) {
+    try {
+      pointList.value = JSON.parse(pointLocation) || [];
+    } catch (error) {
+      
+    }
+  }
+}, {immediate: true})
+
 onMounted(() => {
 })
 </script>
@@ -48,5 +72,5 @@ onMounted(() => {
 export default { name: 'PointLocationDialog' };
 </script>
 <style lang="scss">
-@import './index.scss';
+@import url('./index.scss');
 </style>

@@ -14,7 +14,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入任务名称"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
 

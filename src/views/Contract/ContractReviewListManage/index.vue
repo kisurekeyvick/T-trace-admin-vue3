@@ -14,7 +14,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入项目名称"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="项目编号" prop="projectCode">
@@ -23,7 +22,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入项目编号"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="合同编号" prop="contractNo">
@@ -32,7 +30,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入合同编号"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="计划开展时间" prop="planStartTime">

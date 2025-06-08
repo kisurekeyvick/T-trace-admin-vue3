@@ -10,6 +10,7 @@
           :rules="baseFormRule"
           :inline="true"
           :label-width="90"
+          @submit.prevent="formSubmitPrevent"
         >
         <el-row :gutter="6">
           <el-col :span="8">
@@ -367,6 +368,7 @@
         :model="otherFormData"
         :rules="otherFormRule"
         :label-width="140"
+        @submit.prevent="formSubmitPrevent"
       >
         <el-form-item label="检测费:" prop="detectPrice">
           <el-input-number
@@ -559,6 +561,8 @@ const customerInfo = computed(() => {
     return null;
   }
 });
+
+const formSubmitPrevent = (event: any) => {}
 
 /**
  * table项点击，展开右侧panel

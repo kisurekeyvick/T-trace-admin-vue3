@@ -102,6 +102,7 @@ const formStatus = ref<number>(0);
 /** 新增/编辑 */
 const actionRef = ref<string>('add');
 const formIdRef = ref<string>('');
+const copyFormIdRef = ref<string>('');
 const readableRef = ref<boolean>(false);
 
 /** 右侧展示的表单 */
@@ -181,16 +182,22 @@ const handleRightPanelFormChange = (data: IChangePayload) => {
  * @desc 加载详情数据
  */
 const laodDetail = () => {
-  if (!formIdRef.value) {
-    return;
+  if (formIdRef.value) {
+    apis.getQuotePriceDetail({ id: formIdRef.value }).then(res => {
+      if (res) {
+        formStatus.value = res.status;
+        LeftFormRef.value && LeftFormRef.value.onInitFormData(res);
+      }
+    });
+  } else if (copyFormIdRef.value) {
+    apis.getQuotePriceDetail({ id: copyFormIdRef.value }).then(res => {
+      if (res) {
+        formStatus.value = 0;
+        LeftFormRef.value && LeftFormRef.value.onInitFormData(res);
+      }
+    });
   }
-
-  apis.getQuotePriceDetail({ id: formIdRef.value }).then(res => {
-    if (res) {
-      formStatus.value = res.status;
-      LeftFormRef.value && LeftFormRef.value.onInitFormData(res);
-    }
-  });
+  
 }
 
 /**
@@ -274,9 +281,10 @@ const handleSave = async (status?: string) => {
  */
 const updateQueryParamsByRouter = () => {
   const { query } = router.currentRoute.value;
-  const { action, formId } = query as any;
+  const { action, formId, copyFormId } = query as any;
   formIdRef.value = formId || '';
   actionRef.value = action || 'add';
+  copyFormIdRef.value = copyFormId || '';
   readableRef.value = action === 'view';
 }
 
