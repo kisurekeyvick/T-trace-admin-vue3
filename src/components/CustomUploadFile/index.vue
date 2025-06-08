@@ -15,7 +15,7 @@
           :auto-upload="false"
           :disabled="formLoading"
           :headers="uploadHeaders"
-          :limit="100"
+          :limit="limit"
           :on-error="submitFormError"
           :on-exceed="handleExceed"
           :on-success="submitFormSuccess"
@@ -92,6 +92,10 @@ const props = defineProps({
     type: String,
     default: () => '.xlsx'
     //'.xlsx,.doc,.txt,.docx,.pdf'
+  },
+  limit: {
+    type: Number,
+    default: () => 1
   }
 })
 
@@ -133,6 +137,7 @@ const handleLoadTemplate = () => {
 
 /** 上传错误提示 */
 const submitFormError = (): void => {
+  debugger
   message.error('上传失败，请您重新上传！')
   formLoading.value = false
 }
@@ -148,8 +153,14 @@ const handleExceed = (): void => {
  */
 const submitFormSuccess = (response: any) => {
   if (response.code !== 0) {
-    message.error(response.msg);
-    formLoading.value = false;
+    ElMessageBox({
+      title: '提示',
+      message: h('div', null, [
+        h('p', response.msg)
+      ]),
+    }).finally(() => {
+      formLoading.value = false;
+    });
     return
   }
 

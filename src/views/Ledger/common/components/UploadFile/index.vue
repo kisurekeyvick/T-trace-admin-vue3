@@ -15,7 +15,7 @@
           :auto-upload="false"
           :disabled="formLoading"
           :headers="uploadHeaders"
-          :limit="100"
+          :limit="1"
           :on-error="submitFormError"
           :on-exceed="handleExceed"
           :on-success="submitFormSuccess"
@@ -116,8 +116,14 @@ const handleExceed = (): void => {
  */
 const submitFormSuccess = (response: any) => {
   if (response.code !== 0) {
-    message.error(response.msg);
-    formLoading.value = false;
+    ElMessageBox({
+      title: '提示',
+      message: h('div', null, [
+        h('p', response.msg)
+      ]),
+    }).finally(() => {
+      formLoading.value = false;
+    });
     return
   }
 
