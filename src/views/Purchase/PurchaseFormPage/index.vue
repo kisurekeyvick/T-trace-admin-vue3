@@ -28,9 +28,9 @@ import dayjs from 'dayjs';
 import * as apis from '@/api/contract/purchaseList/index';
 import * as purchaseQCApis from '@/api/contract/purchaseQCList/index';
 import { useRouter } from 'vue-router';
-import PurchaseContractForm from '@/views/Contract/PurchaseFormPage/components/PurchaseContractForm/index.vue';
-import type { IChangePayload } from '@/views/Contract/PurchaseFormPage/components/PurchaseContractForm/config';
-import { payloadActionEnum } from '@/views/Contract/PurchaseFormPage/components/PurchaseContractForm/config';
+import PurchaseContractForm from '@/views/Purchase/PurchaseFormPage/components/PurchaseContractForm/index.vue';
+import type { IChangePayload } from '@/views/Purchase/PurchaseFormPage/components/PurchaseContractForm/config';
+import { payloadActionEnum } from '@/views/Purchase/PurchaseFormPage/components/PurchaseContractForm/config';
 import { buildTitle, priceFormat } from './config';
 import { cloneDeep, omit } from 'lodash-es';
 

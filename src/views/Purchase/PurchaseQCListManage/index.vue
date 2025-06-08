@@ -253,23 +253,16 @@ const getList = async () => {
  * @function
  * @desc 对合同申请弹窗
  */
-const purchaseFormAction = (action: 'add' | 'edit' | 'becomeContract' | 'download', record: any) => {
+const purchaseFormAction = (action: 'add' | 'view' | 'edit' | 'becomeContract' | 'download', record?: any) => {
   if (action === 'download') {
     /** 下载合同 */
     handleDownload(record);
-  } else {
-    const getUrl = () => {
-      let url  = '';
-      
-      if (action === 'becomeContract') {
-        url = `/purchase/purchaseFormPage?action=add&copyPurchaseQCId=${record.id}`;
-      } else {
-        url = `/purchase/purchaseQCFormPage?action=${action}&formId=${record.id}`;
-      }
-      
-      return url;
-    }
-    router.push(getUrl());
+  } else if (action === 'becomeContract') {
+    router.push(`/purchase/purchaseFormPage?action=add&copyPurchaseQCId=${record.id}`);
+  } else if (action === 'add') {
+    router.push(`/purchase/purchaseQCFormPage?action=add`);
+  } else if (action === 'edit') {
+    router.push(`/purchase/purchaseQCFormPage?action=edit&formId=${record.id}`);
   }
 }
 
