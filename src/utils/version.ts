@@ -1,12 +1,20 @@
-let currentVersion: string | undefined
-let currentBuildTime: string | undefined
+const CURRENT_VERSION_KEY = 'CURRENT_VERSION'
+const CURRENT_BUILD_TIME_KEY = 'CURRENT_BUILD_TIME'
+
+function getStoredVersion(): string | null {
+  return sessionStorage.getItem(CURRENT_VERSION_KEY)
+}
+
+function getStoredBuildTime(): string | null {
+  return sessionStorage.getItem(CURRENT_BUILD_TIME_KEY)
+}
 
 export async function loadVersion(): Promise<void> {
   try {
     const res = await fetch(import.meta.env.VITE_BASE_PATH+'version.json', { cache: 'no-cache' })
     const data = await res.json()
-    currentVersion = data.version
-    currentBuildTime = data.lastBuildTime
+    sessionStorage.setItem(CURRENT_VERSION_KEY, data.version)
+    sessionStorage.setItem(CURRENT_BUILD_TIME_KEY, data.lastBuildTime)
   } catch (err) {
     console.error('Failed to load version:', err)
   }
@@ -16,10 +24,12 @@ export async function checkVersion(): Promise<void> {
   try {
     const res = await fetch(import.meta.env.VITE_BASE_PATH+'version.json', { cache: 'no-cache' })
     const data = await res.json()
+    const storedVersion = getStoredVersion()
+    const storedBuildTime = getStoredBuildTime()
     if (
-      currentVersion &&
-      currentBuildTime &&
-      (data.version !== currentVersion || data.lastBuildTime !== currentBuildTime)
+      storedVersion &&
+      storedBuildTime &&
+      (data.version !== storedVersion || data.lastBuildTime !== storedBuildTime)
     ) {
       window.location.reload()
     }
