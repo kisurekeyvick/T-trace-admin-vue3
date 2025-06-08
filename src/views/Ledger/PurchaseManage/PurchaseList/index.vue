@@ -96,6 +96,13 @@
           <Icon icon="ep:download" class="mr-5px" />
           导出台账
         </el-button>
+        <el-button 
+          type="success"
+          plain
+          @click="uploadExcelFileAction('add')">
+          <Icon icon="ep:upload" class="mr-5px" />
+          存量上传
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -158,12 +165,24 @@
       @pagination="getList"
     />
 
+    <template v-if="uploadExcelFileProps.show">
+      <CustomUploadFile
+        title="上传购销"
+        importUrl="trace/purchase-sale-contract/import"
+        accept=".xlsx"
+        :showTemplateLink="true"
+        @download="uploadExcelFileAction('download', $event)"
+        @close="uploadExcelFileAction('close')"
+        @complete="uploadExcelFileAction('complete')"
+      />
+    </template>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/contract/purchaseList/index';
 import dayjs from 'dayjs';
 import download from '@/utils/download';
+import CustomUploadFile from '@/components/CustomUploadFile/index.vue';
 import { getTimeList } from '@/utils/common';
 import { cloneDeep, omit } from 'lodash-es';
 import { getContractStatusOptions, contractStatusList,
@@ -197,6 +216,11 @@ const exportLoading = ref(false) // 导出的加载中
 const contractStatusOptions = ref<any[]>(getContractStatusOptions());
 /** 合同类型 */
 const contractTypeOptions = ref<any[]>(getContractTypeOptions());
+
+/** 上传文件 */
+const uploadExcelFileProps = ref<{
+  show: boolean
+}>({ show: false })
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
@@ -286,6 +310,25 @@ const purchaseFormAction = (
   } else if (action === 'export') {
     /** 导出 */
     handleExport();
+  }
+}
+
+/**
+ * @function
+ * @desc 处理上传操作
+ */
+ const uploadExcelFileAction = async (action: 'add' | 'close' | 'complete' | 'download', event?: any) => {
+  if (action === 'add') {
+    uploadExcelFileProps.value.show = true;
+  } else if (action === 'close') {
+    uploadExcelFileProps.value.show = false;
+  } else if (action === 'complete') {
+    uploadExcelFileProps.value.show = false;
+    getList();
+  } else if (action === 'download') {
+    const { download } = event;
+    const data = await apis.getImportTemplate();
+    download.excel(data, '采购合同导入模版.xlsx');
   }
 }
 
