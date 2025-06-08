@@ -6,6 +6,11 @@
         <el-radio :value="2">{{ t('profile.user.woman') }}</el-radio>
       </el-radio-group>
     </template>
+    <template #signaturePicture="form">
+      <UploadImg 
+        v-model="form.signaturePicture" :limit="1"
+      />
+    </template>
   </Form>
   <div style="text-align: center">
     <XButton :title="t('common.save')" type="primary" @click="submit()" />
@@ -69,6 +74,12 @@ const schema = reactive<FormSchema[]>([
     label: t('profile.user.sex'),
     component: 'InputNumber',
     value: 0
+  },
+  {
+    field: 'signaturePicture',
+    label: '签名',
+    component: 'Input',
+    value: ''
   }
 ])
 const formRef = ref<FormExpose>() // 表单 Ref

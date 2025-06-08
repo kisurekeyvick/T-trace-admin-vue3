@@ -86,12 +86,12 @@ onMounted(async () => {
 }
 
 .list-group-item {
+  display: grid;
   padding: 11px 0;
   margin-bottom: -1px;
   font-size: 13px;
   border-top: 1px solid #e7eaec;
   border-bottom: 1px solid #e7eaec;
-  display: grid;
   grid-template-columns: 20px 65px 1fr;
   align-items: center;
 }
