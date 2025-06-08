@@ -337,7 +337,7 @@ const handleExport = async () => {
  */
 const purchaseFormAction = (
   action: 'add' | 'edit' | 'view' | 'delete' | 'audit' | 'export', 
-  record: any
+  record?: any
 ) => {
   if (action === 'add') {
     router.push(`/purchase/purchaseFormPage?action=add`);
@@ -362,7 +362,7 @@ const purchaseFormAction = (
  * @function
  * @desc 处理上传操作
  */
- const uploadExcelFileAction = async (action: 'add' | 'close' | 'complete' | 'download', event: any) => {
+ const uploadExcelFileAction = async (action: 'add' | 'close' | 'complete' | 'download', event?: any) => {
   if (action === 'add') {
     uploadExcelFileProps.value.show = true;
   } else if (action === 'close') {

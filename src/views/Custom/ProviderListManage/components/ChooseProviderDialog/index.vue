@@ -62,10 +62,6 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button @click="handleProviderAction('add')">
-          <Icon class="mr-5px" icon="ep:plus" />
-          新增供应商
-        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -260,6 +256,21 @@ watch(() => props.choosedCustomer, (choosedCustomer) => {
     multipleSelection.value = choosedCustomer;
   }
 }, { immediate: true })
+
+/**
+ * @function
+ * @desc 删除选择的客户
+ */
+const handleClearCustomer = (index: number) => {
+  if (props.multiple) {
+    /** 多选 */
+    multipleSelection.value.splice(index, 1);
+  } else {
+    /** 单选 */
+    selectedCustomer.value = null;
+    radio.value = '';
+  }
+}
 
 /** 查询列表 */
 const getList = async () => {
