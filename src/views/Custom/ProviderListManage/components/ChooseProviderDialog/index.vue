@@ -113,7 +113,7 @@
         row-key="id"
       >
         <el-table-column align="left" type="selection" width="55" />
-        <el-table-column align="left" fixed width="250" label="供应商名称" prop="name" />
+        <el-table-column align="left" fixed width="300" show-overflow-tooltip label="供应商名称" prop="name" />
         <el-table-column align="left" fixed label="风险等级" prop="riskLevel">
           <template #default="scope">
             <el-tag 
