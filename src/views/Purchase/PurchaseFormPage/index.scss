@@ -1,0 +1,9 @@
+@import '@/styles/common/common.scss';
+
+.PurchaseContractForm {
+  position: relative;
+
+  .footer {
+    @include formFooterStyle;
+  }
+}

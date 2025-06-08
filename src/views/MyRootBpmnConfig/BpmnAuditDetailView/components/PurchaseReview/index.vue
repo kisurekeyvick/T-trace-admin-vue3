@@ -19,7 +19,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import PurchaseFormPage from '@/views/Contract/PurchaseFormPage/index.vue';
+import PurchaseFormPage from '@/views/Purchase/PurchaseFormPage/index.vue';
 
 /** 传递的参数 */
 const props = defineProps<{
