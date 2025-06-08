@@ -11,7 +11,7 @@ function getStoredBuildTime(): string | null {
 
 export async function loadVersion(): Promise<void> {
   try {
-    const res = await fetch('/version.json', { cache: 'no-cache' })
+    const res = await fetch(import.meta.env.VITE_BASE_PATH+'version.json', { cache: 'no-cache' })
     const data = await res.json()
     sessionStorage.setItem(CURRENT_VERSION_KEY, data.version)
     sessionStorage.setItem(CURRENT_BUILD_TIME_KEY, data.lastBuildTime)
@@ -22,7 +22,7 @@ export async function loadVersion(): Promise<void> {
 
 export async function checkVersion(): Promise<void> {
   try {
-    const res = await fetch('/version.json', { cache: 'no-cache' })
+    const res = await fetch(import.meta.env.VITE_BASE_PATH+'version.json', { cache: 'no-cache' })
     const data = await res.json()
     const storedVersion = getStoredVersion()
     const storedBuildTime = getStoredBuildTime()
