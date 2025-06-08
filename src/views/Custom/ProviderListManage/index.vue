@@ -71,7 +71,7 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="250" label="供应商名称" prop="name" />
+      <el-table-column align="left" fixed width="250" show-overflow-tooltip label="供应商名称" prop="name" />
       <el-table-column align="left" fixed label="风险等级" prop="riskLevel">
         <template #default="scope">
           <el-tag 

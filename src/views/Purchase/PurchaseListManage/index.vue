@@ -121,8 +121,8 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="合同编号" prop="no" />
-      <el-table-column align="left" fixed width="200" label="项目名称" prop="name" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="合同编号" prop="no" />
+      <el-table-column align="left" fixed width="250" show-overflow-tooltip label="项目名称" prop="name" />
       <el-table-column align="left" width="150" label="签订时间" prop="orderDateFormat" />
       <el-table-column align="left" width="150" label="合同有效期" prop="expireTimeFormat" />
       <el-table-column align="left" width="120" label="合同类型" prop="typeFormat">

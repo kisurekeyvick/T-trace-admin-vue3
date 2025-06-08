@@ -99,18 +99,18 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="150" label="项目名称" prop="name" />
-      <el-table-column align="left" fixed width="150" label="供应商" prop="supplierName" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="name" />
+      <el-table-column align="left" fixed width="150" show-overflow-tooltip label="供应商" prop="supplierName" />
       <el-table-column align="left" fixed width="150" label="联系人" prop="contact" />
       <el-table-column align="left" fixed width="150" label="业务员" prop="ownerUserName" />
       <el-table-column align="left" width="150" label="签订时间" prop="orderDateFormat" />
       <el-table-column align="left" width="150" label="合同有效期" prop="expireTimeFormat" />
-      <el-table-column align="left" width="150" label="签订地点" prop="location" />
+      <el-table-column align="left" width="150" show-overflow-tooltip label="签订地点" prop="location" />
       <el-table-column align="left" width="150" label="优惠后金额(元)" prop="totalPrice" />
       <el-table-column align="left" width="150" label="付款方式" prop="paymentMethod" />
-      <el-table-column align="left" width="150" label="到货时间" prop="arrivalTime" />
+      <el-table-column align="left" width="150" show-overflow-tooltip label="到货时间" prop="arrivalTime" />
       <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
-      <el-table-column align="left" label="备注" prop="remark" />
+      <el-table-column align="left" label="备注" show-overflow-tooltip prop="remark" />
       <el-table-column 
         fixed="right" 
         label="操作" 

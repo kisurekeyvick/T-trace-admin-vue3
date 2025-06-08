@@ -70,7 +70,7 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" fixed width="300" label="企业名称" prop="name" />
+      <el-table-column align="left" fixed width="300" show-overflow-tooltip label="企业名称" prop="name" />
       <el-table-column align="left" width="150" label="联系人" prop="contacts" />
       <el-table-column align="left" width="120" label="联系电话" prop="phone" />
       <el-table-column align="left" width="200" label="邮箱" prop="email" />
