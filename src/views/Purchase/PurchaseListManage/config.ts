@@ -42,8 +42,8 @@ export const getContractTypeOptions = () => {
  * @desc 是否能够查看
  */
 export const canShowView = (record: any) => {
-  const { type } = record;
-  return Number(type) === 0;
+  const { stockType } = record;
+  return Number(stockType) === 0;
 }
 
 /**
@@ -75,7 +75,7 @@ export const canShowEdit = (record: any) => {
  *        草稿、审核退回  允许同发起审核
  */
 export const canShowLaunchAudit = (record: any) => {
-  const { status } = record;
+  const { status, stockType } = record;
   const numStatus = Number(status);
-  return [0, 20].includes(numStatus);
+  return [0, 20].includes(numStatus) && Number(stockType) === 0;
 }

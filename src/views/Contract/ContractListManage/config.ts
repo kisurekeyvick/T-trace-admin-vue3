@@ -82,6 +82,20 @@ export const canShowDownlaod = (record: any) => {
 
 /**
  * @function
+ * @desc 是否能够下载合同
+ */
+export const canShowDownlaodProcerssFile = (record: any) => {
+  const { processInstanceId } = record;
+  // if (!fileUrl) {
+  //   return false;
+  // }
+  // const numStatus = Number(status);
+  // const bool = !([0, 10, 20, 25].includes(numStatus))
+  return processInstanceId ? true : false;
+}
+
+/**
+ * @function
  * @desc 是否能够上传合同
  *        草稿、审核退回  允合同上传
  */
@@ -96,8 +110,8 @@ export const canShowUpload = (record: any) => {
  * @desc 是否能够查看
  */
 export const canShowView = (record: any) => {
-  const { type } = record;
-  return Number(type) === 0;
+  const { stockType } = record;
+  return Number(stockType) === 0;
 }
 
 /**
@@ -117,9 +131,9 @@ export const canShowDelete = (record: any) => {
  *        草稿、审核退回  允合同编辑
  */
 export const canShowEdit = (record: any) => {
-  const { status, type } = record;
+  const { status, stockType } = record;
   const numStatus = Number(status);
-  return [0, 20].includes(numStatus) && Number(type) === 0;
+  return [0, 20].includes(numStatus) && Number(stockType) === 0;
 }
 
 /**
@@ -129,9 +143,9 @@ export const canShowEdit = (record: any) => {
  *        草稿、审核退回  允许同发起审核
  */
 export const canShowLaunchAudit = (record: any) => {
-  const { status } = record;
+  const { status, stockType } = record;
   const numStatus = Number(status);
-  return [0, 20].includes(numStatus) && Number(type) === 0;
+  return [0, 20].includes(numStatus) && Number(stockType) === 0;
 }
 
 /**

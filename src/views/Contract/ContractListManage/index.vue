@@ -26,8 +26,8 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="合同类型" prop="type">
-        <el-select v-model="queryParams.type" clearable class="!w-240px" placeholder="请选择合同类型">
+      <el-form-item label="合同类型" prop="stockType">
+        <el-select v-model="queryParams.stockType" clearable class="!w-240px" placeholder="请选择合同类型">
           <el-option
             v-for="dict in contractTypeOptions"
             :key="dict.value"
@@ -166,7 +166,7 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="120"
+        width="250"
       >
         <template #default="scope">  
           <template v-if="canShowView(scope.row)">
@@ -176,10 +176,12 @@
           <!-- <el-button link type="primary" size="small" @click="handleRecordAction('copy', scope.row)">
             复制
           </el-button> -->
-
-          <el-button link type="primary" size="small" @click="handleRecordAction('downloadProcessFile', scope.row)">
-            下载
-          </el-button> 
+          <template v-if="canShowDownlaodProcerssFile(scope.row)">
+            <el-button link type="primary" size="small" @click="handleRecordAction('downloadProcessFile', scope.row)">
+              下载
+            </el-button> 
+          </template>
+          
 
           <template v-if="canShowEdit(scope.row)">
             <el-button link type="primary" size="small" @click="handleRecordAction('edit', scope.row)">
@@ -277,7 +279,7 @@ import CustomUploadFile from '@/components/CustomUploadFile/index.vue';
 import { getContractStatusOptions, contractStatusList, getProjectTypeOptions,
   projectTypeList, canShowDownlaod, canShowUpload, canShowDelete, canShowEdit,
   canShowLaunchAudit, downloadProcessFile, canShowView, getContractTypeOptions,
-  contractTypeList
+  contractTypeList, canShowDownlaodProcerssFile
 } from './config';
 import type { IListItem } from './config';
 
@@ -294,6 +296,7 @@ const queryParams = reactive<any>({
   name: '',
   ownerUserName: '',
   projectCategory: '',
+  stockType: '',
   time: [],
   // rangeTime: [],
   status: undefined
@@ -437,7 +440,7 @@ const handleExport = async () => {
  */
 const handleRecordAction = (
   action: 'add' | 'view' | 'copy' | 'delete' | 'edit' | 'audit' | 'upload' | 'downloadProcessFile' | 'export', 
-  record: any
+  record?: any
 ) => {
   if (action === 'add') {
     router.push(`/sale/contract/contractForm?action=add`);
@@ -473,7 +476,7 @@ const handleRecordAction = (
  * @function
  * @desc 处理上传操作
  */
- const uploadExcelFileAction = async (action: 'add' | 'close' | 'complete' | 'download', event: any) => {
+ const uploadExcelFileAction = async (action: 'add' | 'close' | 'complete' | 'download', event?: any) => {
   if (action === 'add') {
     uploadExcelFileProps.value.show = true;
   } else if (action === 'close') {
@@ -524,12 +527,12 @@ const handleDownload = async (record) => {
  * @function
  * @desc 发起审核
  */
-const launchAudit = (record) => {
-  apis.submitContract({ id: record.id }).then(() => {
-    message.success('发起审核成功');
-    handleQuery();
-  })
-}
+// const launchAudit = (record) => {
+//   apis.submitContract({ id: record.id }).then(() => {
+//     message.success('发起审核成功');
+//     handleQuery();
+//   })
+// }
 
 /**
  * @function

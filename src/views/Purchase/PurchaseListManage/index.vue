@@ -157,7 +157,7 @@
         <template #default="scope">
           <template v-if="canShowView(scope.row)">
             <el-button link type="success" size="small" @click="purchaseFormAction('view', scope.row)">
-              查看
+              查看 {{ scope.row.type }}
             </el-button> 
           </template>
           <template v-if="canShowEdit(scope.row)">
