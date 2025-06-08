@@ -20,7 +20,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入报价单号"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
         <el-form-item label="项目名称" prop="name">
@@ -29,7 +28,6 @@
             class="!w-240px"
             clearable
             placeholder="请输入项目名称"
-            @keyup.enter="handleQuery"
           />
         </el-form-item>
         <el-form-item label="客户" prop="customerName">
@@ -38,7 +36,6 @@
             class="!w-240px"
             clearable
             placeholder="请输入客户"
-            @keyup.enter="handleQuery"
           />
         </el-form-item>
         <el-form-item>
