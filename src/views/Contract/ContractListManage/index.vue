@@ -121,7 +121,7 @@
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="name" />
       <el-table-column align="left" width="150" label="业务员" prop="ownerUserName" />
       <el-table-column align="left" width="150" label="签约日期" prop="orderDateTime" />
-      <el-table-column align="left" width="150" label="履约截止日期" prop="endTime" />
+      <el-table-column align="left" width="150" label="履约截止日期" prop="endTimeFormat" />
       <el-table-column align="left" width="120" label="合同状态" prop="statusFormat">
         <template #default="scope">
           <el-tag 
@@ -384,7 +384,7 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { status, orderDate, projectCategory, stockType } = item;
+    const { status, orderDate, projectCategory, stockType, endTime } = item;
     return {
       ...item,
       statusFormat: contractStatusList[status]?.label || status,
@@ -393,6 +393,7 @@ const getList = async () => {
       projectCategoryFormat: projectTypeList[projectCategory] || projectCategory,
       typeFormat: contractTypeList[stockType]?.label || stockType,
       typeTag: contractTypeList[stockType]?.tagType || 'info',
+      endTimeFormat: endTime ? dayjs(endTime).format('YYYY-MM-DD') : '无',
     }
   });
 
