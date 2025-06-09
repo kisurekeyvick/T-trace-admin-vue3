@@ -336,7 +336,7 @@ const resetQuery = () => {
  * @desc 配置任务
  */
 const addEntrustForm = () => {
-  router.push(`/entrust/entrustForm?action=add&activeTab=entrustInfo`);
+  router.push(`/entrust/placeOrder/entrustForm?action=add&activeTab=entrustInfo`);
 }
 
 /**
@@ -344,7 +344,7 @@ const addEntrustForm = () => {
  * @desc 编辑任务
  */
 const editEntrustForm = (record) => {
-  router.push(`/entrust/entrustForm?id=${record.id}&action=edit&activeTab=entrustInfo`);
+  router.push(`/entrust/placeOrder/entrustForm?id=${record.id}&action=edit&activeTab=entrustInfo`);
 }
 
 /**
@@ -352,7 +352,7 @@ const editEntrustForm = (record) => {
  * @desc 委托单预览
  */
 const handleView = (record: any) => {
-  router.push(`/entrust/entrustForm?id=${record.id}&action=view&activeTab=entrustInfo`);
+  router.push(`/entrust/placeOrder/entrustForm?id=${record.id}&action=view&activeTab=entrustInfo`);
 }
 
 /**
