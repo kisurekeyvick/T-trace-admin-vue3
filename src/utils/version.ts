@@ -20,7 +20,7 @@ export async function loadVersion(): Promise<void> {
   }
 }
 
-export async function checkVersion(): Promise<void> {
+export async function checkVersion(targetUrl?: string): Promise<void> {
   try {
     const res = await fetch(import.meta.env.VITE_BASE_PATH+'version.json', { cache: 'no-cache' })
     const data = await res.json()
@@ -31,7 +31,11 @@ export async function checkVersion(): Promise<void> {
       storedBuildTime &&
       (data.version !== storedVersion || data.lastBuildTime !== storedBuildTime)
     ) {
-      window.location.reload()
+      if (targetUrl) {
+        window.location.href = targetUrl
+      } else {
+        window.location.reload()
+      }
     }
   } catch (err) {
     console.error('Failed to check version:', err)
