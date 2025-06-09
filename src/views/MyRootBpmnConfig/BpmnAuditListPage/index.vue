@@ -155,7 +155,7 @@
   <ContentWrap>
     <el-table v-loading="loading" stripe :data="list">
       <el-table-column align="left" min-width="200" label="流程" prop="processInstance.name" width="180" />
-      <el-table-column label="摘要" min-width="200" show-overflow-tooltip prop="processInstance.summary" width="180">
+      <!-- <el-table-column label="摘要" min-width="200" show-overflow-tooltip prop="processInstance.summary" width="180">
         <template #default="scope">
           <div
             class="flex flex-col whiteSpace"
@@ -164,7 +164,7 @@
             {{ buildProcessInstanceSummary(scope.row.processInstance.summary) }}
           </div>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column
         align="left"
         label="发起人"

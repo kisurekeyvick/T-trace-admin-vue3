@@ -118,7 +118,7 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column align="center" label="流程" prop="processInstance.name" width="180" />
-      <el-table-column label="摘要" prop="processInstance.summary" width="180">
+      <!-- <el-table-column label="摘要" prop="processInstance.summary" width="180">
         <template #default="scope">
           <div
             class="flex flex-col"
@@ -129,7 +129,7 @@
             </div>
           </div>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column
         align="center"
         label="发起人"

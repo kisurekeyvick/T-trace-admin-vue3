@@ -39,8 +39,8 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <!-- TODO 芋艿：增加摘要 -->
-      <el-table-column align="center" label="流程名" prop="processInstanceName" min-width="180" />
-      <el-table-column label="摘要" prop="summary" min-width="180">
+      <el-table-column align="center" label="流程" prop="processInstanceName" min-width="180" />
+      <!-- <el-table-column label="摘要" prop="summary" min-width="180">
         <template #default="scope">
           <div class="flex flex-col" v-if="scope.row.summary && scope.row.summary.length > 0">
             <div v-for="(item, index) in scope.row.summary" :key="index">
@@ -48,7 +48,7 @@
             </div>
           </div>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column
         align="center"
         label="流程发起人"
