@@ -52,3 +52,17 @@ export const getStatusOptions = () => {
     { label: '审核完成', value: 20 },
   ]
 }
+
+export const getFixdOperationWidth = (list: any[]) => {
+  const exitDraft = list.some(i => {
+    const numStatus = Number(i.status);
+    return [0].includes(numStatus);
+  });
+  
+  if (exitDraft) {
+    /** 存在草稿 */
+    return 200;
+  } else {
+    return 100;
+  }
+}

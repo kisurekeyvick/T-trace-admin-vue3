@@ -153,49 +153,48 @@
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column align="center" label="流程" prop="processInstance.name" width="180" />
-      <el-table-column label="摘要" prop="processInstance.summary" width="180">
+    <el-table v-loading="loading" stripe :data="list">
+      <el-table-column align="left" min-width="200" label="流程" prop="processInstance.name" width="180" />
+      <el-table-column label="摘要" min-width="200" show-overflow-tooltip prop="processInstance.summary" width="180">
         <template #default="scope">
           <div
-            class="flex flex-col"
+            class="flex flex-col whiteSpace"
             v-if="scope.row.processInstance.summary && scope.row.processInstance.summary.length > 0"
           >
-            <div v-for="(item, index) in scope.row.processInstance.summary" :key="index">
-              <el-text type="info"> {{ item.key }} : {{ item.value }} </el-text>
-            </div>
+            {{ buildProcessInstanceSummary(scope.row.processInstance.summary) }}
           </div>
         </template>
       </el-table-column>
       <el-table-column
-        align="center"
+        align="left"
         label="发起人"
         prop="processInstance.startUser.nickname"
-        width="100"
+        min-width="150"
       />
       <el-table-column
         :formatter="dateFormatter"
-        align="center"
+        align="left"
         label="发起时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column align="center" label="当前任务" prop="name" width="180" />
+      <el-table-column align="left" label="当前任务" prop="name" min-width="200" show-overflow-tooltip />
       <el-table-column
         :formatter="dateFormatter"
-        align="center"
+        align="left"
         label="任务时间"
         prop="createTime"
         width="180"
       />
       <el-table-column
-        align="center"
+        align="left"
         label="流程编号"
+        min-width="250"
         prop="processInstanceId"
         :show-overflow-tooltip="true"
       />
-      <el-table-column align="center" label="任务编号" prop="id" :show-overflow-tooltip="true" />
-      <el-table-column align="center" label="操作" fixed="right" width="80">
+      <el-table-column align="left" label="任务编号" min-width="250" prop="id" :show-overflow-tooltip="true" />
+      <el-table-column align="left" label="操作" fixed="right" width="80">
         <template #default="scope">
           <el-button link type="primary" @click="handleAudit(scope.row)">办理</el-button>
         </template>
@@ -245,6 +244,10 @@ const queryParams = reactive({
 const queryFormRef = ref() // 搜索的表单
 const categoryList = ref<CategoryVO[]>([]) // 流程分类列表
 const showPopover = ref(false) // 高级筛选是否展示
+
+const buildProcessInstanceSummary = (list: any[]) => {
+  return (list || []).map(i => `${i.key}:${i.value}`).join('、');
+}
 
 /**
  * @function

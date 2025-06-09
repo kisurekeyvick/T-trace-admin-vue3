@@ -66,6 +66,7 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
       <el-table-column align="left" fixed width="300" show-overflow-tooltip label="企业名称" prop="name" />
       <el-table-column align="left" width="150" label="联系人" prop="contacts" />
@@ -83,14 +84,14 @@
         width="250"
       >
         <template #default="scope">
+          <el-button link type="info" size="small" @click="handleView(scope.row)">
+            查看
+          </el-button>
           <template v-if="scope.row.pointLocation">
             <el-button link type="success" size="small" @click="togglePointLocation(true, scope.row)">
               查看采样点位
             </el-button>
           </template>
-          <el-button link type="primary" size="small" @click="handleView(scope.row)">
-            查看
-          </el-button>
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
             修改
           </el-button>

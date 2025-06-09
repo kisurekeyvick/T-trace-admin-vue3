@@ -9,18 +9,42 @@
       ref="formRef"
     />
 
-    <div class="footer" v-if="!businessKey">
-      <el-button :class="[ disable ? 'big-btn' : '' ]" @click="handleCancel">{{ disable ? '返回' : '取消' }}</el-button>
-      <template v-if="!disable">
-        <el-button type="primary" class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
-        <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button>
-      </template>
-
-      <div class="footer-price">
-        合计人民币元（大写）：
-        <span class="price-value">{{ totalPriceText }}</span>
+    <template v-if="businessKey">
+      <!-- 处于流程中的展示 -->
+      <div class="footer bpmnFooter">
+        <div class="bpmnFooter-price">
+          合计人民币元（大写）：
+          <span class="price-value">{{ totalPriceText }}</span>
+        </div>
       </div>
-    </div>
+    </template>
+    <template v-else-if="pageFromRef === 'ledger'">
+      <!-- 处于台账的展示 -->
+      <div class="footer">
+        <el-button class="big-btn" @click="handleCancel">取消</el-button>
+        <el-button type="primary" class="big-btn" @click="handleSave('draft')">保存</el-button>
+
+        <div class="footer-price">
+          合计人民币元（大写）：
+          <span class="price-value">{{ totalPriceText }}</span>
+        </div>
+      </div>
+    </template>
+    <template v-else>
+      <!-- 正常表单展示 -->
+      <div class="footer">
+        <el-button :class="[ disable ? 'big-btn' : '' ]" @click="handleCancel">{{ disable ? '返回' : '取消' }}</el-button>
+        <template v-if="!disable">
+          <el-button type="primary" class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
+          <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button>
+        </template>
+
+        <div class="footer-price">
+          合计人民币元（大写）：
+          <span class="price-value">{{ totalPriceText }}</span>
+        </div>
+      </div>
+    </template>
   </div>
 </template>
 <script lang="ts" setup>
@@ -47,6 +71,7 @@ const props = defineProps<{
 const actionRef = ref<'add' | 'edit' | 'view'>('add');
 const formIdRef = ref<string>('');
 const copyPurchaseQCIdRef = ref<string>('');
+const pageFromRef = ref<string>('');
 const title = ref<string>('');
 const disable = ref<boolean>(true);
 
@@ -69,7 +94,12 @@ const totalPriceText = ref<string | undefined>('');
  * @desc 取消
  */
 const handleCancel = () => {
-  router.push('/purchase/purchaseListManage');
+  if (pageFromRef.value === 'ledger') {
+    history.go(-1);
+  } else {
+    router.push('/purchase/purchaseListManage');
+  }
+  
 }
 
 const handleFormChange = (event: IChangePayload) => {
@@ -171,10 +201,11 @@ const handleSave = async (action?: string) => {
  */
  const updateQueryParamsByRouter = () => {
   const { query } = router.currentRoute.value;
-  const { action, formId, copyPurchaseQCId } = query as any;
+  const { action, formId, copyPurchaseQCId, pageFrom } = query as any;
   formIdRef.value = formId || '';
   copyPurchaseQCIdRef.value = copyPurchaseQCId || '';
   actionRef.value = action || 'add';
+  pageFromRef.value = pageFrom || '';
   disable.value = actionRef.value === 'view';
 }
 

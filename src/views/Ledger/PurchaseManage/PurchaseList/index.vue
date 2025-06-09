@@ -113,6 +113,7 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="合同编号" prop="no" />
       <el-table-column align="left" fixed width="250" show-overflow-tooltip label="项目名称" prop="name" />
@@ -145,14 +146,15 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="80"
+        width="120"
       >
         <template #default="scope">
-          <template v-if="canShowView(scope.row)">
-            <el-button link type="success" size="small" @click="purchaseFormAction('view', scope.row)">
-              查看
-            </el-button> 
-          </template>
+          <el-button link type="primary" size="small" @click="purchaseFormAction('edit', scope.row)">
+              编辑
+          </el-button> 
+          <el-button link type="danger" size="small" @click="purchaseFormAction('delete', scope.row)">
+              删除
+          </el-button> 
         </template>
       </el-table-column>
     </el-table>
@@ -307,9 +309,13 @@ const purchaseFormAction = (
 ) => {
   if (action === 'view') {
     router.push(`/purchase/purchaseFormPage?action=view&formId=${record.id}`);
+  } else if (action === 'edit') {
+    router.push(`/purchase/purchaseFormPage?action=edit&formId=${record.id}&pageFrom=ledger`);
   } else if (action === 'export') {
     /** 导出 */
     handleExport();
+  } else if (action === 'delete') {
+    handleDelete(record);
   }
 }
 

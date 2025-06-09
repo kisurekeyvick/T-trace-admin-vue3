@@ -96,6 +96,7 @@
           v-loading="loading"
           :data="list"
           :width="1400"
+          stripe
           @selection-change="handleSelectionChange"
           ref="multipleTableRef"
           row-key="id"
@@ -133,6 +134,7 @@
           :width="1400"
           ref="radioTableRef"
           row-key="id"
+          stripe
         >
           <el-table-column type="selection" fixed width="40">
             <template #default="scope">

@@ -212,3 +212,17 @@ export const downloadProcessFile = async (processInstanceId: string) => {
     messageInstance.close();
   }
 }
+
+export const getFixdOperationWidth = (list: any[]) => {
+  const exitDraft = list.some(i => {
+    const numStatus = Number(i.status);
+    return [0, 20].includes(numStatus) && Number(i.stockType) === 0;
+  });
+  
+  if (exitDraft) {
+    /** 存在草稿 */
+    return 280;
+  } else {
+    return 100;
+  }
+} 

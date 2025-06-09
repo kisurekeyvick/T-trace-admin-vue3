@@ -50,19 +50,20 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
       <!-- <el-table-column align="left" fixed width="150" label="名称" prop="name" /> -->
       <!-- <el-table-column align="left" min-width="100" label="种类" prop="typeFormat" /> -->
-      <el-table-column align="left" label="检测因子" prop="name" />
-      <el-table-column align="left" label="检测方法" prop="detectionMethodName" />
-      <el-table-column align="left" label="价格(元)" prop="price" />
-      <el-table-column align="left" label="备注" prop="description" />
+      <el-table-column align="left" fixed min-width="200" label="检测因子" show-overflow-tooltip prop="name" />
+      <el-table-column align="left" min-width="300" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
+      <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
+      <el-table-column align="left" min-width="300" label="备注" prop="description" />
       <el-table-column 
         fixed="right" 
         label="操作" 
         align="center" 
         prop="type"
-        width="200"
+        width="100"
       >
         <template #default="scope">
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">

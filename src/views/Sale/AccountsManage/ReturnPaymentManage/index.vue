@@ -57,22 +57,23 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
-      <el-table-column align="left" fixed min-width="150" label="项目名称" prop="contractName" />
-      <el-table-column align="left" min-width="150" label="项目编号" prop="contractNo" />
-      <el-table-column align="left" min-width="150" label="客户名称" prop="customerName" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="contractName" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目编号" prop="contractNo" />
+      <el-table-column align="left" min-width="250" label="客户名称" show-overflow-tooltip prop="customerName" />
       <el-table-column align="left" width="180" label="回款时间" prop="dateFormat" />
-      <el-table-column align="left" min-width="100" label="回款金额(元)" prop="amount" />
+      <el-table-column align="left" min-width="150" label="回款金额(元)" prop="amount" />
       <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
         label="操作" 
         align="center" 
         prop="type"
-        width="200"
+        width="120"
       >
         <template #default="scope">
-          <el-button link type="success" size="small" @click="handleView(scope.row)">
+          <el-button link type="info" size="small" @click="handleView(scope.row)">
             查看
           </el-button>
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">

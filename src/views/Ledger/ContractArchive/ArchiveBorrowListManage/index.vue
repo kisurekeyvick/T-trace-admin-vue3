@@ -13,7 +13,6 @@
           v-model="queryParams.serialNo"
           placeholder="请输入序号"
           clearable
-          @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
@@ -33,7 +32,6 @@
           v-model="queryParams.contractNo"
           placeholder="请输入合同编号"
           clearable
-          @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
@@ -42,7 +40,6 @@
           v-model="queryParams.contractName"
           placeholder="请输入合同名称"
           clearable
-          @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
@@ -62,7 +59,6 @@
           v-model="queryParams.lender"
           placeholder="请输入借阅人"
           clearable
-          @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
@@ -71,7 +67,6 @@
           v-model="queryParams.approver"
           placeholder="请输入审批人"
           clearable
-          @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>

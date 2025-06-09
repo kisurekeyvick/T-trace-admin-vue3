@@ -86,6 +86,7 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="报价单号" prop="no" />
       <el-table-column align="left" fixed width="150" show-overflow-tooltip label="项目名称" prop="name" />
@@ -105,10 +106,10 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="200"
+        :width="operationWidthRef"
       >
         <template #default="scope">
-          <el-button link type="success" size="small" @click="handleView(scope.row)">
+          <el-button link type="info" size="small" @click="handleView(scope.row)">
             查看
           </el-button>
 
@@ -116,6 +117,12 @@
             <!-- 草稿、审核退回下，可以编辑 -->
             <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
               编辑
+            </el-button>
+          </template>
+
+          <template v-if="canShowLaunchAudit(scope.row)">
+            <el-button link type="primary" size="small" @click="launchAudit(scope.row, 1)">
+              发起审核
             </el-button>
           </template>
 
@@ -138,11 +145,6 @@
                 <el-dropdown-item  @click="handleCopy(scope.row)">
                   复制
                 </el-dropdown-item>
-                <template v-if="canShowLaunchAudit(scope.row)">
-                  <el-dropdown-item  @click="launchAudit(scope.row, 1)">
-                    发起审核
-                  </el-dropdown-item>
-                </template>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -167,7 +169,9 @@ import { useRouter } from 'vue-router';
 import download from '@/utils/download';
 import * as apis from '@/api/quotedPrice/record/index';
 import { priceFormat } from '@/views/PriceQuote/PriceCalculator/config';
-import { getRecordAbnormalOptions, recordStatusList, canShowLaunchAudit } from './config';
+import { getRecordAbnormalOptions, recordStatusList, canShowLaunchAudit,
+  getFixdOperationWidth
+} from './config';
 import type { IListItem, IOptions } from './config';
 import dayjs from 'dayjs';
 import { omit } from 'lodash-es';
@@ -193,6 +197,8 @@ const queryFormRef = ref() // 搜索的表单
 
 /** 历史报价是否存在异常选项 */
 const recordAbnormalOptions = ref<IOptions>(getRecordAbnormalOptions());
+
+const operationWidthRef = ref<number>(120);
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
@@ -243,6 +249,9 @@ const getList = async () => {
       statusTagType: recordStatusList[item.status]['tagType']
     }
   });
+
+  operationWidthRef.value = getFixdOperationWidth(list.value);
+
   total.value = totalValue;
 }
 

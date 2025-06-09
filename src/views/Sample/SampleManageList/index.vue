@@ -97,9 +97,10 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
-      <el-table-column align="left" min-width="150" label="项目名称" prop="projectName" />
-      <el-table-column align="left" min-width="150" label="受测主体" prop="subjectName" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="projectName" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="受测主体" prop="subjectName" />
       <el-table-column align="left" min-width="150" label="委托单位" prop="entrustOrganization" />
       <el-table-column align="left" min-width="150" label="委托时间" prop="entrustDateFormat" />
       <el-table-column align="left" min-width="150" label="项目性质" prop="typeFormat" />
@@ -108,9 +109,9 @@
             <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
           </template>
         </el-table-column> -->
-      <el-table-column align="left" min-width="150" label="质控要求" prop="qualityControlRequirementsFormat" />
-      <el-table-column align="left" min-width="350" label="备注" prop="remark" />
-      <el-table-column align="left" min-width="350" label="释放备注" prop="releaseRemark" />
+      <el-table-column align="left" min-width="200" label="质控要求" prop="qualityControlRequirementsFormat" />
+      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
+      <el-table-column align="left" min-width="300" label="释放备注" prop="releaseRemark" />
       <el-table-column 
         fixed="right"
         label="操作" 
@@ -119,11 +120,11 @@
         width="180"
       >
         <template #default="scope">
+          <el-button link type="info" size="small" @click="handleView(scope.row)">
+            查看委托单
+          </el-button>
           <el-button link type="primary" size="small" @click="handleBuild(scope.row)">
             生成采样单
-          </el-button>
-          <el-button link type="success" size="small" @click="handleView(scope.row)">
-            委托单
           </el-button>
         </template>
       </el-table-column>

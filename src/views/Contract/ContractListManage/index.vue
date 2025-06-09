@@ -115,6 +115,7 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
       <el-table-column align="left" fixed width="180" show-overflow-tooltip label="合同编号" prop="no" />
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="name" />
@@ -161,11 +162,11 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="250"
+        :width="operationWidthRef"
       >
         <template #default="scope">  
           <template v-if="canShowView(scope.row)">
-            <el-button link type="success" @click="handleRecordAction('view', scope.row)">查看</el-button>
+            <el-button link type="info" @click="handleRecordAction('view', scope.row)">查看</el-button>
           </template>
           
           <!-- <el-button link type="primary" size="small" @click="handleRecordAction('copy', scope.row)">
@@ -184,15 +185,15 @@
             </el-button>
           </template>
 
-          <template v-if="canShowDelete(scope.row)">
-            <el-button link type="danger" size="small" @click="handleRecordAction('delete', scope.row)">
-              删除
-            </el-button>
-          </template>
-
           <template v-if="canShowLaunchAudit(scope.row)">
             <el-button link type="primary" size="small" @click="handleRecordAction('audit', scope.row)">
               发起审核
+            </el-button>
+          </template>
+
+          <template v-if="canShowDelete(scope.row)">
+            <el-button link type="danger" size="small" @click="handleRecordAction('delete', scope.row)">
+              删除
             </el-button>
           </template>
 
@@ -274,7 +275,7 @@ import CustomUploadFile from '@/components/CustomUploadFile/index.vue';
 import { getContractStatusOptions, contractStatusList, getProjectTypeOptions,
   projectTypeList, canShowDownlaod, canShowUpload, canShowDelete, canShowEdit,
   canShowLaunchAudit, downloadProcessFile, canShowView, getContractTypeOptions,
-  contractTypeList, canShowDownlaodProcerssFile
+  contractTypeList, canShowDownlaodProcerssFile, getFixdOperationWidth
 } from './config';
 import type { IListItem } from './config';
 
@@ -306,6 +307,8 @@ const contractStatusOptions = ref<any[]>(getContractStatusOptions());
 const contractTypeOptions = ref<any[]>(getContractTypeOptions());
 /** 项目类别 */
 const projectTypeOptions = ref<any[]>(getProjectTypeOptions());
+
+const operationWidthRef = ref<number>(100);
 
 /** 上传文件 */
 const uploadExcelFileProps = ref<{
@@ -392,6 +395,9 @@ const getList = async () => {
       typeTag: contractTypeList[stockType]?.tagType || 'info',
     }
   });
+
+  operationWidthRef.value = getFixdOperationWidth(list.value);
+
   total.value = totalValue;
 }
 

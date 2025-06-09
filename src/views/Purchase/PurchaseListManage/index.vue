@@ -120,6 +120,7 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="合同编号" prop="no" />
       <el-table-column align="left" fixed width="250" show-overflow-tooltip label="项目名称" prop="name" />
@@ -152,11 +153,11 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="220"
+        :width="operationWidthRef"
       >
         <template #default="scope">
           <template v-if="canShowView(scope.row)">
-            <el-button link type="success" size="small" @click="purchaseFormAction('view', scope.row)">
+            <el-button link type="info" size="small" @click="purchaseFormAction('view', scope.row)">
               查看 {{ scope.row.type }}
             </el-button> 
           </template>
@@ -165,15 +166,15 @@
               编辑
             </el-button> 
           </template>
-          <template v-if="canShowDelete(scope.row)">
-            <el-button link type="danger" size="small" @click="purchaseFormAction('delete', scope.row)">
-              删除
-            </el-button>
-          </template>
           <template v-if="canShowLaunchAudit(scope.row)">
             <el-button link type="primary" size="small" @click="purchaseFormAction('audit', scope.row)">
               发起审核
             </el-button> 
+          </template>
+          <template v-if="canShowDelete(scope.row)">
+            <el-button link type="danger" size="small" @click="purchaseFormAction('delete', scope.row)">
+              删除
+            </el-button>
           </template>
         </template>
       </el-table-column>
@@ -209,7 +210,7 @@ import { getTimeList } from '@/utils/common';
 import { cloneDeep, omit } from 'lodash-es';
 import { getContractStatusOptions, contractStatusList,
   canShowLaunchAudit, canShowEdit, canShowDelete, getContractTypeOptions,
-  contractTypeList, canShowView
+  contractTypeList, canShowView, getFixdOperationWidth
 } from './config';
 import type { IListItem } from './config';
 
@@ -238,6 +239,8 @@ const exportLoading = ref(false) // 导出的加载中
 const contractStatusOptions = ref<any[]>(getContractStatusOptions());
 /** 合同类型 */
 const contractTypeOptions = ref<any[]>(getContractTypeOptions());
+
+const operationWidthRef = ref<number>(100);
 
 /** 上传文件 */
 const uploadExcelFileProps = ref<{
@@ -292,6 +295,9 @@ const getList = async () => {
       typeTag: contractTypeList[stockType]?.tagType || 'info',
     }
   });
+
+  operationWidthRef.value = getFixdOperationWidth(list.value);
+
   total.value = totalValue;
 }
 

@@ -1,3 +1,13 @@
 .container {
   background-color: transparent;
 }
+
+.flex.whiteSpace {
+  white-space: nowrap;
+  display: flex;
+  flex-direction: row;
+
+  .elText {
+    margin-right: 12px;
+  }
+}

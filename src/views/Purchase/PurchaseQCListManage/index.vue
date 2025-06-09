@@ -98,6 +98,7 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="name" />
       <el-table-column align="left" fixed width="150" show-overflow-tooltip label="供应商" prop="supplierName" />
@@ -116,14 +117,14 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="300"
+        width="270"
       >
         <template #default="scope">  
           <el-button link type="info" size="small" @click="purchaseFormAction('view', scope.row)">
             查看
           </el-button>
           <el-button link type="success" size="small" @click="purchaseFormAction('download', scope.row)">
-            下载合同
+            下载
           </el-button> 
           <el-button link type="success" size="small" @click="purchaseFormAction('becomeContract', scope.row)">
             成为购销合同
@@ -259,6 +260,8 @@ const purchaseFormAction = (action: 'add' | 'view' | 'edit' | 'becomeContract' |
     handleDownload(record);
   } else if (action === 'becomeContract') {
     router.push(`/purchase/purchaseFormPage?action=add&copyPurchaseQCId=${record.id}`);
+  } else if (action === 'view') {
+    router.push(`/purchase/purchaseQCFormPage?action=view&formId=${record.id}`);
   } else if (action === 'add') {
     router.push(`/purchase/purchaseQCFormPage?action=add`);
   } else if (action === 'edit') {

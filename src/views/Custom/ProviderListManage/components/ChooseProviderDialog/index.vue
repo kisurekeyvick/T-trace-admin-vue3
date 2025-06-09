@@ -111,6 +111,7 @@
         @selection-change="handleSelectionChange"
         ref="multipleTableRef"
         row-key="id"
+        stripe
       >
         <el-table-column align="left" type="selection" width="55" />
         <el-table-column align="left" fixed width="300" show-overflow-tooltip label="供应商名称" prop="name" />
@@ -137,6 +138,7 @@
         :width="1400"
         ref="radioTableRef"
         row-key="id"
+        stripe
       >
         <el-table-column type="selection" fixed width="40">
           <template #default="scope">

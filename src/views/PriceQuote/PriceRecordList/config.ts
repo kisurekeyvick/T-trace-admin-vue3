@@ -31,3 +31,17 @@ export const canShowLaunchAudit = (record: any) => {
   const numStatus = Number(status);
   return [0, 2].includes(numStatus);
 }
+
+export const getFixdOperationWidth = (list: any[]) => {
+  const exitDraft = list.some(i => {
+    const numStatus = Number(i.status);
+    return [0, 20].includes(numStatus);
+  });
+  
+  if (exitDraft) {
+    /** 存在草稿 */
+    return 260;
+  } else {
+    return 120;
+  }
+}

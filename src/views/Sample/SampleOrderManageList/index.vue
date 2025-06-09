@@ -108,11 +108,12 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
-      <el-table-column align="left" fixed="left" min-width="150" label="采样单号" prop="code" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="采样单号" prop="code" />
       <el-table-column align="left" min-width="150" label="样品种类" prop="sampleTypeName" />
-      <el-table-column align="left" min-width="150" label="项目名称" prop="projectName" />
-      <el-table-column align="left" min-width="150" label="被测单位" prop="customerName" />
+      <el-table-column align="left" width="200" show-overflow-tooltip label="项目名称" prop="projectName" />
+      <el-table-column align="left" width="200" show-overflow-tooltip label="被测单位" prop="customerName" />
       <el-table-column align="left" min-width="150" label="测点名称" prop="detectionName" />
       <el-table-column align="left" min-width="150" label="周期" prop="cycleFormat" />
       <el-table-column align="left" min-width="150" label="属性" prop="attribute" />
@@ -122,14 +123,14 @@
           <el-tag :type="scope.row.samplingStatusTagType">{{ scope.row.samplingStatusFormat }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column align="left" min-width="150" label="采样员" prop="samplingUserName" />
+      <el-table-column align="left" min-width="150" show-overflow-tooltip label="采样员" prop="samplingUserName" />
       <el-table-column align="left" min-width="150" label="审核状态" prop="auditStatus">
         <template #default="scope">
           <el-tag :type="scope.row.auditStatusTagType">{{ scope.row.auditStatusFormat }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column align="left" min-width="150" label="审核人员" prop="auditorUserName" />
-      <el-table-column align="left" min-width="350" label="备注" prop="remark" />
+      <el-table-column align="left" min-width="150" show-overflow-tooltip label="审核人员" prop="auditorUserName" />
+      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column 
         label="操作" 
         align="center" 
@@ -138,11 +139,11 @@
         fixed="right"
       >
         <template #default="scope">
+          <el-button link type="info" size="small" @click="handleViewSample(scope.row)">
+            采样单
+          </el-button>
           <el-button link type="primary" size="small" @click="handleTag(scope.row)">
             标签
-          </el-button>
-          <el-button link type="primary" size="small" @click="handleViewSample(scope.row)">
-            采样单
           </el-button>
           <el-button link type="primary" size="small" @click="handleSubmitSample(scope.row)">
             交样

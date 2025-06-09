@@ -13,8 +13,9 @@
         v-loading="loading"
         :data="list"
         :width="1400"
+        stripe
       >
-        <el-table-column align="left" min-width="150" label="样品编号" prop="detectionSampleCode" />
+        <el-table-column align="left" fixed width="200" show-overflow-tooltip label="样品编号" prop="detectionSampleCode" />
         <el-table-column align="left" min-width="150" label="测点名称" prop="detectionName" />
         <el-table-column align="left" min-width="150" label="采样频次" prop="frequencyFormat" />
         <!-- <el-table-column align="left" min-width="150" label="属性" prop="attribute" /> -->
@@ -37,7 +38,7 @@
           label="操作" 
           align="center" 
           prop="type"
-          width="120"
+          width="100"
         >
           <template #default="scope">
             <el-button link type="primary" size="small" @click="handleSampleAction('add', scope.row)">

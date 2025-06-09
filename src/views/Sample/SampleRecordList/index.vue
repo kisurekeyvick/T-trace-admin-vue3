@@ -55,9 +55,10 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
-      <el-table-column align="left" label="样品编号" prop="sampleNo" />
-      <el-table-column align="left" label="检测因子" prop="detectionFactor" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="样品编号" prop="sampleNo" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="检测因子" prop="detectionFactor" />
       <el-table-column align="left" label="采样时长" prop="duration" />
       <el-table-column align="left" label="采样点位" prop="detectionPoint" />
       <el-table-column align="left" label="采样频次" prop="frequency" />
@@ -72,8 +73,8 @@
         width="180"
       >
         <template #default="scope">
-          <el-button link type="primary" size="small" @click="handleView(scope.row)">
-            查看详情
+          <el-button link type="info" size="small" @click="handleView(scope.row)">
+            查看
           </el-button>
           <el-button link type="primary" size="small" @click="handlePrint(scope.row)">
             打印

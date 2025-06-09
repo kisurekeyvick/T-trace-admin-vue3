@@ -97,13 +97,14 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
-      <el-table-column align="left" min-width="150" label="项目名称" prop="projectName" />
-      <el-table-column align="left" min-width="150" label="项目编号" prop="projectCode" />
-      <el-table-column align="left" min-width="150" label="合同编号" prop="contractNo" />
+      <el-table-column align="left" min-width="200" label="项目名称" show-overflow-tooltip prop="projectName" />
+      <el-table-column align="left" min-width="200" label="项目编号" show-overflow-tooltip prop="projectCode" />
+      <el-table-column align="left" min-width="200" label="合同编号" show-overflow-tooltip prop="contractNo" />
       <el-table-column align="left" width="150" label="计划开展时间" prop="planStartTimeFormat" />
       <el-table-column align="left" width="150" label="评审时间" prop="reviewTimeFormat" />
-      <el-table-column align="left" label="评审状态" prop="statusFormat">
+      <el-table-column align="left" min-width="120" label="评审状态" prop="statusFormat">
         <template #default="scope">
           <template v-if="scope.row.statusFormat">
             <el-tag 
@@ -119,20 +120,16 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="210"
+        :width="operationWidthRef"
       >
         <template #default="scope">
           <!-- <el-button link type="success" @click="contractPreviewFormAction('view', scope.row)">查看</el-button> -->
 
+          <el-button link type="success" @click="contractPreviewFormAction('download', scope.row)">下载</el-button>
+
           <template v-if="canShowEdit(scope.row)">
             <el-button link type="primary" size="small" @click="contractPreviewFormAction('edit', scope.row)">
               编辑
-            </el-button>
-          </template>
-
-          <template v-if="canShowDelete(scope.row)">
-            <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
-              删除
             </el-button>
           </template>
 
@@ -142,7 +139,11 @@
             </el-button>
           </template>
 
-          <el-button link type="success" @click="contractPreviewFormAction('download', scope.row)">下载</el-button>
+          <template v-if="canShowDelete(scope.row)">
+            <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
+              删除
+            </el-button>
+          </template>
 
           <!-- <el-dropdown
             @command="(command) => handleCommand(command, scope.row)"
@@ -186,7 +187,7 @@ import { cloneDeep, omit } from 'lodash-es';
 import download from '@/utils/download';
 import { ElMessage } from 'element-plus'
 import { canShowEdit, canShowDelete, canShowLaunchAudit, statusList, 
-  getStatusOptions
+  getStatusOptions, getFixdOperationWidth
 } from './config';
 import type { IListItem } from './config';
 
@@ -209,6 +210,8 @@ const queryParams = reactive<any>({
 const queryFormRef = ref() // 搜索的表单
 
 const statusOptions = ref<any[]>(getStatusOptions());
+
+const operationWidthRef = ref<number>(100);
 
 /** 导出的加载中 */
 const exportLoading = ref(false);
@@ -270,6 +273,9 @@ const getList = async () => {
       reviewTimeFormat: reviewTime ? dayjs(reviewTime).format('YYYY-MM-DD') : '-',
     }
   });
+
+  operationWidthRef.value = getFixdOperationWidth(list.value);
+
   total.value = totalValue;
 }
 

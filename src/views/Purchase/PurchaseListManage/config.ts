@@ -63,9 +63,9 @@ export const canShowDelete = (record: any) => {
  *        草稿、审核退回  允合同编辑
  */
 export const canShowEdit = (record: any) => {
-  const { status } = record;
+  const { status, stockType } = record;
   const numStatus = Number(status);
-  return [0, 20].includes(numStatus);
+  return [0, 20].includes(numStatus) && Number(stockType) === 0;
 }
 
 /**
@@ -78,4 +78,18 @@ export const canShowLaunchAudit = (record: any) => {
   const { status, stockType } = record;
   const numStatus = Number(status);
   return [0, 20].includes(numStatus) && Number(stockType) === 0;
+}
+
+export const getFixdOperationWidth = (list: any[]) => {
+  const exitDraft = list.some(i => {
+    const numStatus = Number(i.status);
+    return [0, 20].includes(numStatus) && Number(i.stockType) === 0;
+  });
+  
+  if (exitDraft) {
+    /** 存在草稿 */
+    return 220;
+  } else {
+    return 100;
+  }
 }

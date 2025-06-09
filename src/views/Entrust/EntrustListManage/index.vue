@@ -14,7 +14,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
 
@@ -24,7 +23,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
 
@@ -34,7 +32,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
 
@@ -120,9 +117,10 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
-      <el-table-column align="left" fixed min-width="200" label="委托单号" prop="code" />
-      <el-table-column align="left" fixed min-width="150" label="项目名称" prop="projectName" />
+      <el-table-column align="left" fixed min-width="200" show-overflow-tooltip label="委托单号" prop="code" />
+      <el-table-column align="left" fixed min-width="200" show-overflow-tooltip label="项目名称" prop="projectName" />
       <el-table-column align="left" min-width="150" label="委托单位" prop="entrustOrganization" />
       <el-table-column align="left" min-width="150" label="委托时间" prop="entrustDateFormat" />
       <el-table-column align="left" min-width="150" label="计划完成时间" prop="planCompleteDateFormat" />
@@ -167,8 +165,8 @@
           width="150"
         >
           <template #default="scope">
-            <el-button link type="primary" size="small" @click="handleView(scope.row)">
-              预览
+            <el-button link type="info" size="small" @click="handleView(scope.row)">
+              查看
             </el-button>
             <template v-if="[1, 3].includes(scope.row.status)">
               <el-button link type="primary" size="small" @click="editEntrustForm(scope.row)">

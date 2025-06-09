@@ -67,6 +67,7 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
       <el-table-column align="left" fixed width="300" show-overflow-tooltip label="供应商名称" prop="name" />
       <el-table-column align="left" fixed label="风险等级" prop="riskLevel">
@@ -88,10 +89,10 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="200"
+        width="180"
       >
         <template #default="scope">
-          <el-button link type="primary" size="small" @click="handleProviderAction('view', scope.row)">
+          <el-button link type="info" size="small" @click="handleProviderAction('view', scope.row)">
             查看
           </el-button>
           <el-button link type="primary" size="small" @click="handleProviderAction('edit', scope.row)">
