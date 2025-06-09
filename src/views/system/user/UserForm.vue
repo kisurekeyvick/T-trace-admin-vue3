@@ -84,8 +84,11 @@
       <el-row>
         <el-col :span="24">
           <el-form-item label="签名">
-            <UploadImg 
+            <!-- <UploadImg 
               v-model="formData.signaturePicture" :limit="1"
+            /> -->
+            <SignaturePad 
+              v-model="formData.signaturePicture"
             />
           </el-form-item>
         </el-col>
@@ -117,6 +120,7 @@ import * as PostApi from '@/api/system/post'
 import * as DeptApi from '@/api/system/dept'
 import * as UserApi from '@/api/system/user'
 import { FormRules } from 'element-plus'
+import SignaturePad from '@/components/SignaturePad/index.vue';
 
 defineOptions({ name: 'SystemUserForm' })
 
