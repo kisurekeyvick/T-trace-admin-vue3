@@ -108,7 +108,7 @@ const factorMethodList = ref<any>([]);
  */
 const handleCompleteEntrustInfo = (id: string) => {
   if (id) {
-    router.push(`/entrust/entrustForm?id=${id}&action=edit&activeTab=factorMethod`);
+    router.push(`/entrust/placeOrder/entrustForm?id=${id}&action=edit&activeTab=factorMethod`);
   } else {
     tabInfo.value.activeTab = 'factorMethod';
   }
@@ -120,7 +120,7 @@ const handleCompleteEntrustInfo = (id: string) => {
  */
 const handleTabChange = (tabName: string) => {
   // const { id, action } = tabInfo.value;
-  // router.push(`/entrust/entrustForm?id=${id}&action=${action}&activeTab=${tabName}`);
+  // router.push(`/entrust/placeOrder/entrustForm?id=${id}&action=${action}&activeTab=${tabName}`);
 }
 
 /**

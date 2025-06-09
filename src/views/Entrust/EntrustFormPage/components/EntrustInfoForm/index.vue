@@ -498,7 +498,7 @@ const emit = defineEmits(['close', 'complete']);
  * @desc 取消
  */
 const cancel = () => {
-  router.push('/entrust/entrustListManage');
+  router.push('/entrust/placeOrder/entrustListManage');
 }
 
 /**
