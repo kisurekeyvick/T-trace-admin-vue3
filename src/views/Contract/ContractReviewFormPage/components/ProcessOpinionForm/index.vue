@@ -216,8 +216,12 @@ import { Plus, EditPen, Edit } from '@element-plus/icons-vue';
 import { formUpdateEnum, opinionFieldNameEnum } from '@/views/Contract/ContractReviewFormPage/config';
 import type { IFormData } from './config';
 import { getInitFormData, useFormTitleList, getDefaultOpinion,
-  getCurrentUserInfo, visibleKeyMapField
+  visibleKeyMapField
 } from './config';
+
+import {
+  getUserProfile,
+} from '@/api/system/user/profile'
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -420,7 +424,7 @@ onMounted(() => {
   });
 
   /** 加载当前登录人的信息 */
-  getCurrentUserInfo().then(res => {
+  getUserProfile().then(res => {
     if (res) {
       loginUserInfo.value = res;
     }

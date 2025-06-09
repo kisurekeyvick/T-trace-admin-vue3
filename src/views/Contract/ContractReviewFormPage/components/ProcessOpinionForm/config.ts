@@ -90,17 +90,3 @@ export const getInitFormData = () => {
   }
 }
 
-/**
- * @function
- * @desc 获取当前登录人员信息
- */
-export const getCurrentUserInfo = () => {
-  return new Promise((resolve) => {
-    const userStore = useUserStore();
-    const userInfo = userStore.getUser;
-    const userId = userInfo.id;
-    UserApi.getUser(userId).then(res => {
-      resolve(res);
-    })
-  });
-}
