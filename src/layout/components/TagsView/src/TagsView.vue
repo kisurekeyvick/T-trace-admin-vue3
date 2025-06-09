@@ -86,12 +86,9 @@ const closeOthersTags = () => {
 const refreshSelectedTag = async (view?: RouteLocationNormalizedLoaded) => {
   if (!view) return
   tagsViewStore.delCachedView()
-  const { path, query } = view
-  await nextTick()
-  replace({
-    path: '/redirect' + path,
-    query: query
-  })
+  /** 直接改成窗口刷新 */
+  window.location.reload()
+
 }
 
 // 关闭左侧
