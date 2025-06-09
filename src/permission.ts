@@ -62,7 +62,7 @@ router.beforeEach(async (to, from, next) => {
   start()
   loadStart()
   if (import.meta.env.PROD) {
-    await checkVersion()
+    await checkVersion(router.resolve(to).href)
   }
   if (getAccessToken()) {
     if (to.path === '/login') {
