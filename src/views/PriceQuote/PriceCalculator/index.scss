@@ -54,4 +54,22 @@
       }
     }
   }
+
+  .bpmnFooter {
+    box-shadow: none;
+    background-color: rgba(245, 245, 245, 0.5);
+    padding: 12px 0;
+
+    &-price {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .price-value {
+        font-weight: 600;
+        font-size: 24px;
+        color: #ffb16e;
+      }
+    }
+  }
 }

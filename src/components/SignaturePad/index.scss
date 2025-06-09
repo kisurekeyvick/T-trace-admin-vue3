@@ -1,0 +1,49 @@
+.SignaturePad {
+  width: 150px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #ddd;
+  border-radius: 12px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+
+  .imgBox,
+  .signBox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hoverImg {
+    opacity: 0;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0px;
+    left: 0px;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 1fr 10px 1fr;
+    color: #fff;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+
+    p {
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      font-size: 14px;
+    }
+
+    &:hover {
+      opacity: 1;
+      background-color: rgba(0,0,0, 0.5);
+    }
+  }
+}

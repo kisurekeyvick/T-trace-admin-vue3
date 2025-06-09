@@ -7,8 +7,13 @@
       </el-radio-group>
     </template>
     <template #signaturePicture="form">
-      <UploadImg 
+      <!-- <UploadImg 
         v-model="form.signaturePicture" :limit="1"
+      /> -->
+        
+      <SignaturePad 
+        :imgUrl="form.signaturePicture"
+        @change="handleSignaturePadChange"
       />
     </template>
   </Form>
@@ -21,6 +26,7 @@
 import type { FormRules } from 'element-plus'
 import { FormSchema } from '@/types/form'
 import type { FormExpose } from '@/components/Form'
+import SignaturePad from '@/components/SignaturePad/index.vue';
 import {
   getUserProfile,
   updateUserProfile,
@@ -96,6 +102,13 @@ const submit = () => {
     }
   })
 }
+
+const handleSignaturePadChange = (url: string) => {
+  unref(formRef)?.setValues({
+    signaturePicture: url
+  });
+}
+
 const init = async () => {
   const res = await getUserProfile()
   unref(formRef)?.setValues(res)

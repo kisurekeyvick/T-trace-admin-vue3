@@ -53,9 +53,11 @@
 
     <div class="footer" v-if="!businessKey">
       <template v-if="readableRef">
+        <!-- 只读状态 -->
         <el-button class="big-btn" type="primary" @click="handleCancel">返回报价记录</el-button>
       </template>
       <template v-else>
+        <!-- 编辑状态 -->
         <el-button @click="handleCancel">取消</el-button>
         <template v-if="formStatus === 0">
           <el-button type="primary" plain class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
@@ -64,6 +66,13 @@
       </template>
 
       <div class="footer-price">
+        本单报价金额（元）：
+        <span class="price-value">{{ priceFormat(finalPrice) }}</span>
+      </div>
+    </div>
+    <div v-else class="footer bpmnFooter">
+      <!-- bpmn流程状态 -->
+      <div class="bpmnFooter-price">
         本单报价金额（元）：
         <span class="price-value">{{ priceFormat(finalPrice) }}</span>
       </div>
