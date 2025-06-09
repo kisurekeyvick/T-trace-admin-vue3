@@ -102,9 +102,8 @@
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs';
-import type { IListItem, IOptions } from '@/views/PriceQuote/PriceMallListManage/config';
+import type { IListItem, IOptions } from '@/views/DataManage/FactorMethodListManage/config';
 import { ElTable } from 'element-plus';
-import { cloneDeep, pick } from 'lodash-es';
 
 const message = useMessage();
 

@@ -87,7 +87,7 @@ const submit = () => {
  * @desc 返回上一页
  */
 const handleBack = () => {
-  router.push(`/entrust/entrustListManage`);
+  router.push(`/entrust/placeOrder/entrustListManage`);
 }
 
 /**
