@@ -33,6 +33,11 @@
           预览
         </p>
         <el-divider direction="vertical" />
+        <p @click="deleteImg">
+          <el-icon :size="20"><Delete /></el-icon>
+          删除
+        </p>
+        <el-divider direction="vertical" />
         <p @click="launchSign">
           <el-icon :size="20"><EditPen /></el-icon>
           签名
@@ -44,16 +49,16 @@
   </div>
 </template>
 <script setup lang="ts">
-import { EditPen, ZoomIn } from '@element-plus/icons-vue';
+import { EditPen, ZoomIn, Delete } from '@element-plus/icons-vue';
 const props = defineProps({
-  imgUrl: {
+  modelValue: {
     type: String,
     default: () => ''
   },
 });
 
 /** emit事件 */
-const emit = defineEmits(['change', 'download']);
+const emit = defineEmits(['change', 'download', 'update:modelValue']);
 
 const signaturePicture = ref<string>('')
 const srcList = ref<string[]>([]);
@@ -62,6 +67,12 @@ const signRef = ref();
 const imageRef = ref();
 const showPreview = ref<boolean>(false);
 
+const deleteImg = () => {
+  emit('update:modelValue', '')
+  signaturePicture.value = '';
+  signRef.value.clear();
+}
+
 const launchSign = () => {
   signRef.value.open();
 };
@@ -69,6 +80,7 @@ const launchSign = () => {
 /** 处理签名完成 */
 const handleSignFinish = (url: string) => {
   signaturePicture.value = url;
+  emit('update:modelValue', url);
   emit('change', url);
 };
 
@@ -76,10 +88,10 @@ const preview = () => {
   showPreview.value = true;
 }
 
-watch(() => props.imgUrl, (imgUrl: string) => {
-  if (imgUrl) {
-    signaturePicture.value = imgUrl;
-    srcList.value = [imgUrl];
+watch(() => props.modelValue, (modelValue: string) => {
+  if (modelValue) {
+    signaturePicture.value = modelValue;
+    srcList.value = [modelValue];
   }
 }, { immediate: true })
 

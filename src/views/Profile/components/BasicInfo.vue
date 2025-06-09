@@ -10,9 +10,8 @@
       <!-- <UploadImg 
         v-model="form.signaturePicture" :limit="1"
       /> -->
-        
       <SignaturePad 
-        :imgUrl="form.signaturePicture"
+        v-model="form.signaturePicture"
         @change="handleSignaturePadChange"
       />
     </template>

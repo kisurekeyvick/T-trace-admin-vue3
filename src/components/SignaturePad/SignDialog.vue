@@ -34,7 +34,12 @@ const signature = ref()
 const open = async () => {
   signDialogVisible.value = true
 }
-defineExpose({ open })
+
+const clear = () => {
+  signature.value.clear();
+}
+
+defineExpose({ open, clear })
 
 const emits = defineEmits(['success'])
 const submit = async () => {
