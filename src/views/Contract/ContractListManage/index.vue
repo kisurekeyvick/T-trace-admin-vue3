@@ -308,7 +308,7 @@ const contractTypeOptions = ref<any[]>(getContractTypeOptions());
 /** 项目类别 */
 const projectTypeOptions = ref<any[]>(getProjectTypeOptions());
 
-const operationWidthRef = ref<number>(100);
+const operationWidthRef = ref<number>(130);
 
 /** 上传文件 */
 const uploadExcelFileProps = ref<{

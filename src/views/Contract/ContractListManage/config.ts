@@ -223,6 +223,6 @@ export const getFixdOperationWidth = (list: any[]) => {
     /** 存在草稿 */
     return 280;
   } else {
-    return 100;
+    return 160;
   }
 } 
