@@ -232,11 +232,10 @@ const handleExport =  async () => {
     duration: 0
   });
 
-  const response = await apis.exportMaintain(payload).finally(() => {
+  const data = await apis.exportMaintain(payload).finally(() => {
     messageInstance.close();
   });
-  const filename = decodeURI(response.info.headers['content-disposition'].split('filename=')[1]);
-  download.excel(response.data, filename);
+  download.excel(data, "维修记录.xlsx");
 }
 
 /**
