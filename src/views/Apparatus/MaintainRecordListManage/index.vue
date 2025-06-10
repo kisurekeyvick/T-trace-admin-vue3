@@ -235,8 +235,7 @@ const handleExport =  async () => {
   const response = await apis.exportMaintain(payload).finally(() => {
     messageInstance.close();
   });
-  const filename = decodeURI(response.info.headers['content-disposition'].split('filename=')[1]);
-  download.excel(response.data, filename);
+  download.excel(response, '维修记录.xlsx');
 }
 
 /**
