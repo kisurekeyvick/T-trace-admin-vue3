@@ -127,7 +127,7 @@ import dayjs from 'dayjs';
 import type { FormInstance, FormRules } from 'element-plus';
 import * as apis from '@/api/apparatus/maintain/index';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
-import InstrumentChooseDialog from '@/views/Apparatus/InstrumentListManage/components/InstrumentChooseDialog/index.vue';
+import InstrumentChooseDialog from '@/views/Apparatus/ArchiveFile/InstrumentListManage/components/InstrumentChooseDialog/index.vue';
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import { getInitFormData } from './config';
