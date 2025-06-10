@@ -61,7 +61,7 @@ const totalPriceText = ref<string | undefined>('');
  * @desc 取消
  */
 const handleCancel = () => {
-  router.push('/purchase/purchaseQCListManage');
+  router.push('/purchase/manage/purchaseQCListManage');
 }
 
 const handleFormChange = (event: IChangePayload) => {

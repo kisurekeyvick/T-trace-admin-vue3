@@ -97,7 +97,7 @@ const handleCancel = () => {
   if (pageFromRef.value === 'ledger') {
     history.go(-1);
   } else {
-    router.push('/purchase/purchaseListManage');
+    router.push('/purchase/manage/purchaseListManage');
   }
   
 }

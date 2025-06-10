@@ -346,11 +346,11 @@ const purchaseFormAction = (
   record?: any
 ) => {
   if (action === 'add') {
-    router.push(`/purchase/purchaseFormPage?action=add`);
+    router.push(`/purchase/manage/purchaseFormPage?action=add`);
   } else if (action === 'edit') {
-    router.push(`/purchase/purchaseFormPage?action=edit&formId=${record.id}`);
+    router.push(`/purchase/manage/purchaseFormPage?action=edit&formId=${record.id}`);
   } else if (action === 'view') {
-    router.push(`/purchase/purchaseFormPage?action=view&formId=${record.id}`);
+    router.push(`/purchase/manage/purchaseFormPage?action=view&formId=${record.id}`);
   } else if (action === 'delete') {
     handleDelete(record);
   } else if (action === 'audit') {
