@@ -4,7 +4,7 @@
       <el-icon :size="50"><Tools /></el-icon>
     </template>
     <template #sub-title>
-      <p>我们正在研发中...敬请期待...</p>
+      <p>暂未开放，敬请期待...</p>
     </template>
     <template #extra>
       <!-- <el-button type="primary">Back</el-button> -->
