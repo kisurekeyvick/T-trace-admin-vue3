@@ -172,14 +172,12 @@
           <!-- <el-button link type="primary" size="small" @click="handleRecordAction('copy', scope.row)">
             复制
           </el-button> -->
-          <!-- <template v-if="canShowDownlaodProcerssFile(scope.row)">
+          <template v-if="canShowDownlaod(scope.row)">
             <el-button link type="primary" size="small" @click="handleRecordAction('downloadProcessFile', scope.row)">
-              下载
-            </el-button> 
-          </template> -->
-          <el-button link type="primary" size="small" @click="handleRecordAction('downloadProcessFile', scope.row)">
             生成合同文本
-          </el-button> 
+          </el-button>
+          </template>
+           
 
           <template v-if="canShowEdit(scope.row)">
             <el-button link type="primary" size="small" @click="handleRecordAction('edit', scope.row)">
@@ -199,18 +197,16 @@
             </el-button>
           </template>
 
-          <el-dropdown>
+          <el-dropdown v-if="canShowUpload(scope.row)">
             <span class="el-dropdown-link">
               更多
               <el-icon class="el-icon--right"><ArrowDown /></el-icon>
             </span>
             <template #dropdown>
               <el-dropdown-menu>
-                <template v-if="canShowUpload(scope.row)">
-                  <el-dropdown-item @click="handleRecordAction('upload', scope.row)">
+                <el-dropdown-item @click="handleRecordAction('upload', scope.row)">
                     上传合同
-                  </el-dropdown-item>
-                </template>
+                </el-dropdown-item>
                 <!-- <template v-if="canShowDownlaod(scope.row)">
                   <el-dropdown-item  @click="handleDownload(scope.row)">
                     下载合同
