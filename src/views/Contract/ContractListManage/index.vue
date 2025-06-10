@@ -517,10 +517,10 @@ const handleDownload = async (record) => {
   const payload = {
     id: record.id
   }
-  const response = await apis.exportContract(payload).finally(() => {
+  const data = await apis.exportContract(payload).finally(() => {
     messageInstance.close();
   });
-  download.word(response.data, '合同.doc');
+  download.word(data, '合同文本.docx');
 }
 
 /**

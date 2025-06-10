@@ -213,10 +213,10 @@ const handleExport = async () => {
     duration: 0
   });
 
-  const response = await apis.exportRepair(payload).finally(() => {
+  const data = await apis.exportRepair(payload).finally(() => {
     messageInstance.close();
   });
-  download.excel(response, '');
+  download.excel(data, "维修记录.xlsx");
 }
 
 /**

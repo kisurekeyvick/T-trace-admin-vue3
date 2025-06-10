@@ -247,7 +247,7 @@ const getList = async () => {
   const data = await apis.exportPurchaseQC({ id: record.id }).finally(() => {
     messageInstance.close();
   });
-  download.word(data, '购销合同起草.doc');
+  download.word(data, '购销合同起草.docx');
 }
 
 /**
