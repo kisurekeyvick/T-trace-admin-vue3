@@ -172,12 +172,14 @@
           <!-- <el-button link type="primary" size="small" @click="handleRecordAction('copy', scope.row)">
             复制
           </el-button> -->
-          <template v-if="canShowDownlaodProcerssFile(scope.row)">
+          <!-- <template v-if="canShowDownlaodProcerssFile(scope.row)">
             <el-button link type="primary" size="small" @click="handleRecordAction('downloadProcessFile', scope.row)">
               下载
             </el-button> 
-          </template>
-          
+          </template> -->
+          <el-button link type="primary" size="small" @click="handleRecordAction('downloadProcessFile', scope.row)">
+            生成合同文本
+          </el-button> 
 
           <template v-if="canShowEdit(scope.row)">
             <el-button link type="primary" size="small" @click="handleRecordAction('edit', scope.row)">
@@ -209,11 +211,11 @@
                     上传合同
                   </el-dropdown-item>
                 </template>
-                <template v-if="canShowDownlaod(scope.row)">
+                <!-- <template v-if="canShowDownlaod(scope.row)">
                   <el-dropdown-item  @click="handleDownload(scope.row)">
                     下载合同
                   </el-dropdown-item>
-                </template>
+                </template> -->
                 
               </el-dropdown-menu>
             </template>
@@ -467,7 +469,8 @@ const handleRecordAction = (
     })
   } else if (action === 'downloadProcessFile') {
     /** 下载流程中的文件 */
-    downloadProcessFile(record.processInstanceId);
+    // downloadProcessFile(record.processInstanceId);
+    handleDownload(record);
   } else if (action === 'export') {
     /** 导出 */
     handleExport();
@@ -498,15 +501,15 @@ const handleRecordAction = (
  * @desc 下载合同
  */
 const handleDownload = async (record) => {
-  if (!record.fileUrl) {
-    message.warning('暂无合同文件可供下载')
-    return;
-  }
+  // if (!record.fileUrl) {
+  //   message.warning('暂无合同文件可供下载')
+  //   return;
+  // }
 
-  if (record.fileUrl) {
-    window.open(record.fileUrl);
-    return;
-  }
+  // if (record.fileUrl) {
+  //   window.open(record.fileUrl);
+  //   return;
+  // }
 
   const messageInstance = ElMessage({
     message: h('p', { style: 'line-height: 1; font-size: 14px' }, [
@@ -521,8 +524,7 @@ const handleDownload = async (record) => {
   const response = await apis.exportContract(payload).finally(() => {
     messageInstance.close();
   });
-  const filename = decodeURI(response.info.headers['content-disposition'].split('filename=')[1]);
-  download.word(response.data, filename);
+  download.word(response.data, '合同.doc');
 }
 
 /**

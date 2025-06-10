@@ -247,7 +247,7 @@ const launchPriceAudit = (res: any) => {
  * @desc 取消
  */
 const handleCancel = () => {
-  router.push('/sale/contract/priceRecordList');
+  router.push('/sale/priceQuote/priceRecordList');
 }
 
 /**
