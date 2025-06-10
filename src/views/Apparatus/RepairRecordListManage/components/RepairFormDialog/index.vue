@@ -119,7 +119,7 @@ import { type FormInstance, type FormRules } from 'element-plus';
 import * as apis from '@/api/apparatus/repair/index';
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import { cloneDeep, debounce, omit, pick } from 'lodash-es';
-import InstrumentChooseDialog from 'import InstrumentChooseDialog from '@/views/Apparatus/ArchiveFile/InstrumentListManage/components/InstrumentChooseDialog/index.vue';';
+import InstrumentChooseDialog from '@/views/Apparatus/ArchiveFile/InstrumentListManage/components/InstrumentChooseDialog/index.vue';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
 

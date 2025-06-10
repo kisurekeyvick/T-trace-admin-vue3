@@ -110,7 +110,7 @@ import * as apis from '@/api/sample/plan/index';
 import { Plus, EditPen } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
-import InstrumentChooseDialog from 'import InstrumentChooseDialog from '@/views/Apparatus/ArchiveFile/InstrumentListManage/components/InstrumentChooseDialog/index.vue';';
+import InstrumentChooseDialog from '@/views/Apparatus/ArchiveFile/InstrumentListManage/components/InstrumentChooseDialog/index.vue';
 import { useUserStore } from '@/store/modules/user'
 import type { IFormData } from './config';
 import { getInitFormData } from './config';
