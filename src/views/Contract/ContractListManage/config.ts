@@ -71,13 +71,8 @@ export const getContractTypeOptions = () => {
  * @desc 是否能够下载合同
  */
 export const canShowDownlaod = (record: any) => {
-  const { status, fileUrl } = record;
-  // if (!fileUrl) {
-  //   return false;
-  // }
-  // const numStatus = Number(status);
-  // const bool = !([0, 10, 20, 25].includes(numStatus))
-  return true;
+  const { status, stockType } = record;
+  return Number(stockType) === 0;
 }
 
 /**
