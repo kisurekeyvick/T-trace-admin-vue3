@@ -333,6 +333,7 @@ const clearInput = (formItem: any, childKey: string) => {
  * @desc 执行签名
  */
 const handleSign = (formItem: any) => {
+  debugger
   formItem['signaturePicture'] = loginUserInfo.value.signaturePicture || '';
 }
 

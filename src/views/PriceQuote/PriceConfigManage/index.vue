@@ -11,7 +11,7 @@
 import ConfigPriceParamsForm from './components/ConfigPriceParamsForm/index.vue';
 
 const loading = ref(true);
-const activeName = ref<string>('');
+const activeName = ref<string>('1');
 
 
 </script>
