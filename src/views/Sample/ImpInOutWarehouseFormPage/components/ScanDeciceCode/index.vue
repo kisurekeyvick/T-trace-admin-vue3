@@ -91,7 +91,7 @@ import * as InstrumentApis from '@/api/apparatus/instrument/index';
 import { debounce } from "lodash-es";
 import type { FormInstance, FormRules } from 'element-plus';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { IOptions, getCheckTypeOptionsList } from '@/views/Apparatus/InstrumentListManage/config';
+import { IOptions, getCheckTypeOptionsList } from '@/views/Apparatus/ArchiveFile/InstrumentListManage/config';
 
 const formRef = ref<FormInstance>();
 const formData = reactive<any>({
