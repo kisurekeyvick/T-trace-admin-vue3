@@ -47,7 +47,10 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button @click="handleAdd">
+        <el-button 
+          type="primary"
+          plain
+          @click="handleAdd">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
@@ -61,10 +64,11 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
-      <el-table-column align="left" fixed width="150" label="因子名称" prop="name" />
-      <el-table-column align="left" label="分类" prop="sampleTypeFormat" />
-      <el-table-column align="left" label="关联介质" prop="mediumsFormat" />
+      <el-table-column align="left" fixed min-width="150" show-overflow-tooltip label="因子名称" prop="name" />
+      <el-table-column align="left" min-width="150" label="分类" show-overflow-tooltip prop="sampleTypeFormat" />
+      <el-table-column align="left" min-width="150" label="关联介质" show-overflow-tooltip prop="mediumsFormat" />
       <el-table-column align="left" min-width="220" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
         <template #default="scope">
           <template v-for="(item, index) in scope.row.instrumentMiddleCategoriesList" :key="index">
@@ -87,14 +91,14 @@
         </template>
       </el-table-column>
       <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" />
-      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
+      <el-table-column align="left" min-width="300" show-overflow-tooltip label="备注" prop="remark" />
       <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 
         align="center" 
         prop="type"
-        width="120"
+        width="100"
       >
         <template #default="scope">
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">

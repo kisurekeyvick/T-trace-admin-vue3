@@ -53,11 +53,18 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button @click="handleAdd">
+        <el-button 
+          type="primary"
+          plain
+          @click="handleAdd">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
-        <el-button @click="handleExport">
+        <el-button 
+          type="success"
+          plain
+          @click="handleExport"
+        >
           <Icon class="mr-5px" icon="ep:download" />
           导出
         </el-button>
@@ -70,27 +77,28 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
-      <el-table-column fixed align="left" width="180" label="仪器名称" prop="name">
+      <el-table-column fixed align="left" width="180" show-overflow-tooltip label="仪器名称" prop="name">
         <template #default="scope">
           <span>{{ scope.row?.instrument?.name }}</span>
         </template>
       </el-table-column>
-      <el-table-column fixed align="left" width="250" label="型号规格" prop="modelNumber">
+      <el-table-column fixed align="left" width="250" show-overflow-tooltip label="型号规格" prop="modelNumber">
         <template #default="scope">
           <span>{{ scope.row?.instrument?.modelNumber }}</span>
         </template>
       </el-table-column>
-      <el-table-column fixed align="left" width="200" label="仪器编号" prop="code">
+      <el-table-column fixed align="left" width="200" show-overflow-tooltip label="仪器编号" prop="code">
         <template #default="scope">
           <span>{{ scope.row?.instrument?.code }}</span>
         </template>
       </el-table-column>
 
-      <el-table-column align="left" label="保养时间" prop="maintainTimeFormat" />
-      <el-table-column align="left" label="保养内容" prop="maintainContent" />
-      <el-table-column align="left" label="操作人" prop="operateUserName" />
-      <el-table-column align="left" label="备注" prop="remark" />
+      <el-table-column align="left" min-width="150" label="保养时间" prop="maintainTimeFormat" />
+      <el-table-column align="left" min-width="300" show-overflow-tooltip label="保养内容" prop="maintainContent" />
+      <el-table-column align="left" min-width="150" label="操作人" prop="operateUserName" />
+      <el-table-column align="left" min-width="300" show-overflow-tooltip label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
         label="操作" 

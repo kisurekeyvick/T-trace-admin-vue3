@@ -71,13 +71,13 @@
         <template v-if="multiple">
           <!-- 多选 -->
           <template v-if="multipleSelection.length > 0">
-            <template v-for="(selectedInstrument, index) in multipleSelection" :key="selectedInstrument.id">
+            <template v-for="(instrumentItem, index) in multipleSelection" :key="instrumentItem.id">
                 <el-tag 
                   type="success" 
                   class="table-head_tagItem"
                   closable
                   @close="handleClearInstrument(index)"
-                >{{ selectedInstrument?.name }}</el-tag>
+                >{{ instrumentItem?.name }}</el-tag>
             </template>
           </template>
           <template v-else>

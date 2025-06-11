@@ -52,7 +52,10 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button @click="handleAdd">
+        <el-button 
+          type="primary"
+          plain
+          @click="handleAdd">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
@@ -65,9 +68,10 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
-      <el-table-column align="left" fixed label="仪器分类" prop="classificationFormat" />
-      <el-table-column align="left" fixed min-width="150" label="仪器名称" prop="name" />
+      <el-table-column align="left" fixed min-width="150" label="仪器分类" show-overflow-tooltip prop="classificationFormat" />
+      <el-table-column align="left" fixed min-width="150" show-overflow-tooltip label="仪器名称" prop="name" />
       <el-table-column align="left" min-width="250" label="仪器标签" prop="labelsList">
         <template #default="scope">
           <template v-for="(labelItem, index) in scope.row.labelsList" :key="index">
@@ -85,7 +89,7 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="150"
+        width="100"
       >
         <template #default="scope">
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">

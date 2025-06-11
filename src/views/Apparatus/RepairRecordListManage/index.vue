@@ -43,11 +43,17 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button @click="handleAdd">
+        <el-button 
+          type="primary"
+          plain
+          @click="handleAdd">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
-        <el-button @click="handleExport">
+        <el-button 
+          type="success"
+          plain
+          @click="handleExport">
           <Icon class="mr-5px" icon="ep:download" />
           导出
         </el-button>
@@ -60,29 +66,30 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
-      <el-table-column fixed align="left" width="180" label="仪器名称" prop="name">
+      <el-table-column fixed align="left" width="180" show-overflow-tooltip label="仪器名称" prop="name">
         <template #default="scope">
           <span>{{ scope.row?.instrument?.name }}</span>
         </template>
       </el-table-column>
-      <el-table-column fixed align="left" width="250" label="型号规格" prop="modelNumber">
+      <el-table-column fixed align="left" width="250" show-overflow-tooltip label="型号规格" prop="modelNumber">
         <template #default="scope">
           <span>{{ scope.row?.instrument?.modelNumber }}</span>
         </template>
       </el-table-column>
-      <el-table-column fixed align="left" width="200" label="仪器编号" prop="code">
+      <el-table-column fixed align="left" width="200" show-overflow-tooltip label="仪器编号" prop="code">
         <template #default="scope">
           <span>{{ scope.row?.instrument?.code }}</span>
         </template>
       </el-table-column>
 
-      <el-table-column align="left" width="150" label="问题发现时间" prop="problemDiscoveryTimeFormat" />
-      <el-table-column align="left" min-width="300" label="问题描述" prop="problemDescription" />
-      <el-table-column align="left" width="150" label="维修结束时间" prop="maintenanceEndTimeFormat" />
-      <el-table-column align="left" label="维修内容" prop="maintenanceContent" />
-      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
-      <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
+      <el-table-column align="left" min-width="150" label="问题发现时间" prop="problemDiscoveryTimeFormat" />
+      <el-table-column align="left" min-width="300" show-overflow-tooltip label="问题描述" prop="problemDescription" />
+      <el-table-column align="left" min-width="150" label="维修结束时间" prop="maintenanceEndTimeFormat" />
+      <el-table-column align="left" min-width="300" label="维修内容" show-overflow-tooltip prop="maintenanceContent" />
+      <el-table-column align="left" min-width="300" label="备注" show-overflow-tooltip prop="remark" />
+      <el-table-column align="left" min-width="150" label="创建时间" prop="createTimeFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 

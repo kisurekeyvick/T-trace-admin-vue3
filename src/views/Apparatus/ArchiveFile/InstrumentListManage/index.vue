@@ -80,11 +80,17 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button @click="handleAdd">
+        <el-button 
+          type="primary"
+          plain
+          @click="handleAdd">
           <Icon class="mr-5px" icon="ep:plus" />
           新增仪器
         </el-button>
-        <el-button @click="toggleShowImportDialog(true)">
+        <el-button 
+          type="success"
+          plain
+          @click="toggleShowImportDialog(true)">
           <Icon class="mr-5px" icon="ep:upload" />
           导入仪器
         </el-button>
@@ -98,10 +104,11 @@
       v-loading="loading"
       :data="list"
       :width="1400"
+      stripe
     >
-      <el-table-column align="left" fixed width="300" label="型号规格" prop="modelNumber" />
-      <el-table-column align="left" fixed width="200" label="仪器名称" prop="name" />
-      <el-table-column align="left" min-width="300" label="仪器编号" prop="code" />
+      <el-table-column align="left" fixed min-width="200" show-overflow-tooltip label="型号规格" prop="modelNumber" />
+      <el-table-column align="left" fixed min-width="200" show-overflow-tooltip label="仪器名称" prop="name" />
+      <el-table-column align="left" min-width="200" show-overflow-tooltip label="仪器编号" prop="code" />
 
       <!-- TODO -->
       <el-table-column align="left" width="200" label="检定有效期" prop="verificationExpirationDateFormat" />
@@ -143,6 +150,10 @@
           <el-button type="warning" size="small"  @click="handlePrintAction('show', scope.row)">
             预览打印标签
           </el-button>
+
+          <!-- <el-button type="warning" size="small"  @click="handleViewRecord(scope.row)">
+            生涯
+          </el-button> -->
 
 
           <el-dropdown>
