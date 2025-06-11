@@ -53,10 +53,10 @@ function getPoeticGreeting(username: string): { title:string; time: string; week
     timeTitle = `晨光微亮，万物轻醒。${username}`
     timeGreeting = '愿你眼有微光，心向远方从容出发。'
   } else if (hour < 12) {
-    timeTitle = `日光倾洒，${username}`
+    timeTitle = `上午好，${username}`
     timeGreeting = '顶峰虽远，今日亦须攀登。'
-  } else if (hour < 14) {
-    timeTitle = `午光正暖，${username}`
+  } else if (hour < 13) {
+    timeTitle = `中午好，${username}`
     timeGreeting = '别忘了好好休息，调养精神。'
   } else if (hour < 18) {
     timeTitle = `暖阳洒落，${username}`
