@@ -4,6 +4,12 @@ import Decimal from 'decimal.js';
 import * as CusomerApis from '@/api/custom/customList/index';
 import { omit, pick } from 'lodash-es';
 
+export const getDecimalValue = (priceValue: number) => {
+  const value = new Decimal(priceValue).add(new Decimal(0));
+  console.log('value', value)
+  return new Decimal(priceValue).add(new Decimal(0)).toString();
+}
+
 export interface IBaseFormData {
   receiptNum: string
   // dateTime: any
@@ -11,7 +17,29 @@ export interface IBaseFormData {
   creator: string
   salesman: any
   customerInfo: any
+  orderFollower: any
   [key:string]: any
+}
+
+/**
+ * @desc 初始化 基础表单数据
+ * @returns 
+ */
+export const getInitBaseFormData = (userInfo: any): IBaseFormData => {
+  const { nickname } = userInfo;
+
+  return {
+    receiptNum: '',
+    // dateTime: dayjs(),
+    name: '',
+    creator: nickname,
+    salesman: null,
+    customerInfo: null,
+    /** 跟单员 */
+    orderFollower: null,
+    /** 是否支持分包 */
+    isEpiboly: false
+  }
 }
 
 export interface IOtherFormData {
@@ -26,29 +54,7 @@ export interface IOtherFormData {
   [key: string]: any
 }
 
-export const getDecimalValue = (priceValue: number) => {
-  const value = new Decimal(priceValue).add(new Decimal(0));
-  console.log('value', value)
-  return new Decimal(priceValue).add(new Decimal(0)).toString();
-}
-
-/**
- * @desc 初始化表单数据
- * @returns 
- */
-export const getInitBaseFormData = (userInfo: any): IBaseFormData => {
-  const { nickname } = userInfo;
-
-  return {
-    receiptNum: '',
-    // dateTime: dayjs(),
-    name: '',
-    creator: nickname,
-    salesman: null,
-    customerInfo: null,
-  }
-}
-
+/** 其他类型检测费用 */
 export const getInitOtherFormData = (): IOtherFormData => {
   return {
     detectPrice: 0,
@@ -59,6 +65,33 @@ export const getInitOtherFormData = (): IOtherFormData => {
     reportCompilationPrice: 0,
     vat: 0,
     remark: '',
+  }
+}
+
+export interface IEpibolyProject {
+  name: string
+  price: number
+  [key: string]: any
+}
+
+export interface IEpibolyFormData {
+  isEpiboly: boolean
+  projects: IEpibolyProject[]
+  [key: string]: any
+}
+
+/** 分包费用 */
+export const buildEpibolyProjectItem = () => {
+  return {
+    name: undefined,
+    price: undefined,
+    key: generateUUID(),
+  }
+}
+export const getInitEpibolyFormData = () => {
+  return {
+    isEpiboly: false,
+    projects: [buildEpibolyProjectItem(), buildEpibolyProjectItem()]
   }
 }
 

@@ -170,6 +170,12 @@
                       >
                         <Icon icon="ep:circle-check" />分配角色
                       </el-dropdown-item>
+                      <el-dropdown-item
+                        command="handleCapacity"
+                        v-if="checkPermi(['system:permission:assign-user-role'])"
+                      >
+                        <Icon icon="ep:circle-check" />分配检测能力
+                      </el-dropdown-item>
                     </el-dropdown-menu>
                   </template>
                 </el-dropdown>
@@ -193,6 +199,16 @@
   <UserImportForm ref="importFormRef" @success="getList" />
   <!-- 分配角色 -->
   <UserAssignRoleForm ref="assignRoleFormRef" @success="getList" />
+
+  <template v-if="chooseFactorMethodProps.show">
+    <ChooseFactorMethodDialog 
+      :title="chooseFactorMethodProps.title"
+      :choosedFactor="chooseFactorMethodProps.choosedFactor"
+      :multiple="true"
+      @close="handleFactorMethodAction('close')"
+      @complete="handleCompleteChooseFactorMethod"
+    />
+  </template>
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
@@ -205,6 +221,8 @@ import UserForm from './UserForm.vue'
 import UserImportForm from './UserImportForm.vue'
 import UserAssignRoleForm from './UserAssignRoleForm.vue'
 import DeptTree from './DeptTree.vue'
+import ChooseFactorMethodDialog from '@/views/DataManage/FactorMethodListManage/components/ChooseFactorMethodDialog/index.vue';
+import { cloneDeep } from 'lodash-es'
 
 defineOptions({ name: 'SystemUser' })
 
@@ -312,6 +330,9 @@ const handleCommand = (command: string, row: UserApi.UserVO) => {
     case 'handleRole':
       handleRole(row)
       break
+    case 'handleCapacity':
+      handleFactorMethodAction('edit', row)
+      break
     default:
       break
   }
@@ -350,6 +371,42 @@ const assignRoleFormRef = ref()
 const handleRole = (row: UserApi.UserVO) => {
   assignRoleFormRef.value.open(row)
 }
+
+/**
+ * @function
+ * @desc 分配检测能力
+ */
+const chooseFactorMethodProps = ref<{
+  show: boolean,
+  title: string
+  chooseFactor: any
+}>({
+  show: false,
+  title: '',
+  chooseFactor: null
+})
+const handleFactorMethodAction = (action: 'edit' | 'close', record?: any) => {
+  if (action === 'edit') {
+    chooseFactorMethodProps.value = {
+      show: true,
+      title: '分配检测能力',
+      chooseFactor: [] //todo record
+    };
+  } else if (action === 'close') {
+    chooseFactorMethodProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成选择检测能力
+ */
+const handleCompleteChooseFactorMethod = (choosedFactorMethodValue) => {
+  // TODO 调用接口更新检测能力
+  handleFactorMethodAction('close');
+  debugger
+}
+
 
 /** 初始化 */
 onMounted(() => {

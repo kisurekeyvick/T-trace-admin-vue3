@@ -1,0 +1,344 @@
+<template>
+  <Dialog 
+    v-model="dialogVisible" 
+    :title="title" 
+    width="1350"
+    @close="cancel()"
+  >
+    <ContentWrap>
+      <!-- 搜索工作栏 -->
+      <el-form
+        ref="queryFormRef"
+        :inline="true"
+        :model="queryParams"
+        class="-mb-15px"
+        label-width="100px"
+        @submit.prevent
+      >
+        <el-form-item label="检测因子" prop="name">
+          <el-input
+            v-model="queryParams.name"
+            class="!w-240px"
+            clearable
+            placeholder="请输入"
+          />
+        </el-form-item>
+
+        <el-form-item>
+          <el-button type="primary" @click="handleQuery">
+            <Icon class="mr-5px" icon="ep:search" />
+            搜索
+          </el-button>
+          <el-button @click="resetQuery">
+            <Icon class="mr-5px" icon="ep:refresh" />
+            重置
+          </el-button>
+        </el-form-item>
+      </el-form>
+    </ContentWrap>
+
+    <!-- 列表 -->
+    <ContentWrap>
+      <div class="table-head">
+        <span>当前选择方法因子：</span>
+
+        <template v-if="multiple">
+          <!-- 多选 -->
+          <template v-if="multipleSelection.length > 0">
+            <template v-for="(selectedFactor, index) in multipleSelection" :key="selectedFactor.id">
+                <el-tag 
+                  type="success" 
+                  class="table-head_tagItem"
+                  closable
+                  @close="handleClearFactor(index)"
+                >{{ selectedFactor?.name }}</el-tag>
+            </template>
+          </template>
+          <template v-else>
+            <el-tag type="info">-- 未选择 --</el-tag>
+          </template>
+        </template>
+        <template v-else>
+          <!-- 单选 -->
+          <template v-if="selectedFactor">
+            <el-tag 
+              type="success" 
+              class="table-head_tagItem"
+              closable
+              @close="handleClearFactor(-1)"
+            >{{ selectedFactor?.name }}</el-tag>
+          </template>
+          <template v-else>
+            <el-tag type="info">-- 未选择 --</el-tag>
+          </template>
+        </template>
+      </div>
+
+      <template v-if="multiple">
+        <el-table 
+          v-loading="loading"
+          :data="list"
+          :width="1400"
+          stripe
+          @selection-change="handleSelectionChange"
+          ref="multipleTableRef"
+          row-key="id"
+        >
+          <el-table-column align="left" type="selection" width="55" />
+          <el-table-column align="left" min-width="200" label="检测因子" show-overflow-tooltip prop="name" />
+          <el-table-column align="left" min-width="300" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
+          <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
+          <el-table-column align="left" min-width="300" label="备注" prop="description" />
+        </el-table>
+      </template>
+      <template v-else>
+        <el-table 
+          v-loading="loading"
+          :data="list"
+          :width="1400"
+          ref="radioTableRef"
+          row-key="id"
+          stripe
+        >
+          <el-table-column type="selection" fixed width="40">
+            <template #default="scope">
+              <el-radio 
+                class="radioTableControl"
+                v-model="radio" 
+                :label="scope.$index" 
+                @change="handleRadioChange(scope.$index, scope.row)" 
+              />
+            </template>
+          </el-table-column>
+          <el-table-column align="left" fixed width="200" label="企业名称" prop="name" />
+          <el-table-column align="left" width="150" label="联系人" prop="contacts" />
+          <el-table-column align="left" width="120" label="联系电话" prop="phone" />
+          <el-table-column align="left" min-width="250" label="地址" prop="address" />
+        </el-table>
+      </template>
+
+      <!-- 分页 -->
+      <Pagination
+        v-model:limit="queryParams.pageSize"
+        v-model:page="queryParams.pageNo"
+        :total="total"
+        @pagination="getList"
+      />
+    </ContentWrap>
+
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button @click="cancel()">取消</el-button>
+        <el-button :loading="loading" type="primary" @click="submit()">完成选择</el-button>
+      </div>
+    </template>
+  </Dialog>
+</template>
+<script lang="ts" setup>
+import * as apis from '@/api/quotedPrice/mallList/index';
+import * as DictDataApi from '@/api/system/dict/dict.data';
+import { goodsType } from '../MallFormDialog/config';
+import { cloneDeep } from 'lodash-es';
+import { ElTable } from 'element-plus';
+import type { IListItem, IOptions } from '../../config';
+import { formatFactorMethodList } from '../../config';
+
+const message = useMessage();
+
+/** 弹窗是否展示 */
+const dialogVisible = ref<boolean>(true);
+
+const loading = ref(false) // 列表的加载中
+const total = ref(0) // 列表的总页数
+const list = ref<IListItem[]>([]) // 列表的数据
+const queryParams = reactive<any>({
+  pageNo: 1,
+  pageSize: 10,
+  name: '',
+  type: '',
+});
+
+/** 套餐种类 */
+const typeOptions = ref<IOptions>(goodsType());
+
+const queryFormRef = ref() // 搜索的表单
+
+/**
+ * @function
+ * @desc 单选
+ */
+const radio = ref('');
+const selectedFactor = ref<any>(null);
+const radioTableRef = ref<InstanceType<typeof ElTable>>();
+const handleRadioChange = (index, row) => {
+  radio.value = index;
+  selectedFactor.value = cloneDeep(row);
+}
+
+/**
+ * @desc table多选
+ */
+const multipleSelection = ref<any[]>([])
+const multipleTableRef = ref<InstanceType<typeof ElTable>>()
+const handleSelectionChange = (val: any[]) => {
+  multipleSelection.value = val;
+}
+
+/** 传递的参数 */
+const props = defineProps<{
+  choosedFactor: any
+  title: string
+  multiple?: boolean
+  range?: {
+    max: number
+    min: number
+  },
+}>();
+
+/** emit事件 */
+const emit = defineEmits(['close', 'complete']);
+
+watch(() => props.choosedFactor, (choosedFactor) => {
+  if (choosedFactor && !props.multiple) {
+    selectedFactor.value = choosedFactor;
+  } else if (Array.isArray(choosedFactor) && props.multiple) {
+    /** 多选 */
+    multipleSelection.value = choosedFactor;
+  }
+}, { immediate: true })
+
+/**
+ * @function
+ * @desc 删除选择的客户
+ */
+const handleClearFactor = (index: number) => {
+  if (props.multiple) {
+    /** 多选 */
+    multipleSelection.value.splice(index, 1);
+  } else {
+    /** 单选 */
+    selectedFactor.value = null;
+    radio.value = '';
+  }
+}
+
+/** 查询列表 */
+const getList = async () => {
+  loading.value = true
+
+  const payload = {
+    ...queryParams,
+  }
+  const { list: dataList, total: totalValue } = await apis.getMallList(payload).finally(() => {
+    loading.value = false
+  });
+  list.value = formatFactorMethodList(dataList);
+  total.value = totalValue;
+}
+
+/**
+ * @function
+ * @desc 加载词典数据
+ */
+ const loadDictData = () => {
+  const instrumentPayload = {
+    dictType: 'detection_instrument_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  return new Promise((resolve) => {
+    Promise.all([
+      DictDataApi.getDictDataPage(instrumentPayload),
+    ]).then(res => {
+      const [instrumentRes] = res;
+      typeOptions.value = instrumentRes.list;
+
+      resolve('');
+    });
+  });
+}
+
+/** 搜索按钮操作 */
+const handleQuery = () => {
+  getList()
+}
+
+/** 重置按钮操作 */
+const resetQuery = () => {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/**
+ * @function
+ * @desc 取消
+ */
+const cancel = () => {
+  emit('close');
+}
+
+/**
+ * @function
+ * @desc 多选提交
+ */
+ const submitByMultiple = () => {
+  if (multipleSelection.value.length === 0) {
+    message.warning(`请选择至少一个`);
+    return;
+  }
+
+  if (props.range) {
+    const { min, max } = props.range;
+    if (multipleSelection.value.length < min) {
+      message.warning(`请至少选择${min}个`);
+      return;
+    }
+
+    if (multipleSelection.value.length > max) {
+      message.warning(`不可超过${max}个`);
+      return;
+    }
+  }
+
+  emit('complete', cloneDeep(multipleSelection.value));
+}
+
+/**
+ * @function
+ * @desc 单选
+ */
+const submitBySingle = () => {
+  if (!selectedFactor.value) {
+    message.warning(`请选择一个方法因子`);
+    return;
+  }
+
+  emit('complete', selectedFactor.value);
+}
+
+/**
+ * @function
+ * @desc 人员选择提交
+ */
+const submit = () => {
+  if (props.multiple) {
+    submitByMultiple();
+  } else {
+    submitBySingle();
+  }
+}
+
+/** 初始化 **/
+onMounted(() => {
+  loadDictData().then(() => {
+    getList();
+  });
+})
+</script>
+<script lang="ts">
+export default { name: 'ChooseFactorMethodDialog' };
+</script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>

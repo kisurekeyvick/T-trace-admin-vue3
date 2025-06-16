@@ -2,7 +2,7 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="1250"
+    width="1350"
     @close="cancel()"
   >
     <ContentWrap>
@@ -50,6 +50,15 @@
             <Icon class="mr-5px" icon="ep:refresh" />
             重置
           </el-button>
+          <template v-if="canAddCustomer">
+            <el-button 
+              type="primary"
+              plain
+              @click="handleCustomerAction('add')">
+              <Icon class="mr-5px" icon="ep:plus" />
+              新增客户
+            </el-button>
+          </template>
         </el-form-item>
       </el-form>
     </ContentWrap>
@@ -118,6 +127,9 @@
             width="200"
           >
             <template #default="scope">
+              <el-button link type="primary" size="small" @click="handleCustomerAction('edit', scope.row)">
+                修改
+              </el-button>
               <template v-if="scope.row.pointLocation">
                 <el-button link type="success" size="small" @click="togglePointLocation(true, scope.row)">
                   查看采样点位
@@ -162,6 +174,9 @@
             width="200"
           >
             <template #default="scope">
+              <el-button link type="primary" size="small" @click="handleCustomerAction('edit', scope.row)">
+                修改
+              </el-button>
               <template v-if="scope.row.pointLocation">
                 <el-button link type="success" size="small" @click="togglePointLocation(true, scope.row)">
                   查看采样点位
@@ -187,6 +202,18 @@
           @close="togglePointLocation(false)"
         />
       </template>
+
+      <template v-if="customFormProps.show">
+        <CustomFormDialog 
+          :record="customFormProps.record"
+          :title="customFormProps.title"
+          :typeOptions="typeOptions"
+          :action="customFormProps.action"
+          :samplePointOptions="samplePointOptions"
+          @close="handleCustomerAction('close')"
+          @complete="handleCompleteCustomForm('complete')"
+        />
+      </template>
     </ContentWrap>
 
     <template #footer>
@@ -200,10 +227,13 @@
 <script lang="ts" setup>
 import * as apis from '@/api/custom/customList/index';
 import dayjs from 'dayjs';
+import CustomFormDialog from '@/views/Custom/CustomListManage/components/CustomFormDialog/index.vue';
 import PointLocationDialog from '@/views/Custom/CustomListManage/components/PointLocationDialog/index.vue';
 import { cloneDeep } from 'lodash-es';
 import { ElTable } from 'element-plus';
 import type { IListItem, IOptions } from '@/views/Custom/CustomListManage/config';
+import { getTypeList, getSamplePointList } from '@/views/Custom/CustomListManage/config';
+
 const message = useMessage();
 
 /** 弹窗是否展示 */
@@ -220,6 +250,22 @@ const queryParams = reactive({
   phone: ''
 })
 const queryFormRef = ref() // 搜索的表单
+/** 选项 */
+const typeOptions = ref<IOptions>(getTypeList());
+const samplePointOptions = ref<IOptions>(getSamplePointList());
+
+/** 客户表单弹窗 */
+const customFormProps = ref<{
+  show: boolean
+  record: any
+  title: string
+  action: 'add' | 'edit'
+}>({
+  show: false,
+  record: null,
+  title: '',
+  action: 'add'
+});
 
 /**
  * @function
@@ -250,7 +296,8 @@ const props = defineProps<{
   range?: {
     max: number
     min: number
-  }
+  },
+  canAddCustomer?: boolean
 }>();
 
 /** emit事件 */
@@ -336,6 +383,40 @@ const handleQuery = () => {
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
+}
+
+/**
+ * @function
+ * @desc 客户操作
+ */
+ const handleCustomerAction = (
+  action: 'add' | 'close' | 'complete' | 'edit' | 'view', 
+  record?: any
+) => {
+  if (action === 'close') {
+    /** 关闭弹窗 */
+    customFormProps.value.show = false;
+  } else if (action === 'add') {
+    /** 新增 */
+    customFormProps.value = {
+      show: true,
+      record: null,
+      title: '新增客户',
+      action: 'add'
+    };
+  } else if (action === 'complete') {
+    /** 完成客户表单调整 */
+    customFormProps.value.show = false;
+    getList();
+  } else if (action === 'edit') {
+    /** 编辑客户 */
+    customFormProps.value = {
+      show: true,
+      record: cloneDeep(record),
+      title: '编辑客户',
+      action: 'edit'
+    };
+  }
 }
 
 /**

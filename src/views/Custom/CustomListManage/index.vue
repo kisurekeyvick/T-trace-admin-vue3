@@ -48,7 +48,10 @@
         </el-button>
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleAdd">
+        <el-button 
+          type="primary"
+          plain
+          @click="handleCustomerAction('add')">
           <Icon class="mr-5px" icon="ep:plus" />
           新增客户
         </el-button>
@@ -84,7 +87,7 @@
         width="250"
       >
         <template #default="scope">
-          <el-button link type="info" size="small" @click="handleView(scope.row)">
+          <el-button link type="info" size="small" @click="handleCustomerAction('view', scope.row)">
             查看
           </el-button>
           <template v-if="scope.row.pointLocation">
@@ -92,7 +95,7 @@
               查看采样点位
             </el-button>
           </template>
-          <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
+          <el-button link type="primary" size="small" @click="handleCustomerAction('edit', scope.row)">
             修改
           </el-button>
           <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
@@ -111,15 +114,15 @@
     />
 
     <template v-if="customFormProps.show">
-        <CustomFormDialog 
-          :record="customFormProps.record"
-          :title="customFormProps.title"
-          :typeOptions="typeOptions"
-          :action="customFormProps.action"
-          :samplePointOptions="samplePointOptions"
-          @close="handleCancelCustomForm"
-          @complete="handleCompleteCustomForm"
-        />
+      <CustomFormDialog 
+        :record="customFormProps.record"
+        :title="customFormProps.title"
+        :typeOptions="typeOptions"
+        :action="customFormProps.action"
+        :samplePointOptions="samplePointOptions"
+        @close="handleCustomerAction('close')"
+        @complete="handleCompleteCustomForm('complete')"
+      />
     </template>
 
     <template v-if="importProps.show">
@@ -243,44 +246,6 @@ const resetQuery = () => {
 
 /**
  * @function
- * @desc 添加客户
- */
- const handleAdd = () => {
-  customFormProps.value = {
-    show: true,
-    record: null,
-    title: '新增客户',
-    action: 'add'
-  };
-}
-
-/**
- * @function
- * @desc 编辑客户
- */
-const handleEdit = (record) => {
-  customFormProps.value = {
-    show: true,
-    record: cloneDeep(record),
-    title: '编辑客户',
-    action: 'edit'
-  };
-}
-
-/**
- * @function
- * @desc 查看详情
- */
-const handleView = (record) => {
-  customerViewProps.value = {
-    show: true,
-    record: cloneDeep(record),
-    title: `查看 "${record.name}" 详情`
-  };
-}
-
-/**
- * @function
  * @desc 关闭客户详情抽屉
  */
 const handleCloseDetailView = () => {
@@ -289,19 +254,43 @@ const handleCloseDetailView = () => {
 
 /**
  * @function
- * @desc 取消表单编辑
+ * @desc 客户操作
  */
-const handleCancelCustomForm = () => {
-  customFormProps.value.show = false;
-}
-
-/**
- * @function
- * @desc 完成客户表单编辑
- */
-const handleCompleteCustomForm = () => {
-  handleCancelCustomForm();
-  getList();
+const handleCustomerAction = (
+  action: 'add' | 'close' | 'complete' | 'edit' | 'view', 
+  record?: any
+) => {
+  if (action === 'close') {
+    /** 关闭弹窗 */
+    customFormProps.value.show = false;
+  } else if (action === 'add') {
+    /** 新增 */
+    customFormProps.value = {
+      show: true,
+      record: null,
+      title: '新增客户',
+      action: 'add'
+    };
+  } else if (action === 'complete') {
+    /** 完成客户表单调整 */
+    customFormProps.value.show = false;
+    getList();
+  } else if (action === 'edit') {
+    /** 编辑客户 */
+    customFormProps.value = {
+      show: true,
+      record: cloneDeep(record),
+      title: '编辑客户',
+      action: 'edit'
+    };
+  } else if (action === 'view') {
+    /** 【抽屉】查看客户详情 */
+    customerViewProps.value = {
+      show: true,
+      record: cloneDeep(record),
+      title: `查看 "${record.name}" 详情`
+    };
+  }
 }
 
 /**

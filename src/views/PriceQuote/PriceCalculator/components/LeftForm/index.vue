@@ -111,6 +111,34 @@
               </template>
             </el-form-item>
           </el-col>
+          <el-col :span="8">
+            <el-form-item label="跟单员:" required>
+              <template v-if="readable">
+                <!-- 查看状态 -->
+                <span class="formBorderBottom">{{ baseFormData?.orderFollower?.nickname }}</span>
+              </template>
+              <template v-else>
+                <template v-if="baseFormData?.orderFollower">
+                  <el-tag 
+                    class="elTagTaskItem"
+                    type="success"
+                    closable
+                    @close="handleSalesmanAction('orderFollowerClear')"
+                  >{{ baseFormData?.orderFollower?.nickname }}</el-tag>
+                </template>
+
+                <el-button 
+                  class="elTagTaskItem-editBtn"
+                  type="primary" 
+                  plain
+                  size="small"
+                  :icon="EditPen"  
+                  circle
+                  @click="handleSalesmanAction('orderFollowerChoose')"
+                />
+              </template>
+            </el-form-item>
+          </el-col>
           <!-- <el-col :span="8">
             <el-form-item label="报价日期:" prop="dateTime">
               <el-date-picker
@@ -165,6 +193,7 @@
       <template v-if="chooseCustomerProps.show">
         <ChooseCustomerDialog 
           :title="chooseCustomerProps.title"
+          :canAddCustomer="true"
           :choosedCustomer="chooseCustomerProps.choosedCustomer"
           @close="handleCustomerAction('close')"
           @complete="handleCompleteChooseCustomer"
@@ -401,8 +430,39 @@
         </el-form-item>
         <el-form-item label="人工差旅费(元):" prop="travelPrice">
           <el-input-number
-            class="otheFormItemInputNumber"
+            class="otheFormItemInputNumber border"
+            v-model="otherFormData.unitPrice"
+            placeholder="单价"
+            :min="0"
+            :step="0.01"
+            controls-position="right"
+            size="small"
+            :readonly="readable"
+            @change="calculateTravelPrice"
+          />
+
+          <span>
+            <el-icon><Close /></el-icon>
+          </span>
+
+          <el-input-number
+            class="otheFormItemInputNumber border"
+            v-model="otherFormData.personNum"
+            placeholder="请输入人数"
+            :min="1"
+            :step="1"
+            controls-position="right"
+            size="small"
+            :readonly="readable"
+            @change="calculateTravelPrice"
+          />
+
+          <span>=</span>
+
+          <el-input-number
+            class="otheFormItemInputNumber border result"
             v-model="otherFormData.travelPrice"
+            placeholder="合计人工差旅费"
             :min="0"
             :step="0.01"
             controls-position="right"
@@ -459,6 +519,70 @@
           />
         </el-form-item>
       </el-form>
+
+      <el-col :span="24" v-if="!readable">
+        <el-form-item label="是否需要分包:">
+          <el-switch
+            v-model="epibolyFormData.isEpiboly"
+            active-text="需要"
+            inactive-text="不需要"
+          />
+        </el-form-item>
+      </el-col>
+
+      <template v-if="epibolyFormData.isEpiboly">
+        <el-divider content-position="left">
+          分包
+        </el-divider>
+
+        <el-form
+          ref="epibolyFormRef"
+          :model="epibolyFormData"
+          :rules="epibolyFormRule"
+          :label-width="140"
+          @submit.prevent="formSubmitPrevent"
+        >
+          <div class="epibolyProjectList">
+            <template v-for="projectItem in epibolyFormData.projects" :key="projectItem.key">
+              <div class="epibolyProject-item">
+                <el-row :gutter="24">
+                  <el-col :sm="10">
+                    <el-form-item 
+                      label="项目名称:"
+                      :prop="`projectItem.${index}.name`"
+                      :rules="[{required: true, message: '请输入项目名称', trigger: 'blur' }]"
+                    >
+                      <el-input 
+                        v-model="projectItem.name" 
+                        :readonly="readable"
+                      />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :sm="10">
+                    <el-form-item 
+                      label="检测费(元):"
+                      :prop="`projectItem.${index}.price`"  
+                    >
+                      <el-input-number
+                        class="otheFormItemInputNumber"
+                        v-model="projectItem.price"
+                        :min="0"
+                        :step="0.01"
+                        controls-position="right"
+                        size="small"
+                        :readonly="readable"
+                      />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :sm="4">
+                    123
+                  </el-col>
+                </el-row>
+              </div>
+            </template>
+          </div>
+        </el-form>
+      </template>
   </div>
 </template>
 <script lang="ts" setup>
@@ -466,7 +590,7 @@ import { h, markRaw } from 'vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import { useUserStore } from '@/store/modules/user';
 import { usePriceStore } from '@/store/modules/price';
-import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
+import { Plus, Delete, EditPen, Warning, Close } from '@element-plus/icons-vue';
 import { cloneDeep, debounce, pick } from 'lodash-es';
 import { ElNotification, ElMessageBox } from 'element-plus'
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
@@ -476,10 +600,10 @@ import type { ISampleTreeItem } from '@/views/PriceQuote/PriceCalculator/compone
 import { getInitBaseFormData, getInitOtherFormData, panelNameEnum, 
   payloadActionEnum, buildTdData, buildTrData, buildInitFormListData,
   buildRequestFormData, buildResponseFormData, getCalcluatorPriceInfo,
-  loadCustomerById, validTableFormList
+  loadCustomerById, validTableFormList, getInitEpibolyFormData
 } from './config';
 import type { IBaseFormData, IChangePayload, activeTableItemInfo,
-  IOtherFormData
+  IOtherFormData, IEpibolyFormData
 } from './config';
 
 const message = useMessage();
@@ -521,6 +645,11 @@ const otherFormRef = ref<FormInstance>();
 const otherFormData = reactive<IOtherFormData>(getInitOtherFormData());
 const otherFormRule = reactive<FormRules<any>>({});
 
+/** 分包费用 */
+const epibolyFormRef = ref<FormInstance>();
+const epibolyFormData = reactive<IEpibolyFormData>(getInitEpibolyFormData());
+const epibolyFormRule = reactive<FormRules<any>>({});
+
 /** 选择客户弹窗 */
 const chooseCustomerProps = ref<{
   show: boolean
@@ -536,10 +665,12 @@ const chooseCustomerProps = ref<{
 const chooseSalesmanProps = ref<{
   show: boolean
   title: string
+  action?: string
   choosedPerson: any[],
 }>({
   show: false,
   title: '',
+  action: '',
   choosedPerson: [],
 });
 
@@ -701,7 +832,9 @@ const handleCustomerAction = (action: 'clear' | 'choose' | 'close') => {
   priceStore.updateCustomerToRightPanel(cloneDeep(choosedCustomerValue))
 }
 
-const handleSalesmanAction = (action: 'clear' | 'choose' | 'close') => {
+const handleSalesmanAction = (
+  action: 'clear' | 'choose' | 'close' | 'orderFollowerClear' | 'orderFollowerChoose' | 'orderFollowerClose'
+) => {
   if (action === 'clear') {
     /** 删除业务员 */
     baseFormData.salesman = null
@@ -710,10 +843,25 @@ const handleSalesmanAction = (action: 'clear' | 'choose' | 'close') => {
     chooseSalesmanProps.value = {
       show: true,
       title: '业务人员选择',
+      action,
       choosedPerson: baseFormData.salesman ? [cloneDeep(baseFormData.salesman)] : [],
     };
   } else if (action === 'close') {
     /** 取消选择业务员 */
+    chooseSalesmanProps.value.show = false;
+  } else if (action === 'orderFollowerClear') {
+    /** 删除跟单员 */
+    baseFormData.orderFollower = null;
+  } else if (action === 'orderFollowerChoose') {
+    /** 打开跟单员选择 */
+    chooseSalesmanProps.value = {
+      show: true,
+      title: '跟单人员选择',
+      action,
+      choosedPerson: baseFormData.orderFollower ? [cloneDeep(baseFormData.orderFollower)] : [],
+    };
+  } else if (action === 'orderFollowerClose') {
+    /** 取消选择跟单员 */
     chooseSalesmanProps.value.show = false;
   }
 }
@@ -723,13 +871,22 @@ const handleSalesmanAction = (action: 'clear' | 'choose' | 'close') => {
  * @desc 完成业务人员选择
  */
 const handleCompleteChooseSalesman = (list) => {
-  handleSalesmanAction('close');
-
-  const salesman = list[0];
-  baseFormData.salesman = {
-    ...pick(salesman, ['deptId', 'deptName', 'id', 'name']),
-    nickname: salesman.nickname || salesman.name,
-  };
+  if (chooseSalesmanProps.value.action === 'orderFollowerChoose') {
+    /** 跟单人员选择 */
+    const orderFollowerMan = list[0];
+    baseFormData.orderFollower = {
+      ...pick(orderFollowerMan, ['deptId', 'deptName', 'id', 'name']),
+      nickname: orderFollowerMan.nickname || orderFollowerMan.name,
+    };
+    handleSalesmanAction('orderFollowerClose');
+  } else {
+    const salesman = list[0];
+    baseFormData.salesman = {
+      ...pick(salesman, ['deptId', 'deptName', 'id', 'name']),
+      nickname: salesman.nickname || salesman.name,
+    };
+    handleSalesmanAction('close');
+  }
 }
 
 /**
@@ -802,6 +959,16 @@ const onUpdateFactor = (payload: {
     });
   }
 }
+
+/**
+ * @function
+ * @desc 计算人工差旅费
+ */
+const calculateTravelPrice = debounce(() => {
+  const { unitPrice, personNum } = otherFormData;
+  const result = (unitPrice || 0) * (personNum || 0);
+  otherFormData.travelPrice = result;
+}, 200);
 
 /**
  * @function
