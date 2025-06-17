@@ -532,39 +532,46 @@
 
       <template v-if="epibolyFormData.isEpiboly">
         <el-divider content-position="left">
-          分包
+          分包项
         </el-divider>
 
         <el-form
           ref="epibolyFormRef"
           :model="epibolyFormData"
           :rules="epibolyFormRule"
-          :label-width="140"
+          :label-width="0"
           @submit.prevent="formSubmitPrevent"
         >
-          <div class="epibolyProjectList">
-            <template v-for="projectItem in epibolyFormData.projects" :key="projectItem.key">
-              <div class="epibolyProject-item">
-                <el-row :gutter="24">
-                  <el-col :sm="10">
+          <div class="epibolyListBox">
+            <div class="epibolyHead">
+              <span>项目名称</span>
+              <span>检测费(元)</span>
+            </div>
+            <div class="epibolyBody">
+              <template v-for="(projectItem, index) in epibolyFormData.projects" :key="index">
+                <div class="epibolyBody-item">
+                  <span class="formItemInputNumberBox">
                     <el-form-item 
-                      label="项目名称:"
-                      :prop="`projectItem.${index}.name`"
-                      :rules="[{required: true, message: '请输入项目名称', trigger: 'blur' }]"
+                      label=""
+                      :prop="`projects.${index}.name`"
+                      :rules="[{required: true, message: '请输入项目名称', trigger: ['blur', 'change'] }]"
                     >
                       <el-input 
+                        class="formItemInputNumber"
                         v-model="projectItem.name" 
                         :readonly="readable"
+                        clearable
                       />
                     </el-form-item>
-                  </el-col>
-                  <el-col :sm="10">
+                  </span>
+                  <span class="formItemInputNumberBox noRightBorder">
                     <el-form-item 
-                      label="检测费(元):"
-                      :prop="`projectItem.${index}.price`"  
+                      label=""
+                      :prop="`projects.${index}.price`"  
+                      :rules="[{required: true, message: '请输入检测费', trigger: ['blur', 'change'] }]"
                     >
                       <el-input-number
-                        class="otheFormItemInputNumber"
+                        class="formItemInputNumber"
                         v-model="projectItem.price"
                         :min="0"
                         :step="0.01"
@@ -573,13 +580,35 @@
                         :readonly="readable"
                       />
                     </el-form-item>
-                  </el-col>
-                  <el-col :sm="4">
-                    123
-                  </el-col>
-                </el-row>
-              </div>
-            </template>
+                  </span>
+
+                  <span class="epibolyBody-rowOperation" v-if="!readable">
+                    <el-tooltip
+                      effect="dark"
+                      content="向下添加一行"
+                      placement="top-start"
+                    >
+                      <el-button
+                        type="success" size="small" :icon="Plus" circle 
+                        @click="handleEpibolyProjectAction('add', index)"
+                      />
+                    </el-tooltip>
+                    <template v-if="epibolyFormData.projects.length > 1">
+                      <el-tooltip
+                        effect="dark"
+                        content="删除当前一行"
+                        placement="top-start"
+                      >
+                        <el-button
+                          type="danger" size="small" :icon="Delete" circle 
+                          @click="handleEpibolyProjectAction('delete', index)"
+                        />
+                      </el-tooltip>
+                    </template>
+                  </span>
+                </div>
+              </template>
+            </div>
           </div>
         </el-form>
       </template>
@@ -600,7 +629,8 @@ import type { ISampleTreeItem } from '@/views/PriceQuote/PriceCalculator/compone
 import { getInitBaseFormData, getInitOtherFormData, panelNameEnum, 
   payloadActionEnum, buildTdData, buildTrData, buildInitFormListData,
   buildRequestFormData, buildResponseFormData, getCalcluatorPriceInfo,
-  loadCustomerById, validTableFormList, getInitEpibolyFormData
+  loadCustomerById, validTableFormList, getInitEpibolyFormData,
+  buildEpibolyProjectItem
 } from './config';
 import type { IBaseFormData, IChangePayload, activeTableItemInfo,
   IOtherFormData, IEpibolyFormData
@@ -817,7 +847,7 @@ const handleCustomerAction = (action: 'clear' | 'choose' | 'close') => {
  * @function
  * @desc 完成客户选择
  */
- const handleCompleteChooseCustomer = (choosedCustomerValue) => {
+const handleCompleteChooseCustomer = (choosedCustomerValue) => {
   handleCustomerAction('close');
 
   const backUpData = cloneDeep(choosedCustomerValue);
@@ -957,6 +987,18 @@ const onUpdateFactor = (payload: {
     nextTick(() => {
       launchCalcluatorPrice();
     });
+  }
+}
+
+/**
+ * @function
+ * @desc 删除分包项
+ */
+const handleEpibolyProjectAction = (action: 'add' | 'delete', index: number) => {
+  if (action === 'add') {
+    epibolyFormData.projects.splice(index + 1, 0, buildEpibolyProjectItem());
+  } else if (action === 'delete') {
+    epibolyFormData.projects.splice(index, 1);
   }
 }
 

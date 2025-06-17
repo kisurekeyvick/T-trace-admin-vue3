@@ -202,3 +202,114 @@
   min-width: 120px;
   border-bottom: 1px solid #dcdfe6;
 }
+
+.epibolyListBox {
+  border: 1px solid #dcdfe6;
+  width: 50vw;
+
+  .epibolyHead {
+    display: grid;
+    grid-template-columns: 5fr 2fr;
+
+    span {
+      padding: 10px;
+      font-size: 14px;
+      text-align: center;
+
+      &:not(:last-child) {
+        border-right: 1px solid #f0f0f0;
+      }
+    }
+  }
+
+  .epibolyBody {
+    &-item {
+      display: grid;
+      grid-template-columns: 5fr 2fr;
+      cursor: pointer;
+      position: relative;
+
+      & > span:hover {
+        background-color: #f0f0f0;
+      }
+
+      span {
+        padding: 12px 12px;
+        font-size: 13px;
+        border-right: 1px solid #f0f0f0;
+        border-top: 1px solid #f0f0f0;
+        text-align: center;
+      }
+
+      .noRightBorder {
+        border-right: none !important;
+      }
+
+      .epibolyBody-rowOperation {
+        position: absolute;
+        right: -80px;
+        top: 0px;
+        width: auto;
+        padding: 12px;
+        border-radius: 2px 2px 0 0;
+        transition: all 0.5s;
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        border: none;
+        background-color: transparent !important;
+
+        button {
+          margin: 0 4px 0px 4px;
+        }
+      }
+
+      &:hover {
+          background-color: rgba(0, 0, 0, 0.1);
+
+          .epibolyBody-rowOperation {
+            opacity: 1;  
+          }
+        }
+
+      .formItemInputNumberBox {
+        text-align: left;
+        padding: 6px 12px;
+        position: relative;
+
+        ::v-deep {
+          .el-form-item {
+            margin-bottom: 0;
+          }
+
+          .el-input-number {
+            line-height: 32px;
+            height: 32px;
+          }
+
+          .el-form-item__error {
+            position: absolute;
+            right: 24px;
+            top: 6px;
+            text-align: center;
+          }
+
+          &:hover {
+            .el-form-item__error{
+              display: none;
+            }
+          }
+        }
+      }
+
+      .formItemInputNumber {
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        @include inputNumberStyle;
+      }
+    }
+  }
+}
