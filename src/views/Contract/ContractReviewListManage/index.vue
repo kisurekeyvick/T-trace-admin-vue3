@@ -16,14 +16,14 @@
           placeholder="请输入项目名称"
         />
       </el-form-item>
-      <el-form-item label="项目编号" prop="projectCode">
+      <!-- <el-form-item label="项目编号" prop="projectCode">
         <el-input
           v-model="queryParams.projectCode"
           class="!w-240px"
           clearable
           placeholder="请输入项目编号"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="合同编号" prop="contractNo">
         <el-input
           v-model="queryParams.contractNo"
@@ -100,7 +100,7 @@
       stripe
     >
       <el-table-column align="left" min-width="200" label="项目名称" show-overflow-tooltip prop="projectName" />
-      <el-table-column align="left" min-width="200" label="项目编号" show-overflow-tooltip prop="projectCode" />
+      <!-- <el-table-column align="left" min-width="200" label="项目编号" show-overflow-tooltip prop="projectCode" /> -->
       <el-table-column align="left" min-width="200" label="合同编号" show-overflow-tooltip prop="contractNo" />
       <el-table-column align="left" width="150" label="计划开展时间" prop="planStartTimeFormat" />
       <el-table-column align="left" width="150" label="评审时间" prop="reviewTimeFormat" />

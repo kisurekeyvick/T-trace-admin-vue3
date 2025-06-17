@@ -47,9 +47,8 @@
                 /> -->
               </el-form-item>
             </el-col>
-            <el-col :span="12" class="baseDataCol">
+            <!-- <el-col :span="12" class="baseDataCol">
               <el-form-item label="项目编号:" prop="projectCode">
-                <!-- {{ contractRef?.businessno }} -->
                 <template v-if="action === 'audit'">
                   <span class="formItemValue">{{ formData.projectCode }}</span>
                 </template>
@@ -63,7 +62,7 @@
                 </template>
                 
               </el-form-item>
-            </el-col>
+            </el-col> -->
             <el-col :span="12" class="baseDataCol">
               <el-form-item label="合同编号:" prop="contractNo">
                 <!-- {{ contractRef?.no }} -->
@@ -172,7 +171,7 @@ const formRef = ref<FormInstance>();
 const formData = reactive<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   projectName: [{  required: true, message: '请输入项目名称', trigger: 'blur' }],
-  projectCode: [{  required: true, message: '请输入项目编号', trigger: 'blur' }],
+  // projectCode: [{  required: true, message: '请输入项目编号', trigger: 'blur' }],
   contractNo: [{  required: true, message: '请输入合同编号', trigger: 'blur' }],
   planStartTime: [{  required: true, message: '请选择计划开展时间', trigger: 'blur' }],
   reviewTime: [{  required: true, message: '请选择评审时间', trigger: 'blur' }],

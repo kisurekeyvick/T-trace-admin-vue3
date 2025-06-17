@@ -24,15 +24,17 @@
           placeholder="请输入项目名称"
         />
       </el-form-item>
-      <!-- <el-form-item label="制单人" prop="creator">
-        <el-input
-          v-model="queryParams.creator"
-          class="!w-240px"
-          clearable
-          placeholder="请输入制单人"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item> -->
+      <el-form-item label="项目类型" prop="creator">
+        <el-select 
+          v-model="queryParams.projectType" clearable class="!w-240px" placeholder="请选择项目类型">
+          <el-option
+            v-for="dict in projectTypeOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="客户" prop="customerName">
         <el-input
           v-model="queryParams.customerName"
@@ -93,6 +95,13 @@
     >
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="报价单号" prop="no" />
       <el-table-column align="left" fixed width="150" show-overflow-tooltip label="项目名称" prop="name" />
+      <el-table-column align="left" min-width="150" show-overflow-tooltip label="项目类型" prop="projectTypeFormat">
+        <template #default="scope">
+          <el-tag type="info" v-if="scope.row.projectTypeFormat">
+            {{ scope.row.projectTypeFormat }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column align="left" width="150" show-overflow-tooltip label="客户" prop="customerName" />
       <el-table-column align="left" min-width="150" label="报价金额(元)" prop="totalPrice" />
       <!-- <el-table-column align="left" width="150" label="联系人" prop="contact" />
@@ -171,6 +180,7 @@ import { h, onMounted, ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import download from '@/utils/download';
 import * as apis from '@/api/quotedPrice/record/index';
+import * as DictDataApi from '@/api/system/dict/dict.data';
 import { priceFormat } from '@/views/PriceQuote/PriceCalculator/config';
 import { getRecordAbnormalOptions, recordStatusList, canShowLaunchAudit,
   getFixdOperationWidth
@@ -200,6 +210,8 @@ const queryFormRef = ref() // 搜索的表单
 
 /** 历史报价是否存在异常选项 */
 const recordAbnormalOptions = ref<IOptions>(getRecordAbnormalOptions());
+/** 项目类型 */
+const projectTypeOptions = ref<any[]>([]);
 
 const operationWidthRef = ref<number>(120);
 
@@ -243,13 +255,15 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { createTime, totalPrice } = item;
+    const { createTime, totalPrice, projectType } = item;
+    const projectTypeTarget = projectTypeOptions.value.find(i => i.value === projectType);
     return {
       ...item,
       createTimeFormat: dayjs(createTime).format('YYYY-MM-DD HH:mm:ss'),
       totalPriceFormat: totalPrice ? priceFormat(totalPrice) : totalPrice,
       statusFormat: recordStatusList[item.status]['label'],
-      statusTagType: recordStatusList[item.status]['tagType']
+      statusTagType: recordStatusList[item.status]['tagType'],
+      projectTypeFormat: projectTypeTarget ? projectTypeTarget.label : ''
     }
   });
 
@@ -343,9 +357,34 @@ const handleDownload = async (record) => {
   download.excel(data, '报价单.xlsx');
 }
 
+/**
+ * @function
+ * @desc 加载词典数据
+ */
+ const loadDictData = () => {
+  const instrumentPayload = {
+    dictType: 'project_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  return new Promise((resolve) => {
+    Promise.all([
+      DictDataApi.getDictDataPage(instrumentPayload),
+    ]).then(res => {
+      const [projectTypeRes] = res;
+      projectTypeOptions.value = projectTypeRes.list;
+
+      resolve('');
+    });
+  });
+}
+
 /** 初始化 **/
 onMounted(() => {
-  getList();
+  loadDictData().then(() => {
+    getList();
+  });
 })
 </script>
 <style lang="scss" scoped>
