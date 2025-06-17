@@ -11,6 +11,7 @@
           <!-- 右侧抽屉固定展示 -->
           <LeftForm 
             :readable="true"
+            :projectTypeOptions="projectTypeOptions"
             ref="LeftFormRef"
             @change="handleLeftFormChange"
           />
@@ -21,6 +22,7 @@
           <!-- 右侧抽屉固定展示 -->
           <LeftForm 
             :readable="false"
+            :projectTypeOptions="projectTypeOptions"
             ref="LeftFormRef"
             @change="handleLeftFormChange"
           />
@@ -84,6 +86,7 @@ import { useRouter } from 'vue-router';
 import { usePriceStore } from '@/store/modules/price';
 import * as apis from '@/api/quotedPrice/record/index';
 import * as QuotedPriceConfigApis from '@/api/quotedPrice/config/index';
+import * as DictDataApi from '@/api/system/dict/dict.data';
 import { pick } from 'lodash-es';
 import LeftForm from './components/LeftForm/index.vue';
 import { panelNameEnum, payloadActionEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
@@ -117,6 +120,9 @@ const readableRef = ref<boolean>(false);
 /** 右侧展示的表单 */
 const panelVisible = ref<boolean>(false);
 const showPanelName = ref<panelNameEnum | null>(null)
+
+/** 项目类型 */
+const projectTypeOptions = ref<any[]>([]);
 
 /** 
  * 表单panel所需要的数据
@@ -218,7 +224,7 @@ const loadQuotedPriceConfig = () => {
     return;
   }
 
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     QuotedPriceConfigApis.getQuotePriceDetail().then(res => {
       if (res) {
         const formData = pick(res, [
@@ -226,6 +232,7 @@ const loadQuotedPriceConfig = () => {
           ]);
 
         LeftFormRef.value && LeftFormRef.value.onInitOtherFormData(formData);
+        resolve('');
       }
     });
   });
@@ -286,6 +293,29 @@ const handleSave = async (status?: string) => {
 
 /**
  * @function
+ * @desc 加载词典数据
+ */
+const loadDictData = () => {
+  const instrumentPayload = {
+    dictType: 'project_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  return new Promise((resolve) => {
+    Promise.all([
+      DictDataApi.getDictDataPage(instrumentPayload),
+    ]).then(res => {
+      const [projectTypeRes] = res;
+      projectTypeOptions.value = projectTypeRes.list;
+
+      resolve('');
+    });
+  });
+}
+
+/**
+ * @function
  * @desc 报价详情/编辑的参数获取
  */
 const updateQueryParamsByRouter = () => {
@@ -317,6 +347,7 @@ const updateQueryParams = () => {
 }
 
 onMounted(() => {
+  loadDictData();
   updateQueryParams();
   laodDetail();
   loadQuotedPriceConfig();

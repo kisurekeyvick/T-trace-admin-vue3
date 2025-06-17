@@ -81,13 +81,14 @@ export interface IEpibolyFormData {
 }
 
 /** 分包费用 */
-export const buildEpibolyProjectItem = () => {
+export const buildEpibolyProjectItem = (): IEpibolyProject => {
   return {
     name: undefined,
     price: undefined,
     key: generateUUID(),
   }
 }
+
 export const getInitEpibolyFormData = () => {
   return {
     isEpiboly: false,
@@ -281,7 +282,7 @@ export const getCalcluatorPriceInfo = ({
   return {
     formList,
     totalPrice,
-    discountsTestingCost: testingCost
+    discountsTestingCost: Number(testingCost)
   }
 }
 

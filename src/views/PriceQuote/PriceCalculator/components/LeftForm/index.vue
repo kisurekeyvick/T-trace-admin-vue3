@@ -30,6 +30,24 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
+            <el-form-item label="项目类型:" prop="name">
+              <template v-if="readable">
+                <span class="formBorderBottom">{{ baseFormData.name }}</span>
+              </template>
+              <template v-else>
+                <el-select 
+                  v-model="baseFormData.projectType" clearable class="!w-240px" placeholder="请选择">
+                  <el-option
+                    v-for="dict in projectTypeOptions"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
+                </el-select>
+              </template>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
             <el-form-item label="客户:" required>
               <template v-if="readable">
                 <span class="formBorderBottom">{{ customerInfo?.name }}</span>
@@ -646,7 +664,8 @@ const emit = defineEmits(['change']);
 
 /** 传递的参数 */
 const props = defineProps<{
-  readable: boolean
+  readable: boolean,
+  projectTypeOptions: any[]
 }>();
 
 /** 基础表单配置 */
@@ -705,15 +724,15 @@ const chooseSalesmanProps = ref<{
 });
 
 /** 选择商品弹窗 */
-const chooseGoodsProps = ref<{
-  show: boolean
-  title: string
-  choosedGoodsList: any[],
-}>({
-  show: false,
-  title: '',
-  choosedGoodsList: [],
-});
+// const chooseGoodsProps = ref<{
+//   show: boolean
+//   title: string
+//   choosedGoodsList: any[],
+// }>({
+//   show: false,
+//   title: '',
+//   choosedGoodsList: [],
+// });
 
 const customerInfo = computed(() => {
   if (baseFormData?.customerInfo) {
@@ -723,7 +742,7 @@ const customerInfo = computed(() => {
   }
 });
 
-const formSubmitPrevent = (event: any) => {}
+const formSubmitPrevent = () => {}
 
 /**
  * table项点击，展开右侧panel
@@ -996,7 +1015,8 @@ const onUpdateFactor = (payload: {
  */
 const handleEpibolyProjectAction = (action: 'add' | 'delete', index: number) => {
   if (action === 'add') {
-    epibolyFormData.projects.splice(index + 1, 0, buildEpibolyProjectItem());
+    const insertData = buildEpibolyProjectItem();
+    epibolyFormData.projects.splice(index + 1, 0, insertData);
   } else if (action === 'delete') {
     epibolyFormData.projects.splice(index, 1);
   }
@@ -1091,7 +1111,7 @@ const onInitOtherFormData = (resFormData) => {
  * @desc 表单校验
  */
 const validFormData = () => {
-  return new Promise(async (resolve, reject) => {
+  return new Promise(async (resolve) => {
     baseFormRef?.value?.validate().then(baseRes => {
       if (!baseRes) {
         resolve(false);
@@ -1155,7 +1175,7 @@ const onGetFormData = async (status: 'draft' | 'audit') => {
     return Promise.reject('');
   }
 
-  if (otherFormData.discountPercent < 70 && status === 'audit') {
+  if (otherFormData.discountPercent < 55 && status === 'audit') {
     return new Promise((resolve, reject) => {
       ElMessageBox({
         title: '提示',
