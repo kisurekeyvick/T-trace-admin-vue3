@@ -201,12 +201,13 @@
   <UserAssignRoleForm ref="assignRoleFormRef" @success="getList" />
 
   <template v-if="chooseFactorMethodProps.show">
-    <ChooseFactorMethodDialog 
+    <AssignUserFactorMethodDialog 
       :title="chooseFactorMethodProps.title"
       :choosedFactor="chooseFactorMethodProps.choosedFactor"
+      :userId="chooseFactorMethodProps.userId"
       :multiple="true"
       @close="handleFactorMethodAction('close')"
-      @complete="handleCompleteChooseFactorMethod"
+      @complete="handleFactorMethodAction('complete')"
     />
   </template>
 </template>
@@ -221,7 +222,7 @@ import UserForm from './UserForm.vue'
 import UserImportForm from './UserImportForm.vue'
 import UserAssignRoleForm from './UserAssignRoleForm.vue'
 import DeptTree from './DeptTree.vue'
-import ChooseFactorMethodDialog from '@/views/DataManage/FactorMethodListManage/components/ChooseFactorMethodDialog/index.vue';
+import AssignUserFactorMethodDialog from './components/AssignUserFactorMethodDialog/index.vue';
 import { cloneDeep } from 'lodash-es'
 
 defineOptions({ name: 'SystemUser' })
@@ -379,34 +380,30 @@ const handleRole = (row: UserApi.UserVO) => {
 const chooseFactorMethodProps = ref<{
   show: boolean,
   title: string
+  userId: any
   chooseFactor: any
 }>({
   show: false,
   title: '',
-  chooseFactor: null
+  chooseFactor: null,
+  userId: null
 })
-const handleFactorMethodAction = (action: 'edit' | 'close', record?: any) => {
+const handleFactorMethodAction = (action: 'edit' | 'close' | 'complete', record?: any) => {
   if (action === 'edit') {
     chooseFactorMethodProps.value = {
       show: true,
       title: '分配检测能力',
+      userId: record.id,
       chooseFactor: [] //todo record
     };
   } else if (action === 'close') {
     chooseFactorMethodProps.value.show = false;
+  } else if (action === 'complete') {
+    /** 完成分配 */
+    chooseFactorMethodProps.value.show = false;
+    getList();
   }
 }
-
-/**
- * @function
- * @desc 完成选择检测能力
- */
-const handleCompleteChooseFactorMethod = (choosedFactorMethodValue) => {
-  // TODO 调用接口更新检测能力
-  handleFactorMethodAction('close');
-  debugger
-}
-
 
 /** 初始化 */
 onMounted(() => {
