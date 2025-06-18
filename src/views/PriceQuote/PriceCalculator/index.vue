@@ -268,7 +268,7 @@ const handleSave = async (status?: string) => {
   }
 
   const { finalFormData: formData } = await LeftFormRef.value.onGetFormData(status);
-  debugger
+
   const useApi = actionRef.value === 'add' ? 
     apis.createQuotePrice(formData) : 
     apis.updateQuotePrice({

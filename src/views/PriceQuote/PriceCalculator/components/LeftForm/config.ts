@@ -228,7 +228,9 @@ export interface activeTableItemInfo {
  * @param formList 
  */
 export const validTableFormList = (formList: Array<ReturnType<typeof buildTrData>>): Promise<boolean> => {
-  const firstLayerValid = formList.every(item => item.categoryId && item.pointId);
+  // point点位不做限制了，非必填
+  // const firstLayerValid = formList.every(item => item.categoryId && item.pointId);
+  const firstLayerValid = formList.every(item => item.categoryId);
   const secondLayerValid = formList.every(item => {
     return item.list.every(listItem => listItem.productId);
   });
@@ -378,8 +380,8 @@ export const buildFormDataByResponse = (resData: any) => {
       formListObj[key] = {
         ...pick(item, ['pointId', 'pointName', 'categoryId', 'categoryName']),
         position: {
-          'uuid': item.pointId,
-          'label': item.pointName
+          'uuid': item?.pointId || generateUUID(),
+          'label': item?.pointName || ''
         },
         category: {
           'id': item.categoryId,

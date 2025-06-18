@@ -373,7 +373,11 @@ const handleDownload = async (record) => {
       DictDataApi.getDictDataPage(instrumentPayload),
     ]).then(res => {
       const [projectTypeRes] = res;
-      projectTypeOptions.value = projectTypeRes.list;
+      projectTypeOptions.value = projectTypeRes.list.map(i => {
+        return {
+          ...i, value: Number(i.value)
+        }
+      });
 
       resolve('');
     });
