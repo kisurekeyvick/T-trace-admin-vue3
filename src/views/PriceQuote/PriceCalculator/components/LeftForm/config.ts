@@ -17,7 +17,7 @@ export interface IBaseFormData {
   creator: string
   salesman: any
   customerInfo: any
-  orderFollower: any
+  follower: any
   [key:string]: any
 }
 
@@ -36,19 +36,23 @@ export const getInitBaseFormData = (userInfo: any): IBaseFormData => {
     salesman: null,
     customerInfo: null,
     /** 跟单员 */
-    orderFollower: null,
+    follower: null,
     /** 是否支持分包 */
-    isEpiboly: false
+    // isEpiboly: false
   }
 }
 
 export interface IOtherFormData {
   detectPrice: number
+  epibolyPrice: number
   discountPercent: number
   discountsTestingCost: number
   travelPrice: number
+  travelUnitPrice: number
+  travelPersonNum: number
   expertReviewPrice: number
   reportCompilationPrice: number
+  otherPrice: number
   vat: number
   remark: string
   [key: string]: any
@@ -57,43 +61,65 @@ export interface IOtherFormData {
 /** 其他类型检测费用 */
 export const getInitOtherFormData = (): IOtherFormData => {
   return {
+    /** 【自营】检测费用 */
     detectPrice: 0,
+    /** 【分包】 检测费用 */
+    epibolyPrice: 0,
     discountPercent: 100,
     discountsTestingCost: 0,
     travelPrice: 0,
+    travelUnitPrice: 0,
+    travelPersonNum: 0,
     expertReviewPrice: 0,
     reportCompilationPrice: 0,
+    /** 其他费用 */
+    otherPrice: 0,
     vat: 0,
     remark: '',
   }
 }
 
-export interface IEpibolyProject {
-  name: string
-  price: number
-  [key: string]: any
+// export interface IEpibolyProject {
+//   name: string
+//   price: number
+//   [key: string]: any
+// }
+
+// export interface IEpibolyFormData {
+//   isEpiboly: boolean
+//   projects: IEpibolyProject[]
+//   [key: string]: any
+// }
+
+// /** 分包费用 */
+// export const buildEpibolyProjectItem = (): IEpibolyProject => {
+//   return {
+//     name: undefined,
+//     price: undefined,
+//     key: generateUUID(),
+//   }
+// }
+
+// export const getInitEpibolyFormData = () => {
+//   return {
+//     isEpiboly: false,
+//     projects: [buildEpibolyProjectItem(), buildEpibolyProjectItem()]
+//   }
+// }
+
+/** 因子类型 */
+export enum productTypeEnum {
+  self = 'productFactor',
+  epiboly = 'subcontractFactor'
 }
 
-export interface IEpibolyFormData {
-  isEpiboly: boolean
-  projects: IEpibolyProject[]
-  [key: string]: any
+export const productTypeLabelList = {
+  [productTypeEnum.self]: '自营',
+  [productTypeEnum.epiboly]: '分包',
 }
 
-/** 分包费用 */
-export const buildEpibolyProjectItem = (): IEpibolyProject => {
-  return {
-    name: undefined,
-    price: undefined,
-    key: generateUUID(),
-  }
-}
-
-export const getInitEpibolyFormData = () => {
-  return {
-    isEpiboly: false,
-    projects: [buildEpibolyProjectItem(), buildEpibolyProjectItem()]
-  }
+export const getProductTypeLabel = (type: productTypeEnum) => {
+  return productTypeLabelList[type] || '自营';
 }
 
 export enum panelNameEnum {
@@ -247,36 +273,46 @@ export const getCalcluatorPriceInfo = ({
 }) => {
   /** 第一步，更新tableData.formlist 价格 */
   const priceList: number[] = [];
+  const epibolyPriceList: number[] = [];
+
   formList.forEach(item => {
     const { list } = item;                                                            
     if (Array.isArray(list) && list.length > 0) {
       list.forEach(listItem => {
-        const { frequency, points, period, productPrice, productId } = listItem;
+        const { frequency, points, period, productPrice, productId, productType } = listItem;
         if (productId) {
           const businessPrice = frequency * points * period * productPrice;
           listItem['businessPrice'] = businessPrice;
-          priceList.unshift(businessPrice);
+
+          if (productType === productTypeEnum.epiboly) {
+            epibolyPriceList.unshift(businessPrice);
+          } else {
+            priceList.unshift(businessPrice);
+          }
         }
       });
     }
   });
   const detectPrice = priceList.reduce((pre, cur) => { pre += cur ; return pre }, 0);
+  const epibolyPrice = epibolyPriceList.reduce((pre, cur) => { pre += cur ; return pre }, 0);
 
   /** 第二步，更新其他费用 */
   const { discountPercent,
     travelPrice, expertReviewPrice, reportCompilationPrice,
-    vat
+    vat,
+    otherPrice
   } = otherFormData;
-  const discountsTestingCost = detectPrice * discountPercent * 0.01;
+  const discountsTestingCost = detectPrice * discountPercent * 0.01 + epibolyPrice;
   Object.assign(otherFormData, {
     discountsTestingCost,
-    detectPrice
+    detectPrice,
+    epibolyPrice
   });
-  const otherPrice = discountsTestingCost + travelPrice + expertReviewPrice + reportCompilationPrice;
-  const vatPrice = otherPrice * vat * 0.01;
+  const otherTotalPrice = discountsTestingCost + travelPrice + expertReviewPrice + reportCompilationPrice + otherPrice;
+  const vatPrice = otherTotalPrice * vat * 0.01;
 
   /** 第三步，计算总价 */
-  const totalPrice = new Decimal(otherPrice).add(new Decimal(vatPrice)).toFixed(2);
+  const totalPrice = new Decimal(otherTotalPrice).add(new Decimal(vatPrice)).toFixed(2);
   const testingCost = new Decimal(discountsTestingCost).add(new Decimal(0)).toFixed(2);
 
   return {
@@ -290,7 +326,7 @@ export const getCalcluatorPriceInfo = ({
  * @function
  * @desc 构建请求接口的表单数据
  */
-export const buildRequestFormData = (resData: any) => {
+export const buildFormDataByResponse = (resData: any) => {
   /** 基础信息 */
   const baseFormData = {
     name: resData.name,
@@ -305,6 +341,11 @@ export const buildRequestFormData = (resData: any) => {
       'id': resData.ownerUserId,
       'name': resData.ownerUserName,
       'nickname': resData.ownerUserName
+    },
+    follower: {
+      'id': resData.followerUserId,
+      'name': resData.followerUserName,
+      'nickname': resData.followerUserName
     }
   };
 
@@ -327,8 +368,8 @@ export const buildRequestFormData = (resData: any) => {
       },
       ...pick(item, [
         'frequency', 'points', 'period', 'productPrice', 'totalPrice',
-        'productName', 'productId'
-      ])
+        'productName', 'productId', 'productType'
+      ]),
     }
 
     if (formListObj[key]) {
@@ -360,8 +401,9 @@ export const buildRequestFormData = (resData: any) => {
   const { detectPrice, discountPercent } = resData;
   const otherFormData = {
     ...pick(resData, [
-      'detectPrice', 'discountPercent', 'travelPrice',
-      'expertReviewPrice', 'reportCompilationPrice', 'vat',
+      'detectPrice', 'epibolyPrice', 'discountPercent', 
+      'travelPrice', 'travelUnitPrice', 'travelPersonNum',
+      'expertReviewPrice', 'reportCompilationPrice', 'otherPrice', 'vat',
       'remark'
     ]),
     discountsTestingCost: detectPrice * discountPercent * 0.01
@@ -378,14 +420,14 @@ export const buildRequestFormData = (resData: any) => {
  * @function
  * @desc 构建返回接口的表单数据
  */
-export const buildResponseFormData = ({
+export const buildFormDataForRequest = ({
   baseFormData, otherFormData, formList
 }: {
   baseFormData: IBaseFormData, 
   otherFormData: IOtherFormData, 
   formList: Array<ReturnType<typeof buildTrData>>
 }) => {
-  const { customerInfo, salesman } = baseFormData;
+  const { customerInfo, salesman, follower } = baseFormData;
   const products: any[] = [];
 
   formList.forEach(formItem => {
@@ -400,11 +442,13 @@ export const buildResponseFormData = ({
 
   return {
     /** 基础信息 */
-    ...omit(baseFormData, ['customerInfo', 'salesman']),
+    ...omit(baseFormData, ['customerInfo', 'salesman', 'follower']),
     ownerUserId: salesman.id,
     ownerUserName: salesman.nickname,
     customerId: customerInfo.id,
     customerName: customerInfo.name,
+    followerUserId: follower.id,
+    followerUserName: follower.nickname,
     ...pick(customerInfo, [
       'contact', 'fax', 'phone', 'email', 'location'
     ]),

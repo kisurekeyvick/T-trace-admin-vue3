@@ -182,7 +182,8 @@ const handleRightPanelFormChange = (data: IChangePayload) => {
     /** 因子发生变化 */
     const nextData = {
       source: panelData.value,
-      value: payload.value
+      value: payload.value,
+      productType: payload.productType
     };
     LeftFormRef.value && LeftFormRef.value.onUpdateFactor(nextData);
 
@@ -267,6 +268,7 @@ const handleSave = async (status?: string) => {
   }
 
   const { finalFormData: formData } = await LeftFormRef.value.onGetFormData(status);
+  debugger
   const useApi = actionRef.value === 'add' ? 
     apis.createQuotePrice(formData) : 
     apis.updateQuotePrice({
@@ -307,7 +309,12 @@ const loadDictData = () => {
       DictDataApi.getDictDataPage(instrumentPayload),
     ]).then(res => {
       const [projectTypeRes] = res;
-      projectTypeOptions.value = projectTypeRes.list;
+      projectTypeOptions.value = projectTypeRes.list.map(i => {
+        return {
+          ...i,
+          value: Number(i.value)
+        }
+      });
 
       resolve('');
     });

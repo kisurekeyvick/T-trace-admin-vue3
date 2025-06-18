@@ -109,6 +109,23 @@
           display: grid;
           grid-template-columns: 180px 1fr 1fr 1fr 1fr 1fr;
           position: relative;
+
+          .productType {
+            border-radius: 12px;
+            padding: 1px 6px;
+            color: #fff;
+            font-size: 12px;
+            display: inline-block;
+            margin-right: 4px;
+
+            &.epiboly {
+              background-color: #ebd339;
+            }
+
+            &.self  {
+              background-color: #009688;
+            }
+          }
         }
 
         .formItemInputNumberBox {

@@ -54,4 +54,37 @@ body {
 .#{$prefix-cls}-grey-mode {
   filter: grayscale(100%);
 }
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+  background: transparent;
+  border-radius: 5px;
+}
+
+/* 滚动条两端按钮 */
+::-webkit-scrollbar-button {
+  width: 0;
+  height: 0;
+}
+
+/* 外层轨道 */
+::-webkit-scrollbar-track {
+  border-radius: 5px;
+}
+
+/* 内层轨道，它会覆盖外层轨道的样式 */
+::-webkit-scrollbar-track-piece {
+  width: 6px;
+  margin: 0 -2px 0;
+}
+
+/* 滑块 */
+::-webkit-scrollbar-thumb {
+  background-color: #ccc;
+  min-height: 60px;
+  min-width: 60px;
+  border-radius: 5px;
+}
 </style>
