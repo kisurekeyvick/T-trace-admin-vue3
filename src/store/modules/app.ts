@@ -72,7 +72,7 @@ export const useAppStore = defineStore('app', {
       currentSize: wsCache.get('default') || 'default', // 组件尺寸
       theme: wsCache.get(CACHE_KEY.THEME) || {
         // 主题色
-        elColorPrimary: '#009688',
+        elColorPrimary: '#615ced',//'#009688',
         // 左侧菜单边框颜色
         leftMenuBorderColor: '#eee',
         // 左侧菜单背景颜色
