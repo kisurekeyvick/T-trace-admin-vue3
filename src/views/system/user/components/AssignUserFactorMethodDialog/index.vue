@@ -18,7 +18,7 @@
           row-key="id"
         >
           <el-table-column align="left" label="检测因子" prop="productName" />
-          <el-table-column align="left" label="产品ID" prop="productId" />
+          <!-- <el-table-column align="left" label="产品ID" prop="productId" /> -->
           <el-table-column 
             fixed="right" 
             label="操作" 
@@ -39,7 +39,7 @@
           v-model:limit="queryParams.pageSize"
           v-model:page="queryParams.pageNo"
           :total="total"
-          @pagination="getList"
+          @pagination="getSliceList"
         />
       </el-tab-pane>
       <el-tab-pane label="从检测因子库选择" name="factorList">
@@ -47,6 +47,7 @@
           :choosedFactor="choosedFactor"
           :multiple="multiple"
           :range="range"
+          :disableIdList="productIdList"
           ref="ChooseFactorMethodListRef"
         />
       </el-tab-pane>
@@ -92,25 +93,49 @@ const emit = defineEmits(['close', 'complete']);
 
 const activeName = ref<string>('userFactor');
 
+/** 
+ * @desc 禁用可选的因子id
+ *       理由：之前已经配置过的，不能再次让用户去选择
+ */
+const productIdList = ref<string[]>([]);
+
 /** 当前用户拥有的检测能力 */
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
+/** 缓存的列表总数 */
+const storeList = ref<any[]>([]);
 const list = ref<any[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
 });
 
+/**
+ * @function
+ * @desc 本地分页
+ */
+const getSliceList = (params?: any) => {
+  const start = (queryParams.pageNo - 1) * queryParams.pageSize;
+  const endt = queryParams.pageNo * queryParams.pageSize;
+  list.value = storeList.value.slice(start, endt);
+}
+
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
     const data = await apis.getProductUserFactorList({
-      ...queryParams,
+      pageNo: 1,
+      pageSize: -1,
       userId: props.userId
     })
-    list.value = data.list
-    total.value = data.total
+    storeList.value = data.list;
+    total.value = data.total;
+    productIdList.value = data.list.map(i => i.productId);
+
+    nextTick(() => {
+      getSliceList();
+    });
   } finally {
     loading.value = false
   }
@@ -144,7 +169,6 @@ const cancel = () => {
  */
 const submit = () => {
   const data = ChooseFactorMethodListRef?.value.onSubmit();
-  console.log('data', data);
   const payload = {
     userId: props.userId,
     // productId: data[0]['id'],
@@ -155,6 +179,7 @@ const submit = () => {
     if (res) {
       message.success('配置成功');
       activeName.value = 'userFactor';
+      ChooseFactorMethodListRef?.value.onReset();
       handleSwitchTab();
     }
   });

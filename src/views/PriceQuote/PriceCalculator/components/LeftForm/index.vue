@@ -564,14 +564,18 @@
           <el-input-number
             class="otheFormItemInputNumber border"
             v-model="otherFormData.travelUnitPrice"
-            placeholder="单价"
+            placeholder=""
             :min="0"
             :step="0.01"
             controls-position="right"
             size="small"
             :readonly="readable"
             @change="calculateTravelPrice"
-          />
+          >
+            <template #prefix>
+              <span>单价</span>
+            </template>
+          </el-input-number>
 
           <span>
             <el-icon><Close /></el-icon>
@@ -579,28 +583,56 @@
 
           <el-input-number
             class="otheFormItemInputNumber border"
-            v-model="otherFormData.travelPersonNum"
-            placeholder="请输入人数"
+            v-model="otherFormData.travelNumbers"
+            placeholder=""
             :min="1"
             :step="1"
             controls-position="right"
             size="small"
             :readonly="readable"
             @change="calculateTravelPrice"
-          />
+          >
+            <template #prefix>
+              <span>人数</span>
+            </template>
+          </el-input-number>
+
+          <span>
+            <el-icon><Close /></el-icon>
+          </span>
+
+          <el-input-number
+            class="otheFormItemInputNumber border"
+            v-model="otherFormData.travelDays"
+            placeholder=""
+            :min="1"
+            :step="0.5"
+            controls-position="right"
+            size="small"
+            :readonly="readable"
+            @change="calculateTravelPrice"
+          >
+            <template #prefix>
+              <span>天数</span>
+            </template>
+          </el-input-number>
 
           <span>=</span>
 
           <el-input-number
             class="otheFormItemInputNumber border result"
             v-model="otherFormData.travelPrice"
-            placeholder="合计人工差旅费"
+            placeholder=""
             :min="0"
             :step="0.01"
             controls-position="right"
             size="small"
             :readonly="readable"
-          />
+          >
+            <template #prefix>
+              <span>合计</span>
+            </template>
+          </el-input-number>
         </el-form-item>
         <el-form-item label="专家评审费(元):" prop="expertReviewPrice">
           <el-input-number
@@ -1064,8 +1096,8 @@ const onUpdateFactor = (payload: {
  * @desc 计算人工差旅费
  */
 const calculateTravelPrice = debounce(() => {
-  const { travelUnitPrice, travelPersonNum } = otherFormData;
-  const result = (travelUnitPrice || 0) * (travelPersonNum || 0);
+  const { travelUnitPrice, travelNumbers, travelDays } = otherFormData;
+  const result = (travelUnitPrice || 0) * (travelNumbers || 0) * (travelDays || 0);
   otherFormData.travelPrice = result;
 
   /** 计算完成差旅费后，直接计算总价 */

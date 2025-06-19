@@ -79,7 +79,7 @@
           ref="multipleTableRef"
           row-key="id"
         >
-          <el-table-column align="left" type="selection" width="55" />
+          <el-table-column align="left" type="selection" :selectable="selecMultipleTable" width="55" />
           <el-table-column align="left" min-width="200" label="检测因子" show-overflow-tooltip prop="name" />
           <el-table-column align="left" min-width="300" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
           <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
@@ -133,6 +133,17 @@ import { formatFactorMethodList } from '../../config';
 
 const message = useMessage();
 
+/** 传递的参数 */
+const props = defineProps<{
+  choosedFactor: any
+  multiple?: boolean
+  range?: {
+    max: number
+    min: number
+  },
+  disableIdList?: string[]
+}>();
+
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const list = ref<IListItem[]>([]) // 列表的数据
@@ -168,16 +179,7 @@ const multipleTableRef = ref<InstanceType<typeof ElTable>>()
 const handleSelectionChange = (val: any[]) => {
   multipleSelection.value = val;
 }
-
-/** 传递的参数 */
-const props = defineProps<{
-  choosedFactor: any
-  multiple?: boolean
-  range?: {
-    max: number
-    min: number
-  },
-}>();
+const selecMultipleTable = (row: any) => !(props.disableIdList || []).includes(row.id)
 
 watch(() => props.choosedFactor, (choosedFactor) => {
   if (choosedFactor && !props.multiple) {
@@ -304,11 +306,28 @@ const onSubmit = () => {
   }
 }
 
+/**
+ * @function
+ * @desc 重置
+ */
+const onReset = () => {
+  /** 单选 */
+  radio.value = '';
+  selectedFactor.value = null;
+
+  /** 多选 */
+  multipleSelection.value = [];
+
+  /** 查询条件 */
+  queryFormRef.value.resetFields();
+}
+
 /** 
  * @desc 向外暴露方法
  */
 defineExpose({
-  onSubmit: onSubmit
+  onSubmit: onSubmit,
+  onReset: onReset
 })
 
 /** 初始化 **/

@@ -49,7 +49,8 @@ export interface IOtherFormData {
   discountsTestingCost: number
   travelPrice: number
   travelUnitPrice: number
-  travelPersonNum: number
+  travelNumbers: number
+  travelDays: number
   expertReviewPrice: number
   reportCompilationPrice: number
   otherPrice: number
@@ -69,7 +70,8 @@ export const getInitOtherFormData = (): IOtherFormData => {
     discountsTestingCost: 0,
     travelPrice: 0,
     travelUnitPrice: 0,
-    travelPersonNum: 0,
+    travelNumbers: 0,
+    travelDays: 0,
     expertReviewPrice: 0,
     reportCompilationPrice: 0,
     /** 其他费用 */
@@ -404,7 +406,7 @@ export const buildFormDataByResponse = (resData: any) => {
   const otherFormData = {
     ...pick(resData, [
       'detectPrice', 'epibolyPrice', 'discountPercent', 
-      'travelPrice', 'travelUnitPrice', 'travelPersonNum',
+      'travelPrice', 'travelUnitPrice', 'travelNumbers', 'travelDays',
       'expertReviewPrice', 'reportCompilationPrice', 'otherPrice', 'vat',
       'remark'
     ]),
