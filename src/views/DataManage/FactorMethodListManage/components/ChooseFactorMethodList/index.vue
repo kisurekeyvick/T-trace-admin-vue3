@@ -311,15 +311,20 @@ const onSubmit = () => {
  * @desc 重置
  */
 const onReset = () => {
-  /** 单选 */
-  radio.value = '';
-  selectedFactor.value = null;
+  return new Promise((resolve) => {
+    /** 单选 */
+    radio.value = '';
+    selectedFactor.value = null;
 
-  /** 多选 */
-  multipleSelection.value = [];
+    /** 多选 */
+    multipleSelection.value = [];
+    multipleTableRef?.value?.clearSelection();
 
-  /** 查询条件 */
-  queryFormRef.value.resetFields();
+    /** 查询条件 */
+    queryFormRef.value.resetFields();
+
+    resolve('');
+  })
 }
 
 /** 

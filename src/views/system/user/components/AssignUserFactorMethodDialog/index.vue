@@ -18,6 +18,7 @@
           row-key="id"
         >
           <el-table-column align="left" label="检测因子" prop="productName" />
+          <el-table-column align="left" label="检测方法" prop="detectionMethodName" />
           <!-- <el-table-column align="left" label="产品ID" prop="productId" /> -->
           <el-table-column 
             fixed="right" 
@@ -42,7 +43,7 @@
           @pagination="getSliceList"
         />
       </el-tab-pane>
-      <el-tab-pane label="从检测因子库选择" name="factorList">
+      <el-tab-pane label="从检测因子库中选择" name="factorList">
         <ChooseFactorMethodList 
           :choosedFactor="choosedFactor"
           :multiple="multiple"
@@ -59,7 +60,7 @@
           <el-button @click="cancel()">关闭</el-button>
         </template>
         <template v-else>
-          <el-button :loading="loading" type="primary" @click="submit()">完成选择</el-button>
+          <el-button :loading="loading" type="primary" @click="submit()">点击分配</el-button>
         </template>
       </div>
     </template>
@@ -169,18 +170,23 @@ const cancel = () => {
  */
 const submit = () => {
   const data = ChooseFactorMethodListRef?.value.onSubmit();
+  if (Array.isArray(data) && data.length === 0) {
+    message.success('请至少选择一个检测能力');
+    return;
+  }
+
   const payload = {
     userId: props.userId,
-    // productId: data[0]['id'],
-    productList: data.map(i => i.id)
+    productId: data.map(i => i.id)
   };
 
   apis.createProductUserFactor(payload).then((res) => {
     if (res) {
       message.success('配置成功');
-      activeName.value = 'userFactor';
-      ChooseFactorMethodListRef?.value.onReset();
-      handleSwitchTab();
+      ChooseFactorMethodListRef?.value?.onReset().then(() => {
+        activeName.value = 'userFactor';
+        handleSwitchTab();
+      });
     }
   });
   // emit('complete', data);
