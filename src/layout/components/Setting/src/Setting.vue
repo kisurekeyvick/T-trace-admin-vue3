@@ -77,7 +77,7 @@ const setMenuTheme = (color: string) => {
       ? 'var(--el-color-primary)'
       : hexToRGB(unref(primaryColor), 0.1),
     // 左侧菜单字体颜色
-    leftMenuTextColor: isDarkColor ? '#bfcbd9' : '#333',
+    leftMenuTextColor: isDarkColor ? '#bfcbd9' : '#403e61',
     // 左侧菜单选中字体颜色
     leftMenuTextActiveColor: isDarkColor ? '#fff' : 'var(--el-color-primary)',
     // logo字体颜色

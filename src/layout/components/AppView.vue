@@ -35,13 +35,10 @@ provide('reload', reload)
 
 <template>
   <section
-    :class="[
-      'p-[var(--app-content-padding)] w-full bg-[var(--app-content-bg-color)] dark:bg-[var(--el-bg-color)]',
-      {
-        '!min-h-[calc(100vh-var(--top-tool-height)-var(--tags-view-height)-var(--app-footer-height))] pb-0':
-          footer
-      }
-    ]"
+    class="app-content-wrapper"
+    :class="{
+      'has-footer': footer
+    }"
   >
     <router-view v-if="routerAlive">
       <template #default="{ Component, route }">
@@ -53,3 +50,26 @@ provide('reload', reload)
   </section>
   <Footer v-if="footer" />
 </template>
+
+<style lang="scss" scoped>
+.app-content-wrapper {
+  padding: var(--app-content-padding);
+  width: 100%;
+  background-color: var(--app-content-bg-color);
+
+  border-left: 2px solid #e6e8ee;
+  box-shadow: none;
+
+  &.has-footer {
+    min-height: calc(
+      100vh - var(--top-tool-height) - var(--tags-view-height) - var(--app-footer-height)
+    );
+    padding-bottom: 0;
+  }
+
+  // 暗色模式兼容
+  :global(html.dark) & {
+    background-color: var(--el-bg-color);
+  }
+}
+</style>

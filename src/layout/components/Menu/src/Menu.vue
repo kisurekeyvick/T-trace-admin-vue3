@@ -135,6 +135,19 @@ $prefix-cls: #{$namespace}-menu;
   position: relative;
   transition: width var(--transition-time-02);
 
+    // 自定义滚动条样式
+  :deep(.el-scrollbar__bar) {
+    width: 4px !important; // 竖向滚动条宽度
+    background: transparent !important;
+  }
+  :deep(.el-scrollbar__thumb) {
+    background: transparent !important; // 滚动条颜色很淡
+    border-radius: 4px !important;
+  }
+  :deep(.el-scrollbar__thumb:hover) {
+    background: rgba(0,0,0,0.04) !important; // 鼠标悬停时颜色加深
+  }
+
   :deep(.#{$elNamespace}-menu) {
     width: 100% !important;
     border-right: none;
@@ -176,6 +189,26 @@ $prefix-cls: #{$namespace}-menu;
         background-color: var(--left-menu-bg-light-color) !important;
       }
     }
+  }
+
+  // 设置子菜单标题的高度和行高
+  :deep(.el-sub-menu__title) {
+    height: 42px !important;
+    line-height: 42px !important;
+  }
+
+  :deep(.el-menu-item) {
+    height: 36px !important;
+    line-height: 36px !important;
+  }
+  // 设置子菜单标题的圆角
+  :deep(.el-menu-item.is-active) {
+    border-radius: 16px !important;
+  }
+
+  :deep(.el-menu)::after,
+  :deep(.el-menu)::before {
+    border: none !important;
   }
 
   // 折叠时的最小宽度
@@ -253,7 +286,6 @@ $prefix-cls: #{$namespace}-menu-popper;
   }
 
   // 设置子菜单悬停的高亮和背景色
-  .el-sub-menu__title,
   .el-menu-item {
     &:hover {
       color: var(--left-menu-text-active-color) !important;

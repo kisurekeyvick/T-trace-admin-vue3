@@ -91,5 +91,6 @@ $prefix-cls: #{$namespace}-tool-header;
 
 .#{$prefix-cls} {
   transition: left var(--transition-time-02);
+  border: none; 
 }
 </style>

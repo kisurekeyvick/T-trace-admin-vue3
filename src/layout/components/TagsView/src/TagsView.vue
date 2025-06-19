@@ -483,6 +483,12 @@ $prefix-cls: #{$namespace}-tags-view;
     height: 100%;
   }
 
+  background: #fbfefb;
+    /* 添加外层边框 */
+  border-top: 2px solid #e6e8ee;
+  border-left: 2px solid #e6e8ee;
+  border-radius: 20px 0 0 0;
+
   &__tool {
     position: relative;
 
@@ -504,6 +510,7 @@ $prefix-cls: #{$namespace}-tags-view;
         width: 100%;
         height: 100%;
         border-right: 1px solid var(--el-border-color);
+        border-top: none;
         border-left: none;
         content: '';
       }

@@ -76,7 +76,7 @@ export const useAppStore = defineStore('app', {
         // 左侧菜单边框颜色
         leftMenuBorderColor: '#eee',
         // 左侧菜单背景颜色
-        leftMenuBgColor: '#fff',
+        leftMenuBgColor: '#f9fafd',
         // 左侧菜单浅色背景颜色
         leftMenuBgLightColor: '#fff',
         // 左侧菜单选中背景颜色
@@ -84,7 +84,7 @@ export const useAppStore = defineStore('app', {
         // 左侧菜单收起选中背景颜色
         leftMenuCollapseBgActiveColor: 'RGBA(0,150,136,0.1)',
         // 左侧菜单字体颜色
-        leftMenuTextColor: '#333',
+        leftMenuTextColor: '#403e61',
         // 左侧菜单选中字体颜色
         leftMenuTextActiveColor: 'var(--el-color-primary)',
         // logo字体颜色
@@ -92,7 +92,7 @@ export const useAppStore = defineStore('app', {
         // logo边框颜色
         logoBorderColor: '#eee',
         // 头部背景颜色
-        topHeaderBgColor: '#fff',
+        topHeaderBgColor: '#f9fafd',
         // 头部字体颜色
         topHeaderTextColor: '#191970',
         // 头部悬停颜色

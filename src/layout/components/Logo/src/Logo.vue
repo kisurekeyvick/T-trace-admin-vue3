@@ -92,5 +92,8 @@ watch(
     display: flex;
     justify-content: center;
     padding-left: 0 !important;
+    
+    border-right: none; // 右侧边框不要
+
   }
 </style>

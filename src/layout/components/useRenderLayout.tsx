@@ -41,7 +41,7 @@ export const useRenderLayout = () => {
       <>
         <div
           class={[
-            'absolute top-0 left-0 h-full layout-border__right',
+            'absolute top-0 left-0 h-full',
             { '!fixed z-3000': mobile.value }
           ]}
         >
@@ -95,7 +95,7 @@ export const useRenderLayout = () => {
                   '!w-full !left-0': mobile.value
                 }
               ]}
-              style="transition: all var(--transition-time-02);"
+              style="transition: all var(--transition-time-02); background: var(--left-menu-bg-color);" // 加背景色
             >
               <ToolHeader
                 class={[
@@ -107,7 +107,7 @@ export const useRenderLayout = () => {
               ></ToolHeader>
 
               {tagsView.value ? (
-                <TagsView class="layout-border__top layout-border__bottom"></TagsView>
+                <TagsView class="layout-border__bottom"></TagsView>
               ) : undefined}
             </div>
 
