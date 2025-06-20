@@ -12,7 +12,10 @@ import { useRouter } from 'vue-router';
 const router = useRouter();
 
 const skipUrl = () => {
-  const path = router.resolve({ name: 'BpmProcessInstanceCreate', query: {} }).href;
+  const path = router.resolve({ name: 'BpmProcessInstanceCreate', query: {
+    groupKey: 'contract',
+    bpmnKey: "SealApplication"
+  } }).href;
   window.open(path, '_self');
 }
 

@@ -285,9 +285,22 @@ const availableCategories = computed(() => {
   )
 })
 
+const customSelectProcess = () => {
+  const { bpmnKey, groupKey } = route.query;
+  if (!bpmnKey || !groupKey) {
+    return;
+  }
+
+  const list = processDefinitionGroup.value?.[groupKey as string] || [];
+  const row = list.find(item => item['key'] === bpmnKey);
+  row && handleSelect(row);
+}
+
 /** 初始化 */
 onMounted(() => {
-  getList()
+  getList().then(() => {
+    customSelectProcess();
+  })
 })
 </script>
 
