@@ -1,8 +1,22 @@
 <template>
   <ContentWrap>
-    <DevelopingResult />
+    <Result 
+      subTitle="页面正在跳转中..."
+    />
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import DevelopingResult from '@/components/DevelopingResult/index.vue';
+import Result from '@/components/Result/index.vue';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
+
+const skipUrl = () => {
+  const path = router.resolve({ name: 'BpmProcessInstanceCreate', query: {} }).href;
+  window.open(path, '_self');
+}
+
+onMounted(() => {
+  skipUrl();
+})
 </script>

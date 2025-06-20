@@ -56,9 +56,9 @@ provide('reload', reload)
   padding: var(--app-content-padding);
   width: 100%;
   background-color: var(--app-content-bg-color);
-
   border-left: 2px solid #e6e8ee;
   box-shadow: none;
+  min-width: 800px;
 
   &.has-footer {
     min-height: calc(

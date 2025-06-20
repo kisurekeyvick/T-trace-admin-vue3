@@ -19,12 +19,12 @@ const processOptions = ref<Array<IProcessOption>>([
     parentValue: null,
     type: 'category',
     children: [
-      { label: '合同起草', 
-        parentValue:  BpmnProcessGroupEnum.contract,
-        value: BpmnProcessDefinitionKeyEnum.contractDrafting, type: 'processDefinitionKey', children: [] },
-      { label: '合同评审', 
-        parentValue:  BpmnProcessGroupEnum.contract,
-        value: BpmnProcessDefinitionKeyEnum.contractReview, type: 'processDefinitionKey', children: [] },
+      // { label: '合同起草', 
+      //   parentValue:  BpmnProcessGroupEnum.contract,
+      //   value: BpmnProcessDefinitionKeyEnum.contractDrafting, type: 'processDefinitionKey', children: [] },
+      // { label: '合同评审', 
+      //   parentValue:  BpmnProcessGroupEnum.contract,
+      //   value: BpmnProcessDefinitionKeyEnum.contractReview, type: 'processDefinitionKey', children: [] },
     ]
   },
   {
@@ -33,9 +33,9 @@ const processOptions = ref<Array<IProcessOption>>([
     parentValue: null,
     type: 'category',
     children: [
-      { label: '采购评审', 
-        parentValue:  BpmnProcessGroupEnum.purchase,
-        value: BpmnProcessDefinitionKeyEnum.purchaseDrafting, type: 'processDefinitionKey', children: [] },
+      // { label: '采购评审', 
+      //   parentValue:  BpmnProcessGroupEnum.purchase,
+      //   value: BpmnProcessDefinitionKeyEnum.purchaseDrafting, type: 'processDefinitionKey', children: [] },
     ]
   }
 ])

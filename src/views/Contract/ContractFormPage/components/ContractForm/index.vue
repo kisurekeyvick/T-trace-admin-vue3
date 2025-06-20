@@ -154,7 +154,7 @@
           </el-form-item>
         </el-col>
         <el-col :span="24" v-if="customerInfo">
-          <el-form-item label="受检方是否同委托方:">
+          <el-form-item class="bigFormItem" label="受检方是否同委托方:">
             <el-switch
               v-model="formData.isInspectedSameCustomer"
               active-text="同委托方"
