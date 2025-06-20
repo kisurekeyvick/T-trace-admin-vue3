@@ -12,7 +12,7 @@
         :inline="true"
         :model="queryParams"
         class="-mb-15px"
-        label-width="80px"
+        label-width="90px"
       >
         <el-form-item label="合同编号" prop="no">
           <el-input
@@ -23,12 +23,12 @@
             @keyup.enter="handleQuery"
           />
         </el-form-item>
-        <el-form-item label="合同名称" prop="name">
+        <el-form-item label="项目名称" prop="name">
           <el-input
             v-model="queryParams.name"
             class="!w-240px"
             clearable
-            placeholder="请输入合同名称"
+            placeholder="请输入项目名称"
             @keyup.enter="handleQuery"
           />
         </el-form-item>
@@ -62,7 +62,7 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="签约时间" prop="time">
+        <!-- <el-form-item label="签约时间" prop="time">
           <el-date-picker
             class="!w-240px"
             v-model="queryParams.time"
@@ -73,7 +73,7 @@
             date-format="YYYY/MM/DD ddd"
             time-format="A hh:mm:ss"
           />
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item>
           <el-button type="primary" @click="handleQuery">
             <Icon class="mr-5px" icon="ep:search" />
@@ -119,9 +119,10 @@
             />
           </template>
         </el-table-column>
-        <el-table-column align="left" fixed width="200" label="合同编号" prop="no" />
-        <el-table-column align="left" fixed width="150" label="项目名称" prop="name" />
-        <el-table-column align="left" fixed width="150" label="业务员" prop="ownerUserName" />
+        <el-table-column align="left" fixed width="180" show-overflow-tooltip label="合同编号" prop="no" />
+        <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="name" />
+        <el-table-column align="left" width="150" label="业务员" prop="ownerUserName" />
+        <el-table-column align="left" width="150" label="合同金额(元)" prop="totalPrice" />
         <el-table-column align="left" width="150" label="签约日期" prop="orderDateTime" />
         <el-table-column align="left" width="150" label="客户名称" prop="customerName" />
         <el-table-column align="left" width="150" label="项目所在地" prop="location" />

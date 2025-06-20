@@ -16,12 +16,12 @@
           placeholder="请输入合同编号"
         />
       </el-form-item>
-      <el-form-item label="合同名称" prop="name">
+      <el-form-item label="项目名称" prop="name">
         <el-input
           v-model="queryParams.name"
           class="!w-240px"
           clearable
-          placeholder="请输入合同名称"
+          placeholder="请输入项目名称"
         />
       </el-form-item>
       <el-form-item label="合同类型" prop="stockType">
@@ -133,7 +133,7 @@
     
       <el-table-column align="left" width="150" label="合同金额(元)" prop="totalPrice" />
       <el-table-column align="left" width="150" label="已回款金额(元)" prop="totalReceivablePrice" />
-            <el-table-column align="left" width="200" label="关联订单" prop="businessName">
+      <el-table-column align="left" width="200" label="关联订单" prop="businessName">
         <template #default="scope">
           <template v-if="scope.row.businessId">
             <el-tag 

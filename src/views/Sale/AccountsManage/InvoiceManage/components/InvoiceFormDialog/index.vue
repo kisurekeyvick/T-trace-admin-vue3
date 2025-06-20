@@ -9,7 +9,7 @@
       ref="formRef"
       :model="formData"
       :rules="formRule"
-      label-width="110px"
+      label-width="120px"
       v-loading="formProps.loading"
     >
       <el-form-item label="关联合同项目:" required>
