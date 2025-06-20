@@ -154,7 +154,7 @@
           <template v-for="(listItem, index) in filterVisibleFormList(formData.formList)" :key="index">
             <div class="department-item">
               <span class="itemLabel" :class="[index === 0 ? 'first' : '']">
-                {{ useFormTitleList[listItem.useFormName]['signTitle'] }}
+                {{ useFormTitleList[listItem.useFormName]['signTitle'] }}签字
               </span>
               <span class="itemSignPic">
                   <template v-if="listItem.signaturePicture">

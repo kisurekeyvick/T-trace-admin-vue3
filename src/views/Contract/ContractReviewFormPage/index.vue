@@ -15,7 +15,7 @@
       />
 
       <div class="footer" v-if="canShowBpmnSubmitBtn">
-        <el-button type="primary" class="big-btn" @click="handleSave('bpmnSave')">提交</el-button>
+        <el-button type="primary" class="big-btn" @click="handleSave('bpmnSave')">保存</el-button>
       </div>
       <div class="footer" v-else-if="canShowCommonSubmitBtn">
         <el-button :class="[ disable ? 'big-btn' : '' ]" @click="handleCancel">{{ disable ? '返回' : '取消' }}</el-button>
@@ -135,7 +135,7 @@ const bpmnVisibleBlock = (processDetail: any) => {
   };
 }
 
-/** 是否能展示bpmn提交按钮 */
+/** 是否能展示bpmn保存按钮 */
 const canShowBpmnSubmitBtn = computed(() => {
   return props.businessKey && !disable.value && !props.processFinish
 });
@@ -312,7 +312,7 @@ const handleBpmnSave = async (formData: any) => {
   loading.value = true;
   apis.updateContractReviewOpinion(useApiName, data).then((res) => {
     if (res) {
-      message.success('提交成功');
+      message.success('保存成功');
 
       /** 重新加载 */
       apis.getContractReviewDetail({ id: formIdRef.value }).then(resDetail => {
