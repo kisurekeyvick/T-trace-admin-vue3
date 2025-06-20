@@ -8,10 +8,10 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="因子名称" prop="factor">
+      <el-form-item label="检测因子" prop="factor">
         <el-input
           v-model="queryParams.factor"
-          placeholder="请输入因子名称"
+          placeholder="请输入检测因子"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
@@ -53,7 +53,7 @@
           class="!w-240px"
         />
       </el-form-item> -->
-      <el-form-item label="创建时间" prop="createTime">
+      <!-- <el-form-item label="创建时间" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
@@ -63,7 +63,7 @@
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-220px"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="状态" prop="status">
         <el-select
           v-model="queryParams.status"
@@ -104,12 +104,12 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="因子名称" fixed width="200" show-overflow-tooltip  prop="factor" />
-      <el-table-column label="方法名称" fixed width="200" show-overflow-tooltip  prop="method" />
-      <el-table-column label="价格(元)"  prop="price" />
+      <el-table-column label="检测因子" align="left" fixed min-width="200" show-overflow-tooltip  prop="factor" />
+      <el-table-column label="检测方法" align="left" fixed min-width="200" show-overflow-tooltip  prop="method" />
+      <el-table-column label="价格(元)" align="left" min-width="150" prop="price" />
       <!-- <el-table-column label="售价(元)"  prop="payPrice" />
       <el-table-column label="税"  prop="vat" /> -->
-      <el-table-column label="备注"  width="300" prop="remark" />
+      <el-table-column label="备注" align="left" min-width="300" prop="remark" />
       <el-table-column
         label="创建时间"
         prop="createTime"
@@ -124,11 +124,18 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作"  min-width="120px">
+      <el-table-column 
+        fixed="right" 
+        label="操作" 
+        align="left" 
+        prop="type"
+        width="120px"
+      >
         <template #default="scope">
           <el-button
             link
             type="primary"
+            size="small"
             @click="openForm('update', scope.row.id)"
           >
             编辑
@@ -136,6 +143,7 @@
           <el-button
             link
             type="danger"
+            size="small"
             @click="handleDelete(scope.row.id)"
           >
             删除

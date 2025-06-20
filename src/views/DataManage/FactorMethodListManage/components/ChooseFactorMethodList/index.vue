@@ -81,7 +81,7 @@
         >
           <el-table-column align="left" type="selection" :selectable="selecMultipleTable" width="55" />
           <el-table-column align="left" min-width="200" label="检测因子" show-overflow-tooltip prop="name" />
-          <el-table-column align="left" min-width="300" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
+          <el-table-column align="left" min-width="200" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
           <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
           <el-table-column align="left" min-width="300" label="备注" prop="description" />
         </el-table>

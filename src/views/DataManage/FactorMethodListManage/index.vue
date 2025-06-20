@@ -41,7 +41,7 @@
           plain
           @click="handleAdd">
           <Icon class="mr-5px" icon="ep:plus" />
-          新增价格
+          新增
         </el-button>
       </el-form-item>
     </el-form>
@@ -58,15 +58,21 @@
       <!-- <el-table-column align="left" fixed width="150" label="名称" prop="name" /> -->
       <!-- <el-table-column align="left" min-width="100" label="种类" prop="typeFormat" /> -->
       <el-table-column align="left" fixed min-width="200" label="检测因子" show-overflow-tooltip prop="name" />
-      <el-table-column align="left" min-width="300" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
+      <el-table-column align="left" fixed min-width="200" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
       <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
       <el-table-column align="left" min-width="300" label="备注" prop="description" />
+      <el-table-column
+        label="创建时间"
+        prop="createTime"
+        :formatter="dateFormatter"
+        width="180px"
+      />
       <el-table-column 
         fixed="right" 
         label="操作" 
-        align="center" 
+        align="left" 
         prop="type"
-        width="100"
+        width="120px"
       >
         <template #default="scope">
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
@@ -100,6 +106,7 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
+import { dateFormatter } from '@/utils/formatTime'
 import * as apis from '@/api/quotedPrice/mallList/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
 import MallFormDialog from './components/MallFormDialog/index.vue';

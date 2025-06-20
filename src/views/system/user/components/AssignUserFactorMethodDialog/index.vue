@@ -17,7 +17,7 @@
           stripe
           row-key="id"
         >
-          <el-table-column align="left" label="检测因子" prop="productName" />
+          <el-table-column align="left" label="检测因子" prop="detectionName" />
           <el-table-column align="left" label="检测方法" prop="detectionMethodName" />
           <!-- <el-table-column align="left" label="产品ID" prop="productId" /> -->
           <el-table-column 

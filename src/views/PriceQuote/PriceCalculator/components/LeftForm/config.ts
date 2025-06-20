@@ -436,10 +436,14 @@ export const buildFormDataForRequest = ({
 
   formList.forEach(formItem => {
     const { list } = formItem;
-    list.forEach(listItem => {
+    list.forEach((listItem: any) => {
+      const { pointId } = listItem;
       products.unshift({
         ...pick(formItem, ['categoryId', 'categoryName', 'pointId', 'pointName']),
-        ...omit(listItem, ['factor', 'key'])
+        ...omit(listItem, ['factor', 'key']),
+        ...!pointId && {
+          pointId: generateUUID()
+        }
       });
     });
   });
