@@ -145,6 +145,18 @@ export const canShowLaunchAudit = (record: any) => {
 
 /**
  * @function
+ * @desc 是否能够重新变更
+ * @param record 
+ *        只有审核通过之后，才能进行变更
+ */
+export const canReChange = (record: any) => {
+  const { status, stockType } = record;
+  const numStatus = Number(status);
+  return (![0, 10, 20, 25].includes(numStatus)) && Number(stockType) === 0;
+} 
+
+/**
+ * @function
  * @desc 下载文件
  * @param processInstanceId 
  */

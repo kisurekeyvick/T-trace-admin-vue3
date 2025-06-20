@@ -522,7 +522,7 @@
       </el-divider>
       <el-row>
         <el-col :span="24">
-          <el-form-item label="是否接受检测项目分包:" prop="acceptSubcontract">
+          <el-form-item class="bigFormItem" label="是否接受检测项目分包:" prop="acceptSubcontract">
             <el-radio-group v-model="formData.acceptSubcontract"
               @change="optionChangeMakeOtherRest('subcontractDetail')"
             >
@@ -543,7 +543,7 @@
         </el-col>
 
         <el-col :span="24">
-          <el-form-item label="报告是否添加限值:" prop="addLimitToReport">
+          <el-form-item class="bigFormItem" label="报告是否添加限值:" prop="addLimitToReport">
             <el-radio-group v-model="formData.addLimitToReport"
               @change="optionChangeMakeOtherRest('reportLimitDetail')"
             >
@@ -680,7 +680,7 @@ import { IFormData } from './config';
 const props = defineProps<{
   readable: boolean
   title: string
-  action: 'add' | 'edit' | 'view'
+  action: 'change' | 'add' | 'edit' | 'view'
   inBpmnView: boolean
 }>();
 

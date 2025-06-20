@@ -86,3 +86,11 @@
   height: 32px;
   white-space: nowrap;
 }
+
+.bigFormItem {
+  ::v-deep {
+    .el-form-item__label {
+      width: 170px !important;
+    }
+  }
+}

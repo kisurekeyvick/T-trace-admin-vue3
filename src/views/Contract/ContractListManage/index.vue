@@ -197,6 +197,12 @@
             </el-button>
           </template>
 
+          <template v-if="canReChange(scope.row)">
+            <el-button link type="danger" size="small" @click="handleRecordAction('change', scope.row)">
+              变更
+            </el-button>
+          </template>
+
           <el-dropdown v-if="canShowUpload(scope.row)">
             <span class="el-dropdown-link">
               更多
@@ -273,7 +279,7 @@ import CustomUploadFile from '@/components/CustomUploadFile/index.vue';
 import { getContractStatusOptions, contractStatusList, getProjectTypeOptions,
   projectTypeList, canShowDownlaod, canShowUpload, canShowDelete, canShowEdit,
   canShowLaunchAudit, downloadProcessFile, canShowView, getContractTypeOptions,
-  contractTypeList, canShowDownlaodProcerssFile, getFixdOperationWidth
+  contractTypeList, canShowDownlaodProcerssFile, getFixdOperationWidth, canReChange
 } from './config';
 import type { IListItem } from './config';
 
@@ -439,7 +445,7 @@ const handleExport = async () => {
  * @desc 列表项操作
  */
 const handleRecordAction = (
-  action: 'add' | 'view' | 'copy' | 'delete' | 'edit' | 'audit' | 'upload' | 'downloadProcessFile' | 'export', 
+  action: 'change' | 'add' | 'view' | 'copy' | 'delete' | 'edit' | 'audit' | 'upload' | 'downloadProcessFile' | 'export', 
   record?: any
 ) => {
   if (action === 'add') {
@@ -470,6 +476,9 @@ const handleRecordAction = (
   } else if (action === 'export') {
     /** 导出 */
     handleExport();
+  } else if (action === 'change') {
+    /** 合同变更 */
+    router.push(`/sale/contract/contractForm?action=change&formId=${record.id}`);
   }
 }
 

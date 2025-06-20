@@ -211,7 +211,7 @@
           :action="customFormProps.action"
           :samplePointOptions="samplePointOptions"
           @close="handleCustomerAction('close')"
-          @complete="handleCompleteCustomForm('complete')"
+          @complete="handleCustomerAction('complete')"
         />
       </template>
     </ContentWrap>

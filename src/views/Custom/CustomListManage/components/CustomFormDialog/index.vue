@@ -12,238 +12,234 @@
       :label-width="100"
       v-loading="formProps.loading"
     >
-      <el-row :gutter="24">
-        <el-col :span="8">
-          <el-form-item label="企业名称:" prop="name">
-            <el-input 
-              v-model="formData.name"
-              maxlength="150"
-              show-word-limit
-              clearable
-              placeholder="请输入"
-            />
-          </el-form-item>
-        </el-col>
+      <el-tabs
+        v-model="activeName"
+        type="border-card"
+      >
+        <el-tab-pane label="基础信息" name="baseInfo">
+          <el-row :gutter="24">
+            <el-col :span="8">
+              <el-form-item label="企业名称:" prop="name">
+                <el-input 
+                  v-model="formData.name"
+                  maxlength="150"
+                  show-word-limit
+                  clearable
+                  placeholder="请输入"
+                />
+              </el-form-item>
+            </el-col>
 
-        <el-col :span="8">
-          <el-form-item label="法人:" prop="legalRepresentative">
-            <el-input 
-              v-model="formData.legalRepresentative"
-              clearable
-              placeholder="请输入"
-            />
-          </el-form-item>
-        </el-col>
+            <el-col :span="8">
+              <el-form-item label="法人:" prop="legalRepresentative">
+                <el-input 
+                  v-model="formData.legalRepresentative"
+                  clearable
+                  placeholder="请输入"
+                />
+              </el-form-item>
+            </el-col>
 
-        <el-col :span="8">
-          <el-form-item label="联系人:" prop="contacts">
-            <el-input 
-              v-model="formData.contacts"
-              clearable
-              placeholder="请输入"
-            />
-          </el-form-item>
-        </el-col>
+            <el-col :span="8">
+              <el-form-item label="联系人:" prop="contacts">
+                <el-input 
+                  v-model="formData.contacts"
+                  clearable
+                  placeholder="请输入"
+                />
+              </el-form-item>
+            </el-col>
 
-        <el-col :span="8">
-          <el-form-item label="传真:" prop="facsimile">
-            <el-input 
-              v-model="formData.facsimile"
-              clearable
-              placeholder="请输入"
-            />
-          </el-form-item>
-        </el-col>
+            <el-col :span="8">
+              <el-form-item label="传真:" prop="facsimile">
+                <el-input 
+                  v-model="formData.facsimile"
+                  clearable
+                  placeholder="请输入"
+                />
+              </el-form-item>
+            </el-col>
 
-        <el-col :span="8">
-          <el-form-item label="联系电话:" prop="phone">
-            <el-input 
-              v-model="formData.phone"
-              clearable
-              placeholder="请输入"
-            />
-          </el-form-item>
-        </el-col>
+            <el-col :span="8">
+              <el-form-item label="联系电话:" prop="phone">
+                <el-input 
+                  v-model="formData.phone"
+                  clearable
+                  placeholder="请输入"
+                />
+              </el-form-item>
+            </el-col>
 
-        <el-col :span="8">
-          <el-form-item label="固定电话:" prop="landline">
-            <el-input 
-              v-model="formData.landline"
-              clearable
-              placeholder="请输入"
-            />
-          </el-form-item>
-        </el-col>
+            <el-col :span="8">
+              <el-form-item label="固定电话:" prop="landline">
+                <el-input 
+                  v-model="formData.landline"
+                  clearable
+                  placeholder="请输入"
+                />
+              </el-form-item>
+            </el-col>
 
-        <el-col :span="8">
-          <el-form-item label="邮箱:" prop="email">
-            <el-input 
-              v-model="formData.email"
-              clearable
-              placeholder="请输入"
-            />
-          </el-form-item>
-        </el-col>
+            <el-col :span="8">
+              <el-form-item label="邮箱:" prop="email">
+                <el-input 
+                  v-model="formData.email"
+                  clearable
+                  placeholder="请输入"
+                />
+              </el-form-item>
+            </el-col>
 
-        <el-col :span="8">
-          <el-form-item label="邮政编码:" prop="zipCode">
-              <el-input 
-                placeholder="请输入"
-                v-model="formData.zipCode"
-                clearable
-              />
-            </el-form-item>
-        </el-col>
-
-        <el-col :span="24">
-          <el-form-item label="地址:" prop="address">
-            <el-input 
-              :rows="3"
-              type="textarea"
-              placeholder="请输入"
-              v-model="formData.address"
-              clearable
-            />
-          </el-form-item>
-        </el-col>
-
-        <el-col :span="24">
-          <el-form-item label="采样点位:" prop="pointLocation">
-            <div class="pointLocationBox">
-              <div class="pointLocationBox-btnList">
-                <el-button
-                    type="primary" size="small" :icon="Plus" circle 
-                    @click="handleAddPoint"
+            <el-col :span="8">
+              <el-form-item label="邮政编码:" prop="zipCode">
+                  <el-input 
+                    placeholder="请输入"
+                    v-model="formData.zipCode"
+                    clearable
                   />
-              </div>
+                </el-form-item>
+            </el-col>
 
-              <div class="pointLocationBox-tableBox" v-if="formData.pointLocation.length > 0">
-                <el-table
-                  :data="formData.pointLocation"
-                  stripe 
-                  border
-                  height="350"
-                  style="width: 100%"
-                >
-                  <el-table-column align="left" fixed width="250" label="坐标名称" prop="label">
-                    <template #default="scope">
-                      <el-input 
-                        v-model="scope.row.label"
-                        maxlength="100"
-                        show-word-limit
-                      />
-                    </template>
-                  </el-table-column>
+            <el-col :span="24">
+              <el-form-item label="地址:" prop="address">
+                <el-input 
+                  :rows="3"
+                  type="textarea"
+                  placeholder="请输入"
+                  v-model="formData.address"
+                  clearable
+                />
+              </el-form-item>
+            </el-col>
+          </el-row>
 
-                  <el-table-column align="left" label="标注内容" prop="content">
-                    <template #default="scope">
-                      <el-input 
-                        v-model="scope.row.content"
-                        maxlength="500"
-                        show-word-limit
-                        :rows="1"
-                        type="textarea"
-                      />
-                    </template>
-                  </el-table-column>
+          <el-row :gutter="24">
+            <el-col :span="8">
+              <el-form-item label="开票单位名称:" prop="invoiceCompanyName">
+                <el-input 
+                  v-model="formData.invoiceCompanyName"
+                  clearable
+                  placeholder="请输入"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="开票税号:" prop="invoiceTax">
+                <el-input 
+                  v-model="formData.invoiceTax"
+                  clearable
+                  placeholder="请输入"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="开票单位地址:" prop="invoiceCompanyAddress">
+                <el-input 
+                  v-model="formData.invoiceCompanyAddress"
+                  clearable
+                  placeholder="请输入"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="开票开户银行:" prop="invoiceBank">
+                <el-input 
+                  v-model="formData.invoiceBank"
+                  clearable
+                  placeholder="请输入"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="开票银行账户:" prop="invoiceBankAccount">
+                <el-input 
+                  v-model="formData.invoiceBankAccount"
+                  clearable
+                  placeholder="请输入"
+                />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-tab-pane>
+        <el-tab-pane label="点位信息" name="pointInfo">
+          <el-row :gutter="24">
+            <el-col :span="24">
+              <el-form-item label="" prop="pointLocation">
+                <div class="pointLocationBox">
+                  <div class="pointLocationBox-btnList">
+                    <el-button
+                        type="primary" :icon="Plus" 
+                        @click="handleAddPoint"
+                    >新增点位</el-button>
+                  </div>
 
-                  <el-table-column
-                    fixed="right" 
-                    label="操作" align="center" 
-                    prop="type" width="100"
-                  >
-                    <template #default="scope">
-                      <el-tooltip
-                        effect="dark"
-                        content="删除"
-                        placement="top-start"
+                  <div class="pointLocationBox-tableBox" v-if="formData.pointLocation.length > 0">
+                    <el-table
+                      :data="formData.pointLocation"
+                      stripe 
+                      border
+                      max-height="400"
+                      style="width: 100%"
+                    >
+                      <el-table-column align="left" fixed width="250" label="坐标名称" prop="label">
+                        <template #default="scope">
+                          <el-input 
+                            v-model="scope.row.label"
+                            maxlength="100"
+                            show-word-limit
+                          />
+                        </template>
+                      </el-table-column>
+
+                      <el-table-column align="left" label="标注内容" prop="content">
+                        <template #default="scope">
+                          <el-input 
+                            v-model="scope.row.content"
+                            maxlength="500"
+                            show-word-limit
+                            :rows="1"
+                            type="textarea"
+                          />
+                        </template>
+                      </el-table-column>
+
+                      <el-table-column
+                        fixed="right" 
+                        label="操作" align="center" 
+                        prop="type" width="100"
                       >
-                        <el-button
-                          type="danger" size="small" :icon="Delete" circle 
-                          @click="handleDeletePoint(scope.$index)"
-                        />
-                      </el-tooltip>
-                    </template>
-                  </el-table-column>
-                </el-table>
-              </div>
-            </div>
+                        <template #default="scope">
+                          <el-tooltip
+                            effect="dark"
+                            content="删除"
+                            placement="top-start"
+                          >
+                            <el-button
+                              type="danger" size="small" :icon="Delete" circle 
+                              @click="handleDeletePoint(scope.$index)"
+                            />
+                          </el-tooltip>
+                        </template>
+                      </el-table-column>
+                    </el-table>
+                  </div>
+                </div>
 
-            <!-- <AMapSelect
-              :data="formData.pointLocation"
-              :canSearch="true"
-              :canTool="true"
-              width="100%"
-              height="700px"
-              @mapInit="handleMapInit"
-              @change="handleAMapChange"
-              ref="AMapRef"
-            /> -->
-          </el-form-item>
-        </el-col>
-      </el-row>
-
-      <el-divider content-position="left">
-        其他信息
-      </el-divider>
-      <el-row :gutter="24">
-        <el-col :span="8">
-          <el-form-item label="开票单位名称:" prop="invoiceCompanyName">
-            <el-input 
-              v-model="formData.invoiceCompanyName"
-              clearable
-              placeholder="请输入"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="开票税号:" prop="invoiceTax">
-            <el-input 
-              v-model="formData.invoiceTax"
-              clearable
-              placeholder="请输入"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="开票单位地址:" prop="invoiceCompanyAddress">
-            <el-input 
-              v-model="formData.invoiceCompanyAddress"
-              clearable
-              placeholder="请输入"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="开票开户银行:" prop="invoiceBank">
-            <el-input 
-              v-model="formData.invoiceBank"
-              clearable
-              placeholder="请输入"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="开票银行账户:" prop="invoiceBankAccount">
-            <el-input 
-              v-model="formData.invoiceBankAccount"
-              clearable
-              placeholder="请输入"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-
-      <!-- <el-form-item label="类型" prop="type">
-        <el-select v-model="formData.type" clearable placeholder="请选择">
-          <el-option
-            v-for="dict in typeOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item> -->
+                <!-- <AMapSelect
+                  :data="formData.pointLocation"
+                  :canSearch="true"
+                  :canTool="true"
+                  width="100%"
+                  height="700px"
+                  @mapInit="handleMapInit"
+                  @change="handleAMapChange"
+                  ref="AMapRef"
+                /> -->
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-tab-pane>
+      </el-tabs>
     </el-form>
 
     <template #footer>
@@ -283,6 +279,8 @@ const props = defineProps<{
 }>();
 
 const dialogVisible = ref(true);
+
+const activeName = ref<'baseInfo' | 'pointInfo'>('baseInfo');
 
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
