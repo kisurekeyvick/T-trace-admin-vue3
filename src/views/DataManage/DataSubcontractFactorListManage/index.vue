@@ -17,15 +17,15 @@
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="方法名称" prop="method">
+      <!-- <el-form-item label="检测方法" prop="method">
         <el-input
           v-model="queryParams.method"
-          placeholder="请输入方法名称"
+          placeholder="请输入检测方法"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
+      </el-form-item> -->
       <!-- <el-form-item label="价格" prop="price">
         <el-input
           v-model="queryParams.price"
@@ -80,7 +80,7 @@
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
+        <el-button @click="handleQuery" type="primary"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"

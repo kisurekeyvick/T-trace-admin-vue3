@@ -43,7 +43,7 @@
           @pagination="getSliceList"
         />
       </el-tab-pane>
-      <el-tab-pane label="从检测因子库中选择" name="factorList">
+      <el-tab-pane label="从库中选择" name="factorList">
         <ChooseFactorMethodList 
           :choosedFactor="choosedFactor"
           :multiple="multiple"
