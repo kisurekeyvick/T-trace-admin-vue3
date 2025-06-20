@@ -43,7 +43,10 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button @click="handleAdd">
+        <el-button 
+          type="primary"
+          plain
+          @click="handleAdd">
           <Icon class="mr-5px" icon="ep:plus" />
           退款
         </el-button>
