@@ -48,7 +48,7 @@
           </el-tab-pane>
 
           <!-- 表单信息 -->
-          <!-- <el-tab-pane label="审批表单" name="form">
+          <el-tab-pane label="审批表单" name="form">
             <div class="form-scroll-area">
               <el-scrollbar>
                 <el-row>
@@ -76,7 +76,7 @@
                 </el-row>
               </el-scrollbar>
             </div>
-          </el-tab-pane> -->
+          </el-tab-pane>
 
           <!-- 流程图 -->
           <el-tab-pane label="流程图" name="diagram">
