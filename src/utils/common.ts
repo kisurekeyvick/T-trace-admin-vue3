@@ -118,6 +118,15 @@ export const isBase64 = (str: string) => {
 export const isHttpUrl = (str: string) => {
   return /^https?:\/\//.test(str);
 }
+/**
+ * Prefix avatar url with current host when it is not absolute
+ */
+export const formatAvatarUrl = (url: string) => {
+  if (!url) return "";
+  if (isHttpUrl(url) || url.startsWith("data:")) return url;
+  return window.location.origin + url;
+};
+
 
 /**
  * @function

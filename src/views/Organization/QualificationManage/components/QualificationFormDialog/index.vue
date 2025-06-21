@@ -46,7 +46,7 @@
           :before-upload="beforeAvatarUpload"
           accept=".png, .jpg, .jpeg"
         >
-          <img v-if="imageUrl" :src="imageUrl" class="avatar" />
+          <img v-if="imageUrl" :src="formatAvatarUrl(imageUrl)" class="avatar" />
           <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
 
           <template #tip>
@@ -79,6 +79,7 @@ import { ElMessage } from 'element-plus';
 import { Plus } from '@element-plus/icons-vue';
 import { getAccessToken, getTenantId } from '@/utils/auth';
 import type { UploadProps } from 'element-plus';
+import { formatAvatarUrl } from '@/utils/common';
 
 const message = useMessage();
 
@@ -134,7 +135,7 @@ watch(() => props.record, (record) => {
         
       };
 
-      imageUrl.value = record.avatar;
+      imageUrl.value = formatAvatarUrl(record.avatar);
     }
 }, { immediate: true })
 
