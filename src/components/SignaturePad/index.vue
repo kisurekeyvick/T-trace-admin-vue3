@@ -91,7 +91,10 @@ const preview = () => {
 watch(() => props.modelValue, (modelValue: string) => {
   if (modelValue) {
     signaturePicture.value = modelValue;
-    srcList.value = [modelValue];
+    // 判断是否为完整URL，如果不是则拼接host
+    const isFullUrl = /^http?:\/\//.test(modelValue);
+    const url = isFullUrl ? modelValue : `${window.location.origin}${modelValue}`;
+    srcList.value = [url];
   }
 }, { immediate: true })
 
