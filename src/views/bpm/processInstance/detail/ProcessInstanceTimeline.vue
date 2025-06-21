@@ -62,7 +62,7 @@
             :key="idx1"
             class="bg-gray-100 h-35px rounded-3xl flex items-center pr-8px dark:color-gray-600 position-relative"
           >
-            <el-avatar class="!m-5px" :size="28" v-if="user.avatar" :src="user.avatar" />
+            <el-avatar class="!m-5px" :size="28" v-if="user.avatar" :src="formatAvatarUrl(user.avatar)" />
             <el-avatar class="!m-5px" :size="28" v-else>
               {{ user.nickname.substring(0, 1) }}
             </el-avatar>
@@ -85,7 +85,7 @@
                     class="!m-5px"
                     :size="28"
                     v-if="task.assigneeUser?.avatar"
-                    :src="task.assigneeUser?.avatar"
+                    :src="formatAvatarUrl(task.assigneeUser?.avatar)"
                   />
                   <el-avatar class="!m-5px" :size="28" v-else>
                     {{ task.assigneeUser?.nickname.substring(0, 1) }}
@@ -97,7 +97,7 @@
                     class="!m-5px"
                     :size="28"
                     v-if="task.ownerUser?.avatar"
-                    :src="task.ownerUser?.avatar"
+                    :src="formatAvatarUrl(task.ownerUser?.avatar)"
                   />
                   <el-avatar class="!m-5px" :size="28" v-else>
                     {{ task.ownerUser?.nickname.substring(0, 1) }}
@@ -144,7 +144,7 @@
             :key="idx1"
             class="bg-gray-100 h-35px rounded-3xl flex items-center pr-8px dark:color-gray-600 position-relative"
           >
-            <el-avatar class="!m-5px" :size="28" v-if="user.avatar" :src="user.avatar" />
+            <el-avatar class="!m-5px" :size="28" v-if="user.avatar" :src="formatAvatarUrl(user.avatar)" />
             <el-avatar class="!m-5px" :size="28" v-else>
               {{ user.nickname.substring(0, 1) }}
             </el-avatar>
@@ -183,6 +183,7 @@ import parallelSvg from '@/assets/svgs/bpm/parallel.svg'
 import finishSvg from '@/assets/svgs/bpm/finish.svg'
 import transactorSvg from '@/assets/svgs/bpm/transactor.svg'
 import childProcessSvg from '@/assets/svgs/bpm/child-process.svg'
+import { formatAvatarUrl } from '@/utils/common'
 
 defineOptions({ name: 'BpmProcessInstanceTimeline' })
 withDefaults(

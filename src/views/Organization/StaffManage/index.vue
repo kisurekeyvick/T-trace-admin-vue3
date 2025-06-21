@@ -82,7 +82,7 @@
           <div class="user-info">
             <span class="user-avatar">
               <template v-if="scope.row.avatar">
-                <img alt="头像" :src="scope.row.avatar" />
+                <img alt="头像" :src="formatAvatarUrl(scope.row.avatar)" />
               </template>
               <template v-else>
                 <img alt="头像" :src="defaultUserAvatar" />
@@ -159,6 +159,7 @@
 import * as apis from '@/api/organization/staff/index';
 import dayjs from 'dayjs';
 import defaultUserAvatar from '@/assets/imgs/defaultUserAvatar.png';
+import { formatAvatarUrl } from '@/utils/common';
 import StaffImportDialog from '@/views/Organization/StaffManage/components/StaffImportDialog/index.vue';
 import StaffFormDialog from '@/views/Organization/StaffManage/components/StaffFormDialog/index.vue';
 import { cloneDeep, pick } from 'lodash-es';
