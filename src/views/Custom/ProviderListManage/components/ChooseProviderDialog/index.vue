@@ -62,6 +62,15 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
+        <template v-if="canAdd">
+          <el-button 
+            type="primary"
+            plain
+            @click="handleProviderAction('add')">
+            <Icon class="mr-5px" icon="ep:plus" />
+            新增供应商
+          </el-button>
+        </template>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -175,6 +184,17 @@
       :total="total"
       @pagination="getList"
     />
+
+    <template v-if="providerFormProps.show">
+      <ProviderFormDialog 
+        :record="providerFormProps.record"
+        :title="providerFormProps.title"
+        :action="providerFormProps.action"
+        :riskOptions="riskStatusOptions"
+        @close="handleProviderAction('close')"
+        @complete="handleCompleteProviderForm"
+      />
+    </template>
   </ContentWrap>
 
     <template #footer>
@@ -190,6 +210,7 @@ import * as apis from '@/api/custom/providerList/index';
 import dayjs from 'dayjs';
 import { cloneDeep } from 'lodash-es';
 import { ElTable } from 'element-plus';
+import ProviderFormDialog from '@/views/Custom/ProviderListManage/components/ProviderFormDialog/index.vue';
 import type { IListItem, IOptions } from '@/views/Custom/ProviderListManage/config';
 import { riskStatusList, getRiskList } from '@/views/Custom/ProviderListManage/config';
 const message = useMessage();
@@ -212,11 +233,24 @@ const queryParams = reactive({
 
 const queryFormRef = ref() // 搜索的表单
 
+/** 供应商表单弹窗 */
+const providerFormProps = ref<{
+  show: boolean
+  record: any
+  title: string
+  action: 'add' | 'edit' | 'view'
+}>({
+  show: false,
+  record: null,
+  title: '',
+  action: 'add'
+});
+
 /**
  * @function
  * @desc 单选
  */
- const radio = ref('');
+const radio = ref('');
 const selectedCustomer = ref<any>(null);
 const radioTableRef = ref<InstanceType<typeof ElTable>>();
 const handleRadioChange = (index, row) => {
@@ -242,6 +276,7 @@ const props = defineProps<{
     max: number
     min: number
   }
+  canAdd?: boolean
 }>();
 
 /** emit事件 */
@@ -324,6 +359,37 @@ const handleQuery = () => {
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
+}
+
+/**
+ * @function
+ * @desc 供应商相关操作
+ */
+const handleProviderAction = (action: 'add' | 'edit' | 'view' | 'close', record?: any) => {
+  if (action === 'add') {
+    providerFormProps.value = {
+      show: true,
+      record: null,
+      title: '新增供应商',
+      action: 'add'
+    };
+  } else if (action === 'edit') {
+    providerFormProps.value = {
+      show: true,
+      record: cloneDeep(record),
+      title: '编辑供应商',
+      action: 'edit'
+    };
+  }
+}
+
+/**
+ * @function
+ * @desc 完成客户表单编辑
+ */
+const handleCompleteProviderForm = () => {
+  handleProviderAction('close');
+  getList();
 }
 
 /**

@@ -46,7 +46,7 @@
           </el-form-item>
         </el-col>
 
-        <el-col :span="8">
+        <!-- <el-col :span="8">
           <el-form-item label="传真:" prop="fax">
             <el-input 
               v-model="formData.fax"
@@ -54,7 +54,7 @@
               placeholder="请输入"
             />
           </el-form-item>
-        </el-col>
+        </el-col> -->
 
         <el-col :span="8">
           <el-form-item label="联系电话:" prop="phone">
