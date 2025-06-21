@@ -21,7 +21,7 @@ const collapse = computed(() => appStore.getCollapse)
 const layout = computed(() => appStore.getLayout)
 
 const handleClickOutside = () => {
-  appStore.setCollapse(true)
+  // appStore.setCollapse(true)
 }
 
 const renderLayout = () => {

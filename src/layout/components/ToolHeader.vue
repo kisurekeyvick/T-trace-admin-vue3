@@ -55,9 +55,10 @@ export default defineComponent({
       >
         {layout.value !== 'top' ? (
           <div class="h-full flex items-center">
-            {hamburger.value && layout.value !== 'cutMenu' ? (
+            {/* 不展示折叠按钮了 */}
+            {/* {hamburger.value && layout.value !== 'cutMenu' ? (
               <Collapse class="custom-hover" color="var(--top-header-text-color)"></Collapse>
-            ) : undefined}
+            ) : undefined} */}
             {breadcrumb.value ? <Breadcrumb class="lt-md:hidden"></Breadcrumb> : undefined}
           </div>
         ) : undefined}
