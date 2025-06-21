@@ -50,7 +50,7 @@
 <script lang="ts" setup>
 import dayjs from 'dayjs';
 import * as apis from '@/api/contract/purchaseList/index';
-import * as purchaseQCApis from '@/api/contract/purchaseQCList/index';
+import * as PurchaseQCApis from '@/api/contract/purchaseQCList/index';
 import { useRouter } from 'vue-router';
 import PurchaseContractForm from '@/views/Purchase/PurchaseFormPage/components/PurchaseContractForm/index.vue';
 import type { IChangePayload } from '@/views/Purchase/PurchaseFormPage/components/PurchaseContractForm/config';
@@ -75,9 +75,6 @@ const pageFromRef = ref<string>('');
 const title = ref<string>('');
 const disable = ref<boolean>(true);
 
-/** 缓存当前的合同详情数据 */
-const cahceHistoryContract = ref<any>(null);
-
 /** 实例 */
 const formRef = ref<any>(null);
 
@@ -97,7 +94,7 @@ const handleCancel = () => {
   if (pageFromRef.value === 'ledger') {
     history.go(-1);
   } else {
-    router.push('/purchase/manage/purchaseListManage');
+    router.push('/purchase/purchaseListManage');
   }
   
 }
@@ -115,7 +112,7 @@ const handleFormChange = (event: IChangePayload) => {
  */
 const laodDetail = () => {
   if (copyPurchaseQCIdRef.value) {
-    purchaseQCApis.getPurchaseQCDetail({ id: copyPurchaseQCIdRef.value }).then(res => {
+    PurchaseQCApis.getPurchaseQCDetail({ id: copyPurchaseQCIdRef.value }).then(res => {
       if (res) {
         formRef.value && formRef.value.onInitFormData(res);
       }
@@ -232,7 +229,6 @@ const updateQueryParams = () => {
 
 onMounted(() => {
   updateQueryParams();
-
   laodDetail();
 })
 </script>

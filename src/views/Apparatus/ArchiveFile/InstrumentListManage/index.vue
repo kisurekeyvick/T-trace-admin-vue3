@@ -457,7 +457,7 @@ const handleCompleteImport = () => {
     pageSize: 50
   };
 
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     Promise.all([
       DictDataApi.getDictDataPage(instrumentPayload),
       DeptApis.getDeptPage({

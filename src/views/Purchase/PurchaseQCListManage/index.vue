@@ -259,13 +259,13 @@ const purchaseFormAction = (action: 'add' | 'view' | 'edit' | 'becomeContract' |
     /** 下载合同 */
     handleDownload(record);
   } else if (action === 'becomeContract') {
-    router.push(`/purchase/manage/purchaseFormPage?action=add&copyPurchaseQCId=${record.id}`);
+    router.push(`/purchase/purchaseFormPage?action=add&copyPurchaseQCId=${record.id}`);
   } else if (action === 'view') {
-    router.push(`/purchase/manage/purchaseQCFormPage?action=view&formId=${record.id}`);
+    router.push(`/purchase/purchaseQCFormPage?action=view&formId=${record.id}`);
   } else if (action === 'add') {
-    router.push(`/purchase/manage/purchaseQCFormPage?action=add`);
+    router.push(`/purchase/purchaseQCFormPage?action=add`);
   } else if (action === 'edit') {
-    router.push(`/purchase/manage/purchaseQCFormPage?action=edit&formId=${record.id}`);
+    router.push(`/purchase/purchaseQCFormPage?action=edit&formId=${record.id}`);
   }
 }
 

@@ -239,6 +239,7 @@
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs';
+import * as DictDataApi from '@/api/system/dict/dict.data';
 import ProcessInstanceTaskList from '@/views/bpm/processInstance/detail/ProcessInstanceTaskList.vue';
 import { type FormInstance, type FormRules } from 'element-plus';
 import { cloneDeep, omit, pick, debounce } from 'lodash-es';
@@ -296,9 +297,9 @@ const chooseSupplierProps = ref<{
 });
 
 /** 发票类型 */
-const invoiceTypeOptions = ref<any[]>(getInvoiceTypeOptions());
+const invoiceTypeOptions = ref<any[]>([]);
 /** 税率 */
-const taxOptions = ref<any[]>(getInvoiceTaxOptions());
+const taxOptions = ref<any[]>([]);
 
 /** table数据 */
 // const tableData = ref<{
@@ -527,11 +528,45 @@ const onInitFormData = async (resData: any) => {
   });
 }
 
+/**
+ * @function
+ * @desc 加载词典数据
+ */
+const loadDictData = () => {
+  const invoiceTypePayload = {
+    dictType: 'purchase_invoice_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  const taxPayload = {
+    dictType: 'purchase_tax_type',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  return new Promise((resolve) => {
+    Promise.all([
+      DictDataApi.getDictDataPage(invoiceTypePayload),
+      DictDataApi.getDictDataPage(taxPayload),
+    ]).then(res => {
+      const [invoiceTypeRes, taxRes] = res;
+      invoiceTypeOptions.value = invoiceTypeRes.list;
+      taxOptions.value = taxRes.list;
+      debugger
+      resolve('');
+    });
+  });
+}
+
 defineExpose({
   'onGetFormData': onGetFormData,
   'onInitFormData': onInitFormData
 })
 
+onMounted(() => {
+  loadDictData();
+})
 </script>
 <script lang="ts">
 export default { name: 'PurchaseContractForm' };
