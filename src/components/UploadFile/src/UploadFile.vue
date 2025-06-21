@@ -42,6 +42,8 @@
             style="width: 420px"
             @blur="saveEditName(row.file)"
             @keyup.enter="saveEditName(row.file)"
+            @keydown.delete.stop
+            @keydown.backspace.stop
           />
           <div class="ml-10px">
             <el-link
