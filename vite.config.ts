@@ -96,5 +96,5 @@ export default ({command, mode}: ConfigEnv): UserConfig => {
         optimizeDeps: {include, exclude}
 
 
-}    }    }
-}
+}    
+}   
