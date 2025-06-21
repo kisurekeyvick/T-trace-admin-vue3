@@ -126,7 +126,7 @@ export const getFormRule = () => {
 
     reportTitle: [{  required: true, message: '请输入报告抬头', trigger: 'blur' }],
     // reportTitleAddress: [{  required: true, message: '请输入报告地址', trigger: 'blur' }],
-    invoiceType: [{  required: true, message: '请选择开票信息类型', trigger: 'blur' }],
+    // invoiceType: [{  required: true, message: '请选择开票信息类型', trigger: 'blur' }],
     
   
     serviceType: [{  required: true, message: '请选择服务类型', trigger: 'blur' }],

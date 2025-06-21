@@ -136,6 +136,32 @@
           </el-col>
 
           <el-col :span="8">
+            <el-form-item label="发票类型:" prop="invoiceType">
+              <el-select v-model="formData.invoiceType" clearable class="!w-240px" placeholder="请选择发票类型">
+                <el-option
+                  v-for="dict in invoiceTypeOptions"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+
+          <el-col :span="8">
+            <el-form-item label="发票税率:" prop="tax">
+              <el-select v-model="formData.tax" clearable class="!w-240px" placeholder="请选择税率">
+                <el-option
+                  v-for="dict in taxOptions"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+
+          <!-- <el-col :span="8">
             <el-form-item label="折扣系数(%):" prop="discountPercent">
               <el-input-number
                 class="!w-240px"
@@ -149,7 +175,7 @@
                 @change="formItemPriceChange"
               />
             </el-form-item>
-          </el-col>
+          </el-col> -->
 
           <!-- <el-divider content-position="left">
             其他
@@ -225,6 +251,7 @@ import type { IFormData, IChangePayload } from './config';
 import { getInitFormData, formatResponeData, buildInitFormListData,
   buildTrData, getCalcluatorPriceInfo, payloadActionEnum
 } from './config';
+import { getInvoiceTypeOptions, getInvoiceTaxOptions } from '@/views/Purchase/PurchaseListManage/config';
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -267,6 +294,11 @@ const chooseSupplierProps = ref<{
   title: '',
   chooseSupplier: null,
 });
+
+/** 发票类型 */
+const invoiceTypeOptions = ref<any[]>(getInvoiceTypeOptions());
+/** 税率 */
+const taxOptions = ref<any[]>(getInvoiceTaxOptions());
 
 /** table数据 */
 // const tableData = ref<{

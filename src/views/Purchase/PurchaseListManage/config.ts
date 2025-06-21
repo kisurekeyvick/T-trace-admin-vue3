@@ -93,3 +93,22 @@ export const getFixdOperationWidth = (list: any[]) => {
     return 100;
   }
 }
+
+/** 发票类型 */
+export const getInvoiceTypeOptions = () => {
+  return [
+    { label: '增值税专用发票', value: 0 },
+    { label: '增值税普通发票', value: 1 },
+  ]
+}
+
+/** 发票税率 */
+export const getInvoiceTaxOptions = () => {
+  return [
+    { label: '不含税', value: 0 },
+    { label: '1%', value: 1 },
+    { label: '3%', value: 2 },
+    { label: '6%', value: 3 },
+    { label: '13%', value: 4 },
+  ]
+}

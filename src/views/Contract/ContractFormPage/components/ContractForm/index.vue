@@ -103,7 +103,7 @@
             />
           </el-form-item>
         </el-col>
-        <el-col :span="8">
+        <!-- <el-col :span="8">
           <el-form-item label="折扣率(%):" prop="discountPercent">
             <span class="formBorderBottom price-value">{{ businessInfo?.discountPercent }}</span>
           </el-form-item>
@@ -112,7 +112,7 @@
           <el-form-item label="人工差旅费(元):" prop="travelPrice">
             <span class="formBorderBottom price-value">{{ businessInfo?.travelPrice }}</span>
           </el-form-item>
-        </el-col>
+        </el-col> -->
         <el-col :span="8">
           <el-form-item label="合同金额(元):" prop="phone">
             <span class="formBorderBottom price-value">{{ businessInfo?.totalPrice }}</span>

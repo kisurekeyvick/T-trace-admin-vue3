@@ -8,7 +8,9 @@ export interface IFormData {
   expireTime: any
   location: string
   totalProductPrice: number
-  discountPercent: number
+  // discountPercent: number
+  invoiceType: number
+  tax: number
   fileUrl: any
   remark: string
   [key: string]: any
@@ -26,7 +28,9 @@ export const getInitFormData = (): any => {
     expireTime: undefined,
     location: '',
     totalProductPrice: undefined,
-    discountPercent: 100,
+    // discountPercent: 100,
+    invoiceType: undefined,
+    tax: undefined,
     fileUrl: undefined,
     remark: '',
   }
@@ -43,8 +47,10 @@ export const formatResponeData = async (resData: any) => {
     nextFormData: {
       ...pick(resData, [
         'name', 'orderDate', 'expireTime', 'location', 'totalProductPrice',
-        'discountPercent', 'fileUrl', 'remark',
-        'totalPrice', 'totalPriceText', 'no'
+        // 'discountPercent', 
+        'fileUrl', 'remark',
+        'totalPrice', 'totalPriceText', 'no',
+        'invoiceType', 'tax'
       ])
     }, 
     nextSupplierInfo: {
