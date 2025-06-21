@@ -34,12 +34,20 @@
       </template>
       <template #file="row">
         <div class="flex items-center">
-          <span>{{ row.file.name }}</span>
+          <span v-if="!row.file.editing">{{ row.file.name }}</span>
+          <el-input
+            v-else
+            v-model="row.file.editName"
+            size="small"
+            style="width: 420px"
+            @blur="saveEditName(row.file)"
+            @keyup.enter="saveEditName(row.file)"
+          />
           <div class="ml-10px">
             <el-link
               :href="host + row.file.url"
               :underline="false"
-              download
+              :download="row.file.name || (row.file.url ? row.file.url.split('/').pop() : '下载文件')"
               target="_blank"
               type="primary"
             >
@@ -47,6 +55,7 @@
             </el-link>
           </div>
           <div class="ml-10px">
+            <el-button link type="primary" @click="editFileName(row.file)" v-if="!row.file.editing">重命名</el-button>
             <el-button link type="danger" @click="handleRemove(row.file)"> 删除</el-button>
           </div>
         </div>
@@ -59,7 +68,13 @@
     <div v-for="(file, index) in fileList" :key="index" class="flex items-center file-list-item">
       <span>{{ file.name }}</span>
       <div class="ml-10px">
-        <el-link :href="host + file.url" :underline="false" download target="_blank" type="primary">
+        <el-link
+          :href="host + file.url"
+          :underline="false"
+          :download="file.name || (file.url ? file.url.split('/').pop() : '下载文件')"
+          target="_blank"
+          type="primary"
+        >
           下载
         </el-link>
       </div>
@@ -163,6 +178,19 @@ const handleRemove = (file: UploadFile) => {
 }
 const handlePreview: UploadProps['onPreview'] = (uploadFile) => {
   console.log(uploadFile)
+}
+
+// 编辑文件名
+const editFileName = (file: any) => {
+  file.editing = true
+  file.editName = file.name
+}
+const saveEditName = (file: any) => {
+  if (file.editName && file.editName !== file.name) {
+    file.name = file.editName
+    emitUpdateModelValue()
+  }
+  file.editing = false
 }
 
 // 监听模型绑定值变动
