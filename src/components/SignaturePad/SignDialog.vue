@@ -48,7 +48,8 @@ const submit = async () => {
   
   message.success('签名上传中请稍等。。。')
   const res = await FileApi.updateFile({
-    file: download.base64ToFile(signature.value.save('image/png'), '签名')
+    file: download.base64ToFile(signature.value.save('image/png'), '签名'),
+    path: "sign-img"
   });
   emits('success', res.data);
   
