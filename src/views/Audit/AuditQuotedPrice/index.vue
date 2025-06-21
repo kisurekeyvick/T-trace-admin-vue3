@@ -24,11 +24,12 @@
 <script lang="ts" setup>
 import { set } from 'lodash-es'
 import { useUserStore } from '@/store/modules/user'
+import { formatAvatarUrl } from '@/utils/common'
 
 defineOptions({ name: 'Home' })
 
 const { t } = useI18n()
 const userStore = useUserStore()
-const avatar = userStore.getUser.avatar
+const avatar = formatAvatarUrl(userStore.getUser.avatar)
 const username = userStore.getUser.nickname
 </script>

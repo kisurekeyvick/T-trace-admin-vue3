@@ -8,7 +8,7 @@
         {{ detailData.nickname }}
       </el-descriptions-item>
       <el-descriptions label="用户头像" min-width="120">
-        <el-image :src="detailData.avatar" class="h-30px w-30px" />
+        <el-image :src="formatAvatarUrl(detailData.avatar)" class="h-30px w-30px" />
       </el-descriptions>
       <el-descriptions-item label="社交 token" min-width="120">
         {{ detailData.token }}
@@ -40,6 +40,7 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/dict'
+import { formatAvatarUrl } from '@/utils/common'
 import * as SocialUserApi from '@/api/system/social/user'
 
 const dialogVisible = ref(false) // 弹窗的是否展示

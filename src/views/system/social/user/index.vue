@@ -77,7 +77,7 @@
       <el-table-column align="center" label="用户昵称" prop="nickname" />
       <el-table-column align="center" label="用户头像" prop="avatar">
         <template #default="{ row }">
-          <el-image :src="row.avatar" class="h-30px w-30px" @click="imagePreview(row.avatar)" />
+          <el-image :src="formatAvatarUrl(row.avatar)" class="h-30px w-30px" @click="imagePreview(row.avatar)" />
         </template>
       </el-table-column>
       <el-table-column
@@ -123,6 +123,7 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
+import { formatAvatarUrl } from '@/utils/common'
 import * as SocialUserApi from '@/api/system/social/user'
 import SocialUserDetail from './SocialUserDetail.vue'
 import { createImageViewer } from '@/components/ImageViewer'

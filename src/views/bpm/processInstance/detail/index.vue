@@ -26,7 +26,7 @@
             <el-avatar
               :size="28"
               v-if="processInstance?.startUser?.avatar"
-              :src="processInstance?.startUser?.avatar"
+              :src="formatAvatarUrl(processInstance?.startUser?.avatar)"
             />
             <el-avatar :size="28" v-else-if="processInstance?.startUser?.nickname">
               {{ processInstance?.startUser?.nickname.substring(0, 1) }}
@@ -137,6 +137,7 @@ import BpmnAuditDetailView from '@/views/MyRootBpmnConfig/BpmnAuditDetailView/in
 import { BpmnProcessDefinitionKeyEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
 
 import { formatDate } from '@/utils/formatTime'
+import { formatAvatarUrl } from '@/utils/common'
 import { DICT_TYPE } from '@/utils/dict'
 import { BpmModelType, BpmModelFormType } from '@/utils/constants'
 import { setConfAndFields2 } from '@/utils/formCreate'
