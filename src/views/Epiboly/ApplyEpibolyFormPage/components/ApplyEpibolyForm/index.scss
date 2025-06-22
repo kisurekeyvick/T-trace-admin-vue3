@@ -48,6 +48,7 @@
 .ApplyEpibolyForm {
   background-color: #fff;
   padding: 24px;
+  min-height: calc(100vh - 240px);
 
   &-title {
     text-align: center;

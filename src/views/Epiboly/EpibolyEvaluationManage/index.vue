@@ -1,8 +1,164 @@
 <template>
   <ContentWrap>
-    <DevelopingResult />
+    <!-- 搜索工作栏 -->
+    <el-form
+      ref="queryFormRef"
+      :inline="true"
+      :model="queryParams"
+      class="-mb-15px"
+      label-width="100px"
+    >
+      <el-form-item label="验收人" prop="taskNo">
+        <el-input
+          v-model="queryParams.taskNo"
+          class="!w-240px"
+          clearable
+          placeholder="请输入项目名称"
+        />
+      </el-form-item>
+
+      <el-form-item>
+        <el-button type="primary" @click="handleQuery">
+          <Icon class="mr-5px" icon="ep:search" />
+          搜索
+        </el-button>
+        <el-button @click="resetQuery">
+          <Icon class="mr-5px" icon="ep:refresh" />
+          重置
+        </el-button>
+        <el-button 
+          type="primary"
+          plain
+          @click="epibolyFormAction('add')">
+          <Icon class="mr-5px" icon="ep:plus" />
+          申请
+        </el-button>
+      </el-form-item>
+    </el-form>
+  </ContentWrap>
+
+  <!-- 列表 -->
+  <ContentWrap>
+    <el-table 
+      v-loading="loading"
+      :data="list"
+      :width="1400"
+      stripe
+    >
+      <el-table-column align="left" fixed min-width="300" label="验收意见" prop="ownerUserName" />
+      <el-table-column align="left" width="150" label="验收日期" prop="statusFormat" />
+      <el-table-column align="left" width="150" label="状态" prop="statusFormat" />
+      <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
+      <el-table-column 
+        fixed="right" 
+        label="操作" 
+        align="center" 
+        prop="type"
+        width="270"
+      >
+        <template #default="scope">  
+          <el-button link type="info" size="small" @click="epibolyFormAction('view', scope.row)">
+            查看
+          </el-button>
+          <el-button link type="primary" size="small" @click="epibolyFormAction('edit', scope.row)">
+            编辑
+          </el-button> 
+          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
+            删除
+          </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <!-- 分页 -->
+    <Pagination
+      v-model:limit="queryParams.pageSize"
+      v-model:page="queryParams.pageNo"
+      :total="total"
+      @pagination="getList"
+    />
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import DevelopingResult from '@/components/DevelopingResult/index.vue';
+import * as apis from '@/api/epiboly/evaluation/index';
+import download from '@/utils/download';
+import { getTimeList } from '@/utils/common';
+
+const message = useMessage();
+const router = useRouter();
+
+const loading = ref(false) // 列表的加载中
+const total = ref(0) // 列表的总页数
+const list = ref<any[]>([]) // 列表的数据
+const queryFormRef = ref() // 搜索的表单
+const queryParams = reactive<any>({
+  pageNo: 1,
+  pageSize: 10,
+  taskNo: '',
+  cmpanyName: '',
+});
+
+/** 搜索按钮操作 */
+const handleQuery = () => {
+  getList()
+}
+
+/** 重置按钮操作 */
+const resetQuery = () => {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 查询列表 */
+const getList = async () => {
+  loading.value = true;
+
+  const payload = {
+    ...queryParams
+  };
+  
+  const { list: dataList, total: totalValue } = await apis.getPurchaseList(payload).finally(() => {
+    loading.value = false
+  });
+  list.value = dataList.map(item => {
+    return {
+      ...item,
+    }
+  });
+  total.value = totalValue;
+}
+
+const epibolyFormAction = (action: 'add' | 'view' | 'edit' | 'download', record?: any) => {
+  if (action === 'download') {
+    /** 下载合同 */
+    // handleDownload(record);
+  } else if (action === 'view') {
+    router.push(`/epiboly/epibolyEvaluationFormPage?action=view&formId=${record.id}`);
+  } else if (action === 'add') {
+    router.push(`/epiboly/epibolyEvaluationFormPage?action=add`);
+  } else if (action === 'edit') {
+    router.push(`/epiboly/epibolyEvaluationFormPage?action=edit&formId=${record.id}`);
+  }
+}
+
+/**
+ * @function
+ * @desc 删除
+ */
+const handleDelete = async (record) => {
+  try {
+    // 删除的二次确认
+    await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
+    
+    apis.deletePurchase(record.id).then(() => {
+      message.success('删除成功');
+      getList();
+    });
+  } catch {}
+}
+
+/** 初始化 **/
+onMounted(() => {
+  getList();
+})
 </script>
