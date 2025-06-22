@@ -28,12 +28,13 @@ import { computed } from 'vue'
 import dayjs from 'dayjs'
 import { useUserStore } from '@/store/modules/user'
 import { useI18n } from 'vue-i18n'
+import { formatAvatarUrl } from '@/utils/common'
 
 defineOptions({ name: 'Home' })
 
 const { t } = useI18n()
 const userStore = useUserStore()
-const avatar = userStore.getUser.avatar
+const avatar = formatAvatarUrl(userStore.getUser.avatar)
 const username = userStore.getUser.nickname
 
 /**

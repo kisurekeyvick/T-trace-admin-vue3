@@ -42,6 +42,13 @@ export default ({command, mode}: ConfigEnv): UserConfig => {
                     changeOrigin: true,
                     rewrite: (path) => path.replace(new RegExp(`^/t-trace-api`), '/t-trace-api'),
                 },
+                // 新增下载接口代理
+                '/t-trace-b': {
+                    target: env.VITE_BASE_URL,
+                    ws: false,
+                    changeOrigin: true,
+                    rewrite: (path) => path.replace(new RegExp(`^/t-trace-b`), '/t-trace-b'),
+                },
             },
         },
         // 项目使用的vite插件。 单独提取到build/vite/plugin中管理
@@ -87,5 +94,7 @@ export default ({command, mode}: ConfigEnv): UserConfig => {
             },
         },
         optimizeDeps: {include, exclude}
-    }
-}
+
+
+}    
+}   

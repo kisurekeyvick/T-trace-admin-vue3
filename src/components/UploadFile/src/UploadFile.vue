@@ -34,12 +34,22 @@
       </template>
       <template #file="row">
         <div class="flex items-center">
-          <span>{{ row.file.name }}</span>
+          <span v-if="!row.file.editing">{{ row.file.name }}</span>
+          <el-input
+            v-else
+            v-model="row.file.editName"
+            size="small"
+            style="width: 420px"
+            @blur="saveEditName(row.file)"
+            @keyup.enter="saveEditName(row.file)"
+            @keydown.delete.stop
+            @keydown.backspace.stop
+          />
           <div class="ml-10px">
             <el-link
-              :href="row.file.url"
+              :href="host + row.file.url"
               :underline="false"
-              download
+              :download="row.file.name || (row.file.url ? row.file.url.split('/').pop() : '下载文件')"
               target="_blank"
               type="primary"
             >
@@ -47,6 +57,7 @@
             </el-link>
           </div>
           <div class="ml-10px">
+            <el-button link type="primary" @click="editFileName(row.file)" v-if="!row.file.editing">重命名</el-button>
             <el-button link type="danger" @click="handleRemove(row.file)"> 删除</el-button>
           </div>
         </div>
@@ -59,7 +70,13 @@
     <div v-for="(file, index) in fileList" :key="index" class="flex items-center file-list-item">
       <span>{{ file.name }}</span>
       <div class="ml-10px">
-        <el-link :href="file.url" :underline="false" download target="_blank" type="primary">
+        <el-link
+          :href="host + file.url"
+          :underline="false"
+          :download="file.name || (file.url ? file.url.split('/').pop() : '下载文件')"
+          target="_blank"
+          type="primary"
+        >
           下载
         </el-link>
       </div>
@@ -76,6 +93,7 @@ import { UploadFile } from 'element-plus/es/components/upload/src/upload'
 defineOptions({ name: 'UploadFile' })
 
 const message = useMessage() // 消息弹窗
+const host = window.location.origin
 const emit = defineEmits(['update:modelValue'])
 
 const props = defineProps({
@@ -128,12 +146,15 @@ const beforeUpload: UploadProps['beforeUpload'] = (file: UploadRawFile) => {
 //   uploadRef.value.data.path = uploadFile.name
 // }
 // 文件上传成功
-const handleFileSuccess: UploadProps['onSuccess'] = (res: any): void => {
+const handleFileSuccess: UploadProps['onSuccess'] = (
+  res: any,
+  uploadFile: UploadFile
+): void => {
   message.success('上传成功')
   // 删除自身
-  const index = fileList.value.findIndex((item) => item.response?.data === res.data)
+  const index = fileList.value.findIndex((item) => item.uid === uploadFile.uid)
   fileList.value.splice(index, 1)
-  uploadList.value.push({ name: res.data, url: res.data })
+  uploadList.value.push({ name: uploadFile.name, url: res.data })
   if (uploadList.value.length == uploadNumber.value) {
     fileList.value.push(...uploadList.value)
     uploadList.value = []
@@ -161,6 +182,19 @@ const handlePreview: UploadProps['onPreview'] = (uploadFile) => {
   console.log(uploadFile)
 }
 
+// 编辑文件名
+const editFileName = (file: any) => {
+  file.editing = true
+  file.editName = file.name
+}
+const saveEditName = (file: any) => {
+  if (file.editName && file.editName !== file.name) {
+    file.name = file.editName
+    emitUpdateModelValue()
+  }
+  file.editing = false
+}
+
 // 监听模型绑定值变动
 watch(
   () => props.modelValue,
@@ -171,24 +205,24 @@ watch(
     }
 
     fileList.value = [] // 保障数据为空
-    // 情况1：字符串
-    if (isString(val)) {
-      fileList.value.push(
-        ...val.split(',').map((url) => ({ name: url.substring(url.lastIndexOf('/') + 1), url }))
-      )
-      return
-    }
-    // 情况2：数组
-    fileList.value.push(
-      ...(val as string[]).map((url) => ({ name: url.substring(url.lastIndexOf('/') + 1), url }))
-    )
+    const list: string[] = isString(val) ? val.split(',') : (val as string[])
+    list.forEach((item) => {
+      try {
+        const obj = JSON.parse(item)
+        fileList.value.push({ name: obj.name, url: obj.path })
+      } catch (e) {
+        fileList.value.push({ name: item.substring(item.lastIndexOf('/') + 1), url: item })
+      }
+    })
   },
   { immediate: true, deep: true }
 )
 // 发送文件链接列表更新
 const emitUpdateModelValue = () => {
   // 情况1：数组结果
-  let result: string | string[] = fileList.value.map((file) => file.url!)
+  let result: string | string[] = fileList.value.map((file) =>
+    JSON.stringify({ path: file.url!, name: file.name })
+  )
   // 情况2：逗号分隔的字符串
   if (props.limit === 1 || isString(props.modelValue)) {
     result = result.join(',')

@@ -5,6 +5,7 @@ import avatarImg from '@/assets/imgs/avatar.png'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useUserStore } from '@/store/modules/user'
+import { formatAvatarUrl } from '@/utils/common'
 
 defineOptions({ name: 'UserInfo' })
 
@@ -20,7 +21,11 @@ const { getPrefixCls } = useDesign()
 
 const prefixCls = getPrefixCls('user-info')
 
-const avatar = computed(() => userStore.user.avatar || avatarImg)
+const avatar = computed(() =>
+  userStore.user.avatar
+    ? formatAvatarUrl(userStore.user.avatar)
+    : avatarImg
+)
 const userName = computed(() => userStore.user.nickname ?? 'Admin')
 
 const loginOut = async () => {
