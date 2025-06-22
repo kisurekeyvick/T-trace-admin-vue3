@@ -1,9 +1,9 @@
 export const buildTitle = (action: string) => {
   if (action === 'add') {
-    return '新增验收评价';
+    return '新增分包申请';
   } else if (action === 'edit') {
-    return '编辑验收评价';
+    return '编辑分包申请';
   } else {
-    return '查看验收评价';
+    return '查看分包申请';
   }
 }
