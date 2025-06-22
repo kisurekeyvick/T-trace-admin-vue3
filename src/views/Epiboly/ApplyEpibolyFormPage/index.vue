@@ -24,7 +24,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/contract/purchaseList/index';
+import * as apis from '@/api/epiboly/applyEpiboly/index';
 import { useRouter } from 'vue-router';
 import ApplyEpibolyForm from '@/views/Epiboly/ApplyEpibolyFormPage/components/ApplyEpibolyForm/index.vue';
 import { buildTitle } from './config';
