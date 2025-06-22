@@ -1,0 +1,386 @@
+<template>
+  <div class="ApplyEpibolyForm">
+    <p class="ApplyEpibolyForm-title" v-if="title">
+      {{ title }}
+    </p>
+
+    <div class="basic-form">
+      <el-form
+        ref="formRef"
+        :model="formData"
+        :rules="formRule"
+        :label-width="100"
+        :disabled="readable"
+      >
+        <el-row :gutter="24">
+          <el-col :span="8" v-if="formData.taskNo">
+            <el-form-item label="任务编号:">
+              <span>{{ formData.taskNo }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="委托单位:" required>
+              <template v-if="readable">
+                <span class="formBorderBottom">{{ customerRef?.name }}</span>
+              </template>
+              <template v-else>
+                <div class="">
+                  <template v-if="customerRef">
+                    <el-tag 
+                      class="elTagTaskItem"
+                      type="success"
+                      closable
+                      @close="handleCustomerAction('clear')"
+                    >{{ customerRef?.name }}</el-tag>
+                  </template>
+
+                  <el-button 
+                    class="elTagTaskItem-editBtn"
+                    type="primary" 
+                    plain
+                    size="small"
+                    :icon="EditPen"  
+                    circle
+                    @click="handleCustomerAction('choose')"
+                  />
+                </div>
+              </template>
+            </el-form-item>
+          </el-col>
+
+          <el-divider content-position="left">
+            列表项
+          </el-divider>
+
+          <div class="tableListBox">
+            <div class="table-body">
+              <div class="tableHead">
+                <template v-for="(head, index) in tableData.tableHead" :key="index">
+                  <span
+                    :class="[
+                      index === 1 ? 'secondTh' : '',
+                      index === 2 ? 'thirdTh' : '',
+                    ]">{{ head }}</span>
+                </template>
+              </div>
+              <div class="tableBody">
+                <template 
+                  v-for="(tableFormItem, trIndex) in tableData.formList" 
+                  :key="tableFormItem.key"
+                >
+                  <div class="tableBody-item">
+                    <!-- 样品编号 -->
+                    <span class="formItemInputTxtBox">
+                      <el-input
+                        class="formItemInputTxt"
+                        v-model="tableFormItem.sampleCode"
+                        size="small"
+                        :readonly="readable"
+                      />
+                    </span>
+                    <!-- 样品名称 -->
+                    <span class="formItemInputTxtBox">
+                      <el-input
+                        class="formItemInputTxt"
+                        v-model="tableFormItem.sampleName"
+                        size="small"
+                        :readonly="readable"
+                      />
+                    </span>
+                     <!-- 样品数量 -->
+                    <span class="formItemInputNumberBox">
+                      <el-input-number
+                        class="formItemInputNumber"
+                        v-model="tableFormItem.sampleCount"
+                        :min="1"
+                        controls-position="right"
+                        size="small"
+                        :readonly="readable"
+                      />
+                    </span>
+                    <!-- 采样/送样日期 dateTime -->
+                    <span class="formItemInputTxtBox">
+                      <el-date-picker
+                        v-model="tableFormItem.dateTime"
+                        type="date"
+                        placeholder="请选择"
+                      />
+                    </span>
+                    <!-- 分包项目 -->
+                    <span class="formItemInputTxtBox">
+                      <el-input
+                        class="formItemInputTxt"
+                        v-model="tableFormItem.projectName"
+                        size="small"
+                        :readonly="readable"
+                      />
+                    </span>
+                    <!-- 分包方名称 epibolyProvider -->
+                    <span class="formItemInputTxtBox">
+                      <template v-if="tableFormItem.empibolyProvider">
+                        <el-tag 
+                          class="elTagTaskItem"
+                          type="success"
+                          closable
+                          @close="handleSupplierAction('clear')"
+                        >{{ tableFormItem?.empibolyProvider?.name }}</el-tag>
+                      </template>
+
+                      <el-button 
+                        class="elTagTaskItem-editBtn"
+                        type="primary" 
+                        plain
+                        size="small"
+                        :icon="EditPen"  
+                        circle
+                        @click="handleSupplierAction('choose', {
+                          tableFormItem, index: trIndex
+                        })"
+                      />
+                    </span>
+
+                    <div 
+                      class="tableBody-operation"
+                      v-if="!readable"
+                    >
+                      <template v-if="tableData.formList.length > 1">
+                        <el-tooltip
+                          effect="dark"
+                          content="删除当前一行"
+                          placement="top-start"
+                        >
+                          <el-button
+                            type="danger" size="small" :icon="Delete" circle 
+                            @click="handleDeleteRow({
+                              type: 'tr',
+                              index: trIndex
+                            })"
+                          />
+                        </el-tooltip>
+                      </template>
+                      <el-tooltip
+                        effect="dark"
+                        content="向下添加一行"
+                        placement="top-start"
+                      >
+                        <el-button
+                          type="success" size="small" :icon="Plus" circle 
+                          @click="handleAddRow({
+                            type: 'tr',
+                            index: trIndex
+                          })"
+                        />
+                      </el-tooltip>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <el-col :span="24">
+            <el-form-item label="备注:" prop="remark">
+              <el-input 
+                v-model="formData.remark" 
+                placeholder="请输入"
+                clearable
+                type="textarea"
+                :rows="5"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+
+      <template v-if="chooseCustomerProps.show">
+        <ChooseCustomerDialog 
+          :title="chooseCustomerProps.title"
+          :canAddCustomer="true"
+          :choosedCustomer="chooseCustomerProps.choosedCustomer"
+          @close="handleCustomerAction('close')"
+          @complete="handleCompleteChooseCustomer"
+        />
+      </template>
+
+      <template v-if="chooseSupplierProps.show">
+        <ChooseSupplierDialog 
+          :title="chooseSupplierProps.title"
+          :choosedCustomer="chooseSupplierProps.chooseSupplier"
+          :canAdd="true"
+          @close="handleSupplierAction('close')"
+          @complete="handleCompleteChooseSupplier"
+        />
+      </template>
+    </div>
+  </div>
+</template>
+<script lang="ts" setup>
+import { type FormInstance, type FormRules } from 'element-plus';
+import { cloneDeep, omit, pick, debounce } from 'lodash-es';
+import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
+import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
+import ChooseSupplierDialog from '@/views/Epiboly/EpibolyProviderListManage/components/ChooseEpibolyProviderDialog/index.vue'; 
+import { buildTrData, buildInitFormListData, getInitFormData } from './config';
+import type { IFormData } from './config';
+
+/** 传递的参数 */
+const props = defineProps<{
+  readable: boolean
+  title: string
+  action: 'add' | 'edit' | 'view'
+}>();
+
+/** emit事件 */
+const emit = defineEmits(['change']);
+
+const message = useMessage();
+
+/** 表单配置 */
+const formRef = ref<FormInstance>();
+const formData = reactive<IFormData>(getInitFormData());
+const formRule = reactive<FormRules<any>>({});
+
+/** 当前选择的分包商 */
+const customerRef = ref<any>(null);
+/** 选择分包商弹窗 */
+const chooseCustomerProps = ref<{
+  show: boolean
+  title: string
+  choosedCustomer: any,
+}>({
+  show: false,
+  title: '',
+  choosedCustomer: null,
+});
+
+/** 当前选择的分包商 */
+// const empibolyProviderRef = ref<any>(null);
+/** 选择分包商弹窗 */
+const chooseSupplierProps = ref<{
+  show: boolean
+  title: string
+  chooseSupplier: any,
+  record: any
+}>({
+  show: false,
+  title: '',
+  chooseSupplier: null,
+  record: null,
+});
+
+/** table数据 */
+const tableData = ref<{
+  tableHead: string[]
+  formList: any[]
+}>({
+  tableHead: ['样品编号', '样品名称', '样品数量', '采样/送样日期', '分包项目', '分包方名称'],
+  formList: buildInitFormListData()
+});
+
+/**
+ * @function
+ * @desc 针对选择客户的操作
+ */
+const handleCustomerAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清空选择的客户 */
+    customerRef.value = null;
+  } else if (action === 'choose') {
+    /** 清空选择的客户 */
+    chooseCustomerProps.value = {
+      show: true,
+      title: '委托单位选择',
+      choosedCustomer: cloneDeep(customerRef.value)
+    };
+  } else if (action === 'close') {
+    /** 关闭选择客户 */
+    chooseCustomerProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成客户选择
+ */
+const handleCompleteChooseCustomer = (choosedCustomerValue) => {
+  handleCustomerAction('close');
+  customerRef.value = choosedCustomerValue;
+}
+
+/**
+ * @function
+ * @desc 针对选择分包商的操作
+ */
+const handleSupplierAction = (action: 'clear' | 'choose' | 'close', record?: any) => {
+  if (action === 'clear') {
+    /** 清空选择的分包商 */
+    record.empibolyProvider = null;
+  } else if (action === 'choose') {
+    /** 清空选择的分包商 */
+    chooseSupplierProps.value = {
+      show: true,
+      title: '分包商选择',
+      record: cloneDeep(record),
+      chooseSupplier: cloneDeep(record.empibolyProvider)
+    };
+  } else if (action === 'close') {
+    /** 关闭选择分包商 */
+    chooseSupplierProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成客户选择
+ */
+const handleCompleteChooseSupplier = (chooseSupplierValue: any) => {
+  handleSupplierAction('close');
+  
+  if (chooseSupplierProps.value.record) {
+    const { index } = chooseSupplierProps.value.record;
+    tableData.value.formList[index].empibolyProvider = {
+      ...pick(chooseSupplierValue, ['name', 'id'])
+    };
+  }
+}
+
+/**
+ * @function
+ * @desc 添加一行
+ */
+const handleAddRow = (payload: {
+  type: 'td' | 'tr',
+  index: number
+}) => {
+  const { index, type } = payload;
+  const list = tableData.value.formList;
+  if (type === 'tr') {
+    list.splice(index + 1, 0, buildTrData());
+  }
+}
+
+/**
+ * @function
+ * @desc 删除一行
+ */
+ const handleDeleteRow = (payload: {
+  type: 'td' | 'tr',
+  index: number
+}) => {
+  const { index, type } = payload;
+  const list = tableData.value.formList;
+  if (type === 'tr' && list.length <= 1) {
+    message.warning('不可删除');
+    return;
+  }
+
+  list.splice(index, 1);
+}
+
+</script>
+<script lang="ts">
+export default { name: 'ApplyEpibolyForm' };
+</script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>

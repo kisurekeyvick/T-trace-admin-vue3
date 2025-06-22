@@ -196,7 +196,7 @@ const handleSave = async (action?: string) => {
  * @function
  * @desc 合同详情/编辑的参数获取
  */
- const updateQueryParamsByRouter = () => {
+const updateQueryParamsByRouter = () => {
   const { query } = router.currentRoute.value;
   const { action, formId, copyPurchaseQCId, pageFrom } = query as any;
   formIdRef.value = formId || '';

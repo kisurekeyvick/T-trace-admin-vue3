@@ -380,6 +380,8 @@ const handleProviderAction = (action: 'add' | 'edit' | 'view' | 'close', record?
       title: '编辑分包商',
       action: 'edit'
     };
+  } else if (action === 'close') {
+    providerFormProps.value.show = false;
   }
 }
 

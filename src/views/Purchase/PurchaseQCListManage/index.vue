@@ -14,7 +14,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入项目名称"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="供应商" prop="supplierName">
@@ -23,7 +22,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入业务员姓名"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="业务员" prop="ownerUserName">
@@ -32,7 +30,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入业务员姓名"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="签订时间" prop="orderDate">

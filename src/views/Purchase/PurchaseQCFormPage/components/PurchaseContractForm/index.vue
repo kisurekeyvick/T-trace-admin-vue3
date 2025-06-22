@@ -214,7 +214,7 @@
                             type="danger" size="small" :icon="Delete" circle 
                             @click="handleDeleteRow({
                               type: 'tr',
-                              index: tdIndex
+                              index: trIndex
                             })"
                           />
                         </el-tooltip>
@@ -228,7 +228,7 @@
                           type="success" size="small" :icon="Plus" circle 
                           @click="handleAddRow({
                             type: 'tr',
-                            index: tdIndex
+                            index: trIndex
                           })"
                         />
                       </el-tooltip>
