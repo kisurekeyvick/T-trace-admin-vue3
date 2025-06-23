@@ -1,12 +1,15 @@
+import * as ProcessInstanceApi from '@/api/bpm/processInstance';
+import { NodeType, CandidateStrategy } from '@/components/SimpleProcessDesignerV2/src/consts'
+
 /**
  * @desc 流程组
  */
 export const enum BpmnProcessGroupEnum {
-  /** 合同 */
+  /** 【合同组】 */
   contract = 'contract',
-  /** 报价 */
+  /** 【报价组】 */
   business = 'business',
-  /** 购销 */
+  /** 【购销组】 */
   purchase = 'purchase'
 }
 
@@ -14,52 +17,71 @@ export const enum BpmnProcessGroupEnum {
  * @desc 具体流程标识key
  */
 export const enum BpmnProcessDefinitionKeyEnum {
-  /** 【合同组】合同起草 */
+  /** 【合同组】【合同起草】 */
   contractDrafting = 'contractDrafting',
-  /** 【合同组】合同评审 */
+  /** 【合同组】【合同评审】 */
   contractReview = 'contractReview',
-  /** 【报价组】报价审批 */
+  /** 【合同组】【用印申请】 */
+  sealApplication = 'SealApplication',
+  /** 【报价组】【报价审批】 */
   pricingReview = 'pricingReview',
-  /** 【采购合同】采购合同审批 */
+  /** 【采购组】【采购合同审批】 */
   purchaseDrafting = 'purchaseDrafting'
 }
 
-/** 合同起草步骤 */
+/**【合同组】【合同起草】审批步骤 */
 export const enum BpmnContractDraftingStepEnum {
+  /** 【步骤1】合同文本审批 */
   ContractReview = 'Contact_review1',
+  /** 【步骤2】合同用印 */
   StampContract = 'Stamp_Contract_54x',
+  /** 【步骤3】合同归档 */
   ContactArchiving = 'Contact_Archiving'
 }
 
-/** 合同评审步骤 */
+/**【合同组】【合同评审】审批步骤 */
 export const enum BpmnContractReviewStepEnum {
-  /** 市场意见 */
+  /** 【步骤1】市场意见 */
   ContractReviewMarket = 'ContractReview_market',
-  /** 外场意见 */
+  /** 【步骤2】外场意见 */
   ContractReviewField = 'ContractReview_field',
-  /** 实验室意见 */
+  /** 【步骤3】实验室意见 */
   ContractReviewLab = 'ContractReview_lab',
-  /** 综合室意见 */
+  /** 【步骤4】综合室意见 */
   ContractReviewComposite = 'ContractReview_composite',
-  /** 技术负责人评审 */
+  /** 【步骤5】技术负责人评审 */
   ContractReviewFinal = 'ContractReview_final'
 }
 
-/** 报价审批步骤 */
+/**【合同组】【用印申请】审批步骤 */
+export const enum BpmnSealApplicationStepEnum {
+  /** 【步骤1】 综合室审批 */
+  SealApplicationComposite = 'Activity_0e74k9r',
+  /** 【步骤2】 用印归档 */
+  SealApplicationArchive = 'Activity_0fekg28'
+}
+
+/**【报价组】【报价审批】审批步骤 */
 export const enum BpmnPricingReviewStepEnum {
+  /** 【步骤1】价格审批 */
   PricingReview = 'Pricing_review_9tk'
 }
 
-/** 购销合同审批步骤 */
+/**【采购组】【购销合同审批】批步骤 */
 export const enum BpmnPurchaseDraftingtepEnum {
-  /** 采购审批 */
+  /** 【步骤1】采购审批 */
   PurchaseApproval = 'PurchaseApproval',
-  /** 合同用印 */
+  /** 【步骤2】合同用印 */
   ContractSeal = 'ContractSeal'
 }
 
+/**
+ * @desc 流程总配置项
+ *       作用：用于判断流程是否会展示自定义的表单详情
+ *             通过配置，展示对应的流程表单
+ */
 export const BpmnProcessList = {
-  /** 合同起草 */
+  /** 【合同起草】 */
   [BpmnProcessDefinitionKeyEnum.contractDrafting]: {
     inCludeKeys: [
       BpmnContractDraftingStepEnum.ContractReview,
@@ -67,7 +89,7 @@ export const BpmnProcessList = {
       BpmnContractDraftingStepEnum.ContactArchiving,
     ],
   },
-  /** 合同评审 */
+  /** 【合同评审】 */
   [BpmnProcessDefinitionKeyEnum.contractReview]: {
     inCludeKeys: [
       BpmnContractReviewStepEnum.ContractReviewMarket,
@@ -77,13 +99,13 @@ export const BpmnProcessList = {
       BpmnContractReviewStepEnum.ContractReviewFinal,
     ],
   },
-  /** 报价审批 */
+  /** 【报价审批】 */
   [BpmnProcessDefinitionKeyEnum.pricingReview]: {
     inCludeKeys: [
       BpmnPricingReviewStepEnum.PricingReview
     ]
   },
-  /** 购销合同审批 */
+  /** 【购销合同审批】 */
   [BpmnProcessDefinitionKeyEnum.purchaseDrafting]: {
     inCludeKeys: [
       BpmnPurchaseDraftingtepEnum.PurchaseApproval,
@@ -127,3 +149,19 @@ export interface IProcessOption {
 //     }
 //   }
 // }
+
+/**
+ * @function
+ * @desc 是否展示自定义的审批详情
+ * @param processDetail 
+ */
+export const canShowCustomBpmnAuditDetailView = (processDetail: any) => {
+  const processDefinitionKey = processDetail?.processDefinition?.key;
+  const includeList = BpmnProcessList[processDefinitionKey]?.['inCludeKeys'];
+
+  if (Array.isArray(includeList) && includeList.length > 0) {
+    return true;
+  } else {
+    return false;
+  }
+}

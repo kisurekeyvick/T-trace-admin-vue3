@@ -37,46 +37,51 @@
         </div>
 
         <el-tabs v-model="activeTab">
-          <el-tab-pane label="审批详情" name="detail">
-            <BpmnAuditDetailView 
-              :queryInfo="queryInfo"
-              :processDetail="backupProcessDetail"
-              :activityNodes="activityNodes"
-            >
-              <ProcessInstanceTimeline :activity-nodes="activityNodes" />
-            </BpmnAuditDetailView>
-          </el-tab-pane>
-
-          <!-- 表单信息 -->
-          <el-tab-pane label="审批表单" name="form">
-            <div class="form-scroll-area">
-              <el-scrollbar>
-                <el-row>
-                  <el-col :span="17" class="!flex !flex-col formCol">
-                    <div
-                      v-loading="processInstanceLoading"
-                      class="form-box flex flex-col mb-30px flex-1"
-                    >
-                      <el-col v-if="processDefinition?.formType === BpmModelFormType.NORMAL">
-                        <form-create
-                          v-model="detailForm.value"
-                          v-model:api="fApi"
-                          :option="detailForm.option"
-                          :rule="detailForm.rule"
-                        />
-                      </el-col>
-                      <div v-if="processDefinition?.formType === BpmModelFormType.CUSTOM">
-                        <BusinessFormComponent :id="processInstance.businessKey" />
+          <template v-if="canShowCustomBpmnAuditDetailView(backupProcessDetail)">
+            <el-tab-pane label="审批详情" name="detail">
+              <BpmnAuditDetailView 
+                :queryInfo="queryInfo"
+                :processDetail="backupProcessDetail"
+                :activityNodes="activityNodes"
+              >
+                <ProcessInstanceTimeline :activity-nodes="activityNodes" />
+              </BpmnAuditDetailView>
+            </el-tab-pane>
+          </template>
+          <template v-else>
+            <!-- 表单信息 -->
+            <el-tab-pane label="审批表单" name="form">
+              <div class="form-scroll-area">
+                <el-scrollbar>
+                  <el-row>
+                    <el-col :span="17" class="!flex !flex-col formCol">
+                      <div
+                        v-loading="processInstanceLoading"
+                        class="form-box flex flex-col mb-30px flex-1"
+                      >
+                        <el-col v-if="processDefinition?.formType === BpmModelFormType.NORMAL">
+                          <form-create
+                            v-model="detailForm.value"
+                            v-model:api="fApi"
+                            :option="detailForm.option"
+                            :rule="detailForm.rule"
+                          />
+                        </el-col>
+                        <div v-if="processDefinition?.formType === BpmModelFormType.CUSTOM">
+                          <BusinessFormComponent :id="processInstance.businessKey" />
+                        </div>
                       </div>
-                    </div>
-                  </el-col>
-                  <el-col :span="7">
-                    <ProcessInstanceTimeline :activity-nodes="activityNodes" />
-                  </el-col>
-                </el-row>
-              </el-scrollbar>
-            </div>
-          </el-tab-pane>
+                    </el-col>
+                    <el-col :span="7">
+                      <ProcessInstanceTimeline :activity-nodes="activityNodes" />
+                    </el-col>
+                  </el-row>
+                </el-scrollbar>
+              </div>
+            </el-tab-pane>
+          </template>
+
+
 
           <!-- 流程图 -->
           <el-tab-pane label="流程图" name="diagram">
@@ -134,7 +139,10 @@
 </template>
 <script lang="ts" setup>
 import BpmnAuditDetailView from '@/views/MyRootBpmnConfig/BpmnAuditDetailView/index.vue';
-import { BpmnProcessDefinitionKeyEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
+import { 
+  BpmnProcessDefinitionKeyEnum,
+  canShowCustomBpmnAuditDetailView
+} from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
 
 import { formatDate } from '@/utils/formatTime'
 import { formatAvatarUrl } from '@/utils/common'
