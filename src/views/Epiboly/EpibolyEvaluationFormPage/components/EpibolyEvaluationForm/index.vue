@@ -12,7 +12,47 @@
         :label-width="100"
         :disabled="readable"
       >
-        <div class="tableListBox">
+        <el-row :gutter="24">
+          <el-col :span="8" v-if="formData.taskNo">
+            <el-form-item label="任务编号:">
+              <span>{{ formData.taskNo }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="委托单位:" required>
+              <template v-if="readable">
+                <span class="formBorderBottom">{{ customerRef?.name }}</span>
+              </template>
+              <template v-else>
+                <div class="">
+                  <template v-if="customerRef">
+                    <el-tag 
+                      class="elTagTaskItem"
+                      type="success"
+                      closable
+                      @close="handleCustomerAction('clear')"
+                    >{{ customerRef?.name }}</el-tag>
+                  </template>
+
+                  <el-button 
+                    class="elTagTaskItem-editBtn"
+                    type="primary" 
+                    plain
+                    size="small"
+                    :icon="EditPen"  
+                    circle
+                    @click="handleCustomerAction('choose')"
+                  />
+                </div>
+              </template>
+            </el-form-item>
+          </el-col>
+
+          <el-divider content-position="left">
+            列表项
+          </el-divider>
+
+          <div class="tableListBox">
             <div class="table-body">
               <div class="tableHead">
                 <template v-for="(head, index) in tableData.tableHead" :key="index">
@@ -45,7 +85,7 @@
                           class="elTagTaskItem"
                           type="success"
                           closable
-                          @close="handleInspectUserAction('clear')"
+                          @close="handleInspectUserAction('clear', tableFormItem)"
                         >{{ tableFormItem?.sendInspectUser?.name }}</el-tag>
                       </template>
 
@@ -56,7 +96,9 @@
                         size="small"
                         :icon="EditPen"  
                         circle
-                        @click="handleInspectUserAction('choose')"
+                        @click="handleInspectUserAction('choose', {
+                          tableFormItem, index: trIndex
+                        })"
                       />
                     </span>
                     <!-- 送检日期 dateTime -->
@@ -132,7 +174,33 @@
               </div>
             </div>
           </div>
+        </el-row>
       </el-form>
+
+      <template v-if="reviewOpinion.show">
+        <el-form
+          ref="reviewOpinionFormRef"
+          :model="reviewOpinionFormData"
+          :rules="reviewOpinionFormRule"
+          :label-width="100"
+          :disabled="readable"
+        >
+          <el-row :gutter="24" >
+            <el-col :span="24">
+              <el-form-item label="验收意见:" prop="opinion">
+                <el-input 
+                  :rows="5"
+                  type="textarea"
+                  v-model="formData.opinion"
+                  placeholder="请输入验收意见" 
+                  :disabled="reviewOpinion.disable"
+                  clearable
+                />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+      </template>
 
       <template v-if="chooseInspectUserProps.show">
         <ChooseUserDialog 
@@ -144,6 +212,16 @@
           @complete="handleCompleteChooseInspectUser"
         />
       </template>
+
+      <template v-if="chooseCustomerProps.show">
+        <ChooseCustomerDialog 
+          :title="chooseCustomerProps.title"
+          :canAddCustomer="true"
+          :choosedCustomer="chooseCustomerProps.choosedCustomer"
+          @close="handleCustomerAction('close')"
+          @complete="handleCompleteChooseCustomer"
+        />
+      </template>
     </div>
   </div>
 </template>
@@ -151,8 +229,11 @@
 import { type FormInstance, type FormRules } from 'element-plus';
 import { cloneDeep, omit, pick, debounce } from 'lodash-es';
 import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
+import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
-import { buildTrData, buildInitFormListData, getInitFormData } from './config';
+import { buildTrData, buildInitFormListData, getInitFormData,
+  buildFormDataByResponse, buildFormDataForRequest
+} from './config';
 import type { IFormData } from './config';
 
 /** 传递的参数 */
@@ -160,6 +241,7 @@ const props = defineProps<{
   readable: boolean
   title: string
   action: 'add' | 'edit' | 'view'
+  processInfo: any
 }>();
 
 /** emit事件 */
@@ -172,17 +254,26 @@ const formRef = ref<FormInstance>();
 const formData = reactive<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({});
 
-/** 选择分包商弹窗 */
-const chooseUserProps = ref<{
+  /** 评审表单 */
+const reviewOpinionFormRef = ref<FormInstance>();
+const reviewOpinionFormData = reactive<any>({
+  opinion: ''
+});
+const reviewOpinionFormRule = reactive<FormRules<any>>({
+  opinion: [{  required: true, message: '请输入验收意见', trigger: 'blur' }],
+});
+
+/** 当前选择的委托单位 */
+const customerRef = ref<any>(null);
+/** 选择委托单位弹窗 */
+const chooseCustomerProps = ref<{
   show: boolean
   title: string
-  chooseSupplier: any,
-  record: any
+  choosedCustomer: any,
 }>({
   show: false,
   title: '',
-  chooseSupplier: null,
-  record: null,
+  choosedCustomer: null,
 });
 
 /** table数据 */
@@ -194,7 +285,41 @@ const tableData = ref<{
   formList: buildInitFormListData()
 });
 
-/** 选择采样员弹窗 */
+const reviewOpinion = computed(() => {
+  return props?.processInfo?.visibleBlock?.reviewOpinion;
+})
+
+/**
+ * @function
+ * @desc 针对选择客户的操作
+ */
+const handleCustomerAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清空选择的客户 */
+    customerRef.value = null;
+  } else if (action === 'choose') {
+    /** 清空选择的客户 */
+    chooseCustomerProps.value = {
+      show: true,
+      title: '委托单位选择',
+      choosedCustomer: cloneDeep(customerRef.value)
+    };
+  } else if (action === 'close') {
+    /** 关闭选择客户 */
+    chooseCustomerProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成客户选择
+ */
+const handleCompleteChooseCustomer = (choosedCustomerValue) => {
+  handleCustomerAction('close');
+  customerRef.value = choosedCustomerValue;
+}
+
+/** 选择送检人弹窗 */
 const chooseInspectUserProps = ref<{
   show: boolean
   title: string
@@ -209,37 +334,40 @@ const chooseInspectUserProps = ref<{
 
 /**
  * @function
- * @desc 针对选择客户的操作
+ * @desc 针对选择送检人的操作
  */
 const handleInspectUserAction = (action: 'clear' | 'choose' | 'close', record?: any) => {
   if (action === 'clear') {
-    /** 清空选择的客户 */
+    /** 清空选择的送检人 */
     record.sendInspectUser = null;
   } else if (action === 'choose') {
-    /** 清空选择的客户 */
+    /** 选择送检人 */
+    const { tableFormItem } = record;
     chooseInspectUserProps.value = {
       show: true,
       title: '送检人选择',
       record: cloneDeep(record),
-      choosedPerson: cloneDeep(record.sendInspectUser)
+      choosedPerson: tableFormItem.sendInspectUser ? [cloneDeep(tableFormItem.sendInspectUser)] : []
     };
   } else if (action === 'close') {
     /** 关闭选择送检人 */
-    chooseUserProps.value.show = false;
+    chooseInspectUserProps.value.show = false;
   }
 }
 
 /**
  * @function
- * @desc 完成客户选择
+ * @desc 完成送检人选择
  */
 const handleCompleteChooseInspectUser = (choosedUserValue) => {
   handleInspectUserAction('close');
 
   if (chooseInspectUserProps.value.record) {
-    const { index } = choosedUserValue.value.record;
+    const { index } = chooseInspectUserProps.value.record;
+    const choosedUser = choosedUserValue[0];
     tableData.value.formList[index].sendInspectUser = {
-      ...pick(choosedUserValue, ['name', 'id'])
+      ...pick(choosedUser, ['nickname', 'id']),
+      name: choosedUser.nickname
     };
   }
 }
@@ -277,7 +405,40 @@ const handleAddRow = (payload: {
   list.splice(index, 1);
 }
 
+/**
+ * @function
+ * @desc 获取表单数据
+ */
+ const onGetFormData = (action: 'bpmnSave' | 'audit' | 'draft') => {
+  if (action === 'bpmnSave') {
+    return new Promise((resolve) => {
+      formRef.value?.validate().then(() => {
+        resolve(reviewOpinionFormData);
+      });
+    })
+  } else {
+    return new Promise((resolve) => {
+      const result = buildFormDataForRequest({
+        formData, 
+        formList: tableData.value.formList
+      });
+      resolve(result);
+    });
+  }
+}
 
+/**
+ * @function
+ * @desc 初始化表单数据
+ */
+const onInitFormData = (resData: any) => {
+  const { nextFormData, nextTableDataList, nextReviewOpinionFormData } = buildFormDataByResponse(resData);
+}
+
+defineExpose({
+  'onGetFormData': onGetFormData,
+  'onInitFormData': onInitFormData,
+})
 </script>
 <script lang="ts">
 export default { name: 'EpibolyEvaluationForm' };

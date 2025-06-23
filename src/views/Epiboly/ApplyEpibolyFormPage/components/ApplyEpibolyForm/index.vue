@@ -122,7 +122,7 @@
                           class="elTagTaskItem"
                           type="success"
                           closable
-                          @close="handleSupplierAction('clear')"
+                          @close="handleSupplierAction('clear', tableFormItem)"
                         >{{ tableFormItem?.empibolyProvider?.name }}</el-tag>
                       </template>
 
@@ -192,6 +192,31 @@
         </el-row>
       </el-form>
 
+      <template v-if="reviewOpinion.show">
+        <el-form
+          ref="reviewOpinionFormRef"
+          :model="reviewOpinionFormData"
+          :rules="reviewOpinionFormRule"
+          :label-width="100"
+          :disabled="readable"
+        >
+          <el-row :gutter="24" >
+            <el-col :span="24">
+              <el-form-item label="评审意见:" prop="opinion">
+                <el-input 
+                  :rows="5"
+                  type="textarea"
+                  v-model="formData.opinion"
+                  placeholder="请输入评审意见" 
+                  :disabled="reviewOpinion.disable"
+                  clearable
+                />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+      </template>
+
       <template v-if="chooseCustomerProps.show">
         <ChooseCustomerDialog 
           :title="chooseCustomerProps.title"
@@ -220,7 +245,9 @@ import { cloneDeep, omit, pick, debounce } from 'lodash-es';
 import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import ChooseSupplierDialog from '@/views/Epiboly/EpibolyProviderListManage/components/ChooseEpibolyProviderDialog/index.vue'; 
-import { buildTrData, buildInitFormListData, getInitFormData } from './config';
+import { buildTrData, buildInitFormListData, getInitFormData,
+  buildFormDataByResponse, buildFormDataForRequest
+} from './config';
 import type { IFormData } from './config';
 
 /** 传递的参数 */
@@ -228,6 +255,7 @@ const props = defineProps<{
   readable: boolean
   title: string
   action: 'add' | 'edit' | 'view'
+  processInfo: any
 }>();
 
 /** emit事件 */
@@ -239,6 +267,15 @@ const message = useMessage();
 const formRef = ref<FormInstance>();
 const formData = reactive<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({});
+
+/** 评审表单 */
+const reviewOpinionFormRef = ref<FormInstance>();
+const reviewOpinionFormData = reactive<any>({
+  opinion: ''
+});
+const reviewOpinionFormRule = reactive<FormRules<any>>({
+  opinion: [{  required: true, message: '请输入评审意见', trigger: 'blur' }],
+});
 
 /** 当前选择的分包商 */
 const customerRef = ref<any>(null);
@@ -277,6 +314,10 @@ const tableData = ref<{
   formList: buildInitFormListData()
 });
 
+const reviewOpinion = computed(() => {
+  return props?.processInfo?.visibleBlock?.reviewOpinion;
+})
+
 /**
  * @function
  * @desc 针对选择客户的操作
@@ -286,7 +327,7 @@ const handleCustomerAction = (action: 'clear' | 'choose' | 'close') => {
     /** 清空选择的客户 */
     customerRef.value = null;
   } else if (action === 'choose') {
-    /** 清空选择的客户 */
+    /** 选择的客户 */
     chooseCustomerProps.value = {
       show: true,
       title: '委托单位选择',
@@ -317,11 +358,12 @@ const handleSupplierAction = (action: 'clear' | 'choose' | 'close', record?: any
     record.empibolyProvider = null;
   } else if (action === 'choose') {
     /** 清空选择的分包商 */
+    const { tableFormItem } = record;
     chooseSupplierProps.value = {
       show: true,
       title: '分包商选择',
       record: cloneDeep(record),
-      chooseSupplier: cloneDeep(record.empibolyProvider)
+      chooseSupplier: tableFormItem ? cloneDeep(tableFormItem.empibolyProvider) : null
     };
   } else if (action === 'close') {
     /** 关闭选择分包商 */
@@ -331,7 +373,7 @@ const handleSupplierAction = (action: 'clear' | 'choose' | 'close', record?: any
 
 /**
  * @function
- * @desc 完成客户选择
+ * @desc 完成分包商选择
  */
 const handleCompleteChooseSupplier = (chooseSupplierValue: any) => {
   handleSupplierAction('close');
@@ -377,6 +419,40 @@ const handleAddRow = (payload: {
   list.splice(index, 1);
 }
 
+/**
+ * @function
+ * @desc 获取表单数据
+ */
+const onGetFormData = (action: 'bpmnSave' | 'audit' | 'draft') => {
+  if (action === 'bpmnSave') {
+    return new Promise((resolve) => {
+      formRef.value?.validate().then(() => {
+        resolve(reviewOpinionFormData);
+      });
+    })
+  } else {
+    return new Promise((resolve) => {
+      const result = buildFormDataForRequest({
+        formData, 
+        formList: tableData.value.formList
+      });
+      resolve(result);
+    });
+  }
+}
+
+/**
+ * @function
+ * @desc 初始化表单数据
+ */
+const onInitFormData = (resData: any) => {
+  const { nextFormData, nextTableDataList, nextReviewOpinionFormData } = buildFormDataByResponse(resData);
+}
+
+defineExpose({
+  'onGetFormData': onGetFormData,
+  'onInitFormData': onInitFormData,
+})
 </script>
 <script lang="ts">
 export default { name: 'ApplyEpibolyForm' };

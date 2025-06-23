@@ -4,12 +4,18 @@
       :title="title"
       :action="actionRef"
       :readable="disable"
-      :inBpmnView="businessKey ? true : false"
+      :processInfo="{
+        'visibleBlock': visibleBlock,
+        'processDetail': processDetail,
+        'processFinish': processFinish,
+        'businessKey': businessKey
+      }"
       ref="formRef"
     />
 
     <template v-if="businessKey">
       <!-- 处于流程中的展示 -->
+      <el-button type="primary" class="big-btn" @click="handleSave('bpmnSave')">提交</el-button>
     </template>
     <template v-else>
       <!-- 正常表单展示 -->
@@ -34,12 +40,16 @@ const router = useRouter();
 
 /** 传递的参数 */
 const props = defineProps<{
-  /** 流程实例 */
+  /** 流程实例中的表单id */
   businessKey?: string
+  /** 流程详情信息 */
+  processDetail: any
+  /** 流程是否已经走完 */
+  processFinish: boolean
 }>();
 
 /** 新增/编辑 */
-const actionRef = ref<'add' | 'edit' | 'view'>('add');
+const actionRef = ref<'add' | 'edit' | 'view' | 'audit' | 'auditFinish'>('add');
 const formIdRef = ref<string>('');
 const title = ref<string>('');
 const disable = ref<boolean>(true);
@@ -47,7 +57,54 @@ const disable = ref<boolean>(true);
 /** 实例 */
 const formRef = ref<any>(null);
 
+/**
+ * 展示开关
+ */
+const visibleBlock = ref<any>({
+  /** 评审意见 */
+  reviewOpinion: {
+    show: false,
+    disable: false
+  },
+})
+
 const loading = ref<boolean>(false);
+
+/**
+ * @function
+ * @desc bpmn流程，基于审核步骤，分别展示对应的表单内容
+ * @param processDetail 
+ */
+const bpmnVisibleBlock = (processDetail: any) => {
+  if (props.processFinish) {
+    /** 如果流程已经走完了，则只需要纯展示即可 */
+    visibleBlock.value = {
+      reviewOpinion: {
+        show: true,
+        disable: true
+      }
+    };
+  }
+
+  if (!processDetail.todoTask) {
+    message.error('当前流程无待办任务!')
+    return;
+  }
+
+  visibleBlock.value = {
+    /** 评审意见 */
+    reviewOpinion: {
+      show: true,
+      disable: false
+    },
+  }
+}
+
+watch(() => props.processDetail, (processDetail: any) => {
+  if (processDetail) {
+    bpmnVisibleBlock(processDetail);
+  }
+}, { immediate: true })
 
 /**
  * @function
@@ -75,11 +132,11 @@ const saveDraft = (payload: any) => {
 
     let useApi: any = Promise.reject('')
     if (actionRef.value === 'add') {
-      useApi = apis.createPurchase({
+      useApi = apis.createPurchaseQC({
         ...payload
       });
     } else {
-      useApi = apis.updatePurchase({
+      useApi = apis.updatePurchaseQC({
         ...payload,
         id: formIdRef.value
       });
@@ -102,7 +159,7 @@ const saveDraft = (payload: any) => {
 const saveAudit = async (payload) => {
   const newId = await saveDraft(payload);
   loading.value = true;
-  apis.submitPurchase({ id: newId }).then(res => {
+  apis.updatePurchaseQC({ id: newId }).then(res => {
     if (res) {
       message.success('保存并发起审批成功');
       handleCancel();
@@ -118,10 +175,11 @@ const saveAudit = async (payload) => {
  * @desc 保存
  */
 const handleSave = async (action?: string) => {
-  const formData = await formRef?.value.onGetFormData();
+  const formData = await formRef?.value.onGetFormData(action);
 
   if (action === 'bpmnSave') {
     /** bpmn流程 */
+    debugger
   } else if (action === 'audit') {
     saveAudit(formData);
   } else if(action === 'draft') {

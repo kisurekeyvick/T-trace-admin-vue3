@@ -79,6 +79,7 @@
 }
 
 .tableListBox {
+  width: 100%;
   min-width: 800px;
   padding-left: 70px;
   margin-bottom: 24px;
@@ -92,7 +93,7 @@
     .tableHead {
       border: 1px solid #f0f0f0;
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1fr 200px 1fr 1fr 200px;
 
       span {
         padding: 10px;
@@ -108,7 +109,7 @@
     .tableBody {
       &-item {
         display: grid;
-        grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+        grid-template-columns: 1fr 1fr 200px 1fr 1fr 200px;
         border-right: 1px solid #f0f0f0;
         cursor: pointer;
         position: relative;

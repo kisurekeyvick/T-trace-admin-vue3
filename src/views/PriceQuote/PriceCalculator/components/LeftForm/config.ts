@@ -328,7 +328,7 @@ export const getCalcluatorPriceInfo = ({
 
 /**
  * @function
- * @desc 构建请求接口的表单数据
+ * @desc 构建返回接口的表单数据 
  */
 export const buildFormDataByResponse = (resData: any) => {
   /** 基础信息 */
@@ -424,7 +424,7 @@ export const buildFormDataByResponse = (resData: any) => {
 
 /**
  * @function
- * @desc 构建返回接口的表单数据
+ * @desc 构建请求接口的表单数据
  */
 export const buildFormDataForRequest = ({
   baseFormData, otherFormData, formList

@@ -37,11 +37,11 @@
         </div>
 
         <el-tabs v-model="activeTab">
-          <template v-if="canShowCustomBpmnAuditDetailView(backupProcessDetail)">
+          <template v-if="customBpmnAuditDetailViewInfo.show">
             <el-tab-pane label="审批详情" name="detail">
               <BpmnAuditDetailView 
                 :queryInfo="queryInfo"
-                :processDetail="backupProcessDetail"
+                :processDetail="customBpmnAuditDetailViewInfo.backupProcessDetail"
                 :activityNodes="activityNodes"
               >
                 <ProcessInstanceTimeline :activity-nodes="activityNodes" />
@@ -80,8 +80,6 @@
               </div>
             </el-tab-pane>
           </template>
-
-
 
           <!-- 流程图 -->
           <el-tab-pane label="流程图" name="diagram">
@@ -200,7 +198,11 @@ const getQueryInfo = () => {
     id, taskId, processDefinitionKey
   };
 }
-const backupProcessDetail = ref<any>(null);
+
+const customBpmnAuditDetailViewInfo = ref<{
+  show: boolean,
+  backupProcessDetail: any
+}>({ show: false, backupProcessDetail: null });
 
 // ========== 申请信息 ==========
 const fApi = ref<ApiAttrs>() //
@@ -218,6 +220,20 @@ const getDetail = () => {
   getApprovalDetail()
   // 获得流程模型视图
   getProcessModelView()
+}
+
+/**
+ * @function
+ * @desc 更新bpmn自定义表单内容是否能够展示
+ */
+const updateCustomBpmnAuditViewShow = (backupProcessDetail: any) => {
+  const bool =  canShowCustomBpmnAuditDetailView(backupProcessDetail);
+  customBpmnAuditDetailViewInfo.value = {
+    backupProcessDetail,
+    show: bool
+  };
+
+  activeTab.value = bool ? 'detail' : 'form';
 }
 
 /** 加载流程实例 */
@@ -240,7 +256,10 @@ const getApprovalDetail = async () => {
       message.error('查询不到流程信息！')
       return
     }
-    backupProcessDetail.value = cloneDeep(data);
+
+    /** 更新bpmn自定义表单内容是否能够展示 */
+    updateCustomBpmnAuditViewShow(cloneDeep(data));
+
     processInstance.value = data.processInstance
     processDefinition.value = data.processDefinition
 

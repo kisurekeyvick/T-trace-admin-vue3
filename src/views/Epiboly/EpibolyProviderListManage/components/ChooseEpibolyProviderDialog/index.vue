@@ -2,7 +2,7 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="1250"
+    width="1350"
     @close="cancel()"
   >
   <ContentWrap>
@@ -123,7 +123,7 @@
         stripe
       >
         <el-table-column align="left" type="selection" width="55" />
-        <el-table-column align="left" fixed width="300" show-overflow-tooltip label="分包商名称" prop="name" />
+        <el-table-column align="left" fixed width="250" show-overflow-tooltip label="分包商名称" prop="name" />
         <el-table-column align="left" fixed label="风险等级" prop="riskLevel">
           <template #default="scope">
             <el-tag 
@@ -132,11 +132,11 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column align="left" width="150" label="法人代表" prop="legalPerson" />
-        <el-table-column align="left" width="150" label="代理人" prop="agentPerson" />
-        <el-table-column align="left" width="120" label="联系电话" prop="phone" />
-        <el-table-column align="left" width="200" label="邮箱" prop="email" />
-        <el-table-column align="left" min-width="250" label="地址" prop="location" />
+        <el-table-column align="left" width="150" show-overflow-tooltip label="法人代表" prop="legalPerson" />
+        <el-table-column align="left" width="150" show-overflow-tooltip label="代理人" prop="agentPerson" />
+        <el-table-column align="left" width="150" show-overflow-tooltip label="联系电话" prop="phone" />
+        <el-table-column align="left" width="200" show-overflow-tooltip label="邮箱" prop="email" />
+        <el-table-column align="left" min-width="250" show-overflow-tooltip label="地址" prop="location" />
         <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
       </el-table>
     </template>
@@ -159,7 +159,7 @@
             />
           </template>
         </el-table-column>
-        <el-table-column align="left" fixed width="250" label="分包商名称" prop="name" />
+        <el-table-column align="left" fixed width="300" show-overflow-tooltip label="分包商名称" prop="name" />
         <el-table-column align="left" fixed label="风险等级" prop="riskLevel">
           <template #default="scope">
             <el-tag 
@@ -168,11 +168,11 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column align="left" width="150" label="法人代表" prop="legalPerson" />
-        <el-table-column align="left" width="150" label="代理人" prop="agentPerson" />
-        <el-table-column align="left" width="120" label="联系电话" prop="phone" />
-        <el-table-column align="left" width="200" label="邮箱" prop="email" />
-        <el-table-column align="left" min-width="250" label="地址" prop="location" />
+        <el-table-column align="left" width="150" show-overflow-tooltip label="法人代表" prop="legalPerson" />
+        <el-table-column align="left" width="150" show-overflow-tooltip label="代理人" prop="agentPerson" />
+        <el-table-column align="left" width="150" show-overflow-tooltip label="联系电话" prop="phone" />
+        <el-table-column align="left" width="200" show-overflow-tooltip label="邮箱" prop="email" />
+        <el-table-column align="left" min-width="250" show-overflow-tooltip label="地址" prop="location" />
         <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
       </el-table>
     </template>
