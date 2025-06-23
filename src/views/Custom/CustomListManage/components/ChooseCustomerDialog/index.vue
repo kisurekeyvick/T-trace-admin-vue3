@@ -71,13 +71,13 @@
         <template v-if="multiple">
           <!-- 多选 -->
           <template v-if="multipleSelection.length > 0">
-            <template v-for="(selectedCustomer, index) in multipleSelection" :key="selectedCustomer.id">
+            <template v-for="(customer, index) in multipleSelection" :key="customer.id">
                 <el-tag 
                   type="success" 
                   class="table-head_tagItem"
                   closable
                   @close="handleClearCustomer(index)"
-                >{{ selectedCustomer?.name }}</el-tag>
+                >{{ customer?.name }}</el-tag>
             </template>
           </template>
           <template v-else>

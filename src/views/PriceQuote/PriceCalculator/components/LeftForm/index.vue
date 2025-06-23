@@ -1154,6 +1154,7 @@ const onInitFormData = (resData) => {
   const customerPayload = {
     id: baseFormDataValue.customerInfo.id
   }
+  
   loadCustomerById(customerPayload).then(res => {
     baseFormData.customerInfo = res;
 

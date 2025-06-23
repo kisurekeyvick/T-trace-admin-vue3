@@ -333,12 +333,14 @@ export const getCalcluatorPriceInfo = ({
 export const buildFormDataByResponse = (resData: any) => {
   /** 基础信息 */
   const baseFormData = {
-    name: resData.name,
+    ...pick(resData, [
+      'name', 'projectType'
+    ]),
     customerInfo: {
       id: resData.customerId,
       name: resData.customerName,
       ...pick(resData, [
-        'contact', 'fax', 'phone', 'email', 'location',
+        'contact', 'fax', 'phone', 'email', 'location'
       ]),
     },
     salesman: {
@@ -437,13 +439,11 @@ export const buildFormDataForRequest = ({
   formList.forEach(formItem => {
     const { list } = formItem;
     list.forEach((listItem: any) => {
-      const { pointId } = listItem;
+      const pointId = listItem['pointId'] || generateUUID();
       products.unshift({
-        ...pick(formItem, ['categoryId', 'categoryName', 'pointId', 'pointName']),
+        ...pick(formItem, ['categoryId', 'categoryName', 'pointName']),
         ...omit(listItem, ['factor', 'key']),
-        ...!pointId && {
-          pointId: generateUUID()
-        }
+        pointId
       });
     });
   });

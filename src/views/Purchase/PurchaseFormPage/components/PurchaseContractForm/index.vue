@@ -4,48 +4,74 @@
       {{ title }}
     </p>
 
-    <el-divider content-position="left">
-      基本信息
-    </el-divider>
-
-    <div class="basic-form">
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="formRule"
-        :label-width="110"
-        :disabled="readable"
-      >
-        <el-row :gutter="24">
-          <template v-if="formData.no">
+    <el-tabs v-model="activeTab" type="card">
+      <el-tab-pane label="基础信息" name="baseDetail">
+        <el-form
+          ref="formRef"
+          :model="formData"
+          :rules="formRule"
+          :label-width="110"
+          :disabled="readable"
+        >
+          <el-row :gutter="24">
+            <template v-if="formData.no">
+              <el-col :span="8">
+                <el-form-item label="合同编号:" prop="no">
+                  <span>{{ formData.no }}</span>
+                </el-form-item>
+              </el-col>
+            </template>
             <el-col :span="8">
-              <el-form-item label="合同编号:" prop="no">
-                <span>{{ formData.no }}</span>
+              <el-form-item label="项目名称:" prop="name">
+                <el-input 
+                  v-model="formData.name" 
+                  placeholder="请输入"
+                />
               </el-form-item>
             </el-col>
-          </template>
-          <el-col :span="8">
-            <el-form-item label="项目名称:" prop="name">
-              <el-input 
-                v-model="formData.name" 
-                placeholder="请输入"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="供应商:" required>
-              <template v-if="readable">
-                <span class="formBorderBottom">{{ supplierRef?.name }}</span>
-              </template>
-              <template v-else>
-                <div class="">
-                  <template v-if="supplierRef">
+            <el-col :span="8">
+              <el-form-item label="供应商:" required>
+                <template v-if="readable">
+                  <span class="formBorderBottom">{{ supplierRef?.name }}</span>
+                </template>
+                <template v-else>
+                  <div class="">
+                    <template v-if="supplierRef">
+                      <el-tag 
+                        class="elTagTaskItem"
+                        type="success"
+                        closable
+                        @close="handleSupplierAction('clear')"
+                      >{{ supplierRef?.name }}</el-tag>
+                    </template>
+
+                    <el-button 
+                      class="elTagTaskItem-editBtn"
+                      type="primary" 
+                      plain
+                      size="small"
+                      :icon="EditPen"  
+                      circle
+                      @click="handleSupplierAction('choose')"
+                    />
+                  </div>
+                </template>
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="业务员:" required>
+                <template v-if="readable">
+                  <!-- 查看状态 -->
+                  <span class="formBorderBottom">{{ salesmanRef?.nickname }}</span>
+                </template>
+                <template v-else>
+                  <template v-if="salesmanRef">
                     <el-tag 
                       class="elTagTaskItem"
                       type="success"
                       closable
-                      @close="handleSupplierAction('clear')"
-                    >{{ supplierRef?.name }}</el-tag>
+                      @close="handleSalesmanAction('clear')"
+                    >{{ salesmanRef?.nickname }}</el-tag>
                   </template>
 
                   <el-button 
@@ -55,185 +81,154 @@
                     size="small"
                     :icon="EditPen"  
                     circle
-                    @click="handleSupplierAction('choose')"
+                    @click="handleSalesmanAction('choose')"
                   />
-                </div>
-              </template>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="业务员:" required>
-              <template v-if="readable">
-                <!-- 查看状态 -->
-                <span class="formBorderBottom">{{ salesmanRef?.nickname }}</span>
-              </template>
-              <template v-else>
-                <template v-if="salesmanRef">
-                  <el-tag 
-                    class="elTagTaskItem"
-                    type="success"
-                    closable
-                    @close="handleSalesmanAction('clear')"
-                  >{{ salesmanRef?.nickname }}</el-tag>
                 </template>
-
-                <el-button 
-                  class="elTagTaskItem-editBtn"
-                  type="primary" 
-                  plain
-                  size="small"
-                  :icon="EditPen"  
-                  circle
-                  @click="handleSalesmanAction('choose')"
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="签订时间:" prop="orderDate">
+                <el-date-picker
+                  v-model="formData.orderDate"
+                  placeholder="选择日期"
+                  type="date"
+                  class="!w-240px"
                 />
-              </template>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="签订时间:" prop="orderDate">
-              <el-date-picker
-                v-model="formData.orderDate"
-                placeholder="选择日期"
-                type="date"
-                class="!w-240px"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="合同有效期:" prop="expireTime">
-              <el-date-picker
-                v-model="formData.expireTime"
-                placeholder="选择日期"
-                type="date"
-                class="!w-240px"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="签订地点:" prop="location">
-              <el-input
-                type='textarea'
-                :rows="4"
-                v-model="formData.location"
-              />
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="8">
-            <el-form-item label="合计金额:" prop="totalProductPrice">
-              <el-input-number
-                class="!w-240px"
-                v-model="formData.totalProductPrice"
-                :min="0"
-                :max="100"
-                :step="0.01"
-                :precision="2"
-                controls-position="right"
-                :readonly="readable"
-                @change="formItemPriceChange"
-              />
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="8">
-            <el-form-item label="发票类型:" prop="invoiceType">
-              <el-select v-model="formData.invoiceType" clearable class="!w-240px" placeholder="请选择发票类型">
-                <el-option
-                  v-for="dict in invoiceTypeOptions"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="合同有效期:" prop="expireTime">
+                <el-date-picker
+                  v-model="formData.expireTime"
+                  placeholder="选择日期"
+                  type="date"
+                  class="!w-240px"
                 />
-              </el-select>
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="8">
-            <el-form-item label="发票税率:" prop="tax">
-              <el-select v-model="formData.tax" clearable class="!w-240px" placeholder="请选择税率">
-                <el-option
-                  v-for="dict in taxOptions"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="签订地点:" prop="location">
+                <el-input
+                  type='textarea'
+                  :rows="4"
+                  v-model="formData.location"
                 />
-              </el-select>
-            </el-form-item>
-          </el-col>
+              </el-form-item>
+            </el-col>
 
-          <!-- <el-col :span="8">
-            <el-form-item label="折扣系数(%):" prop="discountPercent">
-              <el-input-number
-                class="!w-240px"
-                v-model="formData.discountPercent"
-                :min="0"
-                :max="100"
-                :step="0.01"
-                :precision="2"
-                controls-position="right"
-                :readonly="readable"
-                @change="formItemPriceChange"
-              />
-            </el-form-item>
-          </el-col> -->
+            <el-col :span="8">
+              <el-form-item label="合计金额:" prop="totalProductPrice">
+                <el-input-number
+                  class="!w-240px"
+                  v-model="formData.totalProductPrice"
+                  :min="0"
+                  :max="100"
+                  :step="0.01"
+                  :precision="2"
+                  controls-position="right"
+                  :readonly="readable"
+                  @change="formItemPriceChange"
+                />
+              </el-form-item>
+            </el-col>
 
-          <!-- <el-divider content-position="left">
-            其他
-          </el-divider> -->
+            <el-col :span="8">
+              <el-form-item label="发票类型:" prop="invoiceType">
+                <el-select v-model="formData.invoiceType" clearable class="!w-240px" placeholder="请选择发票类型">
+                  <el-option
+                    v-for="dict in invoiceTypeOptions"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
 
-          <el-col :span="24">
-            <el-form-item label="合同附件:" prop="fileUrl">
-              <UploadFile 
-                v-model="formData.fileUrl"
-                :limit="100"
-                :fileSize="50"
-              />
-            </el-form-item>
-          </el-col>
+            <el-col :span="8">
+              <el-form-item label="发票税率:" prop="tax">
+                <el-select v-model="formData.tax" clearable class="!w-240px" placeholder="请选择税率">
+                  <el-option
+                    v-for="dict in taxOptions"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
 
-          <el-col :span="24">
-            <el-form-item label="备注:" prop="remark">
-              <el-input
-                type='textarea'
-                :rows="4"
-                v-model="formData.remark"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
+            <!-- <el-col :span="8">
+              <el-form-item label="折扣系数(%):" prop="discountPercent">
+                <el-input-number
+                  class="!w-240px"
+                  v-model="formData.discountPercent"
+                  :min="0"
+                  :max="100"
+                  :step="0.01"
+                  :precision="2"
+                  controls-position="right"
+                  :readonly="readable"
+                  @change="formItemPriceChange"
+                />
+              </el-form-item>
+            </el-col> -->
 
-      <template v-if="chooseSalesmanProps.show">
-        <ChooseUserDialog 
-          :title="chooseSalesmanProps.title"
-          :choosedPerson="chooseSalesmanProps.choosedPerson"
-          :multiple="true"
-          :range="{ min: 1, max: 1 }"
-          @close="handleSalesmanAction('close')"
-          @complete="handleCompleteChooseUserDialog"
-        />
+            <!-- <el-divider content-position="left">
+              其他
+            </el-divider> -->
+
+            <el-col :span="24">
+              <el-form-item label="合同附件:" prop="fileUrl">
+                <UploadFile 
+                  v-model="formData.fileUrl"
+                  :limit="100"
+                  :fileSize="50"
+                />
+              </el-form-item>
+            </el-col>
+
+            <el-col :span="24">
+              <el-form-item label="备注:" prop="remark">
+                <el-input
+                  type='textarea'
+                  :rows="4"
+                  v-model="formData.remark"
+                />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+      </el-tab-pane>
+      <template v-if="action === 'view' && !inBpmnView">
+        <el-tab-pane label="审批记录" name="bpmnRecord">
+          <el-scrollbar>
+            <ProcessInstanceTaskList
+              ref="processInstanceTaskListRef"
+            />
+          </el-scrollbar>
+        </el-tab-pane>
       </template>
+    </el-tabs>
 
-      <template v-if="chooseSupplierProps.show">
-        <ChooseSupplierDialog 
-          :title="chooseSupplierProps.title"
-          :choosedCustomer="chooseSupplierProps.chooseSupplier"
-          @close="handleSupplierAction('close')"
-          @complete="handleCompleteChooseSupplier"
-        />
-      </template>
-    </div>
+    <template v-if="chooseSalesmanProps.show">
+      <ChooseUserDialog 
+        :title="chooseSalesmanProps.title"
+        :choosedPerson="chooseSalesmanProps.choosedPerson"
+        :multiple="true"
+        :range="{ min: 1, max: 1 }"
+        @close="handleSalesmanAction('close')"
+        @complete="handleCompleteChooseUserDialog"
+      />
+    </template>
 
-    <template v-if="action === 'view' && !inBpmnView">
-      <el-divider content-position="left">
-        审批记录
-      </el-divider>
-
-      <el-scrollbar>
-        <ProcessInstanceTaskList
-          ref="processInstanceTaskListRef"
-        />
-      </el-scrollbar>
+    <template v-if="chooseSupplierProps.show">
+      <ChooseSupplierDialog 
+        :title="chooseSupplierProps.title"
+        :choosedCustomer="chooseSupplierProps.chooseSupplier"
+        @close="handleSupplierAction('close')"
+        @complete="handleCompleteChooseSupplier"
+      />
     </template>
   </div>
 </template>
@@ -267,6 +262,9 @@ const emit = defineEmits(['change']);
 
 const router = useRouter();
 const message = useMessage();
+
+/** 当前的Tab */
+const activeTab = ref('baseDetail')
 
 /** 表单配置 */
 const formRef = ref<FormInstance>();

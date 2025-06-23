@@ -51,8 +51,8 @@
 
 .tableListBox {
   min-width: 800px;
-  padding-right: 70px;
-  padding-left: 24px;
+  padding-right: 60px;
+  padding-left: 60px;
 
   table {
     width: 100%;
@@ -89,7 +89,7 @@
         }
 
         span {
-          padding: 12px 12px;
+          padding: 14px 12px;
           font-size: 13px;
           border-left: 1px solid #f0f0f0;
           border-bottom: 1px solid #f0f0f0;
@@ -152,7 +152,7 @@
           justify-self: flex-start;
 
           button:not(:first-child) {
-            margin-left: 8px;
+            margin-left: 4px;
           }
         }
 
@@ -166,20 +166,20 @@
 
         .tableBody-rowOperation {
           position: absolute;
-          left: -48px;
-          top: -12px;
+          left: -60px;
+          top: 0px;
           width: auto;
-          padding: 12px;
+          padding: 12px 0;
           border-radius: 2px 2px 0 0;
           transition: all 0.5s;
           display: flex;
-          flex-direction: column;
+          flex-direction: row;
           justify-content: center;
           align-items: center;
           opacity: 0;
 
           button {
-            margin: 0 0 8px 0;
+            margin: 0 4px 0 0;
           }
         }
 
@@ -274,7 +274,7 @@
         flex-direction: row;
         justify-content: center;
         align-items: center;
-        opacity: 0;
+        opacity: 1;
         border: none;
         background-color: transparent !important;
 

@@ -48,13 +48,13 @@
 .PurchaseContractForm {
   background-color: #fff;
   padding: 24px;
+  min-height: calc(100vh - 280px);
 
   &-title {
     text-align: center;
     padding: 12px;
-    margin: -20px -20px 36px -20px;
+    margin: -20px -20px 0px -20px;
     font-size: 18px;
-    border-bottom: 1px solid #e4e7ed;
   }
 
   .elTagTaskItem {

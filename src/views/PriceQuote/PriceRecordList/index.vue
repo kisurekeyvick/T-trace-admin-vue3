@@ -24,7 +24,7 @@
           placeholder="请输入项目名称"
         />
       </el-form-item>
-      <el-form-item label="项目类型" prop="creator">
+      <el-form-item label="项目类型" prop="projectType">
         <el-select 
           v-model="queryParams.projectType" clearable class="!w-240px" placeholder="请选择项目类型">
           <el-option
@@ -201,6 +201,7 @@ const queryParams = reactive<any>({
   no: '',
   name: '',
   time: [],
+  projectType: '',
   creator: '',
   customerName: '',
   status: undefined
