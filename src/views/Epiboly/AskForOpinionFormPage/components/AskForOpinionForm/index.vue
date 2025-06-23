@@ -1,0 +1,258 @@
+<template>
+  <div class="AskForOpinionForm">
+    <p class="AskForOpinionForm-title" v-if="title">
+      {{ title }} {{ readable }}
+    </p>
+
+    <div class="basic-form">
+      <el-form
+        ref="formRef"
+        :model="formData"
+        :rules="formRule"
+        :label-width="100"
+        :disabled="readable"
+      >
+        <el-row :gutter="24">
+          <el-col :span="8">
+            <el-form-item label="委托单位:" required>
+              <template v-if="readable">
+                <span class="formBorderBottom">{{ customerRef?.name }}</span>
+              </template>
+              <template v-else>
+                <div class="">
+                  <template v-if="customerRef">
+                    <el-tag 
+                      class="elTagTaskItem"
+                      type="success"
+                      closable
+                      @close="handleCustomerAction('clear')"
+                    >{{ customerRef?.name }}</el-tag>
+                  </template>
+
+                  <el-button 
+                    class="elTagTaskItem-editBtn"
+                    type="primary" 
+                    plain
+                    size="small"
+                    :icon="EditPen"  
+                    circle
+                    @click="handleCustomerAction('choose')"
+                  />
+                </div>
+              </template>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="合同编号:" prop="contractNo">
+              <el-input 
+                v-model="formData.contractNo" 
+                placeholder="请输入"
+                clearable
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="合同名称:" prop="contractName">
+              <el-input 
+                v-model="formData.contractName"
+                placeholder="请输入"
+                clearable
+              />
+            </el-form-item>
+          </el-col>
+
+          <el-divider content-position="left">
+            分包
+          </el-divider>
+          
+          <el-col :span="8">
+            <el-form-item label="分包项目:" prop="epibolyProject">
+              <el-input 
+                v-model="formData.epibolyProject"
+                placeholder="请输入"
+                clearable
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="分包方名称:" prop="contractName">
+              <template v-if="empibolyProviderRef">
+                <el-tag 
+                  class="elTagTaskItem"
+                  type="success"
+                  closable
+                  @close="handleSupplierAction('clear')"
+                >{{ empibolyProviderRef?.name }}</el-tag>
+              </template>
+
+              <el-button 
+                class="elTagTaskItem-editBtn"
+                type="primary" 
+                plain
+                size="small"
+                :icon="EditPen"  
+                circle
+                @click="handleSupplierAction('choose')"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="分包方资质:" prop="certification">
+              <el-input 
+                v-model="formData.certification"
+                placeholder="请输入"
+                clearable
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+
+      <template v-if="chooseCustomerProps.show">
+        <ChooseCustomerDialog 
+          :title="chooseCustomerProps.title"
+          :canAddCustomer="true"
+          :choosedCustomer="chooseCustomerProps.choosedCustomer"
+          @close="handleCustomerAction('close')"
+          @complete="handleCompleteChooseCustomer"
+        />
+      </template>
+
+      <template v-if="chooseEmpibolyProviderProps.show">
+        <ChooseEpibolyProviderDialog 
+          :title="chooseEmpibolyProviderProps.title"
+          :choosedCustomer="chooseEmpibolyProviderProps.chooseSupplier"
+          :canAdd="true"
+          @close="handleSupplierAction('close')"
+          @complete="handleCompleteChooseSupplier"
+        />
+      </template>
+    </div>
+  </div>
+</template>
+<script lang="ts" setup>
+import { type FormInstance, type FormRules } from 'element-plus';
+import { cloneDeep, omit, pick, debounce } from 'lodash-es';
+import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
+import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
+import ChooseEpibolyProviderDialog from '@/views/Epiboly/EpibolyProviderListManage/components/ChooseEpibolyProviderDialog/index.vue'; 
+import { getInitFormData } from './config';
+import type { IFormData } from './config';
+
+/** 传递的参数 */
+const props = defineProps<{
+  readable: boolean
+  title: string
+  action: 'add' | 'edit' | 'view'
+  processInfo: any
+}>();
+
+/** emit事件 */
+const emit = defineEmits(['change']);
+
+const message = useMessage();
+
+/** 表单配置 */
+const formRef = ref<FormInstance>();
+const formData = reactive<IFormData>(getInitFormData());
+const formRule = reactive<FormRules<any>>({
+  contractNo: [{  required: true, message: '请输入合同编号', trigger: 'blur' }],
+  contractName: [{  required: true, message: '请输入合同名称', trigger: 'blur' }],
+});
+
+/** 当前选择的委托方 */
+const customerRef = ref<any>(null);
+/** 选择委托方弹窗 */
+const chooseCustomerProps = ref<{
+  show: boolean
+  title: string
+  choosedCustomer: any,
+}>({
+  show: false,
+  title: '',
+  choosedCustomer: null,
+});
+
+/**
+ * @function
+ * @desc 针对选择委托方的操作
+ */
+ const handleCustomerAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清空选择的委托方 */
+    customerRef.value = null;
+  } else if (action === 'choose') {
+    /** 选择的委托方 */
+    chooseCustomerProps.value = {
+      show: true,
+      title: '委托单位选择',
+      choosedCustomer: cloneDeep(customerRef.value)
+    };
+  } else if (action === 'close') {
+    /** 关闭选择委托方 */
+    chooseCustomerProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成委托方选择
+ */
+const handleCompleteChooseCustomer = (choosedCustomerValue) => {
+  handleCustomerAction('close');
+  customerRef.value = choosedCustomerValue;
+}
+
+/** 选择分包商弹窗 */
+const empibolyProviderRef = ref<any>(null);
+const chooseEmpibolyProviderProps = ref<{
+  show: boolean
+  title: string
+  chooseSupplier: any,
+}>({
+  show: false,
+  title: '',
+  chooseSupplier: null,
+});
+
+/**
+ * @function
+ * @desc 针对选择分包商的操作
+ */
+ const handleSupplierAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清空选择的分包商 */
+    empibolyProviderRef.value = null;
+  } else if (action === 'choose') {
+    /** 清空选择的分包商 */
+    chooseEmpibolyProviderProps.value = {
+      show: true,
+      title: '分包商选择',
+      chooseSupplier: empibolyProviderRef.value ? cloneDeep(empibolyProviderRef.value) : null
+    };
+  } else if (action === 'close') {
+    /** 关闭选择分包商 */
+    chooseEmpibolyProviderProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成分包商选择
+ */
+const handleCompleteChooseSupplier = (chooseSupplierValue: any) => {
+  handleSupplierAction('close');
+  empibolyProviderRef.value = chooseSupplierValue;
+}
+
+const reviewOpinion = computed(() => {
+  return props?.processInfo?.visibleBlock?.reviewOpinion;
+})
+
+</script>
+<script lang="ts">
+export default { name: 'AskForOpinionForm' };
+</script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>

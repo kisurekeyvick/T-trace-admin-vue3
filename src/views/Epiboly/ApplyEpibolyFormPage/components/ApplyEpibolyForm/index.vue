@@ -228,7 +228,7 @@
       </template>
 
       <template v-if="chooseSupplierProps.show">
-        <ChooseSupplierDialog 
+        <ChooseEpibolyProviderDialog 
           :title="chooseSupplierProps.title"
           :choosedCustomer="chooseSupplierProps.chooseSupplier"
           :canAdd="true"
@@ -244,7 +244,7 @@ import { type FormInstance, type FormRules } from 'element-plus';
 import { cloneDeep, omit, pick, debounce } from 'lodash-es';
 import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
-import ChooseSupplierDialog from '@/views/Epiboly/EpibolyProviderListManage/components/ChooseEpibolyProviderDialog/index.vue'; 
+import ChooseEpibolyProviderDialog from '@/views/Epiboly/EpibolyProviderListManage/components/ChooseEpibolyProviderDialog/index.vue'; 
 import { buildTrData, buildInitFormListData, getInitFormData,
   buildFormDataByResponse, buildFormDataForRequest
 } from './config';
@@ -277,9 +277,9 @@ const reviewOpinionFormRule = reactive<FormRules<any>>({
   opinion: [{  required: true, message: '请输入评审意见', trigger: 'blur' }],
 });
 
-/** 当前选择的分包商 */
+/** 当前选择的委托单位 */
 const customerRef = ref<any>(null);
-/** 选择分包商弹窗 */
+/** 选择委托单位弹窗 */
 const chooseCustomerProps = ref<{
   show: boolean
   title: string
@@ -291,7 +291,6 @@ const chooseCustomerProps = ref<{
 });
 
 /** 当前选择的分包商 */
-// const empibolyProviderRef = ref<any>(null);
 /** 选择分包商弹窗 */
 const chooseSupplierProps = ref<{
   show: boolean

@@ -8,14 +8,22 @@
       class="-mb-15px"
       label-width="100px"
     >
-      <el-form-item label="验收人" prop="taskNo">
-        <el-input
-          v-model="queryParams.taskNo"
-          class="!w-240px"
-          clearable
-          placeholder="请输入项目名称"
-        />
-      </el-form-item>
+    <el-form-item label="任务编号" prop="taskNo">
+      <el-input
+        v-model="queryParams.taskNo"
+        class="!w-240px"
+        clearable
+        placeholder="请输入项目名称"
+      />
+    </el-form-item>
+    <el-form-item label="委托单位" prop="cmpanyName">
+      <el-input
+        v-model="queryParams.cmpanyName"
+        class="!w-240px"
+        clearable
+        placeholder="请输入委托单位"
+      />
+    </el-form-item>
 
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
@@ -45,6 +53,8 @@
       :width="1400"
       stripe
     >
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="任务编号" prop="name" />
+      <el-table-column align="left" fixed width="150" show-overflow-tooltip label="委托单位" prop="supplierName" />
       <el-table-column align="left" fixed min-width="300" label="验收意见" prop="ownerUserName" />
       <el-table-column align="left" width="150" label="验收日期" prop="statusFormat" />
       <el-table-column align="left" width="150" label="状态" prop="statusFormat" />
