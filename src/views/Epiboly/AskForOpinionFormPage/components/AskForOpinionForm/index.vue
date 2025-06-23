@@ -1,7 +1,7 @@
 <template>
   <div class="AskForOpinionForm">
     <p class="AskForOpinionForm-title" v-if="title">
-      {{ title }} {{ readable }}
+      {{ title }}
     </p>
 
     <div class="basic-form">
@@ -105,6 +105,95 @@
               />
             </el-form-item>
           </el-col>
+
+          <el-divider content-position="left">
+            列表项
+          </el-divider>
+
+          <div class="tableListBox">
+            <div class="table-body">
+              <div class="tableHead">
+                <template v-for="(head, index) in tableData.tableHead" :key="index">
+                  <span
+                    :class="[
+                      index === 1 ? 'secondTh' : '',
+                      index === 2 ? 'thirdTh' : '',
+                    ]">{{ head }}</span>
+                </template>
+              </div>
+              <div class="tableBody">
+                <template 
+                  v-for="(tableFormItem, trIndex) in tableData.formList" 
+                  :key="tableFormItem.key"
+                >
+                  <div class="tableBody-item">
+                    <!-- 项目名称 -->
+                    <span class="formItemInputTxtBox">
+                      <el-input
+                        class="formItemInputTxt"
+                        v-model="tableFormItem.projectName"
+                        size="small"
+                        :readonly="readable"
+                      />
+                    </span>
+                    <!-- 方法名称及来源 -->
+                    <span class="formItemInputTxtBox">
+                      <el-input
+                        class="formItemInputTxt"
+                        v-model="tableFormItem.methodSource"
+                        size="small"
+                        :readonly="readable"
+                      />
+                    </span>
+                    <!-- 是否有能力 -->
+                    <span class="formItemInputTxtBox">
+                      <el-switch
+                        v-model="tableFormItem.haveAbility"
+                        :disabled="readable"
+                        inline-prompt
+                        active-text="有能力"
+                        inactive-text="无能力"
+                      />
+                    </span>
+
+                    <div 
+                      class="tableBody-operation"
+                      v-if="!readable"
+                    >
+                      <template v-if="tableData.formList.length > 1">
+                        <el-tooltip
+                          effect="dark"
+                          content="删除当前一行"
+                          placement="top-start"
+                        >
+                          <el-button
+                            type="danger" size="small" :icon="Delete" circle 
+                            @click="handleDeleteRow({
+                              type: 'tr',
+                              index: trIndex
+                            })"
+                          />
+                        </el-tooltip>
+                      </template>
+                      <el-tooltip
+                        effect="dark"
+                        content="向下添加一行"
+                        placement="top-start"
+                      >
+                        <el-button
+                          type="success" size="small" :icon="Plus" circle 
+                          @click="handleAddRow({
+                            type: 'tr',
+                            index: trIndex
+                          })"
+                        />
+                      </el-tooltip>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
         </el-row>
       </el-form>
 
@@ -136,7 +225,7 @@ import { cloneDeep, omit, pick, debounce } from 'lodash-es';
 import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import ChooseEpibolyProviderDialog from '@/views/Epiboly/EpibolyProviderListManage/components/ChooseEpibolyProviderDialog/index.vue'; 
-import { getInitFormData } from './config';
+import { getInitFormData, buildInitFormListData, buildTrData } from './config';
 import type { IFormData } from './config';
 
 /** 传递的参数 */
@@ -244,6 +333,15 @@ const handleCompleteChooseSupplier = (chooseSupplierValue: any) => {
   handleSupplierAction('close');
   empibolyProviderRef.value = chooseSupplierValue;
 }
+
+/** table数据 */
+const tableData = ref<{
+  tableHead: string[]
+  formList: any[]
+}>({
+  tableHead: ['项目名称', '方法名称及来源', '是否有能力分包'],
+  formList: buildInitFormListData()
+});
 
 const reviewOpinion = computed(() => {
   return props?.processInfo?.visibleBlock?.reviewOpinion;
