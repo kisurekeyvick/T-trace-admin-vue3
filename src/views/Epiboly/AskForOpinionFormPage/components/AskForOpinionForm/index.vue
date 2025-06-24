@@ -197,6 +197,31 @@
         </el-row>
       </el-form>
 
+      <template v-if="reviewOpinion.show">
+        <el-form
+          ref="reviewOpinionFormRef"
+          :model="reviewOpinionFormData"
+          :rules="reviewOpinionFormRule"
+          :label-width="100"
+          :disabled="readable"
+        >
+          <el-row :gutter="24" >
+            <el-col :span="24">
+              <el-form-item label="评审意见:" prop="opinion">
+                <el-input 
+                  :rows="5"
+                  type="textarea"
+                  v-model="formData.opinion"
+                  placeholder="请输入评审意见" 
+                  :disabled="reviewOpinion.disable"
+                  clearable
+                />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+      </template>
+
       <template v-if="chooseCustomerProps.show">
         <ChooseCustomerDialog 
           :title="chooseCustomerProps.title"
@@ -225,7 +250,9 @@ import { cloneDeep, omit, pick, debounce } from 'lodash-es';
 import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import ChooseEpibolyProviderDialog from '@/views/Epiboly/EpibolyProviderListManage/components/ChooseEpibolyProviderDialog/index.vue'; 
-import { getInitFormData, buildInitFormListData, buildTrData } from './config';
+import { getInitFormData, buildInitFormListData, buildTrData,
+  buildFormDataByResponse, buildFormDataForRequest
+} from './config';
 import type { IFormData } from './config';
 
 /** 传递的参数 */
@@ -247,6 +274,15 @@ const formData = reactive<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   contractNo: [{  required: true, message: '请输入合同编号', trigger: 'blur' }],
   contractName: [{  required: true, message: '请输入合同名称', trigger: 'blur' }],
+});
+
+/** 评审表单 */
+const reviewOpinionFormRef = ref<FormInstance>();
+const reviewOpinionFormData = reactive<any>({
+  opinion: ''
+});
+const reviewOpinionFormRule = reactive<FormRules<any>>({
+  opinion: [{  required: true, message: '请输入评审意见', trigger: 'blur' }],
 });
 
 /** 当前选择的委托方 */
@@ -347,6 +383,73 @@ const reviewOpinion = computed(() => {
   return props?.processInfo?.visibleBlock?.reviewOpinion;
 })
 
+/**
+ * @function
+ * @desc 添加一行
+ */
+const handleAddRow = (payload: {
+  type: 'td' | 'tr',
+  index: number
+}) => {
+  const { index, type } = payload;
+  const list = tableData.value.formList;
+  if (type === 'tr') {
+    list.splice(index + 1, 0, buildTrData());
+  }
+}
+
+/**
+ * @function
+ * @desc 删除一行
+ */
+const handleDeleteRow = (payload: {
+  type: 'td' | 'tr',
+  index: number
+}) => {
+  const { index, type } = payload;
+  const list = tableData.value.formList;
+  if (type === 'tr' && list.length <= 1) {
+    message.warning('不可删除');
+    return;
+  }
+
+  list.splice(index, 1);
+}
+
+/**
+ * @function
+ * @desc 获取表单数据
+ */
+ const onGetFormData = (action: 'bpmnSave' | 'audit' | 'draft') => {
+  if (action === 'bpmnSave') {
+    return new Promise((resolve) => {
+      formRef.value?.validate().then(() => {
+        resolve(reviewOpinionFormData);
+      });
+    })
+  } else {
+    return new Promise((resolve) => {
+      const result = buildFormDataForRequest({
+        formData, 
+        formList: tableData.value.formList
+      });
+      resolve(result);
+    });
+  }
+}
+
+/**
+ * @function
+ * @desc 初始化表单数据
+ */
+const onInitFormData = (resData: any) => {
+  const { nextFormData, nextTableDataList, nextReviewOpinionFormData } = buildFormDataByResponse(resData);
+}
+
+defineExpose({
+  'onGetFormData': onGetFormData,
+  'onInitFormData': onInitFormData,
+})
 </script>
 <script lang="ts">
 export default { name: 'AskForOpinionForm' };

@@ -404,7 +404,7 @@ const handleAddRow = (payload: {
  * @function
  * @desc 删除一行
  */
- const handleDeleteRow = (payload: {
+const handleDeleteRow = (payload: {
   type: 'td' | 'tr',
   index: number
 }) => {

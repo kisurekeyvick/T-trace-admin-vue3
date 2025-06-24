@@ -25,3 +25,27 @@ export const getInitFormData = () => {
     contractName: ''
   }
 }
+
+/**
+ * @function
+ * @desc 构建返回接口的表单数据
+ * @param resData todo
+ */
+export const buildFormDataByResponse = (resData: any) => {
+  return {
+    nextFormData: {},
+    nextTableDataList: [], 
+    nextReviewOpinionFormData: {}
+  }
+}
+
+/**
+ * @function
+ * @desc 构建请求接口的表单数据 todo
+ */
+export const buildFormDataForRequest = ({formData, formList}: {
+  formData: any
+  formList: Array<ReturnType<typeof buildTrData>>
+}) => {
+  return {}
+}
