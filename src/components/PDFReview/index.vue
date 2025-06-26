@@ -42,10 +42,13 @@
           />
         </div>
         <div class="toolItem">
-          <el-button :icon="Delete" @click="clearCurPage">清空当前页的印章</el-button>
+          <el-button :icon="Delete" type="danger" plain @click="clearCurPage">清空当前页印章</el-button>
         </div>
         <div class="toolItem">
-          <el-button :icon="Delete" @click="clearAll">清空当所有印章</el-button>
+          <el-button :icon="Delete" type="danger" @click="clearAll">全部清空</el-button>
+        </div>
+        <div class="toolItem">
+          <el-button type="primary" @click="save">保存</el-button>
         </div>
       </div>
 
@@ -300,6 +303,8 @@ const SEALDeleteByID = async (sealID: string) => {
     });
   } catch (error) {}
 }
+
+const save = () => {}
 
 onMounted(() => {
   PDFInit();
