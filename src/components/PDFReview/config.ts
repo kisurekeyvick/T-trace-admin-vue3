@@ -1,0 +1,165 @@
+export const buildSealLocation = () => {
+
+}
+
+export const generateRandomId = (prefix: string, length = 8) => {
+  return `${prefix || ''}${Math.random().toString(36).substring(2, length + 2)}`;
+}
+
+export interface SealLocation {
+  pdfPageNum: number
+  pdfWidth: number
+  pdfHeight: number
+  sealName: string
+  sealUrl: string
+  sealID: string | number
+  sealX: number
+  sealY: number
+  domRef?: HTMLImageElement
+}
+
+export interface Pagination {
+  pageNum: number
+  total: number
+}
+
+export interface IDragInfo {
+  hadDrag: boolean,
+  initX: number
+  initY: number
+  x: number
+  y: number,
+  fixedSealStyle: any,
+  sealItem: any,
+  sealID: string
+}
+
+export const createImgForInsertPdf = ({
+  dragInfo, event, pagination
+}: {
+  dragInfo: IDragInfo; event: any;
+  pagination: Pagination
+}, mousedownListener: any) => {
+  const { offsetX, offsetY } = event;
+  const x = offsetX + dragInfo.initX;
+  const y = offsetY - dragInfo.initY;
+  const left = `${x}px`;
+  const top = `${y}px`;
+
+  if (dragInfo.sealID) {
+    /** 如果是存在的，走更新节点属性 */
+    const sealID = dragInfo.sealID;
+    const { sealItem } = dragInfo;
+    const img = document.querySelector(`#${sealID}`)! as HTMLImageElement;
+    img.style.cssText = `
+      width: 150px;
+      height: 150px;
+      position: absolute;
+      z-index: 100;
+      left: ${left};
+      top: ${top};
+      draggable: true;
+    `;
+
+    const page = document.querySelector('.pageContainer')!;
+    const cache: SealLocation = {
+      pdfPageNum: pagination.pageNum,
+      pdfWidth: page?.clientWidth,
+      pdfHeight: page?.clientHeight,
+      sealName: sealItem.label,
+      sealUrl: sealItem.url,
+      sealID,
+      sealX: x,
+      sealY: y,
+      domRef: img
+    };
+
+    return cache;
+  } else {
+    /** 不存在的，走新增 */
+    /** 创建元素 */
+    const img = document.createElement('img');
+    const sealID = generateRandomId('INSERT_SEAL_');
+    const { sealItem } = dragInfo;
+    img.src = sealItem.url;
+    img.alt = sealItem.label;
+    img.style.cssText = `
+      width: 150px;
+      height: 150px;
+      position: absolute;
+      z-index: 100;
+      left: ${left};
+      top: ${top};
+      draggable: true;
+    `;
+    img.id = sealID;
+    img.className = 'NSERT_SEAL';
+    img.addEventListener('mousedown', mousedownListener);
+
+    /** 找到父级节点，并插入 */
+    const pdfClassName = '.pdfViewer'; //`.pageContainer${pageNum}`;
+    const parentHTML = document.querySelector(pdfClassName)!;
+    parentHTML.appendChild(img);
+
+    const page = document.querySelector('.pageContainer')!;
+    const cache: SealLocation = {
+      pdfPageNum: pagination.pageNum,
+      pdfWidth: page?.clientWidth,
+      pdfHeight: page?.clientHeight,
+      sealName: sealItem.label,
+      sealUrl: sealItem.url,
+      sealID,
+      sealX: x,
+      sealY: y,
+      domRef: img
+    };
+
+    return cache;
+  }
+}
+
+/**
+ * @function
+ * @desc 基于页码 删除印章
+ * @param param0 
+ */
+export const clearSealImageByPageNum = ({
+  pageNum,
+  sealLocationList
+}: {
+  pageNum: number,
+  sealLocationList: SealLocation[]
+}) => {
+  return new Promise((resolve) => {
+    const sealList = sealLocationList.filter(i => i.pdfPageNum === pageNum);
+    const children = sealList.map(item => {
+      const { sealID } = item;
+      const domRef = document.querySelector(`#${sealID}`);
+      return domRef
+    }).filter(i => i) as Array<HTMLImageElement>;
+
+    const parent = document.querySelector('.pdfViewer');
+    children.forEach(child => {
+      parent?.removeChild(child);
+    });
+
+    resolve('');
+  });
+}
+
+/**
+ * @function
+ * @desc 清除所有印章
+ */
+export const clearAllSealImage = () => {
+  return new Promise((resolve) => {
+    const sealImgList = document.querySelectorAll('.NSERT_SEAL');
+    const children = Array.from(sealImgList);
+    const parent = document.querySelector('.pdfViewer');
+    children.forEach(child => {
+      parent?.removeChild(child);
+    });
+
+    resolve('');
+  })
+}

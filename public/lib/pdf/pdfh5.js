@@ -2048,14 +2048,6 @@
 				fileDownLoad(this.options.data, name, callback);
 			}
 		},
-		// setZoom: function(callback) {
-		// 	// this.options.scale = nextScale ? nextScale : this.scale;
-		// 	// this.scale = nextScale;
-		// 	// this.pinchZoom.zoomFactor = nextScale;
-		// 	// this.pinchZoom.update();
-		// 	this.viewerContainer.parentNode.removeChild(this.viewerContainer);
-		// 	this.viewerContainer = null;
-		// },
 		reset: function (callback) {
 			if (this.pinchZoom) {
 				this.pinchZoom.offset.y = 0;

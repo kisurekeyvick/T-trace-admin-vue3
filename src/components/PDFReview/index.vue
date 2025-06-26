@@ -1,21 +1,66 @@
 <template>
-  <div class="PDFReview">
-    <div class="tools">
-      <div class="tools-pagination">
-        <span class="tools-title">跳转至：</span>
-        <el-input-number 
-          class="skipInput"
-          v-model="pagination.pageNum"
-          :style="{width: '100px'}"
-          :min="1"
-          :max="pagination.total"
-          controls-position="right"
-          @change="pdfPageChange"
+  <div class="PDFReview" v-loading="isLoading">
+    <!-- 公章部分 -->
+    <div class="sealList">
+      <template v-for="(sealItem, index) in sealList" :key="index">
+        <div 
+          class="sealItem"
+        >
+          <p>{{ sealItem.label }}</p>
+          
+          <img 
+            class="sealItemImg"
+            :style="finalSealStyle" 
+            :src="sealItem.url" 
+            draggable="true"
+            @dragstart="handleSealDragStart($event, sealItem)"
+          />
+        </div>
+      </template>
+
+      <template v-if="Array.isArray(sealList) && sealList.length === 0">
+        <el-empty 
+          description="请配置公章"
         />
+      </template>
+    </div>
+
+    <!-- pdf部分 -->
+    <div class="pdfList">
+      <!-- 工具 -->
+      <div class="pdfList-tools">
+        <div class="toolItem toolItem-pagination">
+          <span class="tools-title">跳转至：</span>
+          <el-input-number 
+            class="skipInput"
+            v-model="pagination.pageNum"
+            :style="{width: '100px'}"
+            :min="1"
+            :max="pagination.total"
+            controls-position="right"
+            @change="PDFPageChange"
+          />
+        </div>
+        <div class="toolItem">
+          <el-button :icon="Delete" @click="clearCurPage">清空当前页的印章</el-button>
+        </div>
+        <div class="toolItem">
+          <el-button :icon="Delete" @click="clearAll">清空当所有印章</el-button>
+        </div>
+      </div>
+
+      <div class="pdfList-canvas">
+        <div 
+          id="PDFReviewCanvas" 
+          ref="PDFHTMLRef"
+          @dragover="PDFDragOver"
+          @drop="PDFDrop"
+          @click="PDFClick"
+        ></div>
       </div>
     </div>
 
-    <div class="pdfoperation" :class="[
+    <!-- <div class="pdfoperation" :class="[
       seal ? 'canOperation' : ''
     ]">
       <div class="pefLeft" v-if="seal">
@@ -29,7 +74,7 @@
       </div>
 
       <div class="pefRight">
-        <div id="PDFReviewCanvas" class="PDFReviewCanvas" ref="PDFDivRef"></div>
+        <div id="PDFReviewCanvas" class="PDFReviewCanvas" ref="PDFHTMLRef"></div>
         <div 
           class="fixedSeal"
           draggable="true"
@@ -44,12 +89,18 @@
           />
         </div>
       </div>
-    </div>
+    </div> -->
   </div>
 </template>
 <script lang="ts" setup>
-import { propTypes } from '@/utils/propTypes'
+import { propTypes } from '@/utils/propTypes';
 import { debounce } from 'min-dash';
+import { Delete } from '@element-plus/icons-vue';
+import { buildSealLocation, generateRandomId,
+  createImgForInsertPdf, clearAllSealImage,
+  clearSealImageByPageNum
+} from './config';
+import type { SealLocation, Pagination, IDragInfo } from './config';
 
 const Pdfh5 = window.Pdfh5 as any;
 
@@ -57,21 +108,25 @@ const Pdfh5 = window.Pdfh5 as any;
 const props = defineProps({
   pdfUrl: propTypes.string.def('').isRequired,
   maxZoom: propTypes.number.def(5),
-  seal: propTypes.string.def(''),
+  sealList: propTypes.array.def([]),
   sealStyle: propTypes.object.def({})
 });
 
-const PDFDivRef = ref<any>(null);
-const pdfRef = ref<any>(null);
+/** pdf是否加载完成 */
+const isLoading = ref<boolean>(true);
+
+/** pdf的实例、pdf方法 */
+const PDFHTMLRef = ref<any>(null);
+const PDFUtilsRef = ref<any>(null);
 
 /** 分页 */
-const pagination = reactive<{
-  pageNum: number
-  total: number
-}>({
+const pagination = reactive<Pagination>({
   pageNum: 1,
   total: 1,
 });
+
+/** 公章位置信息 */
+const sealLocationList = reactive<Array<SealLocation>>([]);
 
 /**
  * @desc 公章的样式
@@ -89,123 +144,152 @@ const finalSealStyle = computed(() => {
 });
 
 /** 拖拽信息 */
-const dragInfo = reactive<{
-  hadDrag: boolean,
-  initX: number
-  initY: number
-  xOffset: number
-  yOffset: number
-  x: number
-  y: number,
-  fixedSealStyle: any
-}>({
+const dragInfo = reactive<IDragInfo>({
   hadDrag: false,
   initX: 0,
   initY: 0,
-  xOffset: 0,
-  yOffset: 0,
   x: 0,
   y: 0,
-  fixedSealStyle: {}
+  fixedSealStyle: {},
+  sealItem: {},
+  sealID: ''
 });
 
 
 /**
  * @function
- * @desc 初始化
+ * @desc 【初始化】pdf初始化展示
  */
-const pdfInit = () => {
-  pdfRef.value = new Pdfh5(PDFDivRef.value, {
+const PDFInit = () => {
+  PDFUtilsRef.value = new Pdfh5(PDFHTMLRef.value, {
     pdfurl: props.pdfUrl,
-    scale: 1.8,
+    scale: 1.8
   });
 
-  pdfRef.value.on("complete", (status, msg, time, ...rest) => {
+  PDFUtilsRef.value.on("complete", (status, msg, time, ...rest) => {
     if (status === 'success') {
-      const { totalNum } = pdfRef.value;
+      const { totalNum } = PDFUtilsRef.value;
       pagination.pageNum = 1;
       pagination.total = totalNum;
+      isLoading.value = false;
     }
   });
 
-  pdfRef.value.on('scroll', (scrollTop: number, currentNum: number) => {
+  PDFUtilsRef.value.on('scroll', (scrollTop: number, currentNum: number) => {
     pagination.pageNum = currentNum;
   });
 }
 
 /**
  * @function
- * @desc pdf页面发生变化
+ * @desc 【pdf分页】pdf页面发生变化
  */
-const pdfPageChange = () => {
+const PDFPageChange = () => {
   nextTick(() => {
-    pdfRef.value.goto(pagination.pageNum);
+    PDFUtilsRef.value.goto(pagination.pageNum);
   });
 }
 
-const insertSealEle = (event: any) => {
-  const { offsetX, offsetY } = event;
-  const x = offsetX + dragInfo.initX + 20;
-  const y = offsetY - dragInfo.initY + 20;
-
+/**
+ * @function 
+ * @desc 【拖拽】【dragStart事件】
+ */
+const handleSealDragStart = (event: any, sealItem) => {
   Object.assign(dragInfo, {
-    x, y,
-    hadDrag: true,
-    fixedSealStyle: {
-      left: x + 'px',
-      top: y + 'px'
-    }
+    initX: event.offsetX,
+    initY: event.offsetY,
+    sealItem: { ...sealItem },
+    sealID: ''
   });
-
-  setTimeout(() => {
-    const dragEleInCanvas = document.querySelector(`#fixedSealImg`)!;
-
-    dragEleInCanvas && dragEleInCanvas.addEventListener('mousedown', (e: any) => {
-      Object.assign(dragInfo, {
-        initX: e.offsetX,
-        initY: e.offsetY
-      });
-    })
-  }, 1000)
 }
 
-const listenDrag = () => {
-  if (!props.seal) {
-    return;
+/**
+ * @function
+ * @desc  【拖拽】【公章】【drop事件】
+ *       drop触发，将公章内容
+ */
+const handleSealDropInPDF = (event: any) => {
+  const imgMousedownListener = (e: any) => {
+    const sealID = e.target.id;
+    Object.assign(dragInfo, {
+        initX: e.offsetX,
+        initY: e.offsetY,
+        sealID
+    });
   }
+  
+  const cacheImgLocationItem = createImgForInsertPdf({
+    dragInfo, event,
+    pagination
+  }, imgMousedownListener);
 
-  const dropEle = document.querySelector(`#PDFReviewCanvas`)!;
-  const dragEle = document.querySelector(`#sealImg`)!;
+  /** 缓存记录 */
+  sealLocationList.push(cacheImgLocationItem);
   
 
-  dragEle.addEventListener('mousedown', (e: any) => {
-    Object.assign(dragInfo, {
-      initX: e.offsetX,
-      initY: e.offsetY
-    });
-  })
 
- 
 
-  dropEle.addEventListener('dragover', (e: any) => {
+
+  // setTimeout(() => {
+  //   const dragEleInCanvas = document.querySelector(`#fixedSealImg`)!;
+
+  //   dragEleInCanvas && dragEleInCanvas.addEventListener('mousedown', (e: any) => {
+  //     Object.assign(dragInfo, {
+  //       initX: e.offsetX,
+  //       initY: e.offsetY
+  //     });
+  //   })
+  // }, 1000)
+}
+
+/**
+ * @function
+ * @desc  【拖拽】【DPF】【dragOver事件】
+ */
+const PDFDragOver = (e: any) => {
     /** 阻止默认行为以允许放置 */
     e.preventDefault();
-  });
+}
 
-  // 放置操作完成时触发的事件，处理放置逻辑
-  dropEle.addEventListener('drop', (e: any) => {
-    e.preventDefault(); // 阻止默认行为以允许放置
-    insertSealEle(e);
+/**
+ * @function
+ * @desc  【拖拽】【PDF】【drop事件】
+ */
+const PDFDrop = (e: any) => {
+  /** 阻止默认行为以允许放置 */
+  e.preventDefault();
+  handleSealDropInPDF(e);
+}
+
+const PDFClick = (e: any) => {
+  console.log('e', e)
+}
+
+/**
+ * @function
+ * @desc 清空当前页的公章信息
+ */
+const clearCurPage = () => {
+  clearSealImageByPageNum({
+    sealLocationList,
+    pageNum: pagination.pageNum
+  }).then(() => {
+    sealLocationList.filter(i => i.pdfPageNum === pagination.pageNum);
+  });
+}
+
+/**
+ * @function
+ * @desc 清空所有公章位置信息
+ */
+const clearAll = () => {
+  clearAllSealImage().then(() => {
+    sealLocationList.length = 0;
   });
 }
 
 onMounted(() => {
-  pdfInit();
-  listenDrag();
-})
-
-onUnmounted(() => {
-
+  PDFInit();
 })
 </script>
 <script lang="ts">
