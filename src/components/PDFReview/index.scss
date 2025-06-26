@@ -96,13 +96,6 @@
       #PDFReviewCanvas {
         width: 100%;
         height: 100%;
-
-        .pdfViewer {
-          .pageContainer {
-            box-shadow: none;
-            position: relative;
-          }
-        }
       }
 
       ::v-deep {
@@ -110,6 +103,17 @@
           box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.1);
           cursor: pointer;
           border-radius: 4px;
+        }
+
+        canvas {
+          pointer-events: auto !important;
+        }
+
+        .pdfViewer {
+          .pageContainer {
+            box-shadow: none;
+            position: relative;
+          }
         }
       }
     }
@@ -143,6 +147,19 @@
         align-items: center;
         justify-content: center;
         border-radius: 12px;
+        flex-direction: row;
+
+        .maskItem {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          flex-direction: column;
+          color: #aaa;
+
+          &:hover {
+            color: #fff
+          }
+        }
       }
 
       &:hover {

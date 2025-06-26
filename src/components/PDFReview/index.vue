@@ -78,12 +78,19 @@
                 <el-image 
                   style="width: 80px; height: 60px"
                   :src="child.info.sealUrl"
-                  fit="fit"
+                  fit="fill"
                 />
                 <span class="heastoryItem-mask"
-                  @click="SEALDeleteByID(child.id)"
                 >
-                  <el-icon :size="28"><Delete /></el-icon>
+                  <div class="maskItem" @click="SEALLocationByID(child.id)">
+                    <p>定位</p>
+                    <el-icon :size="20"><Location /></el-icon>
+                  </div>
+                  <el-divider direction="vertical" />
+                  <div class="maskItem" @click="SEALDeleteByID(child.id)">
+                    <p>删除</p>
+                    <el-icon :size="20"><Delete /></el-icon>
+                  </div>
                 </span>
               </span>
             </template>
@@ -96,10 +103,11 @@
 <script lang="ts" setup>
 import { propTypes } from '@/utils/propTypes';
 import { debounce } from 'min-dash';
-import { Delete } from '@element-plus/icons-vue';
+import { Delete, Location } from '@element-plus/icons-vue';
 import { buildSealLocation, generateRandomId,
   createImgForInsertPdf, clearAllSealImage,
-  clearSealImageByPageNum, formatSealLocationList, clearSealImageBySealID
+  clearSealImageByPageNum, formatSealLocationList, clearSealImageBySealID,
+  doSEALLocationByID
 } from './config';
 import type { SealLocation, Pagination, IDragInfo } from './config';
 
@@ -130,7 +138,7 @@ const pagination = reactive<Pagination>({
 });
 
 /** 公章位置信息 */
-const sealLocationList = reactive<Array<SealLocation>>([]);
+const sealLocationList = ref<Array<SealLocation>>([]);
 
 /**
  * @desc 公章的样式
@@ -148,7 +156,7 @@ const finalSealStyle = computed(() => {
 });
 
 const mapedSealLocationList = computed(() => {
-  const treeList = formatSealLocationList(sealLocationList);
+  const treeList = formatSealLocationList(sealLocationList.value);
   return treeList;
 })
 
@@ -172,7 +180,8 @@ const dragInfo = reactive<IDragInfo>({
 const PDFInit = () => {
   PDFUtilsRef.value = new Pdfh5(PDFHTMLRef.value, {
     pdfurl: props.pdfUrl,
-    scale: 1.8
+    scale: 1.8,
+    zoomEnable: false,
   });
 
   PDFUtilsRef.value.on("complete", (status, msg, time, ...rest) => {
@@ -225,6 +234,7 @@ const handleSealDropInPDF = (event: any) => {
         initY: e.offsetY,
         sealID
     });
+    console.log('我见听到鼠标mousedown了', e, 'dragInfo', dragInfo)
   }
   
   const cacheImgLocationItem = createImgForInsertPdf({
@@ -234,7 +244,7 @@ const handleSealDropInPDF = (event: any) => {
   }, imgMousedownListener);
 
   /** 缓存记录 */
-  sealLocationList.push(cacheImgLocationItem);
+  sealLocationList.value.push(cacheImgLocationItem);
 }
 
 /**
@@ -268,11 +278,11 @@ const clearCurPage = async () => {
   try {
     await message.confirm(`是否只删除当前页?`, '提示');
     clearSealImageByPageNum({
-      sealLocationList,
+      sealLocationList: sealLocationList.value,
       pageNum: pagination.pageNum
     }).then(() => {
-      const nextList = sealLocationList.filter(i => i.pdfPageNum === pagination.pageNum);
-      // sealLocationList = nextList;
+      const nextList = sealLocationList.value.filter(i => i.pdfPageNum === pagination.pageNum);
+      sealLocationList.value = nextList;
     });
   } catch (error) {}
 }
@@ -285,7 +295,7 @@ const clearAll = async () => {
   try {
     await message.confirm(`是否全部删除?`, '提示');
     clearAllSealImage().then(() => {
-      sealLocationList.length = 0;
+      sealLocationList.value.length = 0;
     });
   } catch (error) {}
 }
@@ -298,10 +308,14 @@ const SEALDeleteByID = async (sealID: string) => {
   try {
     await message.confirm(`是否确认删除?`, '提示');
     clearSealImageBySealID(sealID).then(() => {
-      const index = sealLocationList.findIndex(i => i.sealID === sealID);
-      sealLocationList.splice(index, 1);
+      const index = sealLocationList.value.findIndex(i => i.sealID === sealID);
+      sealLocationList.value.splice(index, 1);
     });
   } catch (error) {}
+}
+
+const SEALLocationByID = (sealID: string) => {
+  doSEALLocationByID(sealID);
 }
 
 const save = () => {}
