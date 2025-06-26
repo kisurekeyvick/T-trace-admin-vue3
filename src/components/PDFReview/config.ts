@@ -35,10 +35,11 @@ export interface IDragInfo {
 }
 
 export const createImgForInsertPdf = ({
-  dragInfo, event, pagination
+  dragInfo, event, pagination, sealStyle
 }: {
   dragInfo: IDragInfo; event: any;
-  pagination: Pagination
+  pagination: Pagination;
+  sealStyle: any
 }, mousedownListener: any) => {
   const { offsetX, offsetY } = event;
   const x = offsetX + dragInfo.initX;
@@ -52,8 +53,8 @@ export const createImgForInsertPdf = ({
     const { sealItem } = dragInfo;
     const img = document.querySelector(`#${sealID}`)! as HTMLImageElement;
     img.style.cssText = `
-      width: 150px;
-      height: 150px;
+      width: ${sealStyle?.width || '120px'};
+      height: ${sealStyle?.height || '120px'};
       position: absolute;
       z-index: 100;
       left: ${left};
@@ -120,6 +121,21 @@ export const createImgForInsertPdf = ({
 
 /**
  * @function
+ * @desc 基于SealID 删除印章
+ * @param param0 
+ */
+export const clearSealImageBySealID = (sealID: string) => {
+  return new Promise((resolve) => {
+    const child = document.querySelector(`#${sealID}`)!;
+    const parent = document.querySelector('.pdfViewer');
+    child && parent?.removeChild(child);
+
+    resolve('');
+  })
+}
+
+/**
+ * @function
  * @desc 基于页码 删除印章
  * @param param0 
  */
@@ -140,7 +156,7 @@ export const clearSealImageByPageNum = ({
 
     const parent = document.querySelector('.pdfViewer');
     children.forEach(child => {
-      parent?.removeChild(child);
+      child && parent?.removeChild(child);
     });
 
     resolve('');
@@ -157,9 +173,47 @@ export const clearAllSealImage = () => {
     const children = Array.from(sealImgList);
     const parent = document.querySelector('.pdfViewer');
     children.forEach(child => {
-      parent?.removeChild(child);
+      child && parent?.removeChild(child);
     });
 
     resolve('');
   })
+}
+
+export interface SealTreeNodeType {
+  id: number | string
+  label: string
+  info?: any
+  children: SealTreeNodeType[]
+  [key: string]: any
+}
+
+export const formatSealLocationList = (sealLocationList: SealLocation[]) => {
+  const treeList: Array<SealTreeNodeType> = [];
+
+  sealLocationList.forEach((item: SealLocation) => {
+    const { pdfPageNum } = item;
+    const treeNodeParent = treeList.find(i => Number(i.id) === Number(pdfPageNum));
+    if (treeNodeParent) {
+      treeNodeParent.children.push({
+        id: item.sealID,
+        label: item.sealName,
+        info: item,
+        children: []
+      });
+    } else {
+      treeList.push({
+        id: pdfPageNum,
+        label: `PDF第${pdfPageNum}页`,
+        children: [{
+          id: item.sealID,
+          label: item.sealName,
+          info: item,
+          children: []
+        }]
+      });
+    }
+  });
+
+  return treeList;
 }

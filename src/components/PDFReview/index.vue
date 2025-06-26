@@ -10,7 +10,7 @@
           
           <img 
             class="sealItemImg"
-            :style="finalSealStyle" 
+            style="width: 80px; height: 80px"
             :src="sealItem.url" 
             draggable="true"
             @dragstart="handleSealDragStart($event, sealItem)"
@@ -60,36 +60,34 @@
       </div>
     </div>
 
-    <!-- <div class="pdfoperation" :class="[
-      seal ? 'canOperation' : ''
-    ]">
-      <div class="pefLeft" v-if="seal">
-        <el-image 
-          id="sealImg"
-          :style="finalSealStyle" 
-          :src="seal" 
-          fit="fill"
-          draggable="true"
-        />
-      </div>
+    <!-- 右侧印章信息 -->
+    <div class="sealHistory">
+      <el-collapse v-model="activeNames">
+        <template v-for="pageSeal in mapedSealLocationList" :key="pageSeal.id">
+          <el-collapse-item :name="pageSeal.id">
+            <template #title>
+              <span class="heastoryTitle">{{ pageSeal.label }}</span>
+            </template>
 
-      <div class="pefRight">
-        <div id="PDFReviewCanvas" class="PDFReviewCanvas" ref="PDFHTMLRef"></div>
-        <div 
-          class="fixedSeal"
-          draggable="true"
-          :style="dragInfo.fixedSealStyle"
-          v-if="dragInfo.hadDrag"
-        >
-          <el-image 
-            id="fixedSealImg"
-            :style="finalSealStyle"
-            :src="seal" 
-            fit="fill"
-          />
-        </div>
-      </div>
-    </div> -->
+            <template v-for="child in pageSeal.children" :key="child.id">
+              <span class="heastoryItem">
+                <p>{{ child.label }}</p>
+                <el-image 
+                  style="width: 80px; height: 60px"
+                  :src="child.info.sealUrl"
+                  fit="fit"
+                />
+                <span class="heastoryItem-mask"
+                  @click="SEALDeleteByID(child.id)"
+                >
+                  <el-icon :size="28"><Delete /></el-icon>
+                </span>
+              </span>
+            </template>
+          </el-collapse-item>
+        </template>
+      </el-collapse>
+    </div>
   </div>
 </template>
 <script lang="ts" setup>
@@ -98,11 +96,14 @@ import { debounce } from 'min-dash';
 import { Delete } from '@element-plus/icons-vue';
 import { buildSealLocation, generateRandomId,
   createImgForInsertPdf, clearAllSealImage,
-  clearSealImageByPageNum
+  clearSealImageByPageNum, formatSealLocationList, clearSealImageBySealID
 } from './config';
 import type { SealLocation, Pagination, IDragInfo } from './config';
 
 const Pdfh5 = window.Pdfh5 as any;
+
+const activeNames = ref<string>('')
+const message = useMessage();
 
 // 定义属性
 const props = defineProps({
@@ -133,8 +134,8 @@ const sealLocationList = reactive<Array<SealLocation>>([]);
  */
 const finalSealStyle = computed(() => {
   const defaultSealStyle = {
-    width: '150px',
-    height: '150px'
+    width: '120px',
+    height: '120px'
   }
 
   return {
@@ -142,6 +143,11 @@ const finalSealStyle = computed(() => {
     ...props.sealStyle
   }
 });
+
+const mapedSealLocationList = computed(() => {
+  const treeList = formatSealLocationList(sealLocationList);
+  return treeList;
+})
 
 /** 拖拽信息 */
 const dragInfo = reactive<IDragInfo>({
@@ -220,26 +226,12 @@ const handleSealDropInPDF = (event: any) => {
   
   const cacheImgLocationItem = createImgForInsertPdf({
     dragInfo, event,
-    pagination
+    pagination,
+    sealStyle: finalSealStyle
   }, imgMousedownListener);
 
   /** 缓存记录 */
   sealLocationList.push(cacheImgLocationItem);
-  
-
-
-
-
-  // setTimeout(() => {
-  //   const dragEleInCanvas = document.querySelector(`#fixedSealImg`)!;
-
-  //   dragEleInCanvas && dragEleInCanvas.addEventListener('mousedown', (e: any) => {
-  //     Object.assign(dragInfo, {
-  //       initX: e.offsetX,
-  //       initY: e.offsetY
-  //     });
-  //   })
-  // }, 1000)
 }
 
 /**
@@ -269,23 +261,44 @@ const PDFClick = (e: any) => {
  * @function
  * @desc 清空当前页的公章信息
  */
-const clearCurPage = () => {
-  clearSealImageByPageNum({
-    sealLocationList,
-    pageNum: pagination.pageNum
-  }).then(() => {
-    sealLocationList.filter(i => i.pdfPageNum === pagination.pageNum);
-  });
+const clearCurPage = async () => {
+  try {
+    await message.confirm(`是否只删除当前页?`, '提示');
+    clearSealImageByPageNum({
+      sealLocationList,
+      pageNum: pagination.pageNum
+    }).then(() => {
+      const nextList = sealLocationList.filter(i => i.pdfPageNum === pagination.pageNum);
+      // sealLocationList = nextList;
+    });
+  } catch (error) {}
 }
 
 /**
  * @function
  * @desc 清空所有公章位置信息
  */
-const clearAll = () => {
-  clearAllSealImage().then(() => {
-    sealLocationList.length = 0;
-  });
+const clearAll = async () => {
+  try {
+    await message.confirm(`是否全部删除?`, '提示');
+    clearAllSealImage().then(() => {
+      sealLocationList.length = 0;
+    });
+  } catch (error) {}
+}
+
+/**
+ * @function
+ * @desc 删除某个公章
+ */
+const SEALDeleteByID = async (sealID: string) => {
+  try {
+    await message.confirm(`是否确认删除?`, '提示');
+    clearSealImageBySealID(sealID).then(() => {
+      const index = sealLocationList.findIndex(i => i.sealID === sealID);
+      sealLocationList.splice(index, 1);
+    });
+  } catch (error) {}
 }
 
 onMounted(() => {

@@ -5,9 +5,23 @@
   cursor: pointer;
 }
 
+@mixin sealItemStyle {
+  display: inline-flex;
+  flex-direction: column;
+  cursor: pointer;
+  justify-content: center;
+  align-items: center;
+  border: 1px dashed #ddd;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+  transition: all 0.5s;
+}
+
 .PDFReview {
   display: grid;
-  grid-template-columns: 200px 1fr;
+  grid-template-columns: 150px 1fr 280px;
+  grid-gap: 12px;
 
   .sealList {
     height: calc(100vh - 150px);
@@ -16,27 +30,29 @@
     flex-direction: column;
     background-color: rgba(238,238,238, 0.4);
     border-radius: 4px;
+    box-shadow: 0 1px 2px -2px rgba(0,0,0,0.16), 0 3px 6px 0 rgba(0,0,0,0.12), 0 5px 12px 4px rgba(0,0,0,0.09);;
+    padding: 12px;
 
     .sealItem {
-      cursor: pointer;
-      padding: 12px;
+      @include sealItemStyle;
+      padding: 12px 6px;
       display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
-      border-bottom: 2px solid #fff;
-      border-radius: 4px;
-      transition: all 0.5s;
-
-      &:hover {
-        background-color: #f1f1f1;
-      }
+      margin-bottom: 12px;
 
       p {
         font-size: 14px;
         text-align: center;
         margin-bottom: 8px;
         color: #403e60;
+      }
+
+      &:hover {
+        background-color: rgba(0, 0, 0, 1);
+        opacity: 0.5;
+
+        p {
+          color: #fff;
+        }
       }
 
       img {
@@ -48,13 +64,9 @@
   .pdfList {
     &-tools {
       height: 40px;
-      // color: #fff;
-      // border-radius: 4px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-bottom: 1px solid #ddd;
-      box-shadow:  0 2px 4px 0 rgba(0, 0, 0, 0.1);
   
       .tools-title {
         font-size: 14px;
@@ -100,38 +112,41 @@
     }
   }
 
-  // .pdfoperation {
-  //   display: grid;
-  //   height: 100%;
+  .sealHistory {
+    height: calc(100vh - 150px);
+    overflow-y: auto;
+    background-color: rgba(238,238,238, 0.2);
+    border-radius: 4px;
+    box-shadow: 0 1px 2px -2px rgba(0,0,0,0.16), 0 3px 6px 0 rgba(0,0,0,0.12), 0 5px 12px 4px rgba(0,0,0,0.09);
 
-  //   &.canOperation {
-  //     grid-template-columns: 200px 1fr;
+    .heastoryTitle {
+      padding-left: 16px;
+    }
 
-  //     .pefLeft {
-  //       display: flex;
-  //       justify-content: center;
-  //       align-items: flex-start;
-  //       padding-top: 48px;
-  //       cursor: pointer;
+    .heastoryItem {
+      margin: 12px;
+      position: relative;
+      @include sealItemStyle;
 
-  //       #sealImg {
-  //         @include sealStyle;
-  //       }
-  //     }
+      &-mask {
+        opacity: 0;
+        cursor: pointer;
+        background-color: rgba(0, 0, 0, 0.5);
+        color: #fff;
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+      }
 
-  //     .pefRight {
-  //       position: relative;
-
-  //       .fixedSeal {
-  //         position: absolute;
-  //         z-index: 100;
-          
-  //         #fixedSealImg {
-  //           @include sealStyle;
-  //           opacity: 0.8;
-  //         }
-  //       }
-  //     }
-  //   }
-  // }
+      &:hover {
+        .heastoryItem-mask {
+          opacity: 1;
+        }
+      }
+    }
+  }
 }
