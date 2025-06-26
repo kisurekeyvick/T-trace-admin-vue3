@@ -331,9 +331,6 @@ onMounted(() => {
 <script lang="ts">
 export default { name: 'PDFReview' };
 </script>
-<style>
-@import 'pdfh5/css/pdfh5.css';
-</style>
 <style lang="scss" scoped>
 @import url('./index.scss');
 </style>
