@@ -314,6 +314,10 @@ const SEALDeleteByID = async (sealID: string) => {
   } catch (error) {}
 }
 
+/**
+ * @function
+ * @desc 印章定位
+ */
 const SEALLocationByID = (sealID: string) => {
   doSEALLocationByID(sealID);
 }
