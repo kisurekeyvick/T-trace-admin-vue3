@@ -127,7 +127,7 @@ const getList = async () => {
     ...queryParams
   };
   
-  const { list: dataList, total: totalValue } = await apis.getPurchaseQCList(payload).finally(() => {
+  const { list: dataList, total: totalValue } = await apis.getEpibolyList(payload).finally(() => {
     loading.value = false
   });
   list.value = dataList.map(item => {
@@ -160,7 +160,7 @@ const handleDelete = async (record) => {
     // 删除的二次确认
     await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
     
-    apis.deletePurchaseQC(record.id).then(() => {
+    apis.deleteEpiboly(record.id).then(() => {
       message.success('删除成功');
       getList();
     });

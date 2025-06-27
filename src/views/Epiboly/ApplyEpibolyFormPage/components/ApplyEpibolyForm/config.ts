@@ -1,13 +1,15 @@
 import { generateUUID } from '@/utils'
+import { omit, pick } from 'min-dash'
+import dayjs from 'dayjs';
 
 export const buildTrData = () => {
   return {
     key: generateUUID(),
-    sampleCode: '',
-    sampleName: '',
-    sampleCount: 0,
-    dateTime: '',
-    projectName: '',
+    no: '',
+    name: '',
+    count: 0,
+    date: '',
+    epibolyName: '',
     epibolyProvider: null
   }
 }
@@ -17,13 +19,13 @@ export const buildInitFormListData = () => {
 }
 
 export interface IFormData {
-  remark: string,
+  reason: string,
   [key: string]: any
 }
 
 export const getInitFormData = () => {
   return {
-    remark: ''
+    reason: ''
   }
 }
 
@@ -33,9 +35,35 @@ export const getInitFormData = () => {
  * @param resData todo
  */
 export const buildFormDataByResponse = (resData: any) => {
+  const { applicationDetail } = resData;
+
+  /** 分包信息 */
+  const nextTableDataList = (applicationDetail || []).map(item => {
+    const { supplierId, supplierName } = item;
+    return {
+      key: generateUUID(),
+      ...omit(item, ['supplierId', 'supplierName']),
+      empibolyProvider: {
+        id: supplierId,
+        name: supplierName
+      }
+    }
+  });
+
+  /** 供应商 */
+  const nextCustomer = {
+    id: resData['customerId'],
+    name: resData['customerName']
+  };
+
   return {
-    nextFormData: {},
-    nextTableDataList: [], 
+    nextFormData: {
+      ...pick(resData, [
+        'reason',
+      ])
+    },
+    nextCustomer,
+    nextTableDataList, 
     nextReviewOpinionFormData: {}
   }
 }
@@ -44,9 +72,33 @@ export const buildFormDataByResponse = (resData: any) => {
  * @function
  * @desc 构建请求接口的表单数据 todo
  */
-export const buildFormDataForRequest = ({formData, formList}: {
+export const buildFormDataForRequest = ({formData, formList, customerRef, userInfo}: {
   formData: any
   formList: Array<ReturnType<typeof buildTrData>>
+  customerRef: any
+  userInfo: any
 }) => {
-  return {}
+  const result = {
+    ...pick(formData, [
+      'reason'
+    ]),
+    /** 申请人 */
+    applyUserId: userInfo?.['id'],
+    applyUserName: userInfo?.['nickname'],
+    /** 委托单位 */
+    customerId: customerRef.id,
+    customerName: customerRef.name,
+    /** 分包详情 */
+    applicationDetail: formList.map((item: any) => {
+      const { empibolyProvider, date } = item;
+      return {
+        ...omit(item, ['empibolyProvider', 'date']),
+        date: date ? dayjs(date).format('YYYY-MM-DD') : '',
+        supplierId: empibolyProvider?.id,
+        supplierName: empibolyProvider?.name
+      }
+    })
+  };
+
+  return result
 }

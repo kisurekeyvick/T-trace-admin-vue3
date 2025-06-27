@@ -73,7 +73,7 @@
                     <span class="formItemInputTxtBox">
                       <el-input
                         class="formItemInputTxt"
-                        v-model="tableFormItem.sampleCode"
+                        v-model="tableFormItem.no"
                         size="small"
                         :readonly="readable"
                       />
@@ -82,7 +82,7 @@
                     <span class="formItemInputTxtBox">
                       <el-input
                         class="formItemInputTxt"
-                        v-model="tableFormItem.sampleName"
+                        v-model="tableFormItem.name"
                         size="small"
                         :readonly="readable"
                       />
@@ -91,7 +91,7 @@
                     <span class="formItemInputNumberBox">
                       <el-input-number
                         class="formItemInputNumber"
-                        v-model="tableFormItem.sampleCount"
+                        v-model="tableFormItem.count"
                         :min="1"
                         controls-position="right"
                         size="small"
@@ -101,7 +101,7 @@
                     <!-- 采样/送样日期 dateTime -->
                     <span class="formItemInputTxtBox">
                       <el-date-picker
-                        v-model="tableFormItem.dateTime"
+                        v-model="tableFormItem.date"
                         type="date"
                         placeholder="请选择"
                       />
@@ -110,7 +110,7 @@
                     <span class="formItemInputTxtBox">
                       <el-input
                         class="formItemInputTxt"
-                        v-model="tableFormItem.projectName"
+                        v-model="tableFormItem.epibolyName"
                         size="small"
                         :readonly="readable"
                       />
@@ -179,9 +179,9 @@
           </div>
 
           <el-col :span="24">
-            <el-form-item label="备注:" prop="remark">
+            <el-form-item label="分包理由:" prop="reason">
               <el-input 
-                v-model="formData.remark" 
+                v-model="formData.reason" 
                 placeholder="请输入"
                 clearable
                 type="textarea"
@@ -242,6 +242,7 @@
 <script lang="ts" setup>
 import { type FormInstance, type FormRules } from 'element-plus';
 import { cloneDeep, omit, pick, debounce } from 'lodash-es';
+import { useUserStore } from '@/store/modules/user'
 import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import ChooseEpibolyProviderDialog from '@/views/Epiboly/EpibolyProviderListManage/components/ChooseEpibolyProviderDialog/index.vue'; 
@@ -262,6 +263,7 @@ const props = defineProps<{
 const emit = defineEmits(['change']);
 
 const message = useMessage();
+const userStore = useUserStore()
 
 /** 表单配置 */
 const formRef = ref<FormInstance>();
@@ -430,11 +432,20 @@ const onGetFormData = (action: 'bpmnSave' | 'audit' | 'draft') => {
       });
     })
   } else {
-    return new Promise((resolve) => {
-      const result = buildFormDataForRequest({
+    return new Promise( async (resolve, reject) => {
+      if (!customerRef.value) {
+        message.warning('请选择委托单位');
+        reject();
+        return;
+      }
+
+      const result = await buildFormDataForRequest({
         formData, 
-        formList: tableData.value.formList
+        formList: tableData.value.formList,
+        customerRef: customerRef.value,
+        userInfo: userStore.getUser
       });
+
       resolve(result);
     });
   }
