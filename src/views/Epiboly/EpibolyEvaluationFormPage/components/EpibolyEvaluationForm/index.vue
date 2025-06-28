@@ -73,7 +73,7 @@
                     <span class="formItemInputTxtBox">
                       <el-input
                         class="formItemInputTxt"
-                        v-model="tableFormItem.sampleCode"
+                        v-model="tableFormItem.no"
                         size="small"
                         :readonly="readable"
                       />
@@ -101,10 +101,10 @@
                         })"
                       />
                     </span>
-                    <!-- 送检日期 dateTime -->
+                    <!-- 送检日期 -->
                     <span class="formItemInputTxtBox">
                       <el-date-picker
-                        v-model="tableFormItem.dateTime"
+                        v-model="tableFormItem.submitDate"
                         type="date"
                         placeholder="请选择"
                       />
@@ -113,7 +113,7 @@
                     <span class="formItemInputTxtBox">
                       <el-input
                         class="formItemInputTxt"
-                        v-model="tableFormItem.projectName"
+                        v-model="tableFormItem.project"
                         size="small"
                         :readonly="readable"
                       />
@@ -122,7 +122,7 @@
                     <span class="formItemInputTxtBox">
                       <el-input
                         class="formItemInputTxt"
-                        v-model="tableFormItem.epibolyReportCode"
+                        v-model="tableFormItem.reportNo"
                         size="small"
                         :readonly="readable"
                       />
@@ -130,7 +130,7 @@
                     <!-- 报告日期 -->
                     <span class="formItemInputTxtBox">
                       <el-date-picker
-                        v-model="tableFormItem.reportTime"
+                        v-model="tableFormItem.reportDate"
                         type="date"
                         placeholder="请选择"
                       />
@@ -228,6 +228,7 @@
 <script lang="ts" setup>
 import { type FormInstance, type FormRules } from 'element-plus';
 import { cloneDeep, omit, pick, debounce } from 'lodash-es';
+import { useUserStore } from '@/store/modules/user';
 import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
@@ -248,6 +249,7 @@ const props = defineProps<{
 const emit = defineEmits(['change']);
 
 const message = useMessage();
+const userStore = useUserStore();
 
 /** 表单配置 */
 const formRef = ref<FormInstance>();
@@ -417,10 +419,18 @@ const handleAddRow = (payload: {
       });
     })
   } else {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
+      if (!customerRef.value) {
+        message.warning('请选择委托单位');
+        reject();
+        return;
+      }
+      
       const result = buildFormDataForRequest({
         formData, 
-        formList: tableData.value.formList
+        formList: tableData.value.formList,
+        customerRef: customerRef.value,
+        userInfo: userStore.getUser
       });
       resolve(result);
     });

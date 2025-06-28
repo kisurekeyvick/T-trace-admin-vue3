@@ -9,8 +9,8 @@ export interface IFormData {
   location: string
   totalProductPrice: number
   // discountPercent: number
-  invoiceType: number
-  tax: number
+  purchaseInvoiceType: number
+  purchaseTaxType: number
   fileUrl: any
   remark: string
   [key: string]: any
@@ -29,8 +29,8 @@ export const getInitFormData = (): any => {
     location: '',
     totalProductPrice: undefined,
     // discountPercent: 100,
-    invoiceType: undefined,
-    tax: undefined,
+    purchaseInvoiceType: undefined,
+    purchaseTaxType: undefined,
     fileUrl: undefined,
     remark: '',
   }
@@ -50,7 +50,7 @@ export const formatResponeData = async (resData: any) => {
         // 'discountPercent', 
         'fileUrl', 'remark',
         'totalPrice', 'totalPriceText', 'no',
-        'invoiceType', 'tax'
+        'purchaseInvoiceType', 'purchaseTaxType'
       ])
     }, 
     nextSupplierInfo: {

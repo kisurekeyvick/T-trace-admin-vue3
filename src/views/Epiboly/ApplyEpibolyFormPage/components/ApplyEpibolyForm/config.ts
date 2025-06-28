@@ -39,10 +39,11 @@ export const buildFormDataByResponse = (resData: any) => {
 
   /** 分包信息 */
   const nextTableDataList = (applicationDetail || []).map(item => {
-    const { supplierId, supplierName } = item;
+    const { supplierId, supplierName, date } = item;
     return {
       key: generateUUID(),
-      ...omit(item, ['supplierId', 'supplierName']),
+      ...omit(item, ['supplierId', 'supplierName', 'date']),
+      date: date ? dayjs(new Date(date)) : date,
       empibolyProvider: {
         id: supplierId,
         name: supplierName

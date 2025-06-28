@@ -133,8 +133,8 @@
             </el-col>
 
             <el-col :span="8">
-              <el-form-item label="发票类型:" prop="invoiceType">
-                <el-select v-model="formData.invoiceType" clearable class="!w-240px" placeholder="请选择发票类型">
+              <el-form-item label="发票类型:" prop="purchaseInvoiceType">
+                <el-select v-model="formData.purchaseInvoiceType" clearable class="!w-240px" placeholder="请选择发票类型">
                   <el-option
                     v-for="dict in invoiceTypeOptions"
                     :key="dict.value"
@@ -146,8 +146,8 @@
             </el-col>
 
             <el-col :span="8">
-              <el-form-item label="发票税率:" prop="tax">
-                <el-select v-model="formData.tax" clearable class="!w-240px" placeholder="请选择税率">
+              <el-form-item label="发票税率:" prop="purchaseTaxType">
+                <el-select v-model="formData.purchaseTaxType" clearable class="!w-240px" placeholder="请选择税率">
                   <el-option
                     v-for="dict in taxOptions"
                     :key="dict.value"
@@ -247,7 +247,6 @@ import type { IFormData, IChangePayload } from './config';
 import { getInitFormData, formatResponeData, buildInitFormListData,
   buildTrData, getCalcluatorPriceInfo, payloadActionEnum
 } from './config';
-import { getInvoiceTypeOptions, getInvoiceTaxOptions } from '@/views/Purchase/PurchaseListManage/config';
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -549,9 +548,14 @@ const loadDictData = () => {
       DictDataApi.getDictDataPage(taxPayload),
     ]).then(res => {
       const [invoiceTypeRes, taxRes] = res;
-      invoiceTypeOptions.value = invoiceTypeRes.list;
-      taxOptions.value = taxRes.list;
-      debugger
+      invoiceTypeOptions.value = invoiceTypeRes.list.map(i => ({
+        ...i,
+        value: Number(i.value)
+      }));
+      taxOptions.value = taxRes.list.map(i => ({
+        ...i,
+        value: Number(i.value)
+      }));
       resolve('');
     });
   });

@@ -8,20 +8,40 @@
       class="-mb-15px"
       label-width="100px"
     >
-      <el-form-item label="任务编号" prop="taskNo">
+      <el-form-item label="任务编号" prop="contractNo">
         <el-input
-          v-model="queryParams.taskNo"
+          v-model="queryParams.contractNo"
           class="!w-240px"
           clearable
           placeholder="请输入项目名称"
         />
       </el-form-item>
-      <el-form-item label="委托单位" prop="cmpanyName">
+      <el-form-item label="委托单位" prop="customerName">
         <el-input
-          v-model="queryParams.cmpanyName"
+          v-model="queryParams.customerName"
           class="!w-240px"
           clearable
           placeholder="请输入委托单位"
+        />
+      </el-form-item>
+      <el-form-item label="申请人" prop="applyUserName">
+        <el-input
+          v-model="queryParams.applyUserName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入申请人"
+        />
+      </el-form-item>
+      <el-form-item label="申请时间" prop="createTime">
+        <el-date-picker
+          class="!w-240px"
+          v-model="queryParams.createTime"
+          type="daterange"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          format="YYYY-MM-DD"
+          date-format="YYYY/MM/DD ddd"
+          time-format="A hh:mm:ss"
         />
       </el-form-item>
 
@@ -53,12 +73,12 @@
       :width="1400"
       stripe
     >
-      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="任务编号" prop="name" />
-      <el-table-column align="left" fixed width="150" show-overflow-tooltip label="委托单位" prop="supplierName" />
-      <el-table-column align="left" fixed width="150" label="申请人" prop="contact" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="任务编号" prop="contractNo" />
+      <el-table-column align="left" fixed width="250" show-overflow-tooltip label="委托单位" prop="supplierName" />
+      <el-table-column align="left" fixed width="150" show-overflow-tooltip label="申请人" prop="applyUserName" />
       <el-table-column align="left" fixed min-width="300" label="分包理由" prop="ownerUserName" />
       <el-table-column align="left" width="150" label="状态" prop="statusFormat" />
-      <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
+      <el-table-column align="left" width="150" label="申请时间" prop="createTimeFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -93,6 +113,8 @@
 import * as apis from '@/api/epiboly/applyEpiboly/index';
 import download from '@/utils/download';
 import { getTimeList } from '@/utils/common';
+import { omit } from 'lodash-es';
+import dayjs from 'dayjs';
 
 const message = useMessage();
 const router = useRouter();
@@ -104,8 +126,10 @@ const queryFormRef = ref() // 搜索的表单
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  taskNo: '',
-  cmpanyName: '',
+  contractNo: '',
+  customerName: '',
+  applyUserName: '',
+  createTime: []
 });
 
 /** 搜索按钮操作 */
@@ -123,16 +147,20 @@ const resetQuery = () => {
 const getList = async () => {
   loading.value = true;
 
+  const { createTime } = queryParams;
   const payload = {
-    ...queryParams
+    ...omit(queryParams, ['createTime']),
+    ...getTimeList(createTime, ['createStartTime', 'createEndTime'])
   };
   
   const { list: dataList, total: totalValue } = await apis.getEpibolyList(payload).finally(() => {
     loading.value = false
   });
   list.value = dataList.map(item => {
+    const { createTime } = item;
     return {
       ...item,
+      createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD HH:mm') : createTime
     }
   });
   total.value = totalValue;

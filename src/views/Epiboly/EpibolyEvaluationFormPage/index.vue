@@ -132,11 +132,11 @@ const saveDraft = (payload: any) => {
 
     let useApi: any = Promise.reject('')
     if (actionRef.value === 'add') {
-      useApi = apis.createPurchase({
+      useApi = apis.createEvaluation({
         ...payload
       });
     } else {
-      useApi = apis.updatePurchase({
+      useApi = apis.updateEvaluation({
         ...payload,
         id: formIdRef.value
       });
@@ -159,14 +159,14 @@ const saveDraft = (payload: any) => {
 const saveAudit = async (payload) => {
   const newId = await saveDraft(payload);
   loading.value = true;
-  apis.updatePurchase({ id: newId }).then(res => {
-    if (res) {
-      message.success('保存并发起审批成功');
-      handleCancel();
-    }
-  }).finally(() => {
-      loading.value = false;
-  });
+  // apis.updatePurchase({ id: newId }).then(res => {
+  //   if (res) {
+  //     message.success('保存并发起审批成功');
+  //     handleCancel();
+  //   }
+  // }).finally(() => {
+  //     loading.value = false;
+  // });
 }
 
 
