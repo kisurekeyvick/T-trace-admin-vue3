@@ -19,11 +19,15 @@ export const buildInitFormListData = () => {
 }
 
 export interface IFormData {
+  applyUserId: string
+  applyUserName: string
   [key: string]: any
 }
 
 export const getInitFormData = () => {
   return {
+    applyUserId: '',
+    applyUserName: ''
   }
 }
 
@@ -51,10 +55,21 @@ export const buildFormDataByResponse = (resData: any) => {
     }
   });
 
+  /** 委托单位 */
+  const nextCustomerRef = {
+    id: resData['customerId'],
+    name: resData['customerName']
+  };
+
   return {
-    nextFormData: {},
+    nextFormData: {
+      ...pick(resData, [
+        'applyUserId', 'applyUserName'
+      ])
+    },
     nextTableDataList, 
-    nextReviewOpinionFormData: {}
+    nextReviewOpinionFormData: {},
+    nextCustomerRef
   }
 }
 
@@ -69,9 +84,14 @@ export const buildFormDataForRequest = ({formData, formList, customerRef, userIn
   userInfo: any
 }) => {
   const result = {
+    ...pick(formData, [
+      'applyUserId', 'applyUserName'
+    ]),
     /** 申请人 */
-    applyUserId: userInfo?.['id'],
-    applyUserName: userInfo?.['nickname'],
+    ...!formData.applyUserId && {
+      applyUserId: userInfo?.['id'],
+      applyUserName: userInfo?.['nickname'],
+    },
     /** 委托单位 */
     customerId: customerRef.id,
     customerName: customerRef.name,
@@ -79,7 +99,7 @@ export const buildFormDataForRequest = ({formData, formList, customerRef, userIn
     acceptanceDetail: formList.map((item: any) => {
       const { sendInspectUser, reportDate, submitDate } = item;
       return {
-        ...omit(item, ['sendInspectUser', 'submitDate', 'reportDate']),
+        ...omit(item, ['sendInspectUser', 'submitDate', 'reportDate', 'key']),
         submitDate: submitDate ? dayjs(submitDate).format('YYYY-MM-DD') : '',
         reportDate: reportDate ? dayjs(reportDate).format('YYYY-MM-DD') : '',
         submitUserId: sendInspectUser?.id,

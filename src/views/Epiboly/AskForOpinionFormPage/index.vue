@@ -30,7 +30,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/epiboly/applyEpiboly/index';
+import * as apis from '@/api/epiboly/askFor/index';
 import { useRouter } from 'vue-router';
 import AskForOpinionForm from '@/views/Epiboly/AskForOpinionFormPage/components/AskForOpinionForm/index.vue';
 import { buildTitle } from './config';
@@ -132,11 +132,11 @@ const saveDraft = (payload: any) => {
 
     let useApi: any = Promise.reject('')
     if (actionRef.value === 'add') {
-      useApi = apis.createPurchaseQC({
+      useApi = apis.createAskFor({
         ...payload
       });
     } else {
-      useApi = apis.updatePurchaseQC({
+      useApi = apis.updateAskFor({
         ...payload,
         id: formIdRef.value
       });
@@ -159,14 +159,14 @@ const saveDraft = (payload: any) => {
 const saveAudit = async (payload) => {
   const newId = await saveDraft(payload);
   loading.value = true;
-  apis.updatePurchaseQC({ id: newId }).then(res => {
-    if (res) {
-      message.success('保存并发起审批成功');
-      handleCancel();
-    }
-  }).finally(() => {
-      loading.value = false;
-  });
+  // apis.updatePurchaseQC({ id: newId }).then(res => {
+  //   if (res) {
+  //     message.success('保存并发起审批成功');
+  //     handleCancel();
+  //   }
+  // }).finally(() => {
+  //     loading.value = false;
+  // });
 }
 
 

@@ -442,7 +442,14 @@ const handleAddRow = (payload: {
  * @desc 初始化表单数据
  */
 const onInitFormData = (resData: any) => {
-  const { nextFormData, nextTableDataList, nextReviewOpinionFormData } = buildFormDataByResponse(resData);
+  const { 
+    nextFormData, nextTableDataList, 
+    nextCustomerRef
+  } = buildFormDataByResponse(resData);
+
+  Object.assign(formData, { ...nextFormData });
+  tableData.value.formList = nextTableDataList;
+  customerRef.value = nextCustomerRef;
 }
 
 defineExpose({

@@ -8,17 +8,17 @@
       class="-mb-15px"
       label-width="100px"
     >
-    <el-form-item label="合同编号" prop="taskNo">
+    <el-form-item label="合同编号" prop="contractNo">
       <el-input
-        v-model="queryParams.taskNo"
+        v-model="queryParams.contractNo"
         class="!w-240px"
         clearable
         placeholder="请输入项目名称"
       />
     </el-form-item>
-    <el-form-item label="委托单位" prop="cmpanyName">
+    <el-form-item label="委托单位" prop="customerName">
       <el-input
-        v-model="queryParams.cmpanyName"
+        v-model="queryParams.customerName"
         class="!w-240px"
         clearable
         placeholder="请输入委托单位"
@@ -53,14 +53,15 @@
       :width="1400"
       stripe
     >
-      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="合同编号" prop="name" />
-      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="合同名称" prop="name" />
-      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="委托单位" prop="supplierName" />
-      <el-table-column align="left" width="150" label="分包项目" prop="statusFormat" />
-      <el-table-column align="left" width="150" label="分包方名称" prop="statusFormat" />
-      <el-table-column align="left" width="150" label="分包方资质" prop="statusFormat" />
-      <el-table-column align="left" min-width="300" show-overflow-tooltip label="委托方意见" prop="ownerUserName" />
-      <el-table-column align="left" width="150" label="验收日期" prop="statusFormat" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="合同编号" prop="contractNo" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="合同名称" prop="contractName" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="委托单位" prop="customerName" />
+      <el-table-column align="left" width="200" show-overflow-tooltip label="分包项目" prop="project" />
+      <el-table-column align="left" width="200" show-overflow-tooltip label="分包方名称" prop="supplierName" />
+      <el-table-column align="left" width="200" show-overflow-tooltip label="分包方资质" prop="qualification" />
+      <el-table-column align="left" width="150" show-overflow-tooltip label="委托方代表" prop="delegate" />
+      <el-table-column align="left" min-width="300" show-overflow-tooltip label="委托方意见" prop="comment" />
+      <el-table-column align="left" width="150" label="签字日期" prop="delegateTimeFormat" />
       <el-table-column align="left" width="150" label="状态" prop="statusFormat" />
       <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
       <el-table-column 
@@ -94,9 +95,10 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/epiboly/evaluation/index';
+import * as apis from '@/api/epiboly/askFor/index';
 import download from '@/utils/download';
 import { getTimeList } from '@/utils/common';
+import dayjs from 'dayjs';
 
 const message = useMessage();
 const router = useRouter();
@@ -108,8 +110,9 @@ const queryFormRef = ref() // 搜索的表单
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  taskNo: '',
-  cmpanyName: '',
+  contractNo: '',
+  customerName: '',
+
 });
 
 /** 搜索按钮操作 */
@@ -131,12 +134,14 @@ const getList = async () => {
     ...queryParams
   };
   
-  const { list: dataList, total: totalValue } = await apis.getPurchaseList(payload).finally(() => {
+  const { list: dataList, total: totalValue } = await apis.getAskForList(payload).finally(() => {
     loading.value = false
   });
   list.value = dataList.map(item => {
+    const { delegateTime } = item;
     return {
       ...item,
+      delegateTimeFormat: delegateTime ? dayjs(delegateTime).format('YYYY-MM-DD HH:mm') : delegateTime
     }
   });
   total.value = totalValue;
@@ -164,7 +169,7 @@ const handleDelete = async (record) => {
     // 删除的二次确认
     await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
     
-    apis.deletePurchase(record.id).then(() => {
+    apis.deleteAskFor(record.id).then(() => {
       message.success('删除成功');
       getList();
     });

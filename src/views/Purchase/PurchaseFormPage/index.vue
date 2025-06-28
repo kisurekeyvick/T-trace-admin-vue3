@@ -137,11 +137,13 @@ const saveDraft = (payload: any) => {
     let useApi: any = Promise.reject('')
     if (actionRef.value === 'add') {
       useApi = apis.createPurchase({
-        ...payload
+        ...payload,
+        discountPercent: 100
       });
     } else {
       useApi = apis.updatePurchase({
         ...payload,
+        discountPercent: 100,
         id: formIdRef.value
       });
     }

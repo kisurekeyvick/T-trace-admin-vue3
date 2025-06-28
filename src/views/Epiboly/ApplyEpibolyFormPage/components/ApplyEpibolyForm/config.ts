@@ -20,19 +20,23 @@ export const buildInitFormListData = () => {
 
 export interface IFormData {
   reason: string,
+  applyUserId: string
+  applyUserName: string
   [key: string]: any
 }
 
 export const getInitFormData = () => {
   return {
-    reason: ''
+    reason: '',
+    applyUserId: '',
+    applyUserName: ''
   }
 }
 
 /**
  * @function
  * @desc 构建返回接口的表单数据
- * @param resData todo
+ * @param resData
  */
 export const buildFormDataByResponse = (resData: any) => {
   const { applicationDetail } = resData;
@@ -52,7 +56,7 @@ export const buildFormDataByResponse = (resData: any) => {
   });
 
   /** 供应商 */
-  const nextCustomer = {
+  const nextCustomerRef = {
     id: resData['customerId'],
     name: resData['customerName']
   };
@@ -60,10 +64,10 @@ export const buildFormDataByResponse = (resData: any) => {
   return {
     nextFormData: {
       ...pick(resData, [
-        'reason',
+        'reason', 'applyUserId', 'applyUserName'
       ])
     },
-    nextCustomer,
+    nextCustomerRef,
     nextTableDataList, 
     nextReviewOpinionFormData: {}
   }
@@ -81,11 +85,13 @@ export const buildFormDataForRequest = ({formData, formList, customerRef, userIn
 }) => {
   const result = {
     ...pick(formData, [
-      'reason'
+      'reason', 'applyUserId', 'applyUserName'
     ]),
-    /** 申请人 */
-    applyUserId: userInfo?.['id'],
-    applyUserName: userInfo?.['nickname'],
+    /** 新增阶段的申请人 */
+    ...!formData.applyUserId && {
+      applyUserId: userInfo?.['id'],
+      applyUserName: userInfo?.['nickname'],
+    },
     /** 委托单位 */
     customerId: customerRef.id,
     customerName: customerRef.name,
@@ -93,7 +99,7 @@ export const buildFormDataForRequest = ({formData, formList, customerRef, userIn
     applicationDetail: formList.map((item: any) => {
       const { empibolyProvider, date } = item;
       return {
-        ...omit(item, ['empibolyProvider', 'date']),
+        ...omit(item, ['empibolyProvider', 'date', 'key']),
         date: date ? dayjs(date).format('YYYY-MM-DD') : '',
         supplierId: empibolyProvider?.id,
         supplierName: empibolyProvider?.name

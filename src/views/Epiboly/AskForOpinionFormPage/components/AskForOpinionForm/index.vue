@@ -66,16 +66,16 @@
           </el-divider>
           
           <el-col :span="8">
-            <el-form-item label="分包项目:" prop="epibolyProject">
+            <el-form-item label="分包项目:" prop="project">
               <el-input 
-                v-model="formData.epibolyProject"
+                v-model="formData.project"
                 placeholder="请输入"
                 clearable
               />
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="分包方名称:" prop="contractName">
+            <el-form-item label="分包方:" prop="contractName">
               <template v-if="empibolyProviderRef">
                 <el-tag 
                   class="elTagTaskItem"
@@ -97,9 +97,9 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="分包方资质:" prop="certification">
+            <el-form-item label="分包方资质:" prop="qualification">
               <el-input 
-                v-model="formData.certification"
+                v-model="formData.qualification"
                 placeholder="请输入"
                 clearable
               />
@@ -131,7 +131,7 @@
                     <span class="formItemInputTxtBox">
                       <el-input
                         class="formItemInputTxt"
-                        v-model="tableFormItem.projectName"
+                        v-model="tableFormItem.name"
                         size="small"
                         :readonly="readable"
                       />
@@ -140,7 +140,7 @@
                     <span class="formItemInputTxtBox">
                       <el-input
                         class="formItemInputTxt"
-                        v-model="tableFormItem.methodSource"
+                        v-model="tableFormItem.methodAndSource"
                         size="small"
                         :readonly="readable"
                       />
@@ -148,7 +148,7 @@
                     <!-- 是否有能力 -->
                     <span class="formItemInputTxtBox">
                       <el-switch
-                        v-model="tableFormItem.haveAbility"
+                        v-model="tableFormItem.enable"
                         :disabled="readable"
                         inline-prompt
                         active-text="有能力"
@@ -274,7 +274,10 @@ const formData = reactive<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   contractNo: [{  required: true, message: '请输入合同编号', trigger: 'blur' }],
   contractName: [{  required: true, message: '请输入合同名称', trigger: 'blur' }],
+  project: [{  required: true, message: '请输入分包项目', trigger: 'blur' }],
+  qualification: [{  required: true, message: '请输入分包方资质', trigger: 'blur' }],
 });
+
 
 /** 评审表单 */
 const reviewOpinionFormRef = ref<FormInstance>();
@@ -428,12 +431,28 @@ const handleDeleteRow = (payload: {
       });
     })
   } else {
-    return new Promise((resolve) => {
-      const result = buildFormDataForRequest({
-        formData, 
-        formList: tableData.value.formList
+    return new Promise((resolve, reject) => {
+      if (!customerRef.value) {
+        message.warning('请选择委托单位');
+        reject();
+        return;
+      }
+
+      if (!empibolyProviderRef.value) {
+        message.warning('请选择分包方');
+        reject();
+        return;
+      }
+
+      formRef.value?.validate().then(() => {
+        const result = buildFormDataForRequest({
+          formData, 
+          formList: tableData.value.formList,
+          customerRef: customerRef.value,
+          empibolyProviderRef: empibolyProviderRef.value
+        });
+        resolve(result);
       });
-      resolve(result);
     });
   }
 }
@@ -443,7 +462,15 @@ const handleDeleteRow = (payload: {
  * @desc 初始化表单数据
  */
 const onInitFormData = (resData: any) => {
-  const { nextFormData, nextTableDataList, nextReviewOpinionFormData } = buildFormDataByResponse(resData);
+  const { 
+    nextFormData, nextTableDataList,
+    nextCustomerRef, nextEmpibolyProviderRef
+  } = buildFormDataByResponse(resData);
+
+  Object.assign(formData, { ...nextFormData });
+  tableData.value.formList = nextTableDataList;
+  customerRef.value = nextCustomerRef;
+  empibolyProviderRef.value = nextEmpibolyProviderRef;
 }
 
 defineExpose({
