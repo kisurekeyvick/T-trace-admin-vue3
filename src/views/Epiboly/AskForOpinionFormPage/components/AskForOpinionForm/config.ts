@@ -11,7 +11,7 @@ export const buildTrData = () => {
 }
 
 export const buildInitFormListData = () => {
-  return [buildTrData(), buildTrData(), buildTrData()]
+  return [buildTrData()]
 }
 
 export interface IFormData {
@@ -34,7 +34,7 @@ export const getInitFormData = () => {
 /**
  * @function
  * @desc 构建返回接口的表单数据
- * @param resData todo
+ * @param resData
  */
 export const buildFormDataByResponse = (resData: any) => {
   const { applicationDetail } = resData;
@@ -42,7 +42,7 @@ export const buildFormDataByResponse = (resData: any) => {
   /** 表单信息 */
   const nextFormData = {
     ...pick(resData, [
-      'contractNo', 'contractName', 'project', 'qualification'
+      'project', 'qualification'
     ]),
   };
 
@@ -66,29 +66,38 @@ export const buildFormDataByResponse = (resData: any) => {
     name: resData['supplierName']
   };
 
+  /** 关联合同 */
+  const nextContractRef = {
+    id: resData['contractId'],
+    name: resData['contractName'],
+    no: resData['contractNo']
+  }
+
   return {
     nextFormData,
     nextTableDataList, 
     nextReviewOpinionFormData: {},
     nextCustomerRef,
+    nextContractRef,
     nextEmpibolyProviderRef
   }
 }
 
 /**
  * @function
- * @desc 构建请求接口的表单数据 todo
+ * @desc 构建请求接口的表单数据
  */
 export const buildFormDataForRequest = ({
-  formData, formList, customerRef, empibolyProviderRef}: {
+  formData, formList, customerRef, empibolyProviderRef, contractRef}: {
   formData: any
   formList: Array<ReturnType<typeof buildTrData>>
   customerRef: any
   empibolyProviderRef: any
+  contractRef: any
 }) => {
   const result = {
     ...pick(formData, [
-      'contractNo', 'contractName', 'project', 'qualification'
+      'project', 'qualification'
     ]),
     /** 委托单位 */
     customerId: customerRef.id,
@@ -96,6 +105,10 @@ export const buildFormDataForRequest = ({
     /** 分包商 */
     supplierId: empibolyProviderRef.id,
     supplierName: empibolyProviderRef.name,
+    /** 关联合同 */
+    contractNo: contractRef.no,
+    contractId: contractRef.id,
+    contractName: contractRef.name,
     /** 分包详情 */
     applicationDetail: formList.map((item: any) => {
       return {

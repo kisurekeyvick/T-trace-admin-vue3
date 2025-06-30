@@ -8,50 +8,60 @@
       class="-mb-15px"
       label-width="100px"
     >
-    <!-- <el-form-item label="申请编号" prop="epibolyId">
-      <el-input
-        v-model="queryParams.epibolyId"
-        class="!w-240px"
-        clearable
-        placeholder="请输入项目名称"
-      />
-    </el-form-item> -->
-    <el-form-item label="委托单位" prop="customerName">
-      <el-input
-        v-model="queryParams.customerName"
-        class="!w-240px"
-        clearable
-        placeholder="请输入委托单位"
-      />
-    </el-form-item>
-    <el-form-item label="申请人" prop="applyUserName">
-      <el-input
-        v-model="queryParams.applyUserName"
-        class="!w-240px"
-        clearable
-        placeholder="请输入申请人"
-      />
-    </el-form-item>
-    <el-form-item label="验收人" prop="acceptanceUserName">
-      <el-input
-        v-model="queryParams.acceptanceUserName"
-        class="!w-240px"
-        clearable
-        placeholder="请输入验收人"
-      />
-    </el-form-item>
-    <el-form-item label="验收时间" prop="acceptanceTime">
-      <el-date-picker
-        class="!w-240px"
-        v-model="queryParams.acceptanceTime"
-        type="daterange"
-        start-placeholder="开始时间"
-        end-placeholder="结束时间"
-        format="YYYY-MM-DD"
-        date-format="YYYY/MM/DD ddd"
-        time-format="A hh:mm:ss"
-      />
-    </el-form-item>
+      <!-- <el-form-item label="申请编号" prop="epibolyId">
+        <el-input
+          v-model="queryParams.epibolyId"
+          class="!w-240px"
+          clearable
+          placeholder="请输入项目名称"
+        />
+      </el-form-item> -->
+      <el-form-item label="委托单位" prop="customerName">
+        <el-input
+          v-model="queryParams.customerName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入委托单位"
+        />
+      </el-form-item>
+      <el-form-item label="申请人" prop="applyUserName">
+        <el-input
+          v-model="queryParams.applyUserName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入申请人"
+        />
+      </el-form-item>
+      <el-form-item label="验收人" prop="acceptanceUserName">
+        <el-input
+          v-model="queryParams.acceptanceUserName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入验收人"
+        />
+      </el-form-item>
+      <el-form-item label="验收时间" prop="acceptanceTime">
+        <el-date-picker
+          class="!w-240px"
+          v-model="queryParams.acceptanceTime"
+          type="daterange"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          format="YYYY-MM-DD"
+          date-format="YYYY/MM/DD ddd"
+          time-format="A hh:mm:ss"
+        />
+      </el-form-item>
+      <el-form-item label="状态" prop="status">
+          <el-select v-model="queryParams.status" clearable class="!w-240px" placeholder="请选择状态">
+            <el-option
+              v-for="dict in statusOptions"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </el-form-item>
 
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
@@ -170,10 +180,14 @@ const queryParams = reactive<any>({
   epibolyId: '',
   customerName: '',
   acceptanceUserName: '',
-  acceptanceTime: []
+  acceptanceTime: [],
+  status: ''
 });
 
 const exportLoading = ref(false) // 导出的加载中
+
+/** 状态 */
+const statusOptions = ref<any[]>(getStatusOptions());
 
 /** 搜索按钮操作 */
 const handleQuery = () => {

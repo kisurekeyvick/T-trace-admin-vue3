@@ -43,39 +43,65 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="合同编号:" prop="contractNo">
-              <el-input 
-                v-model="formData.contractNo" 
-                placeholder="请输入"
-                clearable
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="合同名称:" prop="contractName">
-              <el-input 
-                v-model="formData.contractName"
-                placeholder="请输入"
-                clearable
-              />
-            </el-form-item>
-          </el-col>
+            <el-form-item label="关联合同:" required>
+              <template v-if="readable">
+                <span class="formBorderBottom">{{ contractRef?.name }}</span>
+              </template>
+              <template v-else>
+                <div class="">
+                  <template v-if="contractRef">
+                    <el-tag 
+                      class="elTagTaskItem"
+                      type="success"
+                      closable
+                      @close="handleContractAction('clear')"
+                    >{{ contractRef?.name }}</el-tag>
+                  </template>
 
-          <el-divider content-position="left">
-            分包
-          </el-divider>
-          
-          <el-col :span="8">
-            <el-form-item label="分包项目:" prop="project">
-              <el-input 
-                v-model="formData.project"
-                placeholder="请输入"
-                clearable
-              />
+                  <el-button 
+                    class="elTagTaskItem-editBtn"
+                    type="primary" 
+                    plain
+                    size="small"
+                    :icon="EditPen"  
+                    circle
+                    @click="handleContractAction('choose')"
+                  />
+                </div>
+              </template>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8" >
+            <el-form-item label="分包项目:" required>
+              <template v-if="readable">
+                <span class="formBorderBottom">{{ applyEpibolyRef?.name }}</span>
+              </template>
+              <template v-else>
+                <div class="">
+                  <template v-if="applyEpibolyRef">
+                    <el-tag 
+                      class="elTagTaskItem"
+                      type="success"
+                      closable
+                      @close="handleApplyEpibolyAction('clear')"
+                    >{{ applyEpibolyRef?.name }}</el-tag>
+                  </template>
+
+                  <el-button 
+                    class="elTagTaskItem-editBtn"
+                    type="primary" 
+                    plain
+                    size="small"
+                    :icon="EditPen"  
+                    circle
+                    @click="handleApplyEpibolyAction('choose')"
+                  />
+                </div>
+              </template>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="分包方:" prop="contractName">
+            <el-form-item label="分包方:" required>
               <template v-if="empibolyProviderRef">
                 <el-tag 
                   class="elTagTaskItem"
@@ -241,6 +267,26 @@
           @complete="handleCompleteChooseSupplier"
         />
       </template>
+
+      <template v-if="chooseContractProps.show">
+        <ContractChooseDialog 
+          :title="chooseContractProps.title"
+          :choosedContract="chooseContractProps.choosedContract"
+          @close="handleContractAction('close')"
+          @complete="handleCompleteChooseContract"
+        />
+      </template>
+
+      <template v-if="chooseApplyEpibolyProps.show">
+        <ChooseApplyEpibolyDialog 
+          :title="chooseApplyEpibolyProps.title"
+          :choosedApply="chooseApplyEpibolyProps.choosedApply"
+          :multiple="true"
+          :range="{ min: 1, max: 1 }"
+          @close="handleApplyEpibolyAction('close')"
+          @complete="handleCompleteChooseApplyEpiboly"
+        />
+      </template>
     </div>
   </div>
 </template>
@@ -249,7 +295,9 @@ import { type FormInstance, type FormRules } from 'element-plus';
 import { cloneDeep, omit, pick, debounce } from 'lodash-es';
 import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
+import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
 import ChooseEpibolyProviderDialog from '@/views/Epiboly/EpibolyProviderListManage/components/ChooseEpibolyProviderDialog/index.vue'; 
+import ChooseApplyEpibolyDialog from '@/views/Epiboly/ApplyEpibolyManage/components/ChooseApplyEpibolyDialog/index.vue';
 import { getInitFormData, buildInitFormListData, buildTrData,
   buildFormDataByResponse, buildFormDataForRequest
 } from './config';
@@ -330,6 +378,96 @@ const handleCompleteChooseCustomer = (choosedCustomerValue) => {
   handleCustomerAction('close');
   customerRef.value = choosedCustomerValue;
 }
+
+/** 关联合同 */
+const contractRef = ref<any>(null); 
+const chooseContractProps = ref<{
+  show: boolean
+  title: string
+  choosedContract: any,
+}>({
+  show: false,
+  title: '',
+  choosedContract: null,
+});
+
+/**
+ * @function
+ * @desc 选择关联合同的操作
+ */
+ const handleContractAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清除选择的合同 */
+    contractRef.value = null;
+  } else if (action === 'choose') {
+    /** 开始选择合同 */
+    chooseContractProps.value = {
+      show: true,
+      title: '关联合同选择',
+      choosedContract: contractRef.value || null
+    };
+  } else if (action === 'close') {
+    /** 取消选择合同 */
+    chooseContractProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成选择合同
+ */
+const handleCompleteChooseContract = async(contractInfo) => {
+  handleContractAction('close');
+  if (contractInfo) {
+    console.log('contractInfo', contractInfo)
+    contractRef.value = cloneDeep(contractInfo);
+  }
+}
+
+/** 分包项选择 */
+const applyEpibolyRef = ref<any>(null);
+const chooseApplyEpibolyProps = ref<{
+  show: boolean
+  title: string
+  choosedApply: any[],
+}>({
+  show: false,
+  title: '',
+  choosedApply: [],
+}); 
+
+/**
+ * @function
+ * @desc 针对分包申请记录的操作
+ */
+const handleApplyEpibolyAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清空选择的分包申请记录 */
+    applyEpibolyRef.value = null;
+  } else if (action === 'choose') {
+    /** 清空选择的分包申请记录 */
+    chooseApplyEpibolyProps.value = {
+      show: true,
+      title: '分包申请记录选择',
+      choosedApply: applyEpibolyRef.value ? [cloneDeep(applyEpibolyRef.value)] : []
+    };
+  } else if (action === 'close') {
+    /** 关闭选择分包申请记录 */
+    chooseApplyEpibolyProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成分包申请选择
+ */
+const handleCompleteChooseApplyEpiboly = (choosedApplyValue) => {
+  handleApplyEpibolyAction('close');
+  if (Array.isArray(choosedApplyValue) && choosedApplyValue.length > 0) {
+    applyEpibolyRef.value = choosedApplyValue[0];
+  }
+}
+
 
 /** 选择分包商弹窗 */
 const empibolyProviderRef = ref<any>(null);
@@ -444,11 +582,18 @@ const handleDeleteRow = (payload: {
         return;
       }
 
+      if (!contractRef.value) {
+        message.warning('请选择关联合同');
+        reject();
+        return;
+      }
+
       formRef.value?.validate().then(() => {
         const result = buildFormDataForRequest({
           formData, 
           formList: tableData.value.formList,
           customerRef: customerRef.value,
+          contractRef: contractRef.value,
           empibolyProviderRef: empibolyProviderRef.value
         });
         resolve(result);
@@ -464,13 +609,14 @@ const handleDeleteRow = (payload: {
 const onInitFormData = (resData: any) => {
   const { 
     nextFormData, nextTableDataList,
-    nextCustomerRef, nextEmpibolyProviderRef
+    nextCustomerRef, nextEmpibolyProviderRef, nextContractRef
   } = buildFormDataByResponse(resData);
 
   Object.assign(formData, { ...nextFormData });
   tableData.value.formList = nextTableDataList;
   customerRef.value = nextCustomerRef;
   empibolyProviderRef.value = nextEmpibolyProviderRef;
+  contractRef.value = nextContractRef;
 }
 
 defineExpose({

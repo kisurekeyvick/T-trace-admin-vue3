@@ -8,22 +8,32 @@
       class="-mb-15px"
       label-width="100px"
     >
-    <el-form-item label="合同编号" prop="contractNo">
-      <el-input
-        v-model="queryParams.contractNo"
-        class="!w-240px"
-        clearable
-        placeholder="请输入项目名称"
-      />
-    </el-form-item>
-    <el-form-item label="委托单位" prop="customerName">
-      <el-input
-        v-model="queryParams.customerName"
-        class="!w-240px"
-        clearable
-        placeholder="请输入委托单位"
-      />
-    </el-form-item>
+      <el-form-item label="合同编号" prop="contractNo">
+        <el-input
+          v-model="queryParams.contractNo"
+          class="!w-240px"
+          clearable
+          placeholder="请输入项目名称"
+        />
+      </el-form-item>
+      <el-form-item label="委托单位" prop="customerName">
+        <el-input
+          v-model="queryParams.customerName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入委托单位"
+        />
+      </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-select v-model="queryParams.status" clearable class="!w-240px" placeholder="请选择状态">
+          <el-option
+            v-for="dict in statusOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
 
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
@@ -40,6 +50,14 @@
           @click="epibolyFormAction('add')">
           <Icon class="mr-5px" icon="ep:plus" />
           申请
+        </el-button>
+        <el-button
+          type="success"
+          plain
+          @click="handleExport"
+          :loading="exportLoading"
+        >
+          <Icon icon="ep:download" class="mr-5px" /> 导出
         </el-button>
       </el-form-item>
     </el-form>
@@ -99,6 +117,7 @@ import * as apis from '@/api/epiboly/askFor/index';
 import download from '@/utils/download';
 import { getTimeList } from '@/utils/common';
 import dayjs from 'dayjs';
+import { statusList, getStatusOptions } from './config';
 
 const message = useMessage();
 const router = useRouter();
@@ -112,8 +131,13 @@ const queryParams = reactive<any>({
   pageSize: 10,
   contractNo: '',
   customerName: '',
-
+  status: '',
 });
+
+const exportLoading = ref(false) // 导出的加载中
+
+/** 状态 */
+const statusOptions = ref<any[]>(getStatusOptions());
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
@@ -174,6 +198,23 @@ const handleDelete = async (record) => {
       getList();
     });
   } catch {}
+}
+
+/** 导出按钮操作 */
+const handleExport = async () => {
+  try {
+    // 导出的二次确认
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await apis.exportAskFor({
+      ...queryParams, pageSize: -1,
+    })
+    download.excel(data, '分包和检测方法征求意见.xlsx');
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
 }
 
 /** 初始化 **/

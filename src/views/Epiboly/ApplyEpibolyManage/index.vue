@@ -52,6 +52,16 @@
           time-format="A hh:mm:ss"
         />
       </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-select v-model="queryParams.status" clearable class="!w-240px" placeholder="请选择状态">
+          <el-option
+            v-for="dict in statusOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
 
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
@@ -154,7 +164,7 @@ import download from '@/utils/download';
 import { getTimeList } from '@/utils/common';
 import { omit } from 'lodash-es';
 import dayjs from 'dayjs';
-import { statusList } from './config';
+import { statusList, getStatusOptions } from './config';
 
 const message = useMessage();
 const router = useRouter();
@@ -170,10 +180,14 @@ const queryParams = reactive<any>({
   contractNo: '',
   customerName: '',
   applyUserName: '',
+  status: '',
   createTime: []
 });
 
 const exportLoading = ref(false) // 导出的加载中
+
+/** 状态 */
+const statusOptions = ref<any[]>(getStatusOptions());
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
