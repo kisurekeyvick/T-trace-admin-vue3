@@ -60,6 +60,14 @@
           <Icon class="mr-5px" icon="ep:plus" />
           新增分包商
         </el-button>
+        <el-button
+          type="success"
+          plain
+          @click="handleExport"
+          :loading="exportLoading"
+        >
+          <Icon icon="ep:download" class="mr-5px" /> 导出
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -140,6 +148,7 @@
 import * as apis from '@/api/custom/providerList/index';
 import dayjs from 'dayjs';
 import { cloneDeep } from 'lodash-es';
+import download from '@/utils/download';
 import EpibolyProviderFormDialog from '@/views/Epiboly/EpibolyProviderListManage/components/EpibolyProviderFormDialog/index.vue';
 import DetailView from '@/views/Epiboly/EpibolyProviderListManage/components/DetailView/index.vue';
 import type { IListItem, IOptions } from './config';
@@ -160,6 +169,8 @@ const queryParams = reactive({
 })
 
 const queryFormRef = ref() // 搜索的表单
+const exportLoading = ref(false) // 导出的加载中
+
 /** 风险状态 */
 const riskStatusOptions = ref<IOptions>(getRiskList());
 
@@ -192,7 +203,8 @@ const getList = async () => {
   loading.value = true
   try {
     const payload = {
-      ...queryParams
+      ...queryParams,
+      type: 1
     };
     const { list: dataList, total: totalValue } = await apis.getProviderList(payload);
     list.value = dataList.map(item => {
@@ -200,7 +212,7 @@ const getList = async () => {
       const riskLevelTarget = riskStatusList[riskLevel];
       return {
         ...item,
-        riskLevelFormat: riskLevelTarget?.label || '-',
+        riskLevelFormat: riskLevelTarget?.label || '暂无',
         riskLevelTag: riskLevelTarget?.tagType || 'info',
         createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-'
       }
@@ -276,6 +288,24 @@ const handleDelete = async (record) => {
       getList();
     });
   } catch {}
+}
+
+/** 导出按钮操作 */
+const handleExport = async () => {
+  try {
+    // 导出的二次确认
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await apis.exportProvider({
+      ...queryParams, pageSize: -1,
+      type: 1
+    })
+    download.excel(data, '分包商.xlsx');
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
 }
 
 /** 初始化 **/

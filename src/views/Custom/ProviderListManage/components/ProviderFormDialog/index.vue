@@ -262,8 +262,10 @@ const submit = () => {
     const useApiFunc = props.action === 'edit' ? apis.updateProvider({
       id: props.record?.id,
       ...formData.value,
+      type: 0,
     }) : apis.createProvider({
       ...formData.value,
+      type: 0,
     });
 
     useApiFunc.then(res => {

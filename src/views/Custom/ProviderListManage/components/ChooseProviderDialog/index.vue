@@ -314,7 +314,8 @@ const getList = async () => {
   loading.value = true
   try {
     const payload = {
-      ...queryParams
+      ...queryParams,
+      type: 0
     };
     const { list: dataList, total: totalValue } = await apis.getProviderList(payload);
     list.value = dataList.map((item, index) => {

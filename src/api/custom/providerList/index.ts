@@ -31,3 +31,8 @@ export const getProviderDetail = (params: any) => {
 export const deleteProvider = (id: number) => {
   return request.delete({ url: 'trace/supplier/delete?id=' + id })
 }
+
+/** 【供应商管理】【供应商配置】导出 */
+export const exportProvider = (params) => {
+  return request.download({ url: `/trace/supplier/export-excel`, params })
+}
