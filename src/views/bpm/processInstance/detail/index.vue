@@ -71,6 +71,18 @@
                           <BusinessFormComponent :id="processInstance.businessKey" />
                         </div>
                       </div>
+                      <div
+                        v-for="(item, index) in taskForms"
+                        :key="index"
+                        class="form-box flex flex-col mb-30px"
+                      >
+                        <el-divider class="!my-8px" />
+                        <form-create
+                          v-model="item.value"
+                          :option="item.option"
+                          :rule="item.rule"
+                        />
+                      </div>
                     </el-col>
                     <el-col :span="7">
                       <ProcessInstanceTimeline :activity-nodes="activityNodes" />
@@ -151,6 +163,7 @@ import { registerComponent } from '@/utils/routerHelper'
 import type { ApiAttrs } from '@form-create/element-ui/types/config'
 import * as ProcessInstanceApi from '@/api/bpm/processInstance'
 import * as UserApi from '@/api/system/user'
+import * as TaskApi from '@/api/bpm/task'
 import ProcessInstanceBpmnViewer from './ProcessInstanceBpmnViewer.vue'
 import ProcessInstanceSimpleViewer from './ProcessInstanceSimpleViewer.vue'
 import ProcessInstanceTaskList from './ProcessInstanceTaskList.vue'
@@ -176,6 +189,7 @@ const processInstance = ref<any>({}) // 流程实例
 const processDefinition = ref<any>({}) // 流程定义
 const processModelView = ref<any>({}) // 流程模型视图
 const operationButtonRef = ref() // 操作按钮组件 ref
+const taskForms = ref<any[]>([]) // 每个任务表单
 const auditIconsMap = {
   [TaskStatusEnum.RUNNING]: runningSvg,
   [TaskStatusEnum.APPROVE]: approveSvg,
@@ -302,9 +316,29 @@ const getApprovalDetail = async () => {
 
     // 获取待办任务显示操作按钮
     operationButtonRef.value?.loadTodoTask(data.todoTask)
+    // 加载任务表单
+    await loadTaskForms()
   } finally {
     processInstanceLoading.value = false
   }
+}
+
+/** 加载任务表单 */
+const loadTaskForms = async () => {
+  const tasks = await TaskApi.getTaskListByProcessInstanceId(props.id)
+  const map = new Map<any, any>()
+  tasks.forEach((task: any) => {
+    if (task.formId && task.formConf && task.formFields && !map.has(task.formId)) {
+      const tempForm = { rule: [], option: {}, value: {} }
+      setConfAndFields2(tempForm, task.formConf, task.formFields, processInstance.value.formVariables)
+      tempForm.option = { ...tempForm.option, submitBtn: false, resetBtn: false }
+      tempForm.rule.forEach((item: any) => {
+        item.props = { ...item.props, disabled: true }
+      })
+      map.set(task.formId, tempForm)
+    }
+  })
+  taskForms.value = Array.from(map.values())
 }
 
 /** 获取流程模型视图*/
