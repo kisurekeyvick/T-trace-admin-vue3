@@ -57,7 +57,7 @@
                     <el-col :span="17" class="!flex !flex-col formCol">
                       <div
                         v-loading="processInstanceLoading"
-                        class="form-box flex flex-col mb-30px flex-1"
+                        class="form-box flex flex-col mb-8px"
                       >
                         <el-col v-if="processDefinition?.formType === BpmModelFormType.NORMAL">
                           <form-create
@@ -74,7 +74,7 @@
                       <div
                         v-for="(item, index) in taskForms"
                         :key="index"
-                        class="form-box flex flex-col mb-30px"
+                        class="form-box flex flex-col mb-8px"
                       >
                         <el-divider class="!my-8px" />
                         <form-create
