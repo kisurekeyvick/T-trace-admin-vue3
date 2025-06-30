@@ -79,11 +79,39 @@
       :width="1400"
       stripe
     >
-      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="合同编号" prop="contractNo" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="合同编号" prop="contractNo">
+        <template #default="scope">
+          <template v-if="scope.row.contractNo">
+            <el-tag 
+              class="relate-order"
+              @click="navigateContractDetail(scope.row)">
+              <el-icon><Link /></el-icon>
+              {{ scope.row.contractNo }}
+            </el-tag>
+          </template>
+          <template v-else>
+            无
+          </template>
+        </template>
+      </el-table-column>
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="委托单位" prop="customerName" />
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="分包方" prop="supplierName" />
       <el-table-column align="left" width="200" show-overflow-tooltip label="分包方资质" prop="qualification" />
-      <el-table-column align="left" width="200" show-overflow-tooltip label="分包项目" prop="epibolyName" />
+      <el-table-column align="left" width="200" show-overflow-tooltip label="分包项目" prop="epibolyName">
+        <template #default="scope">
+          <template v-if="scope.row.epibolyId">
+            <el-tag 
+              class="relate-order"
+              @click="navigateApplyEpibolyDetail(scope.row)">
+              <el-icon><Link /></el-icon>
+              {{ scope.row.epibolyName || scope.row.epibolyId }}
+            </el-tag>
+          </template>
+          <template v-else>
+            无
+          </template>
+        </template>
+      </el-table-column>
       <el-table-column align="left" width="150" show-overflow-tooltip label="委托方" prop="delegate" />
       <el-table-column align="left" min-width="300" show-overflow-tooltip label="委托方意见" prop="comment" />
       <el-table-column align="left" width="150" label="签字日期" prop="delegateTimeFormat" />
@@ -163,6 +191,32 @@ const handleQuery = () => {
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
+}
+
+/**
+ * @function
+ * @desc 跳转到关联分包项目详情
+ */
+const navigateApplyEpibolyDetail = (record: any) => {
+  const path = router.resolve({ name: 'ApplyEpibolyFormPage', query: {
+    action: 'view',
+    formId: record.epibolyId
+  } }).href;
+
+  window.open(path, '_blank');
+}
+
+/**
+ * @function
+ * @desc 跳转到关联合同详情
+ */
+const navigateContractDetail = (record: any) => {
+  const path = router.resolve({ name: 'ContractFormPage', query: {
+    action: 'view',
+    formId: record.contractId
+  } }).href;
+
+  window.open(path, '_blank');
 }
 
 /** 查询列表 */

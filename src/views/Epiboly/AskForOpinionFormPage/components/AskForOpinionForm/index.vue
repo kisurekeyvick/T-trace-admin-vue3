@@ -72,8 +72,13 @@
             </el-form-item>
           </el-col>
           <el-col :span="8" >
-            <el-form-item label="分包项目:" required>
-              <template v-if="readable">
+            <el-form-item label="分包项目:" prop="project">
+              <el-input 
+                v-model="formData.project"
+                placeholder="请输入"
+                clearable
+              />
+              <!-- <template v-if="readable">
                 <span class="formBorderBottom">{{ applyEpibolyRef?.name }}</span>
               </template>
               <template v-else>
@@ -97,7 +102,7 @@
                     @click="handleApplyEpibolyAction('choose')"
                   />
                 </div>
-              </template>
+              </template> -->
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -298,6 +303,7 @@
 <script lang="ts" setup>
 import { type FormInstance, type FormRules } from 'element-plus';
 import { cloneDeep, omit, pick, debounce } from 'lodash-es';
+import { useUserStore } from '@/store/modules/user';
 import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
@@ -320,13 +326,14 @@ const props = defineProps<{
 const emit = defineEmits(['change']);
 
 const message = useMessage();
+const userStore = useUserStore();
 
 /** 表单配置 */
 const formRef = ref<FormInstance>();
 const formData = reactive<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  contractNo: [{  required: true, message: '请输入合同编号', trigger: 'blur' }],
-  contractName: [{  required: true, message: '请输入合同名称', trigger: 'blur' }],
+  // contractNo: [{  required: true, message: '请输入合同编号', trigger: 'blur' }],
+  // contractName: [{  required: true, message: '请输入合同名称', trigger: 'blur' }],
   project: [{  required: true, message: '请输入分包项目', trigger: 'blur' }],
   qualification: [{  required: true, message: '请输入分包方资质', trigger: 'blur' }],
 });
@@ -599,7 +606,8 @@ const handleDeleteRow = (payload: {
           formList: tableData.value.formList,
           customerRef: customerRef.value,
           contractRef: contractRef.value,
-          empibolyProviderRef: empibolyProviderRef.value
+          empibolyProviderRef: empibolyProviderRef.value,
+          userInfo: userStore.getUser
         });
         resolve(result);
       });

@@ -15,19 +15,19 @@ export const buildInitFormListData = () => {
 }
 
 export interface IFormData {
-  contractNo: string,
-  contractName: string
   project: string
   qualification: string
+  applyUserId: string
+  applyUserName: string
   [key: string]: any
 }
 
 export const getInitFormData = () => {
   return {
-    contractNo: '',
-    contractName: '',
     project: '',
     qualification: '',
+    applyUserId: '',
+    applyUserName: ''
   }
 }
 
@@ -42,7 +42,7 @@ export const buildFormDataByResponse = (resData: any) => {
   /** 表单信息 */
   const nextFormData = {
     ...pick(resData, [
-      'project', 'qualification'
+      'project', 'qualification', 'applyUserId', 'applyUserName'
     ]),
   };
 
@@ -95,16 +95,17 @@ export const buildFormDataByResponse = (resData: any) => {
  * @desc 构建请求接口的表单数据
  */
 export const buildFormDataForRequest = ({
-  formData, formList, customerRef, empibolyProviderRef, contractRef}: {
+  formData, formList, customerRef, empibolyProviderRef, contractRef, userInfo}: {
   formData: any
   formList: Array<ReturnType<typeof buildTrData>>
   customerRef: any
   empibolyProviderRef: any
   contractRef: any
+  userInfo: any
 }) => {
   const result = {
     ...pick(formData, [
-      'project', 'qualification'
+      'project', 'qualification', 'applyUserId', 'applyUserName',
     ]),
     /** 委托单位 */
     customerId: customerRef.id,
@@ -116,6 +117,11 @@ export const buildFormDataForRequest = ({
     contractNo: contractRef.no,
     contractId: contractRef.id,
     contractName: contractRef.name,
+    /** 新增阶段的申请人 */
+    ...!formData.applyUserId && {
+      applyUserId: userInfo?.['id'],
+      applyUserName: userInfo?.['nickname'],
+    },
     /** 分包详情 */
     applicationDetail: formList.map((item: any) => {
       return {

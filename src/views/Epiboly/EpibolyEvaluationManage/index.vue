@@ -202,7 +202,7 @@ const resetQuery = () => {
 
 /**
  * @function
- * @desc 跳转到关联合同详情
+ * @desc 跳转到关联分包项目详情
  */
 const navigateApplyEpibolyDetail = (record: any) => {
   const path = router.resolve({ name: 'ApplyEpibolyFormPage', query: {
