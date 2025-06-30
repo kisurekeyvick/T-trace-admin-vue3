@@ -28,14 +28,14 @@ export const deleteEpiboly = (id: number) => {
   return request.delete({ url: 'trace/epiboly/delete?id=' + id,  })
 }
 
-/** 【分包申请】【bpmn流程】批准阶段 */
-export const updateEpibolyReview = (data: any) => {
-  return request.put({ url: `trace/epiboly/update-review`, data,  })
-}
-
 /** 【分包申请】【bpmn流程】审核阶段 */
 export const updateEpibolyApprove = (data: any) => {
   return request.put({ url: `trace/epiboly/update-approve`, data,  })
+}
+
+/** 【分包申请】【bpmn流程】批准阶段 */
+export const updateEpibolyReview = (data: any) => {
+  return request.put({ url: `trace/epiboly/update-review`, data,  })
 }
 
 /** 【分包申请】下载  */

@@ -15,7 +15,7 @@
 
     <template v-if="businessKey">
       <!-- 处于流程中的展示 -->
-      <el-button type="primary" class="big-btn" @click="handleSave('bpmnSave')">提交</el-button>
+      <!-- <el-button type="primary" class="big-btn" @click="handleSave('bpmnSave')">提交</el-button> -->
     </template>
     <template v-else>
       <!-- 正常表单展示 -->

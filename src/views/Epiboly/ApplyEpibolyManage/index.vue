@@ -226,7 +226,7 @@ const epibolyFormAction = (action: 'add' | 'view' | 'edit' | 'download', record?
 const handleDelete = async (record) => {
   try {
     // 删除的二次确认
-    await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
+    await message.confirm(`是否确认删除?`, '提示');
     
     apis.deleteEpiboly(record.id).then(() => {
       message.success('删除成功');

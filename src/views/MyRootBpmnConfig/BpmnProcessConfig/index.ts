@@ -23,10 +23,12 @@ export const enum BpmnProcessDefinitionKeyEnum {
   contractReview = 'contractReview',
   /** 【合同组】【用印申请】 */
   sealApplication = 'SealApplication',
+  /** 【合同组】【分包申请】 */
+  applyEpiboly = 'applyEpiboly',
   /** 【报价组】【报价审批】 */
   pricingReview = 'pricingReview',
   /** 【采购组】【采购合同审批】 */
-  purchaseDrafting = 'purchaseDrafting'
+  purchaseDrafting = 'purchaseDrafting',
 }
 
 /**【合同组】【合同起草】审批步骤 */
@@ -59,6 +61,12 @@ export const enum BpmnSealApplicationStepEnum {
   SealApplicationComposite = 'Activity_0e74k9r',
   /** 【步骤2】 用印归档 */
   SealApplicationArchive = 'Activity_0fekg28'
+}
+
+/**【合同组】【分包申请】审批步骤 */
+export const enum BpmnApplyEpibolyStepEnum {
+  /** 【步骤1】分包审核 */
+  EpibolyReview = 'EpibolyReview'
 }
 
 /**【报价组】【报价审批】审批步骤 */
@@ -110,6 +118,12 @@ export const BpmnProcessList = {
     inCludeKeys: [
       BpmnPurchaseDraftingtepEnum.PurchaseApproval,
       BpmnPurchaseDraftingtepEnum.ContractSeal
+    ]
+  },
+  /** 【分包申请】 */
+  [BpmnProcessDefinitionKeyEnum.applyEpiboly]: {
+    inCludeKeys: [
+      BpmnApplyEpibolyStepEnum.EpibolyReview
     ]
   }
 }

@@ -393,7 +393,7 @@ const handleCompleteChooseUserDialog = (list) => {
 const launchCalcluatorPrice = () => {
   const totalPrice = getCalcluatorPriceInfo({
     totalProductPrice: formData.totalProductPrice,
-    discountPercent: formData.discountPercent
+    discountPercent: 100 //formData.discountPercent
   });
 
   formData.totalPrice = Number(totalPrice);
