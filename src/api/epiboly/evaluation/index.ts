@@ -28,7 +28,7 @@ export const deleteEvaluation = (id: number) => {
   return request.delete({ url: 'trace/evaluation/delete?id=' + id,  })
 }
 
-/** 【验收评价】下载  */
+/** 【验收评价】导出  */
 export const exportEvaluation = (params: any) => {
   return request.download({ url: 'trace/evaluation/export-excel', params,  })
 }

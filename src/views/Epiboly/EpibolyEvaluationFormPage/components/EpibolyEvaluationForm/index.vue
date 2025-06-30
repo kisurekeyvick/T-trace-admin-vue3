@@ -436,7 +436,7 @@ const handleApplyEpibolyAction = (action: 'clear' | 'choose' | 'close') => {
     chooseApplyEpibolyProps.value = {
       show: true,
       title: '分包申请记录选择',
-      choosedApply: cloneDeep(applyEpibolyRef.value)
+      choosedApply: applyEpibolyRef.value ? [cloneDeep(applyEpibolyRef.value)] : []
     };
   } else if (action === 'close') {
     /** 关闭选择分包申请记录 */
@@ -450,7 +450,23 @@ const handleApplyEpibolyAction = (action: 'clear' | 'choose' | 'close') => {
  */
 const handleCompleteChooseApplyEpiboly = (choosedApplyValue) => {
   handleApplyEpibolyAction('close');
-  applyEpibolyRef.value = choosedApplyValue;
+  if (Array.isArray(choosedApplyValue) && choosedApplyValue.length > 0) {
+    applyEpibolyRef.value = choosedApplyValue[0];
+
+    /**  */
+    const { applicationDetail } = applyEpibolyRef.value;
+    const list = applicationDetail.map((item: any) => {
+      const { no } = item;
+      const buildData = buildTrData();
+      return {
+        ...buildData,
+        no,
+      }
+    });
+    const oldList = tableData.value.formList;
+    oldList.unshift(...list);
+    tableData.value.formList = cloneDeep(oldList);
+  }
 }
 
 /**
@@ -509,6 +525,7 @@ const handleAddRow = (payload: {
         formData, 
         formList: tableData.value.formList,
         customerRef: customerRef.value,
+        applyEpibolyRef: applyEpibolyRef.value,
         userInfo: userStore.getUser
       });
       resolve(result);
@@ -530,12 +547,13 @@ const onInitFormData = async ({
 }) => {
   const { 
     nextFormData, nextTableDataList, 
-    nextCustomerRef
+    nextCustomerRef, nextApplyEpibolyRef
   } = buildFormDataByResponse(source);
 
   Object.assign(formData, { ...nextFormData });
   tableData.value.formList = nextTableDataList;
   customerRef.value = nextCustomerRef;
+  applyEpibolyRef.value = nextApplyEpibolyRef;
 }
 
 defineExpose({

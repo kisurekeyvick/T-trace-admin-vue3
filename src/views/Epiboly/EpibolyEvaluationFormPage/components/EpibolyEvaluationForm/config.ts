@@ -37,10 +37,10 @@ export const getInitFormData = () => {
  * @param resData todo
  */
 export const buildFormDataByResponse = (resData: any) => {
-  const { applicationDetail } = resData;
+  const { acceptanceDetail } = resData;
 
   /** 分包信息 */
-  const nextTableDataList = (applicationDetail || []).map(item => {
+  const nextTableDataList = (acceptanceDetail || []).map(item => {
     const { submitUserId, submitUserName, submitDate, reportDate } = item;
 
     return {
@@ -61,6 +61,12 @@ export const buildFormDataByResponse = (resData: any) => {
     name: resData['customerName']
   };
 
+  /** 分包项 */
+  const nextApplyEpibolyRef = {
+    id: resData['epibolyId'],
+    name: resData['epibolyName']
+  };
+  
   return {
     nextFormData: {
       ...pick(resData, [
@@ -69,7 +75,8 @@ export const buildFormDataByResponse = (resData: any) => {
     },
     nextTableDataList, 
     nextReviewOpinionFormData: {},
-    nextCustomerRef
+    nextCustomerRef,
+    nextApplyEpibolyRef
   }
 }
 
@@ -77,11 +84,12 @@ export const buildFormDataByResponse = (resData: any) => {
  * @function
  * @desc 构建请求接口的表单数据 todo
  */
-export const buildFormDataForRequest = ({formData, formList, customerRef, userInfo}: {
+export const buildFormDataForRequest = ({formData, formList, customerRef, userInfo, applyEpibolyRef}: {
   formData: any
   formList: Array<ReturnType<typeof buildTrData>>
   customerRef: any
   userInfo: any
+  applyEpibolyRef: any
 }) => {
   const result = {
     ...pick(formData, [
@@ -95,6 +103,9 @@ export const buildFormDataForRequest = ({formData, formList, customerRef, userIn
     /** 委托单位 */
     customerId: customerRef.id,
     customerName: customerRef.name,
+    /** 分包项目 */
+    epibolyId: applyEpibolyRef.id,
+    epibolyName: applyEpibolyRef.name,
     /** 验收申请内容 */
     acceptanceDetail: formList.map((item: any) => {
       const { sendInspectUser, reportDate, submitDate } = item;

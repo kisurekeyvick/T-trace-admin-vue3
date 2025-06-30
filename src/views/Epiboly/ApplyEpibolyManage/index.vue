@@ -69,6 +69,14 @@
           <Icon class="mr-5px" icon="ep:plus" />
           申请
         </el-button>
+        <el-button
+          type="success"
+          plain
+          @click="handleExport"
+          :loading="exportLoading"
+        >
+          <Icon icon="ep:download" class="mr-5px" /> 导出
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -165,6 +173,8 @@ const queryParams = reactive<any>({
   createTime: []
 });
 
+const exportLoading = ref(false) // 导出的加载中
+
 /** 搜索按钮操作 */
 const handleQuery = () => {
   getList()
@@ -187,8 +197,6 @@ const resetQuery = () => {
   } }).href;
 
   window.open(path, '_blank');
-
-  // router.push(`/quotedPrice/priceCalculator?action=view&formId=${record.businessId}`);
 }
 
 /** 查询列表 */
@@ -243,6 +251,23 @@ const handleDelete = async (record) => {
       getList();
     });
   } catch {}
+}
+
+/** 导出按钮操作 */
+const handleExport = async () => {
+  try {
+    // 导出的二次确认
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await apis.exportEpiboly({
+      ...queryParams, pageSize: -1,
+    })
+    download.excel(data, '验收评价.xlsx');
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
 }
 
 /** 初始化 **/

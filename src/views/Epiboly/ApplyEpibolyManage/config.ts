@@ -1,6 +1,6 @@
 /**
  * @function
- * @desc 获取合同状态
+ * @desc 获取状态
  * @returns 
  */
 export const statusList = {

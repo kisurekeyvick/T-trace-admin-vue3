@@ -80,13 +80,13 @@
         <template v-if="multiple">
           <!-- 多选 -->
           <template v-if="multipleSelection.length > 0">
-            <template v-for="(selectedApply, index) in multipleSelection" :key="selectedApply.id">
+            <template v-for="(selectedApplyItem, index) in multipleSelection" :key="selectedApplyItem.id">
                 <el-tag 
                   type="success" 
                   class="table-head_tagItem"
                   closable
                   @close="handleClearCustomer(index)"
-                >{{ selectedApply?.name }}</el-tag>
+                >{{ selectedApplyItem?.name }}</el-tag>
             </template>
           </template>
           <template v-else>
@@ -109,42 +109,96 @@
         </template>
       </div>
 
-      <el-table 
-        v-loading="loading"
-        :data="list"
-        :width="1400"
-        stripe
-      >
-        <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="name" />
-        <el-table-column align="left" fixed width="220" show-overflow-tooltip label="关联合同号" prop="contractNo" />
-        <el-table-column align="left" fixed width="220" show-overflow-tooltip label="关联合同号" prop="contractNo">
-          <template #default="scope">
-            <template v-if="scope.row.contractNo">
+      <template v-if="multiple">
+        <el-table 
+          v-loading="loading"
+          :data="list"
+          :width="1400"
+          @selection-change="handleSelectionChange"
+          ref="multipleTableRef"
+          row-key="id"
+          stripe
+        >
+          <el-table-column align="left" type="selection" width="55" />
+          <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="name" />
+          <el-table-column align="left" fixed width="220" show-overflow-tooltip label="关联合同号" prop="contractNo">
+            <template #default="scope">
+              <template v-if="scope.row.contractNo">
+                <el-tag 
+                  class="relate-order"
+                  @click="navigateContractDetail(scope.row)">
+                  <el-icon><Link /></el-icon>
+                  {{ scope.row.contractNo }}
+                </el-tag>
+              </template>
+              <template v-else>
+                无
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" fixed width="250" show-overflow-tooltip label="委托单位" prop="customerName" />
+          <el-table-column align="left" fixed width="150" show-overflow-tooltip label="申请人" prop="applyUserName" />
+          <el-table-column align="left" min-width="300" label="分包理由" prop="ownerUserName" />
+          <el-table-column align="left" width="120" label="状态" prop="statusFormat">
+            <template #default="scope">
               <el-tag 
-                class="relate-order"
-                @click="navigateContractDetail(scope.row)">
-                <el-icon><Link /></el-icon>
-                {{ scope.row.contractNo }}
+                :type="scope.row.statusTag">
+                {{ scope.row.statusFormat }}
               </el-tag>
             </template>
-            <template v-else>
-              无
+          </el-table-column>
+          <el-table-column align="left" width="150" label="申请时间" prop="createTimeFormat" />
+        </el-table>
+      </template>
+      <template v-else>
+        <el-table 
+          v-loading="loading"
+          :data="list"
+          :width="1400"
+          ref="radioTableRef"
+          row-key="id"
+          stripe
+        >
+          <el-table-column type="selection" fixed width="40">
+            <template #default="scope">
+              <el-radio 
+                class="radioTableControl"
+                v-model="radio" 
+                :label="scope.$index" 
+                @change="handleRadioChange(scope.$index, scope.row)" 
+              />
             </template>
-          </template>
-        </el-table-column>
-        <el-table-column align="left" fixed width="250" show-overflow-tooltip label="委托单位" prop="customerName" />
-        <el-table-column align="left" fixed width="150" show-overflow-tooltip label="申请人" prop="applyUserName" />
-        <el-table-column align="left" min-width="300" label="分包理由" prop="ownerUserName" />
-        <el-table-column align="left" width="120" label="状态" prop="statusFormat">
-          <template #default="scope">
-            <el-tag 
-              :type="scope.row.statusTag">
-              {{ scope.row.statusFormat }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column align="left" width="150" label="申请时间" prop="createTimeFormat" />
-      </el-table>
+          </el-table-column>
+          <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="name" />
+          <el-table-column align="left" fixed width="220" show-overflow-tooltip label="关联合同号" prop="contractNo">
+            <template #default="scope">
+              <template v-if="scope.row.contractNo">
+                <el-tag 
+                  class="relate-order"
+                  @click="navigateContractDetail(scope.row)">
+                  <el-icon><Link /></el-icon>
+                  {{ scope.row.contractNo }}
+                </el-tag>
+              </template>
+              <template v-else>
+                无
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" fixed width="250" show-overflow-tooltip label="委托单位" prop="customerName" />
+          <el-table-column align="left" fixed width="150" show-overflow-tooltip label="申请人" prop="applyUserName" />
+          <el-table-column align="left" min-width="300" label="分包理由" prop="ownerUserName" />
+          <el-table-column align="left" width="120" label="状态" prop="statusFormat">
+            <template #default="scope">
+              <el-tag 
+                :type="scope.row.statusTag">
+                {{ scope.row.statusFormat }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" width="150" label="申请时间" prop="createTimeFormat" />
+        </el-table>
+      </template>
 
       <!-- 分页 -->
       <Pagination
