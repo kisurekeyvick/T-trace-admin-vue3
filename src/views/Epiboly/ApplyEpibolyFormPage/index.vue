@@ -130,7 +130,6 @@ const loadBpmnDetail = () => {
 const loadBaseDetail = () => {
   apis.getEpibolyDetail({ id: formIdRef.value }).then(res => {
     if (res) {
-      debugger
       formRef.value && formRef.value.onInitFormData({
         source: res,
         action: formUpdateEnum.formDetailUpdate

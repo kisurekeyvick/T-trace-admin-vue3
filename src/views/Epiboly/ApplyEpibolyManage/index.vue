@@ -8,12 +8,20 @@
       class="-mb-15px"
       label-width="100px"
     >
-      <el-form-item label="任务编号" prop="contractNo">
+      <el-form-item label="项目名称" prop="name">
+        <el-input
+          v-model="queryParams.name"
+          class="!w-240px"
+          clearable
+          placeholder="请输入项目名称"
+        />
+      </el-form-item>
+      <el-form-item label="关联合同号" prop="contractNo">
         <el-input
           v-model="queryParams.contractNo"
           class="!w-240px"
           clearable
-          placeholder="请输入项目名称"
+          placeholder="请输入关联合同号"
         />
       </el-form-item>
       <el-form-item label="委托单位" prop="customerName">
@@ -73,6 +81,7 @@
       :width="1400"
       stripe
     >
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="name" />
       <el-table-column align="left" fixed width="220" show-overflow-tooltip label="关联合同号" prop="contractNo">
         <template #default="scope">
           <template v-if="scope.row.contractNo">
@@ -149,6 +158,7 @@ const queryFormRef = ref() // 搜索的表单
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
+  name: '',
   contractNo: '',
   customerName: '',
   applyUserName: '',

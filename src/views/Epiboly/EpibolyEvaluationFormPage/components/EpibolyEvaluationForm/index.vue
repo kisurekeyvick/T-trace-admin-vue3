@@ -222,6 +222,17 @@
           @complete="handleCompleteChooseCustomer"
         />
       </template>
+
+      <template v-if="chooseApplyEpibolyProps.show">
+        <ChooseApplyEpibolyDialog 
+          :title="chooseApplyEpibolyProps.title"
+          :choosedPerson="chooseApplyEpibolyProps.choosedPerson"
+          :multiple="true"
+          :range="{ min: 1, max: 1 }"
+          @close="handleApplyEpibolyAction('close')"
+          @complete="handleCompleteChooseApplyEpiboly"
+        />
+      </template>
     </div>
   </div>
 </template>
@@ -232,6 +243,8 @@ import { useUserStore } from '@/store/modules/user';
 import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
+import ChooseApplyEpibolyDialog from '@/views/Epiboly/ApplyEpibolyManage/components/ChooseApplyEpibolyDialog/index.vue';
+import { formUpdateEnum } from '@/views/Epiboly/EpibolyEvaluationFormPage/config';
 import { buildTrData, buildInitFormListData, getInitFormData,
   buildFormDataByResponse, buildFormDataForRequest
 } from './config';
@@ -374,6 +387,48 @@ const handleCompleteChooseInspectUser = (choosedUserValue) => {
   }
 }
 
+/** 分包项选择 */
+const applyEpibolyRef = ref<any>(null);
+const chooseApplyEpibolyProps = ref<{
+  show: boolean
+  title: string
+  choosedApply: any[],
+}>({
+  show: false,
+  title: '',
+  choosedApply: [],
+}); 
+
+/**
+ * @function
+ * @desc 针对分包申请记录的操作
+ */
+const handleApplyEpibolyAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清空选择的分包申请记录 */
+    applyEpibolyRef.value = null;
+  } else if (action === 'choose') {
+    /** 清空选择的分包申请记录 */
+    chooseApplyEpibolyProps.value = {
+      show: true,
+      title: '分包申请记录选择',
+      choosedApply: cloneDeep(applyEpibolyRef.value)
+    };
+  } else if (action === 'close') {
+    /** 关闭选择分包申请记录 */
+    chooseApplyEpibolyProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成分包申请选择
+ */
+const handleCompleteChooseApplyEpiboly = (choosedApplyValue) => {
+  handleApplyEpibolyAction('close');
+  applyEpibolyRef.value = choosedApplyValue;
+}
+
 /**
  * @function
  * @desc 添加一行
@@ -441,11 +496,18 @@ const handleAddRow = (payload: {
  * @function
  * @desc 初始化表单数据
  */
-const onInitFormData = (resData: any) => {
+const onInitFormData = async ({
+  source, action, bpmnFormData, updateField
+}: {
+  source: any;
+  action: formUpdateEnum,
+  bpmnFormData: any
+  updateField: string
+}) => {
   const { 
     nextFormData, nextTableDataList, 
     nextCustomerRef
-  } = buildFormDataByResponse(resData);
+  } = buildFormDataByResponse(source);
 
   Object.assign(formData, { ...nextFormData });
   tableData.value.formList = nextTableDataList;

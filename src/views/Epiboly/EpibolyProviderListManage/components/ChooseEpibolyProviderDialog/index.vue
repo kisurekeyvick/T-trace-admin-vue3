@@ -5,197 +5,197 @@
     width="1350"
     @close="cancel()"
   >
-  <ContentWrap>
-    <!-- 搜索工作栏 -->
-    <el-form
-      ref="queryFormRef"
-      :inline="true"
-      :model="queryParams"
-      class="-mb-15px"
-      label-width="90px"
-    >
-      <el-form-item label="分包商名称" prop="name">
-        <el-input
-          v-model="queryParams.name"
-          class="!w-240px"
-          clearable
-          placeholder="请输入"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="法人" prop="legalPerson">
-        <el-input
-          v-model="queryParams.legalPerson"
-          class="!w-240px"
-          clearable
-          placeholder="请输入"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="风险等级" prop="riskLevel">
-        <el-select 
-          v-model="queryParams.riskLevel" 
-          clearable class="!w-240px" placeholder="请选择">
-          <el-option
-            v-for="dict in riskStatusOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
+    <ContentWrap>
+      <!-- 搜索工作栏 -->
+      <el-form
+        ref="queryFormRef"
+        :inline="true"
+        :model="queryParams"
+        class="-mb-15px"
+        label-width="90px"
+      >
+        <el-form-item label="分包商名称" prop="name">
+          <el-input
+            v-model="queryParams.name"
+            class="!w-240px"
+            clearable
+            placeholder="请输入"
+            @keyup.enter="handleQuery"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="联系电话" prop="phone">
-        <el-input
-          v-model="queryParams.phone"
-          class="!w-240px"
-          clearable
-          placeholder="请输入"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="handleQuery">
-          <Icon class="mr-5px" icon="ep:search" />
-          搜索
-        </el-button>
-        <el-button @click="resetQuery">
-          <Icon class="mr-5px" icon="ep:refresh" />
-          重置
-        </el-button>
-        <template v-if="canAdd">
-          <el-button 
-              type="primary"
-              plain
-              @click="handleProviderAction('add')">
-              <Icon class="mr-5px" icon="ep:plus" />
-              新增分包商
-            </el-button>
-        </template>
-      </el-form-item>
-    </el-form>
-  </ContentWrap>
+        </el-form-item>
+        <el-form-item label="法人" prop="legalPerson">
+          <el-input
+            v-model="queryParams.legalPerson"
+            class="!w-240px"
+            clearable
+            placeholder="请输入"
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="风险等级" prop="riskLevel">
+          <el-select 
+            v-model="queryParams.riskLevel" 
+            clearable class="!w-240px" placeholder="请选择">
+            <el-option
+              v-for="dict in riskStatusOptions"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="联系电话" prop="phone">
+          <el-input
+            v-model="queryParams.phone"
+            class="!w-240px"
+            clearable
+            placeholder="请输入"
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="handleQuery">
+            <Icon class="mr-5px" icon="ep:search" />
+            搜索
+          </el-button>
+          <el-button @click="resetQuery">
+            <Icon class="mr-5px" icon="ep:refresh" />
+            重置
+          </el-button>
+          <template v-if="canAdd">
+            <el-button 
+                type="primary"
+                plain
+                @click="handleProviderAction('add')">
+                <Icon class="mr-5px" icon="ep:plus" />
+                新增分包商
+              </el-button>
+          </template>
+        </el-form-item>
+      </el-form>
+    </ContentWrap>
 
-  <!-- 列表 -->
-  <ContentWrap>
-    <div class="table-head">
-      <span>当前选择客户：</span>
+    <!-- 列表 -->
+    <ContentWrap>
+      <div class="table-head">
+        <span>当前选择客户：</span>
+
+        <template v-if="multiple">
+          <!-- 多选 -->
+          <template v-if="multipleSelection.length > 0">
+            <template v-for="(selectedCustomer, index) in multipleSelection" :key="selectedCustomer.id">
+                <el-tag 
+                  type="success" 
+                  class="table-head_tagItem"
+                  closable
+                  @close="handleClearCustomer(index)"
+                >{{ selectedCustomer?.name }}</el-tag>
+            </template>
+          </template>
+          <template v-else>
+            <el-tag type="info">-- 未选择 --</el-tag>
+          </template>
+        </template>
+        <template v-else>
+          <!-- 单选 -->
+          <template v-if="selectedCustomer">
+            <el-tag 
+              type="success" 
+              class="table-head_tagItem"
+              closable
+              @close="handleClearCustomer(-1)"
+            >{{ selectedCustomer?.name }}</el-tag>
+          </template>
+          <template v-else>
+            <el-tag type="info">-- 未选择 --</el-tag>
+          </template>
+        </template>
+      </div>
 
       <template v-if="multiple">
-        <!-- 多选 -->
-        <template v-if="multipleSelection.length > 0">
-          <template v-for="(selectedCustomer, index) in multipleSelection" :key="selectedCustomer.id">
+        <el-table 
+          v-loading="loading"
+          :data="list"
+          :width="1400"
+          @selection-change="handleSelectionChange"
+          ref="multipleTableRef"
+          row-key="id"
+          stripe
+        >
+          <el-table-column align="left" type="selection" width="55" />
+          <el-table-column align="left" fixed width="250" show-overflow-tooltip label="分包商名称" prop="name" />
+          <el-table-column align="left" fixed label="风险等级" prop="riskLevel">
+            <template #default="scope">
               <el-tag 
-                type="success" 
-                class="table-head_tagItem"
-                closable
-                @close="handleClearCustomer(index)"
-              >{{ selectedCustomer?.name }}</el-tag>
-          </template>
-        </template>
-        <template v-else>
-          <el-tag type="info">-- 未选择 --</el-tag>
-        </template>
+                :type="scope.row.riskLevelTag">
+                {{ scope.row.riskLevelFormat }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" width="150" show-overflow-tooltip label="法人代表" prop="legalPerson" />
+          <el-table-column align="left" width="150" show-overflow-tooltip label="代理人" prop="agentPerson" />
+          <el-table-column align="left" width="150" show-overflow-tooltip label="联系电话" prop="phone" />
+          <el-table-column align="left" width="200" show-overflow-tooltip label="邮箱" prop="email" />
+          <el-table-column align="left" min-width="250" show-overflow-tooltip label="地址" prop="location" />
+          <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
+        </el-table>
       </template>
       <template v-else>
-        <!-- 单选 -->
-        <template v-if="selectedCustomer">
-          <el-tag 
-            type="success" 
-            class="table-head_tagItem"
-            closable
-            @close="handleClearCustomer(-1)"
-          >{{ selectedCustomer?.name }}</el-tag>
-        </template>
-        <template v-else>
-          <el-tag type="info">-- 未选择 --</el-tag>
-        </template>
+        <el-table 
+          v-loading="loading"
+          :data="list"
+          :width="1400"
+          ref="radioTableRef"
+          row-key="id"
+          stripe
+        >
+          <el-table-column type="selection" fixed width="40">
+            <template #default="scope">
+              <el-radio 
+                class="radioTableControl"
+                v-model="radio" 
+                :label="scope.$index" 
+                @change="handleRadioChange(scope.$index, scope.row)" 
+              />
+            </template>
+          </el-table-column>
+          <el-table-column align="left" fixed width="300" show-overflow-tooltip label="分包商名称" prop="name" />
+          <el-table-column align="left" fixed label="风险等级" prop="riskLevel">
+            <template #default="scope">
+              <el-tag 
+                :type="scope.row.riskLevelTag">
+                {{ scope.row.riskLevelFormat }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" width="150" show-overflow-tooltip label="法人代表" prop="legalPerson" />
+          <el-table-column align="left" width="150" show-overflow-tooltip label="代理人" prop="agentPerson" />
+          <el-table-column align="left" width="150" show-overflow-tooltip label="联系电话" prop="phone" />
+          <el-table-column align="left" width="200" show-overflow-tooltip label="邮箱" prop="email" />
+          <el-table-column align="left" min-width="250" show-overflow-tooltip label="地址" prop="location" />
+          <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
+        </el-table>
       </template>
-    </div>
 
-    <template v-if="multiple">
-      <el-table 
-        v-loading="loading"
-        :data="list"
-        :width="1400"
-        @selection-change="handleSelectionChange"
-        ref="multipleTableRef"
-        row-key="id"
-        stripe
-      >
-        <el-table-column align="left" type="selection" width="55" />
-        <el-table-column align="left" fixed width="250" show-overflow-tooltip label="分包商名称" prop="name" />
-        <el-table-column align="left" fixed label="风险等级" prop="riskLevel">
-          <template #default="scope">
-            <el-tag 
-              :type="scope.row.riskLevelTag">
-              {{ scope.row.riskLevelFormat }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column align="left" width="150" show-overflow-tooltip label="法人代表" prop="legalPerson" />
-        <el-table-column align="left" width="150" show-overflow-tooltip label="代理人" prop="agentPerson" />
-        <el-table-column align="left" width="150" show-overflow-tooltip label="联系电话" prop="phone" />
-        <el-table-column align="left" width="200" show-overflow-tooltip label="邮箱" prop="email" />
-        <el-table-column align="left" min-width="250" show-overflow-tooltip label="地址" prop="location" />
-        <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
-      </el-table>
-    </template>
-    <template v-else>
-      <el-table 
-        v-loading="loading"
-        :data="list"
-        :width="1400"
-        ref="radioTableRef"
-        row-key="id"
-        stripe
-      >
-        <el-table-column type="selection" fixed width="40">
-          <template #default="scope">
-            <el-radio 
-              class="radioTableControl"
-              v-model="radio" 
-              :label="scope.$index" 
-              @change="handleRadioChange(scope.$index, scope.row)" 
-            />
-          </template>
-        </el-table-column>
-        <el-table-column align="left" fixed width="300" show-overflow-tooltip label="分包商名称" prop="name" />
-        <el-table-column align="left" fixed label="风险等级" prop="riskLevel">
-          <template #default="scope">
-            <el-tag 
-              :type="scope.row.riskLevelTag">
-              {{ scope.row.riskLevelFormat }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column align="left" width="150" show-overflow-tooltip label="法人代表" prop="legalPerson" />
-        <el-table-column align="left" width="150" show-overflow-tooltip label="代理人" prop="agentPerson" />
-        <el-table-column align="left" width="150" show-overflow-tooltip label="联系电话" prop="phone" />
-        <el-table-column align="left" width="200" show-overflow-tooltip label="邮箱" prop="email" />
-        <el-table-column align="left" min-width="250" show-overflow-tooltip label="地址" prop="location" />
-        <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
-      </el-table>
-    </template>
-
-    <!-- 分页 -->
-    <Pagination
-      v-model:limit="queryParams.pageSize"
-      v-model:page="queryParams.pageNo"
-      :total="total"
-      @pagination="getList"
-    />
-
-    <template v-if="providerFormProps.show">
-      <EpibolyProviderFormDialog 
-        :record="providerFormProps.record"
-        :title="providerFormProps.title"
-        :action="providerFormProps.action"
-        :riskOptions="riskStatusOptions"
-        @close="handleProviderAction('close')"
-        @complete="handleCompleteProviderForm"
+      <!-- 分页 -->
+      <Pagination
+        v-model:limit="queryParams.pageSize"
+        v-model:page="queryParams.pageNo"
+        :total="total"
+        @pagination="getList"
       />
-    </template>
-  </ContentWrap>
+
+      <template v-if="providerFormProps.show">
+        <EpibolyProviderFormDialog 
+          :record="providerFormProps.record"
+          :title="providerFormProps.title"
+          :action="providerFormProps.action"
+          :riskOptions="riskStatusOptions"
+          @close="handleProviderAction('close')"
+          @complete="handleCompleteProviderForm"
+        />
+      </template>
+    </ContentWrap>
 
     <template #footer>
       <div class="dialog-footer">

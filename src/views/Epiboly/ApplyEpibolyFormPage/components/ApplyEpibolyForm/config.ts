@@ -19,6 +19,7 @@ export const buildInitFormListData = () => {
 }
 
 export interface IFormData {
+  name: string
   reason: string,
   applyUserId: string
   applyUserName: string
@@ -27,6 +28,7 @@ export interface IFormData {
 
 export const getInitFormData = () => {
   return {
+    name: '',
     reason: '',
     applyUserId: '',
     applyUserName: ''
@@ -71,7 +73,7 @@ export const buildFormDataByResponse = (resData: any) => {
   return {
     nextFormData: {
       ...pick(resData, [
-        'reason', 'applyUserId', 'applyUserName'
+        'reason', 'applyUserId', 'applyUserName', 'name'
       ])
     },
     nextCustomerRef,
@@ -94,7 +96,7 @@ export const buildFormDataForRequest = ({formData, formList, customerRef, contra
 }) => {
   const result = {
     ...pick(formData, [
-      'reason', 'applyUserId', 'applyUserName'
+      'reason', 'applyUserId', 'applyUserName', 'name'
     ]),
     /** 关联合同 */
     contractId: contractRef['id'],

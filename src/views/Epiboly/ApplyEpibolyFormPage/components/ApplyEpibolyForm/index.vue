@@ -13,9 +13,13 @@
         :disabled="readable"
       >
         <el-row :gutter="24">
-          <el-col :span="8" v-if="formData.taskNo">
-            <el-form-item label="任务编号:">
-              <span>{{ formData.taskNo }}</span>
+          <el-col :span="8">
+            <el-form-item label="项目名称:" prop="name">
+              <el-input
+                v-model="formData.name"
+                placeholder="请输入项目名称"
+                clearable
+              />
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -318,7 +322,9 @@ const loginUserInfo = ref<any>(null);
 /** 表单配置 */
 const formRef = ref<FormInstance>();
 const formData = reactive<IFormData>(getInitFormData());
-const formRule = reactive<FormRules<any>>({});
+const formRule = reactive<FormRules<any>>({
+  name: [{  required: true, message: '请输入项目名称', trigger: 'blur' }],
+});
 
 /** 评审表单 */
 const reviewOpinionFormRef = ref<FormInstance>();
@@ -543,15 +549,17 @@ const onGetFormData = (action: 'bpmnSave' | 'audit' | 'draft') => {
         return;
       }
 
-      const result = await buildFormDataForRequest({
-        formData, 
-        formList: tableData.value.formList,
-        customerRef: customerRef.value,
-        contractRef: contractRef.value,
-        userInfo: userStore.getUser
-      });
+      formRef.value?.validate().then( async () => {
+        const result = await buildFormDataForRequest({
+          formData, 
+          formList: tableData.value.formList,
+          customerRef: customerRef.value,
+          contractRef: contractRef.value,
+          userInfo: userStore.getUser
+        });
 
-      resolve(result);
+        resolve(result);
+      });
     });
   }
 }
