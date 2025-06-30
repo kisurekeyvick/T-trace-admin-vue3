@@ -33,7 +33,8 @@
 import * as apis from '@/api/epiboly/applyEpiboly/index';
 import { useRouter } from 'vue-router';
 import ApplyEpibolyForm from '@/views/Epiboly/ApplyEpibolyFormPage/components/ApplyEpibolyForm/index.vue';
-import { buildTitle } from './config';
+import { buildTitle, getBpmnFormData, formUpdateEnum } from './config';
+import dayjs from 'dayjs';
 
 const message = useMessage();
 const router = useRouter();
@@ -116,10 +117,44 @@ const handleCancel = () => {
 
 /**
  * @function
+ * @desc bpmn审核表单详情
+ */
+const loadBpmnDetail = () => {
+
+}
+
+/**
+ * @function
+ * @desc 普通表单详情
+ */
+const loadBaseDetail = () => {
+  apis.getEpibolyDetail({ id: formIdRef.value }).then(res => {
+    if (res) {
+      debugger
+      formRef.value && formRef.value.onInitFormData({
+        source: res,
+        action: formUpdateEnum.formDetailUpdate
+      });
+    }
+  });
+}
+
+/**
+ * @function
  * @desc 加载详情数据
  */
 const laodDetail = () => {
+  if (!formIdRef.value) {
+    return;
+  }
 
+  if (props.businessKey) {
+    /** bpmn审核表单详情 */
+    loadBpmnDetail();
+  } else {
+    /** 普通表单详情 */
+    loadBaseDetail();
+  }
 }
 
 /**
@@ -179,7 +214,25 @@ const handleSave = async (action?: string) => {
 
   if (action === 'bpmnSave') {
     /** bpmn流程 */
-    debugger
+    const { loginUserInfo } = formData;
+    const { payload, useApiName } = await getBpmnFormData({
+      formData, 
+      id: formIdRef.value,
+      todoTask: props.processDetail.todoTask,
+      loginUserInfo
+    });
+
+    if (useApiName === 'updateEpibolyApprove') {
+      /** 审核阶段 */
+      apis.updateEpibolyApprove(payload).then(() => {
+        message.success('提交成功');
+      });
+    } else if (useApiName === 'updateEpibolyReview') {
+      /** 批准阶段 */
+      apis.updateEpibolyReview(payload).then(() => {
+        message.success('提交成功');
+      });
+    }
   } else if (action === 'audit') {
     saveAudit(formData);
   } else if(action === 'draft') {

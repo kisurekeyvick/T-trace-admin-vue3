@@ -10,7 +10,7 @@ export const buildTrData = () => {
     count: 0,
     date: '',
     epibolyName: '',
-    epibolyProvider: null
+    empibolyProvider: null
   }
 }
 
@@ -61,6 +61,13 @@ export const buildFormDataByResponse = (resData: any) => {
     name: resData['customerName']
   };
 
+  /** 关联合同 */
+  const nextContractRef = {
+    id: resData['contractId'],
+    no: resData['contractNo'],
+    name: resData['contractName']
+  }
+
   return {
     nextFormData: {
       ...pick(resData, [
@@ -68,6 +75,7 @@ export const buildFormDataByResponse = (resData: any) => {
       ])
     },
     nextCustomerRef,
+    nextContractRef,
     nextTableDataList, 
     nextReviewOpinionFormData: {}
   }
@@ -77,16 +85,21 @@ export const buildFormDataByResponse = (resData: any) => {
  * @function
  * @desc 构建请求接口的表单数据 todo
  */
-export const buildFormDataForRequest = ({formData, formList, customerRef, userInfo}: {
+export const buildFormDataForRequest = ({formData, formList, customerRef, contractRef, userInfo}: {
   formData: any
   formList: Array<ReturnType<typeof buildTrData>>
   customerRef: any
+  contractRef: any
   userInfo: any
 }) => {
   const result = {
     ...pick(formData, [
       'reason', 'applyUserId', 'applyUserName'
     ]),
+    /** 关联合同 */
+    contractId: contractRef['id'],
+    contractNo: contractRef['no'],
+    contractName: contractRef['name'],
     /** 新增阶段的申请人 */
     ...!formData.applyUserId && {
       applyUserId: userInfo?.['id'],

@@ -47,6 +47,35 @@
               </template>
             </el-form-item>
           </el-col>
+          <el-col :span="8">
+            <el-form-item label="关联合同:" required>
+              <template v-if="readable">
+                <span class="formBorderBottom">{{ contractRef?.name }}</span>
+              </template>
+              <template v-else>
+                <div class="">
+                  <template v-if="contractRef">
+                    <el-tag 
+                      class="elTagTaskItem"
+                      type="success"
+                      closable
+                      @close="handleContractAction('clear')"
+                    >{{ contractRef?.name }}</el-tag>
+                  </template>
+
+                  <el-button 
+                    class="elTagTaskItem-editBtn"
+                    type="primary" 
+                    plain
+                    size="small"
+                    :icon="EditPen"  
+                    circle
+                    @click="handleContractAction('choose')"
+                  />
+                </div>
+              </template>
+            </el-form-item>
+          </el-col>
 
           <el-divider content-position="left">
             列表项
@@ -115,28 +144,34 @@
                         :readonly="readable"
                       />
                     </span>
-                    <!-- 分包方名称 epibolyProvider -->
+                    <!-- 分包方名称 empibolyProvider -->
                     <span class="formItemInputTxtBox">
-                      <template v-if="tableFormItem.empibolyProvider">
-                        <el-tag 
-                          class="elTagTaskItem"
-                          type="success"
-                          closable
-                          @close="handleSupplierAction('clear', tableFormItem)"
-                        >{{ tableFormItem?.empibolyProvider?.name }}</el-tag>
+                      <template v-if="readable">
+                        {{ tableFormItem?.empibolyProvider?.name }}
                       </template>
+                      <template v-else>
+                        <template v-if="tableFormItem.empibolyProvider">
+                          <el-tag 
+                            class="elTagTaskItem"
+                            type="success"
+                            closable
+                            @close="handleSupplierAction('clear', tableFormItem)"
+                          >{{ tableFormItem?.empibolyProvider?.name }}</el-tag>
+                        </template>
 
-                      <el-button 
-                        class="elTagTaskItem-editBtn"
-                        type="primary" 
-                        plain
-                        size="small"
-                        :icon="EditPen"  
-                        circle
-                        @click="handleSupplierAction('choose', {
-                          tableFormItem, index: trIndex
-                        })"
-                      />
+                        <el-button 
+                          class="elTagTaskItem-editBtn"
+                          type="primary" 
+                          plain
+                          size="small"
+                          :icon="EditPen"  
+                          circle
+                          @click="handleSupplierAction('choose', {
+                            tableFormItem, index: trIndex
+                          })"
+                        />
+                      </template>
+                      
                     </span>
 
                     <div 
@@ -236,6 +271,15 @@
           @complete="handleCompleteChooseSupplier"
         />
       </template>
+
+      <template v-if="chooseContractProps.show">
+        <ContractChooseDialog 
+          :title="chooseContractProps.title"
+          :choosedContract="chooseContractProps.choosedContract"
+          @close="handleContractAction('close')"
+          @complete="handleCompleteChooseContract"
+        />
+      </template>
     </div>
   </div>
 </template>
@@ -243,9 +287,12 @@
 import { type FormInstance, type FormRules } from 'element-plus';
 import { cloneDeep, omit, pick, debounce } from 'lodash-es';
 import { useUserStore } from '@/store/modules/user'
+import { getUserProfile } from '@/api/system/user/profile';
+import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
 import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import ChooseEpibolyProviderDialog from '@/views/Epiboly/EpibolyProviderListManage/components/ChooseEpibolyProviderDialog/index.vue'; 
+import { formUpdateEnum } from '@/views/Epiboly/ApplyEpibolyFormPage/config';
 import { buildTrData, buildInitFormListData, getInitFormData,
   buildFormDataByResponse, buildFormDataForRequest
 } from './config';
@@ -263,7 +310,10 @@ const props = defineProps<{
 const emit = defineEmits(['change']);
 
 const message = useMessage();
-const userStore = useUserStore()
+const userStore = useUserStore();
+
+/** 当前登录人的信息 */
+const loginUserInfo = ref<any>(null);
 
 /** 表单配置 */
 const formRef = ref<FormInstance>();
@@ -290,6 +340,18 @@ const chooseCustomerProps = ref<{
   show: false,
   title: '',
   choosedCustomer: null,
+});
+
+/** 关联合同 */
+const contractRef = ref<any>(null); 
+const chooseContractProps = ref<{
+  show: boolean
+  title: string
+  choosedContract: any,
+}>({
+  show: false,
+  title: '',
+  choosedContract: null,
 });
 
 /** 当前选择的分包商 */
@@ -389,6 +451,39 @@ const handleCompleteChooseSupplier = (chooseSupplierValue: any) => {
 
 /**
  * @function
+ * @desc 选择关联合同的操作
+ */
+ const handleContractAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清除选择的合同 */
+    contractRef.value = null;
+  } else if (action === 'choose') {
+    /** 开始选择合同 */
+    chooseContractProps.value = {
+      show: true,
+      title: '关联合同选择',
+      choosedContract: contractRef.value || null
+    };
+  } else if (action === 'close') {
+    /** 取消选择合同 */
+    chooseContractProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成选择合同
+ */
+const handleCompleteChooseContract = async(contractInfo) => {
+  handleContractAction('close');
+  if (contractInfo) {
+    console.log('contractInfo', contractInfo)
+    contractRef.value = cloneDeep(contractInfo);
+  }
+}
+
+/**
+ * @function
  * @desc 添加一行
  */
 const handleAddRow = (payload: {
@@ -428,7 +523,10 @@ const onGetFormData = (action: 'bpmnSave' | 'audit' | 'draft') => {
   if (action === 'bpmnSave') {
     return new Promise((resolve) => {
       formRef.value?.validate().then(() => {
-        resolve(reviewOpinionFormData);
+        resolve({
+          ...reviewOpinionFormData,
+          loginUserInfo: loginUserInfo.value
+        });
       });
     })
   } else {
@@ -439,10 +537,17 @@ const onGetFormData = (action: 'bpmnSave' | 'audit' | 'draft') => {
         return;
       }
 
+      if (!contractRef.value) {
+        message.warning('请选择关联合同');
+        reject();
+        return;
+      }
+
       const result = await buildFormDataForRequest({
         formData, 
         formList: tableData.value.formList,
         customerRef: customerRef.value,
+        contractRef: contractRef.value,
         userInfo: userStore.getUser
       });
 
@@ -455,20 +560,37 @@ const onGetFormData = (action: 'bpmnSave' | 'audit' | 'draft') => {
  * @function
  * @desc 初始化表单数据
  */
-const onInitFormData = (resData: any) => {
+const onInitFormData = async ({
+  source, action, bpmnFormData, updateField
+}: {
+  source: any;
+  action: formUpdateEnum,
+  bpmnFormData: any
+  updateField: string
+}) => {
   const { 
     nextFormData, nextTableDataList, 
-    nextCustomerRef
-  } = buildFormDataByResponse(resData);
+    nextCustomerRef, nextContractRef
+  } = buildFormDataByResponse(source);
 
   Object.assign(formData, { ...nextFormData });
   tableData.value.formList = nextTableDataList;
+  contractRef.value = nextContractRef;
   customerRef.value = nextCustomerRef;
 }
 
 defineExpose({
   'onGetFormData': onGetFormData,
   'onInitFormData': onInitFormData,
+})
+
+onMounted(() => {
+  /** 加载当前登录人的信息 */
+  getUserProfile().then(res => {
+    if (res) {
+      loginUserInfo.value = res;
+    }
+  });
 })
 </script>
 <script lang="ts">

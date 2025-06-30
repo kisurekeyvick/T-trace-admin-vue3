@@ -73,18 +73,39 @@
       :width="1400"
       stripe
     >
-      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="任务编号" prop="contractNo" />
-      <el-table-column align="left" fixed width="250" show-overflow-tooltip label="委托单位" prop="supplierName" />
+      <el-table-column align="left" fixed width="220" show-overflow-tooltip label="关联合同号" prop="contractNo">
+        <template #default="scope">
+          <template v-if="scope.row.contractNo">
+            <el-tag 
+              class="relate-order"
+              @click="navigateContractDetail(scope.row)">
+              <el-icon><Link /></el-icon>
+              {{ scope.row.contractNo }}
+            </el-tag>
+          </template>
+          <template v-else>
+            无
+          </template>
+        </template>
+      </el-table-column>
+      <el-table-column align="left" fixed width="250" show-overflow-tooltip label="委托单位" prop="customerName" />
       <el-table-column align="left" fixed width="150" show-overflow-tooltip label="申请人" prop="applyUserName" />
-      <el-table-column align="left" fixed min-width="300" label="分包理由" prop="ownerUserName" />
-      <el-table-column align="left" width="150" label="状态" prop="statusFormat" />
+      <el-table-column align="left" min-width="300" label="分包理由" prop="ownerUserName" />
+      <el-table-column align="left" width="120" label="状态" prop="statusFormat">
+        <template #default="scope">
+          <el-tag 
+            :type="scope.row.statusTag">
+            {{ scope.row.statusFormat }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column align="left" width="150" label="申请时间" prop="createTimeFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 
         align="center" 
         prop="type"
-        width="270"
+        width="170"
       >
         <template #default="scope">  
           <el-button link type="info" size="small" @click="epibolyFormAction('view', scope.row)">
@@ -110,11 +131,13 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
+import { Link } from '@element-plus/icons-vue';
 import * as apis from '@/api/epiboly/applyEpiboly/index';
 import download from '@/utils/download';
 import { getTimeList } from '@/utils/common';
 import { omit } from 'lodash-es';
 import dayjs from 'dayjs';
+import { statusList } from './config';
 
 const message = useMessage();
 const router = useRouter();
@@ -143,6 +166,21 @@ const resetQuery = () => {
   handleQuery()
 }
 
+/**
+ * @function
+ * @desc 跳转到关联合同详情
+ */
+ const navigateContractDetail = (record: any) => {
+  const path = router.resolve({ name: 'ContractFormPage', query: {
+    action: 'view',
+    formId: record.contractId
+  } }).href;
+
+  window.open(path, '_blank');
+
+  // router.push(`/quotedPrice/priceCalculator?action=view&formId=${record.businessId}`);
+}
+
 /** 查询列表 */
 const getList = async () => {
   loading.value = true;
@@ -157,9 +195,11 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { createTime } = item;
+    const { createTime, status } = item;
     return {
       ...item,
+      statusFormat: statusList[status]?.label || status,
+      statusTag: statusList[status]?.tagType || 'info',
       createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD HH:mm') : createTime
     }
   });
@@ -200,3 +240,7 @@ onMounted(() => {
   getList();
 })
 </script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>
+
