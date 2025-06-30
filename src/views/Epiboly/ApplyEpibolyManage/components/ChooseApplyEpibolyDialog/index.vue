@@ -175,6 +175,9 @@ import { ElTable } from 'element-plus';
 import { statusList } from '../../config';
 
 const message = useMessage();
+/** 弹窗是否展示 */
+const dialogVisible = ref<boolean>(true);
+
 const router = useRouter();
 
 const loading = ref(false) // 列表的加载中

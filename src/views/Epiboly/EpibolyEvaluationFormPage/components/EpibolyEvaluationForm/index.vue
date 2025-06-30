@@ -13,9 +13,33 @@
         :disabled="readable"
       >
         <el-row :gutter="24">
-          <el-col :span="8" v-if="formData.taskNo">
-            <el-form-item label="任务编号:">
-              <span>{{ formData.taskNo }}</span>
+          <el-col :span="8" >
+            <el-form-item label="分包项目:" required>
+              <template v-if="readable">
+                <span class="formBorderBottom">{{ applyEpibolyRef?.name }}</span>
+              </template>
+              <template v-else>
+                <div class="">
+                  <template v-if="applyEpibolyRef">
+                    <el-tag 
+                      class="elTagTaskItem"
+                      type="success"
+                      closable
+                      @close="handleApplyEpibolyAction('clear')"
+                    >{{ applyEpibolyRef?.name }}</el-tag>
+                  </template>
+
+                  <el-button 
+                    class="elTagTaskItem-editBtn"
+                    type="primary" 
+                    plain
+                    size="small"
+                    :icon="EditPen"  
+                    circle
+                    @click="handleApplyEpibolyAction('choose')"
+                  />
+                </div>
+              </template>
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -226,7 +250,7 @@
       <template v-if="chooseApplyEpibolyProps.show">
         <ChooseApplyEpibolyDialog 
           :title="chooseApplyEpibolyProps.title"
-          :choosedPerson="chooseApplyEpibolyProps.choosedPerson"
+          :choosedApply="chooseApplyEpibolyProps.choosedApply"
           :multiple="true"
           :range="{ min: 1, max: 1 }"
           @close="handleApplyEpibolyAction('close')"
