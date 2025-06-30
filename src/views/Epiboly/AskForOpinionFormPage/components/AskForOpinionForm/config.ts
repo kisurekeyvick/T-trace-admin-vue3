@@ -73,12 +73,19 @@ export const buildFormDataByResponse = (resData: any) => {
     no: resData['contractNo']
   }
 
+  /** 分包项目 */
+  const nextApplyEpibolyRef = {
+    id: resData['epibolyId'],
+    name: resData['epibolyName'],
+  }
+
   return {
     nextFormData,
     nextTableDataList, 
     nextReviewOpinionFormData: {},
     nextCustomerRef,
     nextContractRef,
+    nextApplyEpibolyRef,
     nextEmpibolyProviderRef
   }
 }

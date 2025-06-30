@@ -13,7 +13,7 @@
           v-model="queryParams.contractNo"
           class="!w-240px"
           clearable
-          placeholder="请输入项目名称"
+          placeholder="请输入合同编号"
         />
       </el-form-item>
       <el-form-item label="委托单位" prop="customerName">
@@ -22,6 +22,14 @@
           class="!w-240px"
           clearable
           placeholder="请输入委托单位"
+        />
+      </el-form-item>
+      <el-form-item label="分包方" prop="supplierName">
+        <el-input
+          v-model="queryParams.supplierName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入分包方"
         />
       </el-form-item>
       <el-form-item label="状态" prop="status">
@@ -72,22 +80,28 @@
       stripe
     >
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="合同编号" prop="contractNo" />
-      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="合同名称" prop="contractName" />
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="委托单位" prop="customerName" />
-      <el-table-column align="left" width="200" show-overflow-tooltip label="分包项目" prop="project" />
-      <el-table-column align="left" width="200" show-overflow-tooltip label="分包方名称" prop="supplierName" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="分包方" prop="supplierName" />
       <el-table-column align="left" width="200" show-overflow-tooltip label="分包方资质" prop="qualification" />
-      <el-table-column align="left" width="150" show-overflow-tooltip label="委托方代表" prop="delegate" />
+      <el-table-column align="left" width="200" show-overflow-tooltip label="分包项目" prop="epibolyName" />
+      <el-table-column align="left" width="150" show-overflow-tooltip label="委托方" prop="delegate" />
       <el-table-column align="left" min-width="300" show-overflow-tooltip label="委托方意见" prop="comment" />
       <el-table-column align="left" width="150" label="签字日期" prop="delegateTimeFormat" />
-      <el-table-column align="left" width="150" label="状态" prop="statusFormat" />
+      <el-table-column align="left" width="120" label="状态" prop="statusFormat">
+        <template #default="scope">
+          <el-tag 
+            :type="scope.row.statusTag">
+            {{ scope.row.statusFormat }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 
         align="center" 
         prop="type"
-        width="270"
+        width="170"
       >
         <template #default="scope">  
           <el-button link type="info" size="small" @click="epibolyFormAction('view', scope.row)">
@@ -132,6 +146,7 @@ const queryParams = reactive<any>({
   contractNo: '',
   customerName: '',
   status: '',
+  supplierName: '',
 });
 
 const exportLoading = ref(false) // 导出的加载中
@@ -162,9 +177,11 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { delegateTime } = item;
+    const { delegateTime, status } = item;
     return {
       ...item,
+      statusFormat: statusList[status]?.label || status,
+      statusTag: statusList[status]?.tagType || 'info',
       delegateTimeFormat: delegateTime ? dayjs(delegateTime).format('YYYY-MM-DD HH:mm') : delegateTime
     }
   });

@@ -102,24 +102,29 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="分包方:" required>
-              <template v-if="empibolyProviderRef">
-                <el-tag 
-                  class="elTagTaskItem"
-                  type="success"
-                  closable
-                  @close="handleSupplierAction('clear')"
-                >{{ empibolyProviderRef?.name }}</el-tag>
+              <template v-if="readable">
+                <span class="formBorderBottom">{{ empibolyProviderRef?.name }}</span>
               </template>
+              <template v-else>
+                <template v-if="empibolyProviderRef">
+                  <el-tag 
+                    class="elTagTaskItem"
+                    type="success"
+                    closable
+                    @close="handleSupplierAction('clear')"
+                  >{{ empibolyProviderRef?.name }}</el-tag>
+                </template>
 
-              <el-button 
-                class="elTagTaskItem-editBtn"
-                type="primary" 
-                plain
-                size="small"
-                :icon="EditPen"  
-                circle
-                @click="handleSupplierAction('choose')"
-              />
+                <el-button 
+                  class="elTagTaskItem-editBtn"
+                  type="primary" 
+                  plain
+                  size="small"
+                  :icon="EditPen"  
+                  circle
+                  @click="handleSupplierAction('choose')"
+                />
+              </template>
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -609,7 +614,8 @@ const handleDeleteRow = (payload: {
 const onInitFormData = (resData: any) => {
   const { 
     nextFormData, nextTableDataList,
-    nextCustomerRef, nextEmpibolyProviderRef, nextContractRef
+    nextCustomerRef, nextEmpibolyProviderRef, nextContractRef,
+    nextApplyEpibolyRef
   } = buildFormDataByResponse(resData);
 
   Object.assign(formData, { ...nextFormData });
@@ -617,6 +623,7 @@ const onInitFormData = (resData: any) => {
   customerRef.value = nextCustomerRef;
   empibolyProviderRef.value = nextEmpibolyProviderRef;
   contractRef.value = nextContractRef;
+  applyEpibolyRef.value = nextApplyEpibolyRef;
 }
 
 defineExpose({
