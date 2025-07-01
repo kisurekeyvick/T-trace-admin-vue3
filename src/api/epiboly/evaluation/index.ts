@@ -28,6 +28,11 @@ export const deleteEvaluation = (id: number) => {
   return request.delete({ url: 'trace/evaluation/delete?id=' + id,  })
 }
 
+/** 【分包申请】【bpmn流程】发起流程 */
+export const submitEvaluation = (data: any) => {
+  return request.post({ url: `trace/evaluation/submit?id=${data.id}`, data,  })
+}
+
 /** 【验收评价】导出  */
 export const exportEvaluation = (params: any) => {
   return request.download({ url: 'trace/evaluation/export-excel', params,  })

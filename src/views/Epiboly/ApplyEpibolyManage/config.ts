@@ -22,7 +22,7 @@ export const getStatusOptions = () => {
 
 /**
  * @function
- * @desc 是否能够删除合同评审
+ * @desc 是否能够删除
  *        草稿、允许删除
  */
 export const canShowDelete = (record: any) => {
@@ -34,8 +34,8 @@ export const canShowDelete = (record: any) => {
 
 /**
  * @function
- * @desc 是否能够编辑合同
- *        草稿、审核退回  允合同编辑
+ * @desc 是否能够编辑
+ *        草稿、审核退回  允编辑
  */
 export const canShowEdit = (record: any) => {
   const { status } = record;

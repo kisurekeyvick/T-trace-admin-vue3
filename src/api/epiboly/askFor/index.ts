@@ -28,6 +28,11 @@ export const deleteAskFor = (id: number) => {
   return request.delete({ url: 'trace/advice-solicitation/delete?id=' + id,  })
 }
 
+/** 【分包申请】【bpmn流程】发起流程 */
+export const submitAskFor = (data: any) => {
+  return request.post({ url: `trace/advice-solicitation/submit?id=${data.id}`, data,  })
+}
+
 /** 【意见征求】下载  */
 export const exportAskFor = (params: any) => {
   return request.download({ url: 'trace/advice-solicitation/export-excel', params,  })

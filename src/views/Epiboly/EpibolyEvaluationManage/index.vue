@@ -132,18 +132,30 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="170"
+        :width="operationWidthRef"
       >
         <template #default="scope">  
           <el-button link type="info" size="small" @click="epibolyFormAction('view', scope.row)">
             查看
           </el-button>
-          <el-button link type="primary" size="small" @click="epibolyFormAction('edit', scope.row)">
-            编辑
-          </el-button> 
-          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
-            删除
-          </el-button>
+
+          <template v-if="canShowEdit(scope.row)">
+            <el-button link type="primary" size="small" @click="epibolyFormAction('edit', scope.row)">
+              编辑
+            </el-button> 
+          </template>
+
+          <template v-if="canShowLaunchAudit(scope.row)">
+            <el-button link type="success" size="small" @click="launchAudit(scope.row)">
+              发起审核
+            </el-button>
+          </template>
+          
+          <template v-if="canShowDelete(scope.row)">
+            <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
+              删除
+            </el-button>
+          </template>
         </template>
       </el-table-column>
     </el-table>
@@ -161,10 +173,10 @@
 import { Link } from '@element-plus/icons-vue';
 import * as apis from '@/api/epiboly/evaluation/index';
 import download from '@/utils/download';
-import { getTimeList } from '@/utils/common';
-import { omit } from 'lodash-es';
 import dayjs from 'dayjs';
-import { statusList, getStatusOptions } from './config';
+import { statusList, getStatusOptions,
+  canShowEdit, canShowLaunchAudit, canShowDelete, getFixdOperationWidth
+} from './config';
 
 const message = useMessage();
 const router = useRouter();
@@ -187,6 +199,8 @@ const exportLoading = ref(false) // 导出的加载中
 
 /** 状态 */
 const statusOptions = ref<any[]>(getStatusOptions());
+
+const operationWidthRef = ref<number>(100);
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
@@ -233,6 +247,9 @@ const getList = async () => {
       createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD HH:mm') : createTime,
     }
   });
+
+  operationWidthRef.value = getFixdOperationWidth(list.value);
+
   total.value = totalValue;
 }
 
@@ -280,6 +297,19 @@ const handleExport = async () => {
   } finally {
     exportLoading.value = false
   }
+}
+
+/**
+ * @function
+ * @desc 发起审核
+ */
+const launchAudit = (record) => {
+  apis.submitEvaluation({ id: record.id }).then((res) => {
+    if (res) {
+      message.success('发起审核成功');
+      handleQuery();
+    }
+  })
 }
 
 /** 初始化 **/
