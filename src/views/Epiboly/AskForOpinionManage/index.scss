@@ -1,0 +1,12 @@
+.relate-order {
+  cursor: pointer;
+  
+  ::v-deep {
+    .el-tag__content {
+      width: 165px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}

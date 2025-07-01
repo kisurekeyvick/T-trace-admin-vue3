@@ -14,7 +14,7 @@ const filterObject = ref<any>({
   /** 所属流程分类 */
   includeCategory: [
     /** 合同 */
-    BpmnProcessGroupEnum.contract
+    BpmnProcessGroupEnum.epiboly
   ],
   /** 限制流程定义 */
   includeProcessDefinitionKeyList: [

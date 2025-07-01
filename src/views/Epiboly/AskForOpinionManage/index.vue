@@ -114,6 +114,7 @@
       </el-table-column>
       <el-table-column align="left" width="150" show-overflow-tooltip label="委托方" prop="delegate" />
       <el-table-column align="left" min-width="300" show-overflow-tooltip label="委托方意见" prop="comment" />
+      <el-table-column align="left" width="150" show-overflow-tooltip label="申请人" prop="applyUserName" />
       <el-table-column align="left" width="150" label="签字日期" prop="delegateTimeFormat" />
       <el-table-column align="left" width="120" label="状态" prop="statusFormat">
         <template #default="scope">
@@ -155,6 +156,7 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
+import { Link } from '@element-plus/icons-vue';
 import * as apis from '@/api/epiboly/askFor/index';
 import download from '@/utils/download';
 import { getTimeList } from '@/utils/common';
@@ -293,3 +295,6 @@ onMounted(() => {
   getList();
 })
 </script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>

@@ -33,7 +33,7 @@
 import * as apis from '@/api/epiboly/askFor/index';
 import { useRouter } from 'vue-router';
 import AskForOpinionForm from '@/views/Epiboly/AskForOpinionFormPage/components/AskForOpinionForm/index.vue';
-import { buildTitle } from './config';
+import { buildTitle, formUpdateEnum } from './config';
 
 const message = useMessage();
 const router = useRouter();
@@ -116,10 +116,43 @@ const handleCancel = () => {
 
 /**
  * @function
+ * @desc bpmn审核表单详情
+ */
+const loadBpmnDetail = () => {
+
+}
+
+/**
+ * @function
+ * @desc 普通表单详情
+ */
+const loadBaseDetail = () => {
+  apis.getAskForDetail({ id: formIdRef.value }).then(res => {
+    if (res) {
+      formRef.value && formRef.value.onInitFormData({
+        source: res,
+        action: formUpdateEnum.formDetailUpdate
+      });
+    }
+  });
+}
+
+/**
+ * @function
  * @desc 加载详情数据
  */
 const laodDetail = () => {
+  if (!formIdRef.value) {
+    return;
+  }
 
+  if (props.businessKey) {
+    /** bpmn审核表单详情 */
+    loadBpmnDetail();
+  } else {
+    /** 普通表单详情 */
+    loadBaseDetail();
+  }
 }
 
 /**

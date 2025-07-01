@@ -10,7 +10,9 @@ export const enum BpmnProcessGroupEnum {
   /** 【报价组】 */
   business = 'business',
   /** 【购销组】 */
-  purchase = 'purchase'
+  purchase = 'purchase',
+  /** 【分包组】 */
+  epiboly = 'epiboly'
 }
 
 /**
@@ -23,11 +25,11 @@ export const enum BpmnProcessDefinitionKeyEnum {
   contractReview = 'contractReview',
   /** 【合同组】【用印申请】 */
   sealApplication = 'SealApplication',
-  /** 【合同组】【分包申请】 */
+  /** 【分包组】【分包申请】 */
   applyEpiboly = 'applyEpiboly',
-  /** 【合同组】【分包意见征求】 */
+  /** 【分包组】【分包意见征求】 */
   askForOpinion = 'askForOpinion',
-  /** 【合同组】【验收评价】 */
+  /** 【分包组】【验收评价】 */
   epibolyEvaluation = 'epibolyEvaluation',
   /** 【报价组】【报价审批】 */
   pricingReview = 'pricingReview',

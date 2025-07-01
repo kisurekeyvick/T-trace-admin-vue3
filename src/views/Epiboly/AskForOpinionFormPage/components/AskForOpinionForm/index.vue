@@ -309,6 +309,7 @@ import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/Cho
 import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
 import ChooseEpibolyProviderDialog from '@/views/Epiboly/EpibolyProviderListManage/components/ChooseEpibolyProviderDialog/index.vue'; 
 import ChooseApplyEpibolyDialog from '@/views/Epiboly/ApplyEpibolyManage/components/ChooseApplyEpibolyDialog/index.vue';
+import { formUpdateEnum } from '@/views/Epiboly/AskForOpinionFormPage/config';
 import { getInitFormData, buildInitFormListData, buildTrData,
   buildFormDataByResponse, buildFormDataForRequest
 } from './config';
@@ -619,13 +620,20 @@ const handleDeleteRow = (payload: {
  * @function
  * @desc 初始化表单数据
  */
-const onInitFormData = (resData: any) => {
+const onInitFormData = async ({
+  source, action, bpmnFormData, updateField
+}: {
+  source: any;
+  action: formUpdateEnum,
+  bpmnFormData: any
+  updateField: string
+}) => {
   const { 
     nextFormData, nextTableDataList,
     nextCustomerRef, nextEmpibolyProviderRef, nextContractRef,
     nextApplyEpibolyRef
-  } = buildFormDataByResponse(resData);
-
+  } = buildFormDataByResponse(source);
+  
   Object.assign(formData, { ...nextFormData });
   tableData.value.formList = nextTableDataList;
   customerRef.value = nextCustomerRef;

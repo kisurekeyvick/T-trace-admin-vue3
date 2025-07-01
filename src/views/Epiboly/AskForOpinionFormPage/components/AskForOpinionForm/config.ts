@@ -78,7 +78,7 @@ export const buildFormDataByResponse = (resData: any) => {
     id: resData['epibolyId'],
     name: resData['epibolyName'],
   }
-
+  
   return {
     nextFormData,
     nextTableDataList, 
