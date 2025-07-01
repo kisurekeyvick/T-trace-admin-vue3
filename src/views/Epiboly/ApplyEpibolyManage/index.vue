@@ -42,14 +42,12 @@
       </el-form-item>
       <el-form-item label="申请时间" prop="createTime">
         <el-date-picker
-          class="!w-240px"
           v-model="queryParams.createTime"
-          type="daterange"
+          class="!w-240px"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
-          format="YYYY-MM-DD"
-          date-format="YYYY/MM/DD ddd"
-          time-format="A hh:mm:ss"
+          type="daterange"
+          value-format="YYYY-MM-DD HH:mm:ss"
         />
       </el-form-item>
       <el-form-item label="状态" prop="status">
@@ -217,10 +215,8 @@ const resetQuery = () => {
 const getList = async () => {
   loading.value = true;
 
-  const { createTime } = queryParams;
   const payload = {
-    ...omit(queryParams, ['createTime']),
-    ...getTimeList(createTime, ['createStartTime', 'createEndTime'])
+    ...queryParams
   };
   
   const { list: dataList, total: totalValue } = await apis.getEpibolyList(payload).finally(() => {

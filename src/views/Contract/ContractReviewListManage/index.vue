@@ -34,26 +34,22 @@
       </el-form-item>
       <el-form-item label="计划开展时间" prop="planStartTime">
         <el-date-picker
-          class="!w-240px"
           v-model="queryParams.planStartTime"
-          type="daterange"
+          class="!w-240px"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
-          format="YYYY-MM-DD"
-          date-format="YYYY/MM/DD ddd"
-          time-format="A hh:mm:ss"
+          type="daterange"
+          value-format="YYYY-MM-DD HH:mm:ss"
         />
       </el-form-item>
       <el-form-item label="评审时间" prop="reviewTime">
         <el-date-picker
+          v-model="queryParams.reviewTime"
           class="!w-240px"
-          v-model="queryParams.time"
-          type="daterange"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
-          format="YYYY-MM-DD"
-          date-format="YYYY/MM/DD ddd"
-          time-format="A hh:mm:ss"
+          type="daterange"
+          value-format="YYYY-MM-DD HH:mm:ss"
         />
       </el-form-item>
       <el-form-item label="评审状态" prop="status">
@@ -245,20 +241,8 @@ const getTimeQuery = ({ time, fields }: { time: any, fields: string[] }) => {
 const getList = async () => {
   loading.value = true;
 
-  const timePayload = {
-    ...getTimeQuery({
-      time: queryParams.planStartTime,
-      fields: ['planStartTimeStart', 'planStartTimeEnd'],
-    }),
-    ...getTimeQuery({
-      time: queryParams.reviewTime,
-      fields: ['reviewTimeStart', 'reviewTimeEnd'],
-    }),
-  }
-
   const payload = {
-    ...omit(queryParams, ['planStartTime', 'reviewTime']),
-    ...timePayload
+    ...queryParams
   };
   const { list: dataList, total: totalValue } = await apis.getContractReviewList(payload).finally(() => {
     loading.value = false

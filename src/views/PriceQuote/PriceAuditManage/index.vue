@@ -1,9 +1,7 @@
 <template>
   <div class="bpmnAuditBox">
     <BpmnAuditListPage 
-      :processOptions="processOptions"
-      :defaultCategory="defaultCategory"
-      :showAdvancedFilter="false"
+      :filterObject="filterObject"
     />
   </div>
 </template>
@@ -12,9 +10,13 @@ import BpmnAuditListPage from '@/views/MyRootBpmnConfig/BpmnAuditListPage/index.
 import { BpmnProcessDefinitionKeyEnum, BpmnProcessGroupEnum } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
 import type { IProcessOption } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
 
-const processOptions = ref<Array<IProcessOption>>([
-  // { label: '报价审批', value: BpmnProcessDefinitionKeyEnum.pricingReview },
-]);
-
-const defaultCategory = ref<any>(BpmnProcessGroupEnum.business);
+const filterObject = ref<any>({
+  /** 所属流程分类 */
+  includeCategory: [
+    /** 采购 */
+    BpmnProcessGroupEnum.business
+  ],
+  /** 限制流程定义 */
+  includeProcessDefinitionKeyList: []
+})
 </script>

@@ -16,138 +16,82 @@
           placeholder="请输入任务名称"
         />
       </el-form-item>
-
-      <template v-if="Array.isArray(processOptions) && processOptions.length > 0">
-        <el-form-item label="" prop="bpmnProcess">
-          <el-tree-select 
-            v-model="queryParams.bpmnProcess" 
-            :data="processOptions"
-            :check-strictly="true"
-            class="!w-240px"
-            placeholder="请选择"
-          />
-        </el-form-item>
-      </template>
-      
-      <!-- <template v-if="Array.isArray(categoryGroupList) && categoryGroupList.length > 0"> 
-        <el-form-item label="" prop="category">
-          <el-select 
-            v-model="queryParams.category" 
-            clearable 
-            class="!w-240px" 
-            placeholder="请选择流程"
-          >
-            <el-option
-              v-for="dict in categoryGroupList"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
-          </el-select>
-        </el-form-item>
-      </template>
-
-      <template v-if="Array.isArray(processDefinitionKeyList) && processDefinitionKeyList.length > 0"> 
-        <el-form-item label="" prop="processDefinitionKey">
-          <el-select 
-            v-model="queryParams.processDefinitionKey" 
-            clearable 
-            class="!w-240px" 
-            placeholder="请选择流程"
-          >
-            <el-option
-              v-for="dict in processDefinitionKeyList"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
-          </el-select>
-        </el-form-item>
-      </template> -->
       <el-form-item>
-        <el-button type="primary" @click="handleQuery">
+        <el-button @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
-          <Icon class="mr-5px" icon="ep:refresh" />
-          重置
-        </el-button>
       </el-form-item>
 
-      <template v-if="showAdvancedFilter">
-        <el-form-item label="" prop="category" class="absolute right-130px">
-          <el-select
-            v-model="queryParams.category"
-            placeholder="请选择流程分类"
-            clearable
-            class="!w-155px"
-            @change="handleQuery"
+      <el-form-item label="" prop="category" class="absolute right-130px">
+        <el-select
+          v-model="queryParams.category"
+          placeholder="请选择流程分类"
+          class="!w-155px"
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="category in categoryList"
+            :key="category.code"
+            :label="category.name"
+            :value="category.code"
+          />
+        </el-select>
+      </el-form-item>
+
+      <!-- 高级筛选 -->
+      <el-form-item :style="{ position: 'absolute', right: '0px' }">
+        <el-popover
+          :visible="showPopover"
+          persistent
+          :width="400"
+          :show-arrow="false"
+          placement="bottom-end"
+        >
+          <template #reference>
+            <el-button @click="showPopover = !showPopover">
+              <Icon icon="ep:plus" class="mr-5px" />高级筛选
+            </el-button>
+          </template>
+          <el-form-item
+            label="所属流程"
+            class="font-bold"
+            label-position="top"
+            prop="processDefinitionKey"
           >
-            <el-option
-              v-for="category in categoryList"
-              :key="category.code"
-              :label="category.name"
-              :value="category.code"
-            />
-          </el-select>
-        </el-form-item>
-        <!-- 高级筛选 -->
-        <el-form-item class="absolute right-0">
-          <el-popover
-            :visible="showPopover"
-            persistent
-            :width="400"
-            :show-arrow="false"
-            placement="bottom-end"
-          >
-            <template #reference>
-              <el-button @click="showPopover = !showPopover">
-                <Icon icon="ep:plus" class="mr-5px" />高级筛选
-              </el-button>
-            </template>
-            <el-form-item
-              label="所属流程"
-              class="font-bold"
-              label-position="top"
-              prop="processDefinitionKey"
+            <el-select
+              v-model="queryParams.processDefinitionKey"
+              placeholder="请选择流程定义"
+              clearable
+              @change="handleQuery"
+              class="!w-390px"
             >
-              <el-select
-                v-model="queryParams.processDefinitionKey"
-                placeholder="请选择流程定义"
-                clearable
-                @change="handleQuery"
-                class="!w-390px"
-              >
-                <el-option
-                  v-for="item in processDefinitionList"
-                  :key="item.key"
-                  :label="item.name"
-                  :value="item.key"
-                />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="发起时间" class="font-bold" label-position="top" prop="createTime">
-              <el-date-picker
-                v-model="queryParams.createTime"
-                value-format="YYYY-MM-DD HH:mm:ss"
-                type="daterange"
-                start-placeholder="开始日期"
-                end-placeholder="结束日期"
-                :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
-                class="w-240px!"
+              <el-option
+                v-for="item in processDefinitionList"
+                :key="item.key"
+                :label="item.name"
+                :value="item.key"
               />
-            </el-form-item>
-            <el-form-item class="font-bold" label-position="top">
-              <div class="flex justify-end w-full">
-                <el-button @click="resetQuery">清空</el-button>
-                <el-button @click="showPopover = false">取消</el-button>
-                <el-button type="primary" @click="handleQuery">确认</el-button>
-              </div>
-            </el-form-item>
-          </el-popover>
-        </el-form-item>
-      </template>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="发起时间" class="bold-label" label-position="top" prop="createTime">
+            <el-date-picker
+              v-model="queryParams.createTime"
+              value-format="YYYY-MM-DD HH:mm:ss"
+              type="daterange"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
+              class="!w-240px"
+            />
+          </el-form-item>
+          <el-form-item class="bold-label" label-position="top">
+            <el-button @click="handleQuery"> 确认</el-button>
+            <el-button @click="showPopover = false"> 取消</el-button>
+            <el-button @click="resetQuery"> 清空</el-button>
+          </el-form-item>
+        </el-popover>
+      </el-form-item>
     </el-form>
   </ContentWrap>
 
@@ -155,16 +99,6 @@
   <ContentWrap>
     <el-table v-loading="loading" stripe :data="list">
       <el-table-column align="left" min-width="200" label="流程" prop="processInstance.name" width="180" />
-      <!-- <el-table-column label="摘要" min-width="200" show-overflow-tooltip prop="processInstance.summary" width="180">
-        <template #default="scope">
-          <div
-            class="flex flex-col whiteSpace"
-            v-if="scope.row.processInstance.summary && scope.row.processInstance.summary.length > 0"
-          >
-            {{ buildProcessInstanceSummary(scope.row.processInstance.summary) }}
-          </div>
-        </template>
-      </el-table-column> -->
       <el-table-column
         align="left"
         label="发起人"
@@ -216,7 +150,6 @@ import * as TaskApi from '@/api/bpm/task'
 import { CategoryApi, CategoryVO } from '@/api/bpm/category'
 import * as DefinitionApi from '@/api/bpm/definition';
 import type { IProcessOption } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
-import { cloneDeep, omit } from 'lodash-es';
 
 defineOptions({ name: 'BpmTodoTask' })
 
@@ -224,9 +157,7 @@ const { push } = useRouter() // 路由
 
 /** 传递的参数 */
 const props = defineProps<{
-  processOptions: IProcessOption[]
-  defaultCategory: string
-  showAdvancedFilter?: boolean
+  filterObject: any
 }>();
 
 const loading = ref(true) // 列表的加载中
@@ -237,7 +168,7 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   name: '',
-  bpmnProcess: props.defaultCategory || '',
+  category: undefined,
   processDefinitionKey: '',
   createTime: []
 })
@@ -245,66 +176,11 @@ const queryFormRef = ref() // 搜索的表单
 const categoryList = ref<CategoryVO[]>([]) // 流程分类列表
 const showPopover = ref(false) // 高级筛选是否展示
 
-const buildProcessInstanceSummary = (list: any[]) => {
-  return (list || []).map(i => `${i.key}:${i.value}`).join('、');
-}
-
-/**
- * @function
- * @desc 获取查询条件
- */
-const getQueryCategoryInfo = () => {
-  const processOptions = props.processOptions || [];
-  if (Array.isArray(processOptions) && processOptions.length === 0) {
-    return {
-      category: props.defaultCategory
-    };
-  }
-
-  const { bpmnProcess } = queryParams;
-  console.log('processOptions', props.processOptions)
-  
-  let target: any = null;
-  const loopNode = (opt: IProcessOption) => {
-    if (opt.value === bpmnProcess && !target) {
-      target = cloneDeep(opt);
-    } else if (!target) {
-      if (Array.isArray(opt.children) && opt.children.length > 0) {
-        opt.children.forEach(child => loopNode(child));
-      }
-    }
-  }
-
-  props.processOptions.forEach(item => loopNode(item));
-
-  if (target) {
-    const { value, parentValue, type } = target as IProcessOption;
-    if (type === 'category') {
-      return {
-        category: value,
-        processDefinitionKey: '',
-      }
-    } else if (type === 'processDefinitionKey') {
-      return {
-        category: parentValue,
-        processDefinitionKey: value
-      }
-    } else {
-      return {}
-    }
-  }
-
-  return {}
-}
-
 /** 查询任务列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await TaskApi.getTaskTodoPage({
-      ...omit(queryParams, ['bpmnProcess']),
-      ...getQueryCategoryInfo()
-    })
+    const data = await TaskApi.getTaskTodoPage(queryParams);
     list.value = data.list
     total.value = data.total
   } finally {
@@ -326,27 +202,99 @@ const resetQuery = () => {
 
 /** 处理审批按钮 */
 const handleAudit = (row: any) => {
-  const { processDefinitionKey } = getQueryCategoryInfo();
-
+  debugger
   push({
     name: 'BpmProcessInstanceDetail',
     query: {
       id: row.processInstance.id,
       taskId: row.id,
-      ...processDefinitionKey && {
-        processDefinitionKey: processDefinitionKey
-      }
+      /** TODO 需要获取 processDefinitionKey */
+      // ...processDefinitionKey && {
+      //   processDefinitionKey: processDefinitionKey
+      // }
     }
   })
 }
 
+const isArrayHadData = (list: any[]) => {
+  return Array.isArray(list) && list.length > 0
+}
+
+/**
+ * @function
+ * @desc 数据过滤
+ */
+const filterOptions = ({
+  originCategoryList,
+  originProcessDefinitionList
+}: {
+  originCategoryList: CategoryVO[],
+  originProcessDefinitionList: any[]
+}) => {
+  if (!props.filterObject) {
+    return {
+      finalCategoryList: originCategoryList,
+      finalProcessDefinitionList: originProcessDefinitionList,
+      initSearchParams: null
+    }
+  }
+
+  const { 
+    includeCategory, excludeCategory,
+    includeProcessDefinitionKeyList, excludeProcessDefinitionKeyList
+  } = props.filterObject;
+
+  let finalCategoryList: CategoryVO[] = [];
+  if (isArrayHadData(includeCategory)) {
+    finalCategoryList = originCategoryList.filter(i => includeCategory.includes(i.code));
+  } else if (isArrayHadData(excludeCategory)) {
+    finalCategoryList = originCategoryList.filter(i => !(excludeCategory.includes(i.code)));
+  }
+
+  let finalProcessDefinitionList: any[] = [];
+  if (isArrayHadData(includeProcessDefinitionKeyList)) {
+    finalProcessDefinitionList = originProcessDefinitionList.filter(i => includeProcessDefinitionKeyList.includes(i.key));
+  } else if (isArrayHadData(excludeProcessDefinitionKeyList)) {
+    finalProcessDefinitionList = originProcessDefinitionList.filter(i => !(excludeProcessDefinitionKeyList.includes(i.key)));
+  }
+
+  const initSearchParams: any = {};
+  if (isArrayHadData(finalCategoryList)) {
+    initSearchParams.category = finalCategoryList[0]['code'];
+  }
+
+  if (isArrayHadData(finalProcessDefinitionList)) {
+    /** TODO: 暂时注释 */
+    // initSearchParams.processDefinitionKey = finalProcessDefinitionList[0]['key'];
+  } 
+
+  return {
+    finalCategoryList, finalProcessDefinitionList,
+    initSearchParams
+  }
+}
+
 /** 初始化 **/
 onMounted(async () => {
-  await getList()
-  categoryList.value = await CategoryApi.getCategorySimpleList()
-  // 获取流程定义列表
-  processDefinitionList.value = await DefinitionApi.getSimpleProcessDefinitionList()
-  console.log('processDefinitionList', processDefinitionList)
+  /** 获取流程分类 */
+  const originCategoryList = await CategoryApi.getCategorySimpleList()
+  /** 获取流程定义列表 */
+  const originProcessDefinitionList = await DefinitionApi.getSimpleProcessDefinitionList()
+  /** 数据过滤 */
+  const { finalCategoryList, finalProcessDefinitionList,
+    initSearchParams
+  } = filterOptions({ originCategoryList, originProcessDefinitionList })
+  
+  /** 选项赋值 */
+  categoryList.value = finalCategoryList;
+  processDefinitionList.value = finalProcessDefinitionList;
+  if (initSearchParams) {
+    Object.assign(queryParams, {
+      ...initSearchParams
+    });
+  }
+
+  await getList();
 })
 </script>
 <script lang="ts">

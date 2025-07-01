@@ -25,6 +25,10 @@ export const enum BpmnProcessDefinitionKeyEnum {
   sealApplication = 'SealApplication',
   /** 【合同组】【分包申请】 */
   applyEpiboly = 'applyEpiboly',
+  /** 【合同组】【分包意见征求】 */
+  askForOpinion = 'askForOpinion',
+  /** 【合同组】【验收评价】 */
+  epibolyEvaluation = 'epibolyEvaluation',
   /** 【报价组】【报价审批】 */
   pricingReview = 'pricingReview',
   /** 【采购组】【采购合同审批】 */

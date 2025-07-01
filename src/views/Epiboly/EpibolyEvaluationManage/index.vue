@@ -42,14 +42,12 @@
       </el-form-item>
       <el-form-item label="验收时间" prop="acceptanceTime">
         <el-date-picker
-          class="!w-240px"
           v-model="queryParams.acceptanceTime"
-          type="daterange"
+          class="!w-240px"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
-          format="YYYY-MM-DD"
-          date-format="YYYY/MM/DD ddd"
-          time-format="A hh:mm:ss"
+          type="daterange"
+          value-format="YYYY-MM-DD HH:mm:ss"
         />
       </el-form-item>
       <el-form-item label="状态" prop="status">
@@ -217,10 +215,8 @@ const navigateApplyEpibolyDetail = (record: any) => {
 const getList = async () => {
   loading.value = true;
 
-  const { acceptanceTime } = queryParams;
   const payload = {
-    ...omit(queryParams, ['acceptanceTime']),
-    ...getTimeList(acceptanceTime, ['acceptanceStartTime', 'acceptanceEndTime'])
+    ...queryParams
   };
   
   const { list: dataList, total: totalValue } = await apis.getEvaluationList(payload).finally(() => {
