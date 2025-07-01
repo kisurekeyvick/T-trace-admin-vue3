@@ -35,6 +35,7 @@
       <el-form-item label="计划开展时间" prop="planStartTime">
         <el-date-picker
           v-model="queryParams.planStartTime"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
@@ -45,6 +46,7 @@
       <el-form-item label="评审时间" prop="reviewTime">
         <el-date-picker
           v-model="queryParams.reviewTime"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
           start-placeholder="开始时间"
           end-placeholder="结束时间"

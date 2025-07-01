@@ -43,6 +43,7 @@
       <el-form-item label="验收时间" prop="acceptanceTime">
         <el-date-picker
           v-model="queryParams.acceptanceTime"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
           start-placeholder="开始时间"
           end-placeholder="结束时间"

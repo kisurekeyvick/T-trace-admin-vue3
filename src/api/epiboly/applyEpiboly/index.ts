@@ -28,6 +28,11 @@ export const deleteEpiboly = (id: number) => {
   return request.delete({ url: 'trace/epiboly/delete?id=' + id,  })
 }
 
+/** 【分包申请】【bpmn流程】发起流程 */
+export const submitEpiboly = (data: any) => {
+  return request.post({ url: `trace/epiboly/submit?id=${data.id}`, data,  })
+}
+
 /** 【分包申请】【bpmn流程】审核阶段 */
 export const updateEpibolyApprove = (data: any) => {
   return request.put({ url: `trace/epiboly/update-approve`, data,  })
