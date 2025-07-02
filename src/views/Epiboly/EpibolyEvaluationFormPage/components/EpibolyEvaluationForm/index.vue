@@ -105,26 +105,31 @@
                       </span>
                       <!-- 送检人 -->
                       <span class="formItemInputTxtBox">
-                        <template v-if="tableFormItem.sendInspectUser">
-                          <el-tag 
-                            class="elTagTaskItem"
-                            type="success"
-                            closable
-                            @close="handleInspectUserAction('clear', tableFormItem)"
-                          >{{ tableFormItem?.sendInspectUser?.name }}</el-tag>
+                        <template v-if="readable">
+                          {{ tableFormItem?.sendInspectUser?.name }}
                         </template>
+                        <template v-else>
+                          <template v-if="tableFormItem.sendInspectUser">
+                            <el-tag 
+                              class="elTagTaskItem"
+                              type="success"
+                              closable
+                              @close="handleInspectUserAction('clear', tableFormItem)"
+                            >{{ tableFormItem?.sendInspectUser?.name }}</el-tag>
+                          </template>
 
-                        <el-button 
-                          class="elTagTaskItem-editBtn"
-                          type="primary" 
-                          plain
-                          size="small"
-                          :icon="EditPen"  
-                          circle
-                          @click="handleInspectUserAction('choose', {
-                            tableFormItem, index: trIndex
-                          })"
-                        />
+                          <el-button 
+                            class="elTagTaskItem-editBtn"
+                            type="primary" 
+                            plain
+                            size="small"
+                            :icon="EditPen"  
+                            circle
+                            @click="handleInspectUserAction('choose', {
+                              tableFormItem, index: trIndex
+                            })"
+                          />
+                        </template>
                       </span>
                       <!-- 送检日期 -->
                       <span class="formItemInputTxtBox">

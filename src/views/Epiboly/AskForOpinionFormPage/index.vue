@@ -16,7 +16,7 @@
 
     <template v-if="businessKey">
       <!-- 处于流程中的展示 -->
-      <el-button type="primary" class="big-btn" @click="handleSave('bpmnSave')">提交</el-button>
+      <!-- <el-button type="primary" class="big-btn" @click="handleSave('bpmnSave')">提交</el-button> -->
     </template>
     <template v-else>
       <!-- 正常表单展示 -->
@@ -120,7 +120,14 @@ const handleCancel = () => {
  * @desc bpmn审核表单详情
  */
 const loadBpmnDetail = () => {
-
+  apis.getAskForDetail({ id: formIdRef.value }).then(res => {
+    if (res) {
+      formRef.value && formRef.value.onInitFormData({
+        source: res,
+        action: formUpdateEnum.bpmnFormMountedUpdate
+      });
+    }
+  });
 }
 
 /**

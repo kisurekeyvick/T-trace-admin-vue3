@@ -48,50 +48,50 @@
               </BpmnAuditDetailView>
             </el-tab-pane>
           </template>
-          <template v-else>
-            <!-- 表单信息 -->
-            <el-tab-pane label="审批表单" name="form">
-              <div class="form-scroll-area">
-                <el-scrollbar>
-                  <el-row>
-                    <el-col :span="17" class="!flex !flex-col formCol">
-                      <div
-                        v-loading="processInstanceLoading"
-                        class="form-box flex flex-col mb-8px"
-                      >
-                        <el-col v-if="processDefinition?.formType === BpmModelFormType.NORMAL">
-                          <form-create
-                            v-model="detailForm.value"
-                            v-model:api="fApi"
-                            :option="detailForm.option"
-                            :rule="detailForm.rule"
-                          />
-                        </el-col>
-                        <div v-if="processDefinition?.formType === BpmModelFormType.CUSTOM">
-                          <BusinessFormComponent :id="processInstance.businessKey" />
-                        </div>
-                      </div>
-                      <div
-                        v-for="(item, index) in taskForms"
-                        :key="index"
-                        class="form-box flex flex-col mb-8px"
-                      >
-                        <el-divider class="!my-8px" />
+          <!-- 表单信息 -->
+          <el-tab-pane label="审批表单" name="form">
+            <p>processDefinition?.formType: {{ processDefinition?.formType }}</p>
+            <p>processDefinition?.businessKey: {{ processDefinition?.businessKey }}</p>
+            <div class="form-scroll-area">
+              <el-scrollbar>
+                <el-row>
+                  <el-col :span="17" class="!flex !flex-col formCol">
+                    <div
+                      v-loading="processInstanceLoading"
+                      class="form-box flex flex-col mb-8px"
+                    >
+                      <el-col v-if="processDefinition?.formType === BpmModelFormType.NORMAL">
                         <form-create
-                          v-model="item.value"
-                          :option="item.option"
-                          :rule="item.rule"
+                          v-model="detailForm.value"
+                          v-model:api="fApi"
+                          :option="detailForm.option"
+                          :rule="detailForm.rule"
                         />
+                      </el-col>
+                      <div v-if="processDefinition?.formType === BpmModelFormType.CUSTOM">
+                        <BusinessFormComponent :id="processInstance.businessKey" />
                       </div>
-                    </el-col>
-                    <el-col :span="7">
-                      <ProcessInstanceTimeline :activity-nodes="activityNodes" />
-                    </el-col>
-                  </el-row>
-                </el-scrollbar>
-              </div>
-            </el-tab-pane>
-          </template>
+                    </div>
+                    <div
+                      v-for="(item, index) in taskForms"
+                      :key="index"
+                      class="form-box flex flex-col mb-8px"
+                    >
+                      <el-divider class="!my-8px" />
+                      <form-create
+                        v-model="item.value"
+                        :option="item.option"
+                        :rule="item.rule"
+                      />
+                    </div>
+                  </el-col>
+                  <el-col :span="7">
+                    <ProcessInstanceTimeline :activity-nodes="activityNodes" />
+                  </el-col>
+                </el-row>
+              </el-scrollbar>
+            </div>
+          </el-tab-pane>
 
           <!-- 流程图 -->
           <el-tab-pane label="流程图" name="diagram">

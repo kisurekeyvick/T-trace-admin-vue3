@@ -72,7 +72,23 @@ export const enum BpmnSealApplicationStepEnum {
 /**【合同组】【分包申请】审批步骤 */
 export const enum BpmnApplyEpibolyStepEnum {
   /** 【步骤1】分包审核 */
-  EpibolyReview = 'EpibolyReview'
+  EpibolyReview = 'EpibolyReview',
+  /** 【步骤2】分包批准 */
+  EpibolyApprove = 'EpibolyApprove'
+}
+
+/**【合同组】【验收评价】审批步骤 */
+export const enum BpmnEpibolyEvaluationStepEnum {
+  /** 【步骤1】验收意见 */
+  EvaluationOpinion = 'Activity_0ohp2uq'
+}
+
+/**【合同组】【分包意见征求】审批步骤 */
+export const enum BpmnAskForStepEnum {
+  /** 【步骤1】分包征询意见审批 */
+  AskForOpinion = 'Activity_0dwxz75',
+  /** 【步骤2】文件上传 */
+  FileUpload = 'Activity_12lpr5p'
 }
 
 /**【报价组】【报价审批】审批步骤 */
@@ -129,9 +145,23 @@ export const BpmnProcessList = {
   /** 【分包申请】 */
   [BpmnProcessDefinitionKeyEnum.applyEpiboly]: {
     inCludeKeys: [
-      BpmnApplyEpibolyStepEnum.EpibolyReview
+      BpmnApplyEpibolyStepEnum.EpibolyReview,
+      BpmnApplyEpibolyStepEnum.EpibolyApprove
     ]
-  }
+  },
+  /** 【验收评价】 */
+  [BpmnProcessDefinitionKeyEnum.epibolyEvaluation]: {
+    inCludeKeys: [
+      BpmnEpibolyEvaluationStepEnum.EvaluationOpinion
+    ]
+  },
+  /** 【分包意见征求】 */
+  [BpmnProcessDefinitionKeyEnum.askForOpinion]: {
+    inCludeKeys: [
+      BpmnAskForStepEnum.AskForOpinion,
+      BpmnAskForStepEnum.FileUpload,
+    ]
+  },
 }
 
 export interface IProcessOption {

@@ -248,12 +248,13 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { delegateTime, status } = item;
+    const { delegateTime, status, createTime } = item;
     return {
       ...item,
       statusFormat: statusList[status]?.label || status,
       statusTag: statusList[status]?.tagType || 'info',
-      delegateTimeFormat: delegateTime ? dayjs(delegateTime).format('YYYY-MM-DD HH:mm') : delegateTime
+      delegateTimeFormat: delegateTime ? dayjs(delegateTime).format('YYYY-MM-DD HH:mm') : delegateTime,
+      createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD HH:mm') : createTime,
     }
   });
 
