@@ -97,21 +97,7 @@
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="委托单位" prop="customerName" />
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="分包方" prop="supplierName" />
       <el-table-column align="left" width="200" show-overflow-tooltip label="分包方资质" prop="qualification" />
-      <el-table-column align="left" width="200" show-overflow-tooltip label="分包项目" prop="epibolyName">
-        <template #default="scope">
-          <template v-if="scope.row.epibolyId">
-            <el-tag 
-              class="relate-order"
-              @click="navigateApplyEpibolyDetail(scope.row)">
-              <el-icon><Link /></el-icon>
-              {{ scope.row.epibolyName || scope.row.epibolyId }}
-            </el-tag>
-          </template>
-          <template v-else>
-            无
-          </template>
-        </template>
-      </el-table-column>
+      <el-table-column align="left" width="200" show-overflow-tooltip label="分包项目" prop="project" />
       <el-table-column align="left" width="150" show-overflow-tooltip label="委托方" prop="delegate" />
       <el-table-column align="left" min-width="300" show-overflow-tooltip label="委托方意见" prop="comment" />
       <el-table-column align="left" width="150" show-overflow-tooltip label="申请人" prop="applyUserName" />
