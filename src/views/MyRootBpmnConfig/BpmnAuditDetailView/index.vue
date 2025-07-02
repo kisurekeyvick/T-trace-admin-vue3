@@ -1,7 +1,7 @@
 <template>
   <div class="bpmnAuthDetailBox">
     <div class="bpmnAuthDetailBox-left" v-if="processDetail">
-      <!-- 【报价单审核】 -->
+      <!-- 【报价组】【报价审批】 -->
       <template v-if="matchShowBpmnAuditDetail(BpmnProcessDefinitionKeyEnum.pricingReview)">
         <PricingReview 
           :processDetail="processDetail"
@@ -9,7 +9,7 @@
         />
       </template>
 
-      <!-- 【检测委托合同起草审核】 -->
+      <!--【合同组】【合同起草/检测委托合同起草审核】-->
       <template v-if="matchShowBpmnAuditDetail(BpmnProcessDefinitionKeyEnum.contractDrafting)">
         <ContractDrafting 
           :processDetail="processDetail"
@@ -17,7 +17,7 @@
         />
       </template>
 
-      <!-- 【合同评审】 -->
+      <!-- 【合同组】【合同评审】 -->
       <template v-if="matchShowBpmnAuditDetail(BpmnProcessDefinitionKeyEnum.contractReview)">
         <ContractReview 
           :processDetail="processDetail"
@@ -25,9 +25,33 @@
         />
       </template>
 
-      <!-- 采购合同审核 -->
+      <!-- 【采购组】【采购合同审批】 -->
       <template v-if="matchShowBpmnAuditDetail(BpmnProcessDefinitionKeyEnum.purchaseDrafting)">
         <PurchaseReview 
+          :processDetail="processDetail"
+          :processFinish="processFinish"
+        />
+      </template>
+
+      <!-- 【分包组】【分包申请】 -->
+      <template v-if="matchShowBpmnAuditDetail(BpmnProcessDefinitionKeyEnum.applyEpiboly)">
+        <ApplyEpiboly 
+          :processDetail="processDetail"
+          :processFinish="processFinish"
+        />
+      </template>
+
+      <!-- 【分包组】【验收评价】 -->
+      <template v-if="matchShowBpmnAuditDetail(BpmnProcessDefinitionKeyEnum.epibolyEvaluation)">
+        <EpibolyEvaluation 
+          :processDetail="processDetail"
+          :processFinish="processFinish"
+        />
+      </template>
+
+      <!-- 【分包组】【分包意见征求】 -->
+      <template v-if="matchShowBpmnAuditDetail(BpmnProcessDefinitionKeyEnum.askForOpinion)">
+        <AskForOpinion 
           :processDetail="processDetail"
           :processFinish="processFinish"
         />
@@ -51,6 +75,9 @@ import ContractDrafting from './components/ContractDrafting/index.vue';
 import ContractReview from './components/ContractReview/index.vue';
 import PricingReview from './components/PricingReview/index.vue';
 import PurchaseReview from './components/PurchaseReview/index.vue';
+import ApplyEpiboly from './components/ApplyEpiboly/index.vue';
+import AskForOpinion from './components/AskForOpinion/index.vue';
+import EpibolyEvaluation from './components/EpibolyEvaluation/index.vue';
 // import EntrustReview from './components/EntrustReview/index.vue';
 import { BpmnProcessDefinitionKeyEnum,
   BpmnProcessList

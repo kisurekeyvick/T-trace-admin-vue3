@@ -202,7 +202,6 @@ const resetQuery = () => {
 
 /** 处理审批按钮 */
 const handleAudit = (row: any) => {
-  debugger
   push({
     name: 'BpmProcessInstanceDetail',
     query: {

@@ -120,7 +120,14 @@ const handleCancel = () => {
  * @desc bpmn审核表单详情
  */
 const loadBpmnDetail = () => {
-
+  apis.getEpibolyDetail({ id: formIdRef.value }).then(res => {
+    if (res) {
+      formRef.value && formRef.value.onInitFormData({
+        source: res,
+        action: formUpdateEnum.bpmnFormMountedUpdate
+      });
+    }
+  });
 }
 
 /**

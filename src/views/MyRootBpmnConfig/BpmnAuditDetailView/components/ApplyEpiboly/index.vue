@@ -8,7 +8,7 @@
       </template>
 
       <div class="card-content" v-if="businessKey">
-        <ContractReviewFormPage 
+        <ApplyEpibolyFormPage 
           :title="''"
           :processDetail="processDetail"
           :businessKey="businessKey"
