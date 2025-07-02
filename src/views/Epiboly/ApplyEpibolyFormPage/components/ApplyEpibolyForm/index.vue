@@ -4,233 +4,275 @@
       {{ title }}
     </p>
 
-    <div class="basic-form">
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="formRule"
-        :label-width="100"
-        :disabled="readable"
-      >
-        <el-row :gutter="24">
-          <el-col :span="8">
-            <el-form-item label="项目名称:" prop="name">
-              <el-input
-                v-model="formData.name"
-                placeholder="请输入项目名称"
-                clearable
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="委托单位:" required>
-              <template v-if="readable">
-                <span class="formBorderBottom">{{ customerRef?.name }}</span>
-              </template>
-              <template v-else>
-                <div class="">
-                  <template v-if="customerRef">
-                    <el-tag 
-                      class="elTagTaskItem"
-                      type="success"
-                      closable
-                      @close="handleCustomerAction('clear')"
-                    >{{ customerRef?.name }}</el-tag>
-                  </template>
-
-                  <el-button 
-                    class="elTagTaskItem-editBtn"
-                    type="primary" 
-                    plain
-                    size="small"
-                    :icon="EditPen"  
-                    circle
-                    @click="handleCustomerAction('choose')"
-                  />
-                </div>
-              </template>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="关联合同:" required>
-              <template v-if="readable">
-                <span class="formBorderBottom">{{ contractRef?.name }}</span>
-              </template>
-              <template v-else>
-                <div class="">
-                  <template v-if="contractRef">
-                    <el-tag 
-                      class="elTagTaskItem"
-                      type="success"
-                      closable
-                      @close="handleContractAction('clear')"
-                    >{{ contractRef?.name }}</el-tag>
-                  </template>
-
-                  <el-button 
-                    class="elTagTaskItem-editBtn"
-                    type="primary" 
-                    plain
-                    size="small"
-                    :icon="EditPen"  
-                    circle
-                    @click="handleContractAction('choose')"
-                  />
-                </div>
-              </template>
-            </el-form-item>
-          </el-col>
-
-          <el-divider content-position="left">
-            列表项
-          </el-divider>
-
-          <div class="tableListBox">
-            <div class="table-body">
-              <div class="tableHead">
-                <template v-for="(head, index) in tableData.tableHead" :key="index">
-                  <span
-                    :class="[
-                      index === 1 ? 'secondTh' : '',
-                      index === 2 ? 'thirdTh' : '',
-                    ]">{{ head }}</span>
+    <el-tabs v-model="activeTab" type="card">
+      <el-tab-pane label="基础信息" name="baseDetail">
+        <el-form
+          ref="formRef"
+          :model="formData"
+          :rules="formRule"
+          :label-width="100"
+          :disabled="readable"
+        >
+          <el-row :gutter="24">
+            <el-col :span="8">
+              <el-form-item label="项目名称:" prop="name">
+                <el-input
+                  v-model="formData.name"
+                  placeholder="请输入项目名称"
+                  clearable
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="委托单位:" required>
+                <template v-if="readable">
+                  <span class="formBorderBottom">{{ customerRef?.name }}</span>
                 </template>
-              </div>
-              <div class="tableBody">
-                <template 
-                  v-for="(tableFormItem, trIndex) in tableData.formList" 
-                  :key="tableFormItem.key"
-                >
-                  <div class="tableBody-item">
-                    <!-- 样品编号 -->
-                    <span class="formItemInputTxtBox">
-                      <el-input
-                        class="formItemInputTxt"
-                        v-model="tableFormItem.no"
-                        size="small"
-                        :readonly="readable"
-                      />
-                    </span>
-                    <!-- 样品名称 -->
-                    <span class="formItemInputTxtBox">
-                      <el-input
-                        class="formItemInputTxt"
-                        v-model="tableFormItem.name"
-                        size="small"
-                        :readonly="readable"
-                      />
-                    </span>
-                     <!-- 样品数量 -->
-                    <span class="formItemInputNumberBox">
-                      <el-input-number
-                        class="formItemInputNumber"
-                        v-model="tableFormItem.count"
-                        :min="1"
-                        controls-position="right"
-                        size="small"
-                        :readonly="readable"
-                      />
-                    </span>
-                    <!-- 采样/送样日期 dateTime -->
-                    <span class="formItemInputTxtBox">
-                      <el-date-picker
-                        v-model="tableFormItem.date"
-                        type="date"
-                        placeholder="请选择"
-                      />
-                    </span>
-                    <!-- 分包项目 -->
-                    <span class="formItemInputTxtBox">
-                      <el-input
-                        class="formItemInputTxt"
-                        v-model="tableFormItem.epibolyName"
-                        size="small"
-                        :readonly="readable"
-                      />
-                    </span>
-                    <!-- 分包方名称 empibolyProvider -->
-                    <span class="formItemInputTxtBox">
-                      <template v-if="readable">
-                        {{ tableFormItem?.empibolyProvider?.name }}
-                      </template>
-                      <template v-else>
-                        <template v-if="tableFormItem.empibolyProvider">
-                          <el-tag 
-                            class="elTagTaskItem"
-                            type="success"
-                            closable
-                            @close="handleSupplierAction('clear', tableFormItem)"
-                          >{{ tableFormItem?.empibolyProvider?.name }}</el-tag>
-                        </template>
+                <template v-else>
+                  <div class="">
+                    <template v-if="customerRef">
+                      <el-tag 
+                        class="elTagTaskItem"
+                        type="success"
+                        closable
+                        @close="handleCustomerAction('clear')"
+                      >{{ customerRef?.name }}</el-tag>
+                    </template>
 
-                        <el-button 
-                          class="elTagTaskItem-editBtn"
-                          type="primary" 
-                          plain
+                    <el-button 
+                      class="elTagTaskItem-editBtn"
+                      type="primary" 
+                      plain
+                      size="small"
+                      :icon="EditPen"  
+                      circle
+                      @click="handleCustomerAction('choose')"
+                    />
+                  </div>
+                </template>
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="关联合同:" required>
+                <template v-if="readable">
+                  <span class="formBorderBottom">{{ contractRef?.name }}</span>
+                </template>
+                <template v-else>
+                  <div class="">
+                    <template v-if="contractRef">
+                      <el-tag 
+                        class="elTagTaskItem"
+                        type="success"
+                        closable
+                        @close="handleContractAction('clear')"
+                      >{{ contractRef?.name }}</el-tag>
+                    </template>
+
+                    <el-button 
+                      class="elTagTaskItem-editBtn"
+                      type="primary" 
+                      plain
+                      size="small"
+                      :icon="EditPen"  
+                      circle
+                      @click="handleContractAction('choose')"
+                    />
+                  </div>
+                </template>
+              </el-form-item>
+            </el-col>
+
+            <el-divider content-position="left">
+              列表项
+            </el-divider>
+
+            <div class="tableListBox">
+              <div class="table-body">
+                <div class="tableHead">
+                  <template v-for="(head, index) in tableData.tableHead" :key="index">
+                    <span
+                      :class="[
+                        index === 1 ? 'secondTh' : '',
+                        index === 2 ? 'thirdTh' : '',
+                      ]">{{ head }}</span>
+                  </template>
+                </div>
+                <div class="tableBody">
+                  <template 
+                    v-for="(tableFormItem, trIndex) in tableData.formList" 
+                    :key="tableFormItem.key"
+                  >
+                    <div class="tableBody-item">
+                      <!-- 样品编号 -->
+                      <span class="formItemInputTxtBox">
+                        <el-input
+                          class="formItemInputTxt"
+                          v-model="tableFormItem.no"
                           size="small"
-                          :icon="EditPen"  
-                          circle
-                          @click="handleSupplierAction('choose', {
-                            tableFormItem, index: trIndex
-                          })"
+                          :readonly="readable"
                         />
-                      </template>
-                      
-                    </span>
+                      </span>
+                      <!-- 样品名称 -->
+                      <span class="formItemInputTxtBox">
+                        <el-input
+                          class="formItemInputTxt"
+                          v-model="tableFormItem.name"
+                          size="small"
+                          :readonly="readable"
+                        />
+                      </span>
+                      <!-- 样品数量 -->
+                      <span class="formItemInputNumberBox">
+                        <el-input-number
+                          class="formItemInputNumber"
+                          v-model="tableFormItem.count"
+                          :min="1"
+                          controls-position="right"
+                          size="small"
+                          :readonly="readable"
+                        />
+                      </span>
+                      <!-- 采样/送样日期 dateTime -->
+                      <span class="formItemInputTxtBox">
+                        <el-date-picker
+                          v-model="tableFormItem.date"
+                          type="date"
+                          placeholder="请选择"
+                        />
+                      </span>
+                      <!-- 分包项目 -->
+                      <span class="formItemInputTxtBox">
+                        <el-input
+                          class="formItemInputTxt"
+                          v-model="tableFormItem.epibolyName"
+                          size="small"
+                          :readonly="readable"
+                        />
+                      </span>
+                      <!-- 分包方名称 empibolyProvider -->
+                      <span class="formItemInputTxtBox">
+                        <template v-if="readable">
+                          {{ tableFormItem?.empibolyProvider?.name }}
+                        </template>
+                        <template v-else>
+                          <template v-if="tableFormItem.empibolyProvider">
+                            <el-tag 
+                              class="elTagTaskItem"
+                              type="success"
+                              closable
+                              @close="handleSupplierAction('clear', tableFormItem)"
+                            >{{ tableFormItem?.empibolyProvider?.name }}</el-tag>
+                          </template>
 
-                    <div 
-                      class="tableBody-operation"
-                      v-if="!readable"
-                    >
-                      <template v-if="tableData.formList.length > 1">
+                          <el-button 
+                            class="elTagTaskItem-editBtn"
+                            type="primary" 
+                            plain
+                            size="small"
+                            :icon="EditPen"  
+                            circle
+                            @click="handleSupplierAction('choose', {
+                              tableFormItem, index: trIndex
+                            })"
+                          />
+                        </template>
+                        
+                      </span>
+
+                      <div 
+                        class="tableBody-operation"
+                        v-if="!readable"
+                      >
+                        <template v-if="tableData.formList.length > 1">
+                          <el-tooltip
+                            effect="dark"
+                            content="删除当前一行"
+                            placement="top-start"
+                          >
+                            <el-button
+                              type="danger" size="small" :icon="Delete" circle 
+                              @click="handleDeleteRow({
+                                type: 'tr',
+                                index: trIndex
+                              })"
+                            />
+                          </el-tooltip>
+                        </template>
                         <el-tooltip
                           effect="dark"
-                          content="删除当前一行"
+                          content="向下添加一行"
                           placement="top-start"
                         >
                           <el-button
-                            type="danger" size="small" :icon="Delete" circle 
-                            @click="handleDeleteRow({
+                            type="success" size="small" :icon="Plus" circle 
+                            @click="handleAddRow({
                               type: 'tr',
                               index: trIndex
                             })"
                           />
                         </el-tooltip>
-                      </template>
-                      <el-tooltip
-                        effect="dark"
-                        content="向下添加一行"
-                        placement="top-start"
-                      >
-                        <el-button
-                          type="success" size="small" :icon="Plus" circle 
-                          @click="handleAddRow({
-                            type: 'tr',
-                            index: trIndex
-                          })"
-                        />
-                      </el-tooltip>
+                      </div>
                     </div>
-                  </div>
-                </template>
+                  </template>
+                </div>
               </div>
             </div>
-          </div>
 
-          <el-col :span="24">
-            <el-form-item label="分包理由:" prop="reason">
-              <el-input 
-                v-model="formData.reason" 
-                placeholder="请输入"
-                clearable
-                type="textarea"
-                :rows="5"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
+            <el-col :span="24">
+              <el-form-item label="分包理由:" prop="reason">
+                <el-input 
+                  v-model="formData.reason" 
+                  placeholder="请输入"
+                  clearable
+                  type="textarea"
+                  :rows="5"
+                />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+      </el-tab-pane>
+      <template v-if="action === 'view' && !inBpmnView">
+        <el-tab-pane label="审批记录" name="bpmnRecord">
+          <el-scrollbar>
+            <ProcessInstanceTaskList
+              ref="processInstanceTaskListRef"
+            />
+          </el-scrollbar>
+        </el-tab-pane>
+      </template>
+    </el-tabs>
 
+    <template v-if="chooseCustomerProps.show">
+      <ChooseCustomerDialog 
+        :title="chooseCustomerProps.title"
+        :canAddCustomer="true"
+        :choosedCustomer="chooseCustomerProps.choosedCustomer"
+        @close="handleCustomerAction('close')"
+        @complete="handleCompleteChooseCustomer"
+      />
+    </template>
+
+    <template v-if="chooseSupplierProps.show">
+      <ChooseEpibolyProviderDialog 
+        :title="chooseSupplierProps.title"
+        :choosedCustomer="chooseSupplierProps.chooseSupplier"
+        :canAdd="true"
+        @close="handleSupplierAction('close')"
+        @complete="handleCompleteChooseSupplier"
+      />
+    </template>
+
+    <template v-if="chooseContractProps.show">
+      <ContractChooseDialog 
+        :title="chooseContractProps.title"
+        :choosedContract="chooseContractProps.choosedContract"
+        @close="handleContractAction('close')"
+        @complete="handleCompleteChooseContract"
+      />
+    </template>
+
+    <!-- <div class="basic-form">
       <template v-if="reviewOpinion.show">
         <el-form
           ref="reviewOpinionFormRef"
@@ -255,42 +297,14 @@
           </el-row>
         </el-form>
       </template>
-
-      <template v-if="chooseCustomerProps.show">
-        <ChooseCustomerDialog 
-          :title="chooseCustomerProps.title"
-          :canAddCustomer="true"
-          :choosedCustomer="chooseCustomerProps.choosedCustomer"
-          @close="handleCustomerAction('close')"
-          @complete="handleCompleteChooseCustomer"
-        />
-      </template>
-
-      <template v-if="chooseSupplierProps.show">
-        <ChooseEpibolyProviderDialog 
-          :title="chooseSupplierProps.title"
-          :choosedCustomer="chooseSupplierProps.chooseSupplier"
-          :canAdd="true"
-          @close="handleSupplierAction('close')"
-          @complete="handleCompleteChooseSupplier"
-        />
-      </template>
-
-      <template v-if="chooseContractProps.show">
-        <ContractChooseDialog 
-          :title="chooseContractProps.title"
-          :choosedContract="chooseContractProps.choosedContract"
-          @close="handleContractAction('close')"
-          @complete="handleCompleteChooseContract"
-        />
-      </template>
-    </div>
+    </div> -->
   </div>
 </template>
 <script lang="ts" setup>
 import { type FormInstance, type FormRules } from 'element-plus';
 import { cloneDeep, omit, pick, debounce } from 'lodash-es';
 import { useUserStore } from '@/store/modules/user'
+import ProcessInstanceTaskList from '@/views/bpm/processInstance/detail/ProcessInstanceTaskList.vue';
 import { getUserProfile } from '@/api/system/user/profile';
 import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
 import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
@@ -307,6 +321,7 @@ const props = defineProps<{
   readable: boolean
   title: string
   action: 'add' | 'edit' | 'view'
+  inBpmnView: boolean
   processInfo: any
 }>();
 
@@ -315,6 +330,9 @@ const emit = defineEmits(['change']);
 
 const message = useMessage();
 const userStore = useUserStore();
+
+/** 当前的Tab */
+const activeTab = ref('baseDetail')
 
 /** 当前登录人的信息 */
 const loginUserInfo = ref<any>(null);
@@ -325,6 +343,9 @@ const formData = reactive<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入项目名称', trigger: 'blur' }],
 });
+
+/** 流程审批实例 */
+const processInstanceTaskListRef = ref<any>(null);
 
 /** 评审表单 */
 const reviewOpinionFormRef = ref<FormInstance>();
@@ -564,6 +585,12 @@ const onGetFormData = (action: 'bpmnSave' | 'audit' | 'draft') => {
   }
 }
 
+const loadBpmnTasks = (id: string) => {
+  if (processInstanceTaskListRef.value) {
+    processInstanceTaskListRef.value.onLoadTasks(id);
+  }
+}
+
 /**
  * @function
  * @desc 初始化表单数据
@@ -585,6 +612,11 @@ const onInitFormData = async ({
   tableData.value.formList = nextTableDataList;
   contractRef.value = nextContractRef;
   customerRef.value = nextCustomerRef;
+
+  nextTick(() => {
+    const { processInstanceId } = source;
+    loadBpmnTasks(processInstanceId);
+  });
 }
 
 defineExpose({

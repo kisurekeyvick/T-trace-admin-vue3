@@ -119,6 +119,7 @@ const matchShowBpmnAuditDetail = (processDefinitionKey: BpmnProcessDefinitionKey
     }
     
     const { taskDefinitionKey } = props?.processDetail?.todoTask || { taskDefinitionKey: '' };
+    debugger
     return includeList.includes(taskDefinitionKey);
   }
 

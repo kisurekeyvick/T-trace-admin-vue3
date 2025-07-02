@@ -4,6 +4,7 @@
       :title="title"
       :action="actionRef"
       :readable="disable"
+      :inBpmnView="businessKey ? true : false"
       :processInfo="{
         'visibleBlock': visibleBlock,
         'processDetail': processDetail,
