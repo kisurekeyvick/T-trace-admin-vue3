@@ -11,7 +11,6 @@
           :model="formData"
           :rules="formRule"
           :label-width="120"
-          :disabled="readable"
         >
           <div class="form-alert" v-if="!inBpmnView">
             <el-alert :closable="false" title="注意：只能选择已审核通过，并且没有被关联过的报价单" type="warning" show-icon />
@@ -31,13 +30,14 @@
                   v-model="formData.name" 
                   placeholder="请输入"
                   clearable
+                  :disabled="disableFormItemByAlteration({action, readable})"
                 />
               </el-form-item>
             </el-col>
             <el-col :span="8">
               <el-form-item label="关联报价订单:" required>
                 <div class="">
-                  <template v-if="readable">
+                  <template v-if="disableFormItemByAlteration({action, readable})">
                     <!-- 只读状态 -->
                     <el-tag 
                       class="elTagTaskItem"
@@ -55,7 +55,7 @@
                       <el-tag 
                         class="elTagTaskItem"
                         type="success"
-                        :closable="readable ? false : true"
+                        :closable="disableFormItemByAlteration({action, readable}) ? false : true"
                         @close="handlePriceOrderAction('clear')"
                       >{{ businessInfo?.name }}</el-tag>
                     </template>
@@ -82,7 +82,9 @@
               <el-form-item label="项目类别:" prop="projectCategory">
                 <el-select 
                   v-model="formData.projectCategory" 
-                  clearable class="!w-240px" placeholder="请选择">
+                  :disabled="disableFormItemByAlteration({action, readable})"
+                  clearable class="!w-240px" placeholder="请选择"
+                >
                   <el-option
                     v-for="dict in projectTypeOptions"
                     :key="dict.value"
@@ -102,6 +104,7 @@
                   format="YYYY-MM-DD"
                   date-format="YYYY/MM/DD ddd"
                   time-format="A hh:mm:ss"
+                  :disabled="disableFormItemByAlteration({action, readable})"
                 />
               </el-form-item>
             </el-col>
@@ -117,7 +120,18 @@
             </el-col> -->
             <el-col :span="8">
               <el-form-item label="合同金额(元):" prop="phone">
-                <span class="formBorderBottom price-value">{{ businessInfo?.totalPrice }}</span>
+                <template v-if="businessInfo && disableFormItemByAlteration({action, readable})">
+                  <el-input-number
+                    v-model="businessInfo.totalPrice"
+                    :min="0"
+                    :step="0.01"
+                    :precision="2"
+                    controls-position="right"
+                  />
+                </template>
+                <template v-else>
+                  <span class="formBorderBottom price-value">{{ businessInfo?.totalPrice }}</span>
+                </template>
               </el-form-item>
             </el-col>
           </el-row>
@@ -162,6 +176,7 @@
                   active-text="同委托方"
                   inactive-text="手动选择"
                   @change="handleIsInspectedSameCustomerChange"
+                  :disabled="readable"
                 />
               </el-form-item>
             </el-col>
@@ -215,6 +230,7 @@
                   v-model="formData.reportTitle" 
                   placeholder="请输入"
                   clearable
+                  :disabled="readable"
                 />
               </el-form-item>
             </el-col>
@@ -226,6 +242,7 @@
                   placeholder="请输入"
                   clearable
                   :rows="3"
+                  :disabled="readable"
                 />
               </el-form-item>
             </el-col>
@@ -238,7 +255,7 @@
           <el-row>
             <el-col :span="24">
               <el-form-item label="开票信息类型:" prop="invoiceType">
-                <el-radio-group v-model="formData.invoiceType">
+                <el-radio-group v-model="formData.invoiceType" :disabled="readable">
                   <el-radio-button :value="0" label="6%增值税专用发票" />
                   <el-radio-button :value="1" label="6%增值税普通发票" />
                 </el-radio-group>
@@ -282,7 +299,7 @@
           <el-row>
             <el-col :span="24">
               <el-form-item label="服务类型:" prop="serviceType">
-                <el-radio-group v-model="formData.serviceType">
+                <el-radio-group v-model="formData.serviceType" :disabled="readable">
                   <el-radio-button :value="0" label="普通服务" />
                   <el-radio-button :value="1" label="加急服务：加收50%附加费 " />
                   <el-radio-button :value="2" label="特急服务：加收100%附加费" />
@@ -303,6 +320,7 @@
                   placeholder="请选择"
                   filterable
                   clearable
+                  :disabled="readable"
                   class="!w-350px"
                   @change="optionChangeMakeOtherRest('testCategoryOther')"
                 >
@@ -321,6 +339,7 @@
                   v-model="formData.testCategoryOther" 
                   placeholder="请输入"
                   clearable
+                  :disabled="readable"
                 />
               </el-form-item>
             </el-col>
@@ -334,6 +353,7 @@
                   clearable
                   class="!w-350px"
                   @change="optionChangeMakeOtherRest('sampleCategoryOther')"
+                  :disabled="readable"
                 >
                   <el-option
                     v-for="item in sampleCategoryOptions"
@@ -350,6 +370,7 @@
                   v-model="formData.sampleCategoryOther" 
                   placeholder="请输入"
                   clearable
+                  :disabled="readable"
                 />
               </el-form-item>
             </el-col>
@@ -357,7 +378,9 @@
             
             <el-col :span="24">
               <el-form-item label="交付方式:" prop="deliveryMethod">
-                <el-radio-group v-model="formData.deliveryMethod"
+                <el-radio-group 
+                  v-model="formData.deliveryMethod"
+                  :disabled="readable"
                   @change="optionChangeMakeOtherRest('deliveryMethodOther')"
                 >
                   <el-radio-button :value="0" label="检测方采样" />
@@ -374,6 +397,7 @@
                   v-model="formData.deliveryMethodOther" 
                   placeholder="请输入"
                   clearable
+                  :disabled="readable"
                 />
               </el-form-item>
             </el-col>
@@ -381,7 +405,9 @@
             
             <el-col :span="24">
               <el-form-item label="余样处理:" prop="sampleRetention">
-                <el-radio-group v-model="formData.sampleRetention"
+                <el-radio-group 
+                  v-model="formData.sampleRetention"
+                  :disabled="readable"
                   @change="optionChangeMakeOtherRest('sampleRetentionOther')"
                 >
                   <el-radio-button :value="0" label="检测方处理" />
@@ -397,13 +423,16 @@
                   v-model="formData.sampleRetentionOther" 
                   placeholder="请输入"
                   clearable
+                  :disabled="readable"
                 />
               </el-form-item>
             </el-col>
             
             <el-col :span="24">
               <el-form-item label="样品性质:" prop="sampleNature">
-                <el-radio-group v-model="formData.sampleNature"
+                <el-radio-group 
+                  v-model="formData.sampleNature"
+                  :disabled="readable"
                   @change="optionChangeMakeOtherRest('sampleNatureOther')"
                 >
                   <el-radio-button :value="0" label="安全，无需特殊处理措施" />
@@ -422,13 +451,14 @@
                   v-model="formData.sampleNatureOther" 
                   placeholder="请输入"
                   clearable
+                  :disabled="readable"
                 />
               </el-form-item>
             </el-col>
 
             <el-col :span="24">
               <el-form-item label="检测方法:" prop="testMethod">
-                <el-radio-group v-model="formData.testMethod">
+                <el-radio-group v-model="formData.testMethod" :disabled="readable">
                   <el-radio-button :value="0" label="由检测方指定" />
                   <el-radio-button :value="1" label="由委托方指定（如委托方未指定，视为同意检测方指定的方法）" />
                 </el-radio-group>
@@ -442,7 +472,9 @@
           <el-row>
             <el-col :span="24">
               <el-form-item label="报告类型:" prop="reportType">
-                <el-radio-group v-model="formData.reportType"
+                <el-radio-group 
+                  v-model="formData.reportType"
+                  :disabled="readable"
                   @change="optionChangeMakeOtherRest('reportTypeOther')"
                 >
                   <el-radio-button :value="0" label="CMA报告" />
@@ -459,14 +491,14 @@
                   v-model="formData.reportTypeOther" 
                   placeholder="请输入"
                   clearable
+                  :disabled="readable"
                 />
               </el-form-item>
             </el-col>
-
             
             <el-col :span="24">
               <el-form-item label="报告形式:" prop="reportStyle">
-                <el-radio-group v-model="formData.reportStyle">
+                <el-radio-group v-model="formData.reportStyle" :disabled="readable">
                   <el-radio-button :value="0" label="电子报告" />
                   <el-radio-button :value="1" label="纸质报告" />
                 </el-radio-group>
@@ -480,6 +512,7 @@
                   placeholder="请输入"
                   clearable
                   class="!w-80px marginInput"
+                  :disabled="readable"
                 />
                 <span>份（一次检测任务可出具报告一式{{ formData.reportCopies || '' }}份，若委托方要求按照如下行的格式出具报告，则超出部分按照100元/份加收，复印件按照20元/份加收）</span>
               </el-form-item>
@@ -488,7 +521,7 @@
             
             <el-col :span="24">
               <el-form-item label="报告格式:" prop="reportFormat">
-                <el-radio-group v-model="formData.reportFormat">
+                <el-radio-group v-model="formData.reportFormat" :disabled="readable">
                   <el-radio-button :value="0" label="由检测方指定" />
                   <el-radio-button :value="1" label="由委托方指定" />
                 </el-radio-group>
@@ -498,7 +531,7 @@
             
             <el-col :span="24">
               <el-form-item label="报告时间:" prop="reportTimeType">
-                <el-radio-group v-model="formData.reportTimeType">
+                <el-radio-group v-model="formData.reportTimeType" :disabled="readable">
                   <el-radio-button :value="0" label="采样完成" />
                   <el-radio-button :value="100" label="送样确认后" />
                   <el-radio-button :value="200" label="固定周期（月度、季度、年度）" />
@@ -514,6 +547,7 @@
                   placeholder="请输入"
                   clearable
                   class="!w-550px"
+                  :disabled="readable"
                 />
               </el-form-item>
             </el-col>
@@ -525,7 +559,9 @@
           <el-row>
             <el-col :span="24">
               <el-form-item class="bigFormItem" label="是否接受检测项目分包:" prop="acceptSubcontract">
-                <el-radio-group v-model="formData.acceptSubcontract"
+                <el-radio-group 
+                  v-model="formData.acceptSubcontract"
+                  :disabled="readable"
                   @change="optionChangeMakeOtherRest('subcontractDetail')"
                 >
                   <el-radio-button :value="1" label="是" />
@@ -540,13 +576,16 @@
                   placeholder="请输入"
                   clearable
                   class="!w-550px"
+                  :disabled="readable"
                 />
               </el-form-item>
             </el-col>
 
             <el-col :span="24">
               <el-form-item class="bigFormItem" label="报告是否添加限值:" prop="addLimitToReport">
-                <el-radio-group v-model="formData.addLimitToReport"
+                <el-radio-group 
+                  v-model="formData.addLimitToReport"
+                  :disabled="readable"
                   @change="optionChangeMakeOtherRest('reportLimitDetail')"
                 >
                   <el-radio-button :value="1" label="是" />
@@ -561,6 +600,7 @@
                   placeholder="请输入"
                   clearable
                   class="!w-550px"
+                  :disabled="readable"
                 />
               </el-form-item>
             </el-col>
@@ -587,7 +627,9 @@
           <el-row>
             <el-col :span="24">
               <el-form-item label="付款方式:" prop="paymentMethod">
-                <el-radio-group v-model="formData.paymentMethod"
+                <el-radio-group 
+                  v-model="formData.paymentMethod"
+                  :disabled="readable"
                   @change="optionChangeMakeOtherRest('paymentMethodOther')"
                 >
                   <el-radio-button :value="0" label="一次性支付：报告签收前完成支付" />
@@ -606,6 +648,7 @@
                   placeholder="请输入"
                   clearable
                   class="!w-550px"
+                  :disabled="readable"
                 />
               </el-form-item>
             </el-col>
@@ -625,6 +668,7 @@
                   clearable
                   type="textarea"
                   :rows="5"
+                  :disabled="readable"
                 />
               </el-form-item>
             </el-col>
@@ -674,7 +718,7 @@ import ChoosePriceQuoteDialog from '@/views/PriceQuote/PriceRecordList/component
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import { getInitFormData, formatResponeData, getCustomerInfo,
   getTestCategoryOptions, getSampleCategoryOptions, getFormRule,
-  formatRequestData
+  formatRequestData, disableFormItemByAlteration
 } from './config';
 import { IFormData } from './config';
 

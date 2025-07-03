@@ -24,6 +24,17 @@
           placeholder="请输入项目名称"
         />
       </el-form-item>
+      <el-form-item label="状态" prop="versionStatus">
+        <el-select 
+          v-model="queryParams.versionStatus" clearable class="!w-240px" placeholder="请选择状态">
+          <el-option
+            v-for="dict in versionStatusOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
 
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
@@ -88,8 +99,7 @@ import { useRouter } from 'vue-router';
 import * as apis from '@/api/contract/contractAlteration/index';
 import dayjs from 'dayjs';
 import download from '@/utils/download';
-import { cloneDeep, omit } from 'lodash-es';
-import { projectTypeList, versionStatusList } from './config';
+import { projectTypeList, versionStatusList, getVersionStatusOptions } from './config';
 import type { IListItem } from './config';
 
 const message = useMessage();
@@ -103,17 +113,15 @@ const queryParams = reactive<any>({
   pageSize: 10,
   no: '',
   name: '',
-  ownerUserName: '',
-  projectCategory: '',
-  stockType: '',
-  time: [],
-  // rangeTime: [],
-  status: undefined
+  versionStatus: undefined
 });
 
 const exportLoading = ref(false) // 导出的加载中
 
 const queryFormRef = ref() // 搜索的表单
+
+/** 审核状态 */
+const versionStatusOptions = ref<any[]>(getVersionStatusOptions());
 
 const operationWidthRef = ref<number>(130); 
 
@@ -130,13 +138,13 @@ const resetQuery = () => {
 
 /**
  * @function
- * @desc 跳转到订单详情
+ * @desc 跳转到合同详情
  */
 const navigatePriceOrderDetail = (record: any) => {
-  const path = router.resolve({ name: 'PriceCalculator', query: {
+  const path = router.resolve({ name: 'ContractFormPage', query: {
     action: 'view',
-    formId: record.businessId
-  } }).href;
+    formId: record.contractId
+  }}).href;
 
   window.open(path, '_blank');
 }

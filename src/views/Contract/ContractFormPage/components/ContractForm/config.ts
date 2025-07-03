@@ -420,3 +420,21 @@ export const getCustomerInfo = async (info: any) => {
     });
   }
 }
+
+/**
+ * @function
+ * @desc 合同变更
+ */
+export const disableFormItemByAlteration = ({
+  action,
+  readable
+}: {
+  action: 'contractAlteration' | 'add' | 'edit' | 'view'
+  readable: boolean
+}) => {
+  if (action === 'contractAlteration') {
+    return true;
+  } 
+
+  return readable;
+}
