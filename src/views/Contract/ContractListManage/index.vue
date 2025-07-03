@@ -130,7 +130,7 @@
           </el-tag>
         </template>
       </el-table-column>
-    
+      <el-table-column align="left" width="150" label="项目类别" prop="projectCategoryFormat" />
       <el-table-column align="left" width="150" label="合同金额(元)" prop="totalPrice" />
       <el-table-column align="left" width="150" label="已回款金额(元)" prop="totalReceivablePrice" />
       <el-table-column align="left" width="200" label="关联订单" prop="businessName">
@@ -148,7 +148,7 @@
           </template>
         </template>
       </el-table-column>
-          <el-table-column align="left" width="120" label="存量类型" prop="typeFormat">
+      <el-table-column align="left" width="120" label="存量类型" prop="typeFormat">
         <template #default="scope">
           <el-tag 
             :type="scope.row.typeTag">
@@ -174,10 +174,9 @@
           </el-button> -->
           <template v-if="canShowDownlaod(scope.row)">
             <el-button link type="primary" size="small" @click="handleRecordAction('downloadProcessFile', scope.row)">
-            生成合同文本
-          </el-button>
+              生成合同文本
+            </el-button>
           </template>
-           
 
           <template v-if="canShowEdit(scope.row)">
             <el-button link type="primary" size="small" @click="handleRecordAction('edit', scope.row)">
@@ -198,8 +197,8 @@
           </template>
 
           <template v-if="canReChange(scope.row)">
-            <el-button link type="danger" size="small" @click="handleRecordAction('change', scope.row)">
-              变更
+            <el-button link type="danger" size="small" @click="handleRecordAction('contractAlteration', scope.row)">
+              合同变更
             </el-button>
           </template>
 
@@ -445,7 +444,8 @@ const handleExport = async () => {
  * @desc 列表项操作
  */
 const handleRecordAction = (
-  action: 'change' | 'add' | 'view' | 'copy' | 'delete' | 'edit' | 'audit' | 'upload' | 'downloadProcessFile' | 'export', 
+  action: 'change' | 'add' | 'view' | 'copy' | 'delete' | 'edit' | 'audit' | 
+    'upload' | 'downloadProcessFile' | 'export' | 'contractAlteration', 
   record?: any
 ) => {
   if (action === 'add') {
@@ -476,9 +476,9 @@ const handleRecordAction = (
   } else if (action === 'export') {
     /** 导出 */
     handleExport();
-  } else if (action === 'change') {
+  } else if (action === 'contractAlteration') {
     /** 合同变更 */
-    router.push(`/sale/contract/contractForm?action=change&formId=${record.id}`);
+    router.push(`/sale/contract/contractForm?action=contractAlteration&formId=${record.id}`);
   }
 }
 

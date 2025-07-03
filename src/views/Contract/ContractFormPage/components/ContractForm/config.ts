@@ -6,7 +6,7 @@ import { omit } from "min-dash";
 import { priceToChineseCurrency } from '@/utils/common';
 export interface IFormData {
   name: string
-  projectCategory: string
+  projectCategory: string | undefined
   time: any[] | undefined
   reportTitle: string
   reportTitleAddress: string

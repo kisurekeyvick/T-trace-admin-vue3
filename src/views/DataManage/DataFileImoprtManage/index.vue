@@ -7,7 +7,7 @@
         align-center
         class="step-control"
       >
-        <el-step title="导入目标" :icon="EditPen" />
+        <el-step title="选择导入目标" :icon="EditPen" />
         <el-step title="获取模板、上传文件" :icon="UploadFilled" />
       </el-steps>
     </div>
@@ -26,7 +26,13 @@
           @pre="handlePre(1)"
           @download="uploadFileAction('download', $event)"
           @complete="uploadFileAction('complete')"
-        />
+        >
+          <template #header>
+            <div class="headMessage">
+              <span>{{ getHeadMessage() }}</span>
+            </div>
+          </template>
+        </GetTemplateAndUpload>
       </template>
     </div>
   </ContentWrap>
@@ -80,12 +86,19 @@ const getImportTemplate = (params: any = {}) => {
   return request.download({ url: `/${selectSourceOption.value?.templateUrl}`, params })
 }
 
+const getHeadMessage = () => {
+  const { label } = selectSourceOption.value!;
+  return `导入目标：${label}`
+}
+
 /**
  * @function
  * @desc 处理上传操作
  */
 const uploadFileAction = async (action: 'add' | 'close' | 'complete' | 'download', event: any) => {
   if (action === 'complete') {
+    /** 重置 */
+    handlePre(1);
   } else if (action === 'download') {
     const { download } = event;
     const data = await getImportTemplate();

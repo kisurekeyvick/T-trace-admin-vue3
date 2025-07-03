@@ -35,7 +35,7 @@ const props = defineProps<{
 }>();
 
 /** 新增/编辑 */
-const actionRef = ref<'add' | 'edit' | 'view'>('add');
+const actionRef = ref<'add' | 'edit' | 'view' | 'contractAlteration'>('add');
 const formIdRef = ref<string>('');
 const copyFormIdRef = ref<string>('');
 const title = ref<string>('');

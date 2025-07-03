@@ -9,4 +9,15 @@
   text-align: center;
   display: flex;
   justify-content: center;
+
+  .headMessage {
+    background-color: #fdf6ec;
+    color: #e6a23c;
+    padding: 8px 12px;
+    width: 500px;
+    margin: 0 auto;
+    border-radius: 4px;
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
 }

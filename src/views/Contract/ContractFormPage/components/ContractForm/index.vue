@@ -682,7 +682,7 @@ import { IFormData } from './config';
 const props = defineProps<{
   readable: boolean
   title: string
-  action: 'change' | 'add' | 'edit' | 'view'
+  action: 'contractAlteration' | 'add' | 'edit' | 'view'
   inBpmnView: boolean
 }>();
 

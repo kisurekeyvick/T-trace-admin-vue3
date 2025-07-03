@@ -1,5 +1,7 @@
 <template>
   <div class="container">
+    <slot name="header"></slot>
+
     <div class="file-import">
       <div class="content">
         <el-upload
@@ -36,7 +38,7 @@
     </div>
 
     <div class="footer">
-      <el-button type="primary" @click="preStep">上一步</el-button>
+      <el-button @click="preStep">上一步</el-button>
       <el-button type="primary" @click="submitForm">完成提交</el-button>
     </div>
   </div>
