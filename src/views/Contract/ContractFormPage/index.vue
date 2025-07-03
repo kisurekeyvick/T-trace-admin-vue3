@@ -8,11 +8,18 @@
       ref="formRef"
     />
 
+    <!-- 非bpmn流程下，才能展示 -->
     <div class="footer" v-if="!businessKey">
       <el-button :class="[ disable ? 'big-btn' : '' ]" @click="handleCancel">{{ disable ? '返回' : '取消' }}</el-button>
-      <template v-if="!disable">
+      
+      <template v-if="isEdit">
+        <!-- 普通编辑 -->
         <el-button type="primary" class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
         <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button>
+      </template>
+      <template v-else-if="isEontractAlteration">
+        <!-- 合同变更 -->
+        <el-button type="primary" class="big-btn" @click="handleContractAlterationSave()">保存变更</el-button>
       </template>
     </div>
   </div>
@@ -21,6 +28,7 @@
 import dayjs from 'dayjs';
 import { useRouter } from 'vue-router';
 import * as apis from '@/api/contract/contractList/index';
+import * as ContractAlterationApis from '@/api/contract/contractAlteration/index';
 import ContractForm from '@/views/Contract/ContractFormPage/components/ContractForm/index.vue';
 import { buildTitle } from './config';
 import { cloneDeep, omit } from 'lodash-es';
@@ -43,6 +51,10 @@ const disable = ref<boolean>(true);
 
 /** 缓存当前的合同详情数据 */
 const cahceHistoryContract = ref<any>(null);
+/** 是否为普通编辑 */
+const isEdit = ref<boolean>(false);
+/** 是否为合同变更编辑 */
+const isEontractAlteration = ref<boolean>(false);
 
 /** 实例 */
 const formRef = ref<any>(null);
@@ -83,6 +95,26 @@ const laodDetail = () => {
     //   loading.value = false;
     // });
   }
+}
+
+/**
+ * @function
+ * @desc 合同变更
+ */
+const handleContractAlterationSave = async () => {
+  loading.value = true;
+  const formData = await formRef?.value.onGetFormData();
+  ContractAlterationApis.createContractHostory({
+    ...omit(formData, ['orderDate']),
+    contractId: Number(formIdRef.value)
+  }).then(res => {
+    if (res) {
+      message.success('变更保存成功');
+      history.go(-1);
+    }
+  }).finally(() => {
+    loading.value = false;
+  });
 }
 
 /**
@@ -136,6 +168,9 @@ const updateQueryParamsByRouter = () => {
   copyFormIdRef.value = copyFormId || '';
   actionRef.value = action || 'add';
   disable.value = actionRef.value === 'view';
+
+  isEontractAlteration.value = actionRef.value === 'contractAlteration';
+  isEdit.value = (actionRef.value !== 'contractAlteration' && actionRef.value !== 'view');
 }
 
 /**
