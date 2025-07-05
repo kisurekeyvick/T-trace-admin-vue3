@@ -43,9 +43,10 @@ const props = defineProps<{
 }>();
 
 /** 新增/编辑 */
-const actionRef = ref<'add' | 'edit' | 'view' | 'contractAlteration'>('add');
+const actionRef = ref<'add' | 'edit' | 'view' | 'alterationView' | 'contractAlteration'>('add');
 const formIdRef = ref<string>('');
 const copyFormIdRef = ref<string>('');
+const historyIdRef = ref<string>('');
 const title = ref<string>('');
 const disable = ref<boolean>(true);
 
@@ -66,7 +67,8 @@ const loading = ref<boolean>(false);
  * @desc 取消
  */
 const handleCancel = () => {
-  router.push('/sale/contract/contractListManage');
+  // router.push('/sale/contract/contractListManage');
+  history.go(-1);
 }
 
 /**
@@ -94,6 +96,16 @@ const laodDetail = () => {
     // }).finally(() => {
     //   loading.value = false;
     // });
+  } else if (historyIdRef.value) {
+    loading.value = true;
+    ContractAlterationApis.getContractHostoryDetail({ id: historyIdRef.value }).then(res => {
+      if (res) {
+        cahceHistoryContract.value = cloneDeep(res);
+        formRef.value && formRef.value.onInitFormData(res);
+      }
+    }).finally(() => {
+      loading.value = false;
+    });
   }
 }
 
@@ -163,14 +175,15 @@ const handleSave = async (status?: string) => {
  */
 const updateQueryParamsByRouter = () => {
   const { query } = router.currentRoute.value;
-  const { action, formId, copyFormId } = query as any;
+  const { action, formId, copyFormId, historyId } = query as any;
   formIdRef.value = formId || '';
   copyFormIdRef.value = copyFormId || '';
   actionRef.value = action || 'add';
-  disable.value = actionRef.value === 'view';
+  historyIdRef.value = historyId || '';
+  disable.value = ['alterationView', 'view'].includes(actionRef.value);
 
   isEontractAlteration.value = actionRef.value === 'contractAlteration';
-  isEdit.value = (actionRef.value !== 'contractAlteration' && actionRef.value !== 'view');
+  isEdit.value = (!['contractAlteration', 'view', 'alterationView'].includes(actionRef.value)); //(actionRef.value !== 'contractAlteration' && actionRef.value !== 'view');
 }
 
 /**

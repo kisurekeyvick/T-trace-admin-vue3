@@ -33,6 +33,7 @@ const props = defineProps<{
 
 const updateBussinessKey = () => {
   businessKey.value = props.processDetail?.processInstance?.businessKey;
+  debugger
 }
 
 onMounted(() => {

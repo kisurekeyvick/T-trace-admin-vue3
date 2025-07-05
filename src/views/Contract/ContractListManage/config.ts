@@ -152,8 +152,8 @@ export const canShowLaunchAudit = (record: any) => {
 export const canReChange = (record: any) => {
   const { status, stockType } = record;
   const numStatus = Number(status);
-  return Number(stockType) === 0
-  // return (![0, 10, 20, 25].includes(numStatus)) && Number(stockType) === 0;
+  // return Number(stockType) === 0
+  return (![0, 10, 20].includes(numStatus)) && Number(stockType) === 0;
 } 
 
 /**

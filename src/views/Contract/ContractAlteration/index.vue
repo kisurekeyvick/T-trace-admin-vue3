@@ -64,12 +64,12 @@
       :width="1400"
       stripe
     >
-      <el-table-column align="left" fixed width="180" show-overflow-tooltip label="合同编号" prop="no" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="合同编号" prop="no" />
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="name" />
-      <el-table-column align="left" width="150" label="版本号" prop="version" />
-      <el-table-column align="left" width="150" label="业务员" prop="ownerUserName" />
-      <el-table-column align="left" width="150" label="签约日期" prop="orderDateTime" />
-      <el-table-column align="left" width="150" label="履约截止日期" prop="endTimeFormat" />
+      <el-table-column align="left" min-width="150" label="版本号" prop="version" />
+      <el-table-column align="left" min-width="150" label="业务员" prop="ownerUserName" />
+      <el-table-column align="left" min-width="150" label="签约日期" prop="orderDateTime" />
+      <el-table-column align="left" min-width="150" label="履约截止日期" prop="endTimeFormat" />
       <el-table-column align="left" width="120" label="状态" prop="versionStatusFormat">
         <template #default="scope">
           <el-tag 
@@ -79,6 +79,7 @@
         </template>
       </el-table-column>
       <el-table-column align="left" width="150" label="项目类别" prop="projectCategoryFormat" />
+      <el-table-column align="left" min-width="150" label="创建时间" prop="createTimeFormat" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -86,7 +87,9 @@
         prop="type"
         width="120"
       >
-        <el-button link type="info" @click="handleRecordAction('view', scope.row)">查看</el-button>
+        <template #default="scope">
+          <el-button link type="info" @click="handleRecordAction('view', scope.row)">查看</el-button>
+        </template>
       </el-table-column>
     </el-table>
   </ContentWrap>
@@ -142,11 +145,12 @@ const resetQuery = () => {
  */
 const navigatePriceOrderDetail = (record: any) => {
   const path = router.resolve({ name: 'ContractFormPage', query: {
-    action: 'view',
-    formId: record.contractId
+    action: 'alterationView',
+    historyId: record.id
   }}).href;
-
-  window.open(path, '_blank');
+  
+  const finalPath = path.replace('/t-trace-admin', '');
+  router.push(finalPath)
 }
 
 /** 查询列表 */
@@ -161,13 +165,15 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { versionStatus, orderDate, projectCategory, } = item;
+    const { versionStatus, orderDate, projectCategory, createTime, endTime } = item;
     return {
       ...item,
       versionStatusFormat: versionStatusList[versionStatus]?.label || versionStatus,
       versionStatusTag: versionStatusList[versionStatus]?.tagType || 'info',
       orderDateTime: orderDate ? dayjs(orderDate).format('YYYY-MM-DD') : '无',
       projectCategoryFormat: projectTypeList[projectCategory] || projectCategory,
+      createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD') : createTime,
+      endTimeFormat: endTime ? dayjs(endTime).format('YYYY-MM-DD') : '无',
     }
   });
 
@@ -196,13 +202,19 @@ const handleExport = async () => {
  * @function
  * @desc 列表项操作
  */
-const handleRecordAction = (action: 'export') => {
+const handleRecordAction = (action: 'export' | 'view', record?: any) => {
   if (action === 'export') {
     /** 导出 */
     handleExport();
+  } else if (action === 'view') {
+    navigatePriceOrderDetail(record);
   }
 }
 
+/** 初始化 **/
+onMounted(() => {
+  getList();
+})
 </script>
 <style lang="scss" scoped>
 @import url('./index.scss');
