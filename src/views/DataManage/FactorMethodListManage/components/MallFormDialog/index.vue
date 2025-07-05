@@ -10,7 +10,7 @@
       :model="formData"
       :rules="formRule"
       v-loading="formProps.loading"
-      :label-width="110"
+      :label-width="130"
     >
       <!-- <el-form-item label="类型:" prop="type">
         <el-select
@@ -99,6 +99,36 @@
           />
         </div>
       </el-form-item>
+      <el-form-item label="关联介质:" prop="mediums">
+        <el-select v-model="formData.mediums" clearable placeholder="请选择">
+          <el-option
+            v-for="dict in mediumOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="关联采样仪类型:" prop="instrumentMiddleCategories">
+        <el-select
+          v-model="formData.instrumentMiddleCategories" 
+          multiple
+          clearable placeholder="请选择">
+          <el-option
+            v-for="dict in instrumentTypeOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="采样时长(分钟):" prop="duration">
+        <el-input-number
+            v-model="formData.duration"
+            :min="1"
+            controls-position="right"
+          />
+      </el-form-item>
       <el-form-item label="备注:" prop="description">
         <el-input 
           :rows="5"
@@ -154,7 +184,8 @@ const props = defineProps<{
   record: IFormData
   action: 'add' | 'edit'
   title: string
-  typeOptions: any[]
+  instrumentTypeOptions: any[]
+  mediumOptions: any[]
 }>();
 
 const dialogVisible = ref(true);
@@ -170,6 +201,8 @@ const formRule = reactive<FormRules<any>>({
   detectionFactor: [{  required: true, message: '请选择关联检测因子', trigger: 'blur' }],
   type: [{  required: true, message: '请选择因子套餐类型', trigger: 'blur' }],
   price: [{  required: true, message: '请输入价格', trigger: 'blur' }],
+  mediums: [{  required: true, message: '请选择', trigger: 'blur' }],
+  duration: [{  required: true, message: '请输入', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
@@ -218,7 +251,8 @@ const loadDetail = () => {
       formData.value = {
         ...pick(res, [
           'name', 'description', 'detectionFactors',
-          'price', 'type', 
+          'price', 'type', 'duration', 'instrumentMiddleCategories',
+          'mediums'
         ]),
       }
 

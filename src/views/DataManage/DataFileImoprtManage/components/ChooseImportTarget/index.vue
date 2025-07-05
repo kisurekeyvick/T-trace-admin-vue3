@@ -10,6 +10,7 @@
         <el-select 
           v-model="formData.source"  
           clearable 
+          filterable
           placeholder="请选择来源"
           :style="{width: '350px'}"
         >

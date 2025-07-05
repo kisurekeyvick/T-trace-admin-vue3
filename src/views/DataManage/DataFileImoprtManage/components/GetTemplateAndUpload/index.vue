@@ -119,10 +119,33 @@ const submitFormSuccess = (response: any) => {
     return
   }
 
-  message.alert('上传成功');
-  formLoading.value = false;
-  dialogVisible.value = false;
-  emit('complete');
+  const { failureCount, successCount, failedDetails } = response.data;
+  if (failureCount > 0) {
+    ElMessageBox({
+      title: '提示',
+      message: h('div', null, [
+        h('p', null, [
+          h('span', null, '成功数量：'),
+          h('span', { style: 'color: green; font-weight: 600;' }, successCount),
+          h('span', null, '，失败数量：'),
+          h('span', { style: 'color: red; font-weight: 600;' }, failureCount),
+        ]),
+        h('p', null, [
+          h('span', null, '失败原因：'),
+          h('span', { style: 'color: teal' }, failedDetails.join(',')),
+        ]),
+      ]),
+    }).finally(() => {
+      formLoading.value = false;
+      dialogVisible.value = false;
+      emit('complete');
+    });
+  } else {
+    message.alert('上传成功');
+    formLoading.value = false;
+    dialogVisible.value = false;
+    emit('complete');
+  }
 }
 
 /**

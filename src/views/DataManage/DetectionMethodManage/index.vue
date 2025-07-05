@@ -55,7 +55,7 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" label="分析方法名称" prop="name" />
+      <el-table-column align="left" min-width="500" show-overflow-tooltip label="分析方法名称" prop="name" />
       <el-table-column align="left" label="在用" prop="enableFormat" />
       <el-table-column align="left" label="计量认证" prop="cmaFormat" />
       <el-table-column align="left" label="实验室认可" prop="laboratoryAccreditationFormat" />
@@ -65,7 +65,7 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="120"
+        width="100"
       >
         <template #default="scope">
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">

@@ -49,7 +49,7 @@
 import type { FormInstance, FormRules } from 'element-plus';
 import { ElMessage } from 'element-plus';
 import * as apis from '@/api/data/sampleType/index';
-import { pick, omit } from 'lodash';
+import { pick, omit } from 'lodash-es';
 import type { IFormData } from './config';
 import { getInitFormData } from './config';
 

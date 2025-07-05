@@ -60,6 +60,18 @@
       <el-table-column align="left" fixed min-width="200" label="检测因子" show-overflow-tooltip prop="name" />
       <el-table-column align="left" fixed min-width="200" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
       <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
+      <el-table-column align="left" min-width="200" label="关联介质" show-overflow-tooltip prop="mediumsFormat" />
+      <el-table-column align="left" min-width="200" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
+        <template #default="scope">
+          <template v-for="(item, index) in scope.row.instrumentMiddleCategoriesList" :key="index">
+            <el-tag class="elTag" type="primary">{{ item.label }}</el-tag>
+          </template>
+          <template v-if="columnDataIsEmpty(scope.row.instrumentMiddleCategoriesList)">
+            <span>无</span>
+          </template>
+        </template>
+      </el-table-column>
+      <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" />
       <el-table-column align="left" min-width="300" label="备注" prop="description" />
       <el-table-column
         label="创建时间"
@@ -98,7 +110,8 @@
         :record="mallFormProps.record"
         :title="mallFormProps.title"
         :action="mallFormProps.action"
-        :typeOptions="typeOptions"
+        :instrumentTypeOptions="instrumentTypeOptions"
+        :mediumOptions="mediumOptions"
         @close="handleCancelMallForm"
         @complete="handleCompleteMallForm"
       />
@@ -109,11 +122,12 @@
 import { dateFormatter } from '@/utils/formatTime'
 import * as apis from '@/api/quotedPrice/mallList/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
+import * as SampleTypeApis from '@/api/data/sampleType/index';
+import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import MallFormDialog from './components/MallFormDialog/index.vue';
 import { goodsType } from './components/MallFormDialog/config';
 import { cloneDeep } from 'lodash-es';
 import type { IListItem, IOptions } from './config';
-import { formatFactorMethodList } from './config';
 const message = useMessage();
 
 const loading = ref(false) // 列表的加载中
@@ -127,7 +141,11 @@ const queryParams = reactive<any>({
 });
 
 /** 套餐种类 */
-const typeOptions = ref<IOptions>(goodsType());
+const instrumentTypeOptions = ref<IOptions>(goodsType());
+const mediumOptions = ref<any[]>([])
+/** 分类 */
+const sampleTypeOptions = ref<any>([])
+const flatSampleTypeOptions = ref<any[]>([]);
 
 const queryFormRef = ref() // 搜索的表单
 
@@ -165,7 +183,24 @@ const getList = async () => {
   const { list: dataList, total: totalValue } = await apis.getMallList(payload).finally(() => {
     loading.value = false
   });
-  list.value = formatFactorMethodList(dataList);
+  list.value = dataList.map(item => {
+    const { detectionFactors, instrumentMiddleCategories, mediums } = item;
+    let detectionMethodName = '';
+    if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
+      detectionMethodName = detectionFactors[0]['detectionMethodName'];
+    }
+
+    const instrumentMiddleCategoriesIdList = (instrumentMiddleCategories || '').split(',');
+    const instrumentMiddleCategoriesList = instrumentTypeOptions.value.filter(i => instrumentMiddleCategoriesIdList.includes(i.value));
+    const mediumsTarget = mediumOptions.value.find(i => i.value === mediums);
+    
+    return {
+      ...item,
+      detectionMethodName,
+      instrumentMiddleCategoriesList,
+      mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums
+    }
+  });
   total.value = totalValue;
 }
 
@@ -230,6 +265,19 @@ const handleCompleteMallForm = () => {
 
 /**
  * @function
+ * @desc column数据是否为空
+ * @param data 
+ */
+const columnDataIsEmpty = (data: any) => {
+  if (!data || Array.isArray(data) && data.length === 0) {
+    return true
+  } else {
+    return false;
+  }
+}
+
+/**
+ * @function
  * @desc 加载词典数据
  */
 const loadDictData = () => {
@@ -239,12 +287,28 @@ const loadDictData = () => {
     pageSize: 50
   };
 
+  const mediumPayload = {
+    dictType: 'medium',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  const sampleTypePayload = {
+    pageNo: 1,
+    pageSize: -1
+  };
+
   return new Promise((resolve) => {
     Promise.all([
       DictDataApi.getDictDataPage(instrumentPayload),
+      DictDataApi.getDictDataPage(mediumPayload),
+      SampleTypeApis.getSampleTypeList(sampleTypePayload)
     ]).then(res => {
-      const [instrumentRes] = res;
-      typeOptions.value = instrumentRes.list;
+      const [instrumentRes, mediumRes, sampleTypeRes] = res;
+      instrumentTypeOptions.value = instrumentRes.list;
+      mediumOptions.value = mediumRes.list;
+      sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
+      flatSampleTypeOptions.value = flatSampleTypeTree(sampleTypeRes.list);
 
       resolve('');
     });

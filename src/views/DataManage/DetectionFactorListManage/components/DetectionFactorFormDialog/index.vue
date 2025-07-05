@@ -30,7 +30,7 @@
           style="width: 240px"
         />
       </el-form-item>
-      <el-form-item label="关联介质:" prop="mediums">
+      <!-- <el-form-item label="关联介质:" prop="mediums">
         <el-select v-model="formData.mediums" clearable placeholder="请选择">
           <el-option
             v-for="dict in mediumOptions"
@@ -59,7 +59,7 @@
             :min="1"
             controls-position="right"
           />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="是否化合物:" prop="compound">
         <el-switch
           v-model="formData.compound"
@@ -129,7 +129,7 @@ import * as DictDataApi from '@/api/system/dict/dict.data';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
 import { Plus, Delete, EditPen } from '@element-plus/icons-vue';
-import { pick, omit, cloneDeep } from 'lodash';
+import { pick, omit, cloneDeep } from 'lodash-es';
 
 const message = useMessage();
 

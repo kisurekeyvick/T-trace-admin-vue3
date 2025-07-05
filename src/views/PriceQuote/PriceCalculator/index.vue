@@ -26,6 +26,10 @@
             ref="LeftFormRef"
             @change="handleLeftFormChange"
           />
+
+          <!-- <ChooseFactorDialog 
+            title="因子选择"
+          /> -->
         </ContentWrap>
 
         <el-drawer
@@ -92,6 +96,7 @@ import LeftForm from './components/LeftForm/index.vue';
 import { panelNameEnum, payloadActionEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import RightPanelForm from './components/RightPanelForm/index.vue';
+import ChooseFactorDialog from './components/ChooseFactorDialog/index.vue';
 import { priceFormat } from './config';
 
 const message = useMessage();

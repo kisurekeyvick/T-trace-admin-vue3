@@ -17,15 +17,15 @@ export const getImoprtSourceOptions = (): ImoprtSourceOptionsType[] => {
     {
       label: '分包因子导入',
       value: '1',
-      templateUrl: 'trace/product/getImportTemplate',
-      importUrl: 'trace/product/importDetectionData',
+      templateUrl: 'trace/subcontract-factor/getImportTemplate',
+      importUrl: 'trace/subcontract-factor/importProduction',
       key: 316908063
     },
     {
       label: '自营因子导入',
       value: '2',
       templateUrl: 'trace/product/getImportTemplate',
-      importUrl: 'trace/product/importDetectionData',
+      importUrl: 'trace/product/importProduction',
       key: 316908062
     },
   ]
