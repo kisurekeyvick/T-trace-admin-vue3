@@ -25,6 +25,8 @@ export const enum BpmnProcessDefinitionKeyEnum {
   contractReview = 'contractReview',
   /** 【合同组】【用印申请】 */
   sealApplication = 'SealApplication',
+  /** 【合同组】【合同变更】 */
+  contractHistory = 'contractHistory',
   /** 【分包组】【分包申请】 */
   applyEpiboly = 'applyEpiboly',
   /** 【分包组】【分包意见征求】 */
@@ -61,6 +63,12 @@ export const enum BpmnContractReviewStepEnum {
   ContractReviewFinal = 'ContractReview_final'
 }
 
+/** 【合同组】【合同变更】 */
+export const enum BpmnContractHistoryStepEnum {
+  /** 【步骤1】 综合室审批 */
+  HistoryReview = 'Activity_14oktxt',
+}
+
 /**【合同组】【用印申请】审批步骤 */
 export const enum BpmnSealApplicationStepEnum {
   /** 【步骤1】 综合室审批 */
@@ -69,7 +77,7 @@ export const enum BpmnSealApplicationStepEnum {
   SealApplicationArchive = 'Activity_0fekg28'
 }
 
-/**【合同组】【分包申请】审批步骤 */
+/**【分包组】【分包申请】审批步骤 */
 export const enum BpmnApplyEpibolyStepEnum {
   /** 【步骤1】分包审核 */
   EpibolyReview = 'EpibolyReview',
@@ -77,13 +85,13 @@ export const enum BpmnApplyEpibolyStepEnum {
   EpibolyApprove = 'EpibolyApprove'
 }
 
-/**【合同组】【验收评价】审批步骤 */
+/**【分包组】【验收评价】审批步骤 */
 export const enum BpmnEpibolyEvaluationStepEnum {
   /** 【步骤1】验收意见 */
   EvaluationOpinion = 'Activity_0ohp2uq'
 }
 
-/**【合同组】【分包意见征求】审批步骤 */
+/**【分包组】【分包意见征求】审批步骤 */
 export const enum BpmnAskForStepEnum {
   /** 【步骤1】分包征询意见审批 */
   AskForOpinion = 'Activity_0dwxz75',
@@ -128,6 +136,12 @@ export const BpmnProcessList = {
       BpmnContractReviewStepEnum.ContractReviewComposite,
       BpmnContractReviewStepEnum.ContractReviewFinal,
     ],
+  },
+  /** 【合同变更】 */
+  [BpmnProcessDefinitionKeyEnum.contractHistory]: {
+    inCludeKeys: [
+      BpmnContractHistoryStepEnum.HistoryReview
+    ]
   },
   /** 【报价审批】 */
   [BpmnProcessDefinitionKeyEnum.pricingReview]: {

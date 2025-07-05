@@ -10,7 +10,10 @@
       </template>
 
       <!--【合同组】【合同起草/检测委托合同起草审核】-->
-      <template v-if="matchShowBpmnAuditDetail(BpmnProcessDefinitionKeyEnum.contractDrafting)">
+      <template v-if="
+        matchShowBpmnAuditDetail(BpmnProcessDefinitionKeyEnum.contractDrafting) ||
+        matchShowBpmnAuditDetail(BpmnProcessDefinitionKeyEnum.contractHistory)
+      ">
         <ContractDrafting 
           :processDetail="processDetail"
           :processFinish="processFinish"

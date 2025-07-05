@@ -40,6 +40,7 @@ const router = useRouter();
 const props = defineProps<{
   /** 流程实例 */
   businessKey?: string
+  bpmnAction: 'view' | 'alterationView'
 }>();
 
 /** 新增/编辑 */
@@ -191,10 +192,14 @@ const updateQueryParamsByRouter = () => {
  * @desc 应用于bpmn流程合同单预览
  */
 const updateQueryParmasByProps = () => {
-  const formId = props.businessKey;
-  formIdRef.value = formId || '';
-  actionRef.value = 'view';
+  const businessKey = props.businessKey;
+  actionRef.value = props.bpmnAction;
   disable.value = true;
+  if (props.bpmnAction === 'alterationView') {
+    historyIdRef.value = businessKey || '';
+  } else {
+    formIdRef.value = businessKey || '';
+  }
 }
 
 const updateQueryParams = () => {

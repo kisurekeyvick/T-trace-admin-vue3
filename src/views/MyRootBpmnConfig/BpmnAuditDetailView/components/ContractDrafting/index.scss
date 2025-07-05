@@ -1,4 +1,10 @@
 .ContractAuditDetailView {
+  ::v-deep {
+    .el-card__header{
+      text-align: center;
+    }
+  }
+
   .card-content {
     margin: -24px;
 
