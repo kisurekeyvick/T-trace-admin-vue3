@@ -2,24 +2,31 @@ export interface ImoprtSourceOptionsType {
   /** 导入目标名称 */
   label: string
   /** 导入目标 value */
-  value: string
+  value: string | number
   /** 模版链接 */
   templateUrl: string
   /** 上传链接 */
   importUrl: string
   /** 唯一标识 */
-  key: string
+  key: string | number
   [key: string]: any
 }
 
 export const getImoprtSourceOptions = (): ImoprtSourceOptionsType[] => {
   return [
     {
-      label: '上传合同借阅与归还信息管理',
+      label: '分包因子导入',
       value: '1',
-      templateUrl: 'trace/ledger-contract-lending/getImportTemplate',
-      importUrl: 'trace/ledger-contract-lending/import',
-      key: '1'
-    }
+      templateUrl: 'trace/product/getImportTemplate',
+      importUrl: 'trace/product/importDetectionData',
+      key: 316908063
+    },
+    {
+      label: '自营因子导入',
+      value: '2',
+      templateUrl: 'trace/product/getImportTemplate',
+      importUrl: 'trace/product/importDetectionData',
+      key: 316908062
+    },
   ]
 }
