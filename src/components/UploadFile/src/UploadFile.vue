@@ -93,7 +93,7 @@ import { UploadFile } from 'element-plus/es/components/upload/src/upload'
 defineOptions({ name: 'UploadFile' })
 
 const message = useMessage() // 消息弹窗
-const host = window.location.origin
+const host = window.location.origin + import.meta.env.VITE_FILE_BUCKET
 const emit = defineEmits(['update:modelValue'])
 
 const props = defineProps({

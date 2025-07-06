@@ -124,7 +124,7 @@ export const isHttpUrl = (str: string) => {
 export const formatAvatarUrl = (url: string) => {
   if (!url) return "";
   if (isHttpUrl(url) || url.startsWith("data:")) return url;
-  return window.location.origin + url;
+  return window.location.origin+ import.meta.env.VITE_FILE_BUCKET  + url;
 };
 
 
