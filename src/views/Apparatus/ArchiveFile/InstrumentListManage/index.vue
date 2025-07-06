@@ -14,7 +14,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="仪器名称" prop="name">
@@ -23,7 +22,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="仪器编号" prop="code">
@@ -32,7 +30,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="使用科室" prop="useDepartment">

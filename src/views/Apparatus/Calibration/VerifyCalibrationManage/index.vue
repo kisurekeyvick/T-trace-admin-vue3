@@ -13,7 +13,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="使用人" prop="operator">
@@ -22,7 +21,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <!-- <el-form-item label="记录类型" prop="recordType">

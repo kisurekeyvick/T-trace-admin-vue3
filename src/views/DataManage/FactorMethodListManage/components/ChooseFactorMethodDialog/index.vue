@@ -15,7 +15,7 @@
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="cancel()">取消</el-button>
-        <el-button :loading="loading" type="primary" @click="submit()">完成选择</el-button>
+        <el-button type="primary" @click="submit()">完成选择</el-button>
       </div>
     </template>
   </Dialog>

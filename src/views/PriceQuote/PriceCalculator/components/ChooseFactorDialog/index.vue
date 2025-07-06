@@ -2,23 +2,28 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="1250"
+    width="1350"
     @close="cancel()"
   >
     <el-tabs 
       v-model="choosedFactorActiveName" 
       type="card"
-      @tab-click="handleChoosedFactorAction('tab')"
+      @tab-click="handleTabChange"
     >
       <el-tab-pane label="自营" :name="productTypeEnum.self">
-        111
-      </el-tab-pane>
-      <el-tab-pane label="分包" :name="productTypeEnum.epiboly">
         <ChooseFactorMethodList 
           :choosedFactor="selectFactor"
           :multiple="false"
           :disableIdList="[]"
           ref="ChooseFactorMethodListRef"
+        />
+      </el-tab-pane>
+      <el-tab-pane label="分包" :name="productTypeEnum.epiboly">
+        <ChooseSubcontractFactorList 
+          :choosedFactor="selectFactor"
+          :multiple="false"
+          :disableIdList="[]"
+          ref="ChooseSubcontractFactorListRef"
         />
       </el-tab-pane>
     </el-tabs>
@@ -34,14 +39,17 @@
 <script lang="ts" setup>
 import { ShoppingCart } from '@element-plus/icons-vue';
 import ChooseFactorMethodList from '@/views/DataManage/FactorMethodListManage/components/ChooseFactorMethodList/index.vue';
+import ChooseSubcontractFactorList from '@/views/DataManage/DataSubcontractFactorListManage/components/ChooseSubcontractFactorList/index.vue';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import { 
   payloadActionEnum, productTypeEnum
 } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import { cloneDeep, omit } from 'lodash-es';
+import { pick } from 'min-dash';
 
 /** 传递的参数 */
 const props = defineProps<{
+  title: string
   panelData: any
 }>();
 
@@ -51,27 +59,56 @@ const dialogVisible = ref<boolean>(true);
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
 
-const loading = ref(true);
-
 /** 因子方法选择 */
 const choosedFactorActiveName = ref<productTypeEnum>(productTypeEnum.self);
+/** 自营因子列表选择 */
+const ChooseFactorMethodListRef = ref<any>(null);
+/** 分包因子列表选择 */
+const ChooseSubcontractFactorListRef = ref<any>(null);
 
 /** 选择的因子 */
 const selectFactor = ref<any>(null);
 
+/**
+ * @function
+ * @desc 更新选择的因子
+ * @param panelData 
+ */
+const updateSelectFactor = (panelData) => {
+  const factorData = panelData?.data?.factor;
+
+  if (factorData) {
+    if (panelData?.data?.productType === productTypeEnum.epiboly) {
+      selectFactor.value = cloneDeep({
+        ...factorData,
+        'factor': factorData['name']
+      });
+    } else {
+      selectFactor.value = cloneDeep(factorData);
+    }
+  } else {
+    selectFactor.value = null;
+  }
+}
+
 watch(() => props.panelData, (panelData: any) => {
   if (panelData) {
-    if (panelData?.data?.factor) {
-      selectFactor.value = cloneDeep(panelData?.data?.factor);
-    } else {
-      selectFactor.value = null;
-    }
-
+    updateSelectFactor(panelData);
     choosedFactorActiveName.value = panelData?.data?.productType || productTypeEnum.self;
   } else {
     choosedFactorActiveName.value = productTypeEnum.self;
   }
 }, { immediate: true });
+
+const handleTabChange = () => {
+  if (choosedFactorActiveName.value === productTypeEnum.self) {
+    /** 当前选择的是自营 */
+    ChooseSubcontractFactorListRef?.value?.onReset();
+  } else {
+    /** 当前选择的是分包 */
+    ChooseFactorMethodListRef?.value?.onReset();
+  }
+}
 
 /**
  * @function
@@ -83,18 +120,50 @@ const cancel = () => {
 
 /**
  * @function
+ * @desc 获取选择的因子
+ */
+const getChoosedFactor = () => {
+  if (choosedFactorActiveName.value === productTypeEnum.self) {
+    /** 当前选择的是自营 */
+    const data = ChooseFactorMethodListRef?.value?.onSubmit();
+    if (data) {
+      return {
+        ...pick(data, ['id', 'price', 'name'])
+      };
+    }
+
+    return null;
+  } else {
+    /** 当前选择的是分包 */
+    const data = ChooseSubcontractFactorListRef?.value?.onSubmit();
+    if (data) {
+      return {
+        ...pick(data, ['id', 'price']),
+        name: data['factor']
+      };
+    }
+
+    return null;
+  }
+}
+
+/**
+ * @function
  * @desc 完成编辑
  */
 const handleComplete = () => {
-  const payload: IChangePayload = {
-    action: payloadActionEnum.rightPanelFactorUpdate,
-    payload: {
-      value: cloneDeep(selectFactor.value),
-      productType: choosedFactorActiveName.value
-    }
-  };
-  
-  emit('complete', payload);
+  const data = getChoosedFactor();
+  if (data) {
+    const payload: IChangePayload = {
+      action: payloadActionEnum.rightPanelFactorUpdate,
+      payload: {
+        value: cloneDeep(data),
+        productType: choosedFactorActiveName.value
+      }
+    };
+    
+    emit('complete', payload);
+  }
 }
 
 /** 初始化 **/

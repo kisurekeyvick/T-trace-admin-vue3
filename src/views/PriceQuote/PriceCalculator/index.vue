@@ -20,16 +20,13 @@
       <template v-else>
         <ContentWrap>
           <!-- 右侧抽屉固定展示 -->
+           <p>{{ showPanelName }}</p>
           <LeftForm 
             :readable="false"
             :projectTypeOptions="projectTypeOptions"
             ref="LeftFormRef"
             @change="handleLeftFormChange"
           />
-
-          <!-- <ChooseFactorDialog 
-            title="因子选择"
-          /> -->
         </ContentWrap>
 
         <el-drawer
@@ -45,6 +42,15 @@
             @change="handleRightPanelFormChange"
           />
         </el-drawer>
+
+        <template v-if="showPanelName === panelNameEnum.factor">
+          <ChooseFactorDialog 
+            title="因子选择"
+            :panelData="panelData"
+            @close="handleCloseFactorDialog"
+            @complete="handleRightPanelFormChange"
+          />
+        </template>
 
         <!-- <ContentWrap>
           <RightPanelForm 
@@ -143,9 +149,20 @@ const finalPrice = ref<number>(0);
  */
 const handleLeftFormChange = (data: IChangePayload) => {
   const { action, payload } = data;
-
-  if (action === payloadActionEnum.panelShow) {
+  if (
+    action === payloadActionEnum.panelShow &&
+    payload.panelName !== panelNameEnum.factor
+  ) {
+    /** 非报价的，走抽屉展示 */
     panelVisible.value = true;
+    showPanelName.value = payload.panelName!;
+    panelData.value = payload.panelData;
+  } else if (
+    action === payloadActionEnum.panelShow &&
+    payload.panelName === panelNameEnum.factor) 
+  {
+    /** 报价，走弹窗逻辑 */
+    panelVisible.value = false;
     showPanelName.value = payload.panelName!;
     panelData.value = payload.panelData;
   } else if (action === payloadActionEnum.priceUpdate) {
@@ -184,18 +201,29 @@ const handleRightPanelFormChange = (data: IChangePayload) => {
       panelVisible.value = false;
     });
   } else if (action === payloadActionEnum.rightPanelFactorUpdate) {
+    showPanelName.value = null;
+
     /** 因子发生变化 */
     const nextData = {
       source: panelData.value,
       value: payload.value,
       productType: payload.productType
     };
+    
     LeftFormRef.value && LeftFormRef.value.onUpdateFactor(nextData);
-
     nextTick(() => {
       panelVisible.value = false;
     });
   }
+}
+
+/**
+ * @function
+ * @desc 关闭选择因子
+ */
+const handleCloseFactorDialog = () => {
+  showPanelName.value = null;
+  panelVisible.value = false;
 }
 
 /**

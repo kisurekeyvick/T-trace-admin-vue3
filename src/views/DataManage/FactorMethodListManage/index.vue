@@ -142,6 +142,7 @@ const queryParams = reactive<any>({
 
 /** 套餐种类 */
 const instrumentTypeOptions = ref<IOptions>(goodsType());
+/** 关联介质 */
 const mediumOptions = ref<any[]>([])
 /** 分类 */
 const sampleTypeOptions = ref<any>([])

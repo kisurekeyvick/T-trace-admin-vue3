@@ -20,7 +20,6 @@
             class="!w-240px"
             clearable
             placeholder="请输入"
-            @keyup.enter="handleQuery"
           />
         </el-form-item>
         <el-form-item label="法人" prop="legalPerson">
@@ -29,7 +28,6 @@
             class="!w-240px"
             clearable
             placeholder="请输入"
-            @keyup.enter="handleQuery"
           />
         </el-form-item>
         <el-form-item label="风险等级" prop="riskLevel">
@@ -50,7 +48,6 @@
             class="!w-240px"
             clearable
             placeholder="请输入"
-            @keyup.enter="handleQuery"
           />
         </el-form-item>
         <el-form-item>

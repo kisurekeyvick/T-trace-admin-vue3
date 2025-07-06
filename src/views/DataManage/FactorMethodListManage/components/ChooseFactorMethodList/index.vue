@@ -40,13 +40,13 @@
         <template v-if="multiple">
           <!-- 多选 -->
           <template v-if="multipleSelection.length > 0">
-            <template v-for="(selectedFactor, index) in multipleSelection" :key="selectedFactor.id">
+            <template v-for="(selectedItem, index) in multipleSelection" :key="selectedItem.id">
                 <el-tag 
                   type="success" 
                   class="table-head_tagItem"
                   closable
                   @close="handleClearFactor(index)"
-                >{{ selectedFactor?.name }}</el-tag>
+                >{{ selectedItem?.name }}</el-tag>
             </template>
           </template>
           <template v-else>
@@ -83,6 +83,18 @@
           <el-table-column align="left" min-width="200" label="检测因子" show-overflow-tooltip prop="name" />
           <el-table-column align="left" min-width="200" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
           <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
+          <el-table-column align="left" min-width="200" label="关联介质" show-overflow-tooltip prop="mediumsFormat" />
+          <el-table-column align="left" min-width="200" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
+            <template #default="scope">
+              <template v-for="(item, index) in scope.row.instrumentMiddleCategoriesList" :key="index">
+                <el-tag class="elTag" type="primary">{{ item.label }}</el-tag>
+              </template>
+              <template v-if="columnDataIsEmpty(scope.row.instrumentMiddleCategoriesList)">
+                <span>无</span>
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" />
           <el-table-column align="left" min-width="300" label="备注" prop="description" />
         </el-table>
       </template>
@@ -105,10 +117,22 @@
               />
             </template>
           </el-table-column>
-          <el-table-column align="left" fixed width="200" label="企业名称" prop="name" />
-          <el-table-column align="left" width="150" label="联系人" prop="contacts" />
-          <el-table-column align="left" width="120" label="联系电话" prop="phone" />
-          <el-table-column align="left" min-width="250" label="地址" prop="address" />
+          <el-table-column align="left" min-width="200" label="检测因子" show-overflow-tooltip prop="name" />
+          <el-table-column align="left" min-width="200" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
+          <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
+          <el-table-column align="left" min-width="200" label="关联介质" show-overflow-tooltip prop="mediumsFormat" />
+          <el-table-column align="left" min-width="200" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
+            <template #default="scope">
+              <template v-for="(item, index) in scope.row.instrumentMiddleCategoriesList" :key="index">
+                <el-tag class="elTag" type="primary">{{ item.label }}</el-tag>
+              </template>
+              <template v-if="columnDataIsEmpty(scope.row.instrumentMiddleCategoriesList)">
+                <span>无</span>
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" />
+          <el-table-column align="left" min-width="300" label="备注" prop="description" />
         </el-table>
       </template>
 
@@ -125,6 +149,8 @@
 <script lang="ts" setup>
 import * as apis from '@/api/quotedPrice/mallList/index';
 import * as DictDataApi from '@/api/system/dict/dict.data';
+import * as SampleTypeApis from '@/api/data/sampleType/index';
+import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import { goodsType } from '../MallFormDialog/config';
 import { cloneDeep } from 'lodash-es';
 import { ElTable } from 'element-plus';
@@ -154,7 +180,12 @@ const queryParams = reactive<any>({
 });
 
 /** 套餐种类 */
-const typeOptions = ref<IOptions>(goodsType());
+const instrumentTypeOptions = ref<IOptions>(goodsType());
+/** 关联介质 */
+const mediumOptions = ref<any[]>([])
+/** 分类 */
+const sampleTypeOptions = ref<any>([])
+const flatSampleTypeOptions = ref<any[]>([]);
 
 const queryFormRef = ref() // 搜索的表单
 
@@ -191,7 +222,7 @@ watch(() => props.choosedFactor, (choosedFactor) => {
 
 /**
  * @function
- * @desc 删除选择的客户
+ * @desc 删除选择的因子
  */
 const handleClearFactor = (index: number) => {
   if (props.multiple) {
@@ -204,6 +235,19 @@ const handleClearFactor = (index: number) => {
   }
 }
 
+/**
+ * @function
+ * @desc column数据是否为空
+ * @param data 
+ */
+const columnDataIsEmpty = (data: any) => {
+  if (!data || Array.isArray(data) && data.length === 0) {
+    return true
+  } else {
+    return false;
+  }
+}
+
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
@@ -211,11 +255,46 @@ const getList = async () => {
   const payload = {
     ...queryParams,
   }
+
   const { list: dataList, total: totalValue } = await apis.getMallList(payload).finally(() => {
     loading.value = false
   });
-  list.value = formatFactorMethodList(dataList);
+
+  list.value = dataList.map((item, index) => {
+    const { detectionFactors, instrumentMiddleCategories, mediums } = item;
+    if (selectedFactor.value && selectedFactor.value.id === item.id) {
+      radio.value = index;
+    }
+
+    let detectionMethodName = '';
+    if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
+      detectionMethodName = detectionFactors[0]['detectionMethodName'];
+    }
+
+    const instrumentMiddleCategoriesIdList = (instrumentMiddleCategories || '').split(',');
+    const instrumentMiddleCategoriesList = instrumentTypeOptions.value.filter(i => instrumentMiddleCategoriesIdList.includes(i.value));
+    const mediumsTarget = mediumOptions.value.find(i => i.value === mediums);
+    
+    return {
+      ...item,
+      detectionMethodName,
+      instrumentMiddleCategoriesList,
+      mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums
+    }
+  });
+
   total.value = totalValue;
+
+  if (props.multiple) {
+    nextTick(() => {
+      const choosedIdList = props.choosedFactor.map(i => i.id);
+      list.value.forEach((item: any) => {
+        if (choosedIdList.includes(item.id)) {
+          multipleTableRef.value?.toggleRowSelection(item, true);
+        }
+      });
+    });
+  }
 }
 
 /**
@@ -229,12 +308,28 @@ const getList = async () => {
     pageSize: 50
   };
 
+  const mediumPayload = {
+    dictType: 'medium',
+    pageNo: 1,
+    pageSize: 50
+  };
+
+  const sampleTypePayload = {
+    pageNo: 1,
+    pageSize: -1
+  };
+
   return new Promise((resolve) => {
     Promise.all([
       DictDataApi.getDictDataPage(instrumentPayload),
+      DictDataApi.getDictDataPage(mediumPayload),
+      SampleTypeApis.getSampleTypeList(sampleTypePayload)
     ]).then(res => {
-      const [instrumentRes] = res;
-      typeOptions.value = instrumentRes.list;
+      const [instrumentRes, mediumRes, sampleTypeRes] = res;
+      instrumentTypeOptions.value = instrumentRes.list;
+      mediumOptions.value = mediumRes.list;
+      sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
+      flatSampleTypeOptions.value = flatSampleTypeTree(sampleTypeRes.list);
 
       resolve('');
     });
@@ -285,7 +380,7 @@ const submitByMultiple = () => {
  */
 const submitBySingle = () => {
   if (!selectedFactor.value) {
-    message.warning(`请选择一个方法因子`);
+    message.warning(`请选择一个`);
     return;
   }
 
@@ -295,7 +390,7 @@ const submitBySingle = () => {
 
 /**
  * @function
- * @desc 人员选择提交
+ * @desc 选择提交
  */
 const onSubmit = () => {
   if (props.multiple) {

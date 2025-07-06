@@ -19,7 +19,6 @@
             class="!w-240px"
             clearable
             placeholder="请输入"
-            @keyup.enter="handleQuery"
           />
         </el-form-item>
         <el-form-item label="分类:" prop="sampleTypeId">
@@ -55,13 +54,13 @@
         <template v-if="multiple">
           <!-- 多选 -->
           <template v-if="multipleSelection.length > 0">
-            <template v-for="(selectedFactor, index) in multipleSelection" :key="selectedFactor.id">
+            <template v-for="(selectedItem, index) in multipleSelection" :key="selectedItem.id">
               <el-tag 
                 type="success" 
                 class="table-head_tagItem"
                 closable
                 @close="handleClearSelectdFactor(index)"
-              >{{ selectedFactor?.name }}</el-tag>
+              >{{ selectedItem?.name }}</el-tag>
             </template>
           </template>
           <template v-else>

@@ -119,7 +119,6 @@ import { cloneDeep, omit } from 'lodash-es';
 
 /** 传递的参数 */
 const props = defineProps<{
-  showPanelName: string
   panelData: any
 }>();
 

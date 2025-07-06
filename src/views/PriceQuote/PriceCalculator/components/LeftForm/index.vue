@@ -285,7 +285,8 @@
                         })"
                       >
                         <template v-if="factorItem?.productType">
-                          <p :class="[
+                          <p
+:class="[
                               'productType',
                               factorItem?.productType === productTypeEnum.epiboly ? 'epiboly' : 'self'
                             ]">

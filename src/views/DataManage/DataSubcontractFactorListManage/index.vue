@@ -6,14 +6,13 @@
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
-      label-width="68px"
+      label-width="90px"
     >
-      <el-form-item label="检测因子" prop="factor">
+      <el-form-item label="分包因子" prop="factor">
         <el-input
           v-model="queryParams.factor"
-          placeholder="请输入检测因子"
+          placeholder="请输入分包因子"
           clearable
-          @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
@@ -22,7 +21,6 @@
           v-model="queryParams.method"
           placeholder="请输入检测方法"
           clearable
-          @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item> -->
@@ -31,7 +29,6 @@
           v-model="queryParams.price"
           placeholder="请输入价格"
           clearable
-          @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
@@ -40,7 +37,6 @@
           v-model="queryParams.payPrice"
           placeholder="请输入售价"
           clearable
-          @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
@@ -49,7 +45,6 @@
           v-model="queryParams.vat"
           placeholder="请输入税"
           clearable
-          @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item> -->
@@ -104,7 +99,7 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="检测因子" align="left" fixed min-width="200" show-overflow-tooltip  prop="factor" />
+      <el-table-column label="分包因子" align="left" fixed min-width="200" show-overflow-tooltip  prop="factor" />
       <el-table-column label="检测方法" align="left" fixed min-width="200" show-overflow-tooltip  prop="method" />
       <el-table-column label="价格(元)" align="left" min-width="150" prop="price" />
       <!-- <el-table-column label="售价(元)"  prop="payPrice" />

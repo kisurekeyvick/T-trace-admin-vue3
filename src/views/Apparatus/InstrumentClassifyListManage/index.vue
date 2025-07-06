@@ -25,7 +25,6 @@
           class="!w-240px"
           clearable
           placeholder="请输入"
-          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="仪器标签" prop="labels">

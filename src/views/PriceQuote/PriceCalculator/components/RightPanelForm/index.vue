@@ -12,12 +12,12 @@
         @change="handleFormChange"
       />
     </template>
-    <template v-else-if="showPanelName === panelNameEnum.factor">
+    <!-- <template v-else-if="showPanelName === panelNameEnum.factor">
       <RightPanelFactorForm 
         :panelData="panelData"
         @change="handleFormChange"
       />
-    </template>
+    </template> -->
     <template v-else>
       <el-empty>
         <template #description>
