@@ -37,7 +37,8 @@ export default ({command, mode}: ConfigEnv): UserConfig => {
                     rewrite: (path) => path.replace(new RegExp(`^/masapi`), '/masapi'),
                 },
                 '/t-trace-api': {
-                    target: env.VITE_DEV_API_URL,
+                    // target: env.VITE_DEV_API_URL,
+                    target: env.VITE_BASE_URL,
                     ws: false,
                     changeOrigin: true,
                     rewrite: (path) => path.replace(new RegExp(`^/t-trace-api`), '/t-trace-api'),
