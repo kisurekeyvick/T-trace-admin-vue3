@@ -141,7 +141,6 @@ import { goodsType } from '../MallFormDialog/config';
 import { cloneDeep } from 'lodash-es';
 import { ElTable } from 'element-plus';
 import type { IListItem, IOptions } from '../../config';
-import { formatFactorMethodList } from '../../config';
 
 const message = useMessage();
 
@@ -232,7 +231,7 @@ const getList = async () => {
   const { list: dataList, total: totalValue } = await apis.getMallList(payload).finally(() => {
     loading.value = false
   });
-  list.value = formatFactorMethodList(dataList);
+  list.value = dataList;
   total.value = totalValue;
 }
 

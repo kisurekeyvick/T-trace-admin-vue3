@@ -107,7 +107,7 @@
 </template>
 <script lang="ts" setup>
 import * as QuotedPriceMallapis from '@/api/quotedPrice/mallList/index';
-import { IListItem, IOptions, formatFactorMethodList } from '@/views/DataManage/FactorMethodListManage/config';
+import { IListItem, formatFactorMethodList } from '@/views/DataManage/FactorMethodListManage/config';
 import { ElTable } from 'element-plus';
 import { cloneDeep } from 'lodash-es';
 
