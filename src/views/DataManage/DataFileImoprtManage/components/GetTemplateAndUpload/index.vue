@@ -2,6 +2,36 @@
   <div class="container">
     <slot name="header"></slot>
 
+    <template v-if="taskInfo.taskId && taskInfo.isComplete">
+      <el-alert 
+        type="warning"
+        show-icon
+        title=""
+        :closable="false"
+      >
+        <div class="taskInfo">
+          <div class="taskInfo-blockItem title">上传结果如下：</div>
+          <div class="taskInfo-blockItem">
+            <span>共导入<span class="success-span">{{ taskInfo?.resData?.totalCount }}</span>条数据，</span>
+            <span>导入成功<span class="success-span">{{ taskInfo?.resData?.successCount }}</span>条，</span>
+            <span>导入失败<span class="fail-span">{{ taskInfo?.resData?.failureCount }}</span>条。</span>
+          </div>
+          <div class="taskInfo-blockItem failReason">
+            <span>失败原因：</span>
+            <span class="reason-span">{{ (taskInfo?.resData?.failedDetails || []).join(',') }}</span></div>
+          <div class="taskInfo-blockItem downLink">
+            <el-link
+              type="primary"
+              underline="always"
+              @click="loadErrorReport"
+            >
+              下载错误报告
+            </el-link>
+          </div>
+        </div>
+      </el-alert>
+    </template>
+
     <div class="file-import">
       <div class="content">
         <el-upload
@@ -29,7 +59,7 @@
                 type="primary"
                 @click="handleLoadTemplate"
               >
-                下载模板
+                下载导入模板
               </el-link>
             </div>
           </template>
@@ -37,9 +67,15 @@
       </div>
     </div>
 
+    <template v-if="taskInfo.taskId && !taskInfo.isComplete">
+      <div class="isReadingStatus">
+        <span>文件正在上传中，请勿离开/关闭当前界面！</span>
+      </div>
+    </template>
+
     <div class="footer">
       <el-button @click="preStep">上一步</el-button>
-      <el-button type="primary" @click="submitForm">完成提交</el-button>
+      <el-button type="primary" @click="submitForm">点击上传</el-button>
     </div>
   </div>
 </template>
@@ -48,9 +84,10 @@ import { markRaw } from 'vue';
 import { UploadFilled } from '@element-plus/icons-vue'
 import { ElMessageBox } from 'element-plus';
 import download from '@/utils/download';
-import * as apis from '@/api/contract/contractList/index';
+import * as apis from '@/api/data/dataFileImport/index';
 import { getAccessToken, getTenantId } from '@/utils/auth';
 import { config } from '@/config/axios/config';
+import { pick } from 'min-dash';
 
 const message = useMessage();
 
@@ -81,6 +118,32 @@ const uploadHeaders = ref({
 /** emit事件 */
 const emit = defineEmits(['close', 'complete', 'download', 'pre']);
 
+/** 错误报告导出loading */
+const exportErrorReportLoading = ref(false)
+
+/** 任务信息 */
+const taskInfo = ref<{
+  taskId: string
+  isLoading: boolean
+  loopTime: number
+  timer: any
+  isComplete: boolean
+  resData: {
+    totalCount: number | string
+    successCount: number | string
+    failureCount: number | string
+    failedDetails: string[]
+  } | null
+  [key: string]: any
+}>({
+  taskId: '',
+  isLoading: false,
+  loopTime: 1000 * 5,
+  timer: null,
+  isComplete: false,
+  resData: null
+})
+
 /**
  * @function
  * @desc 下载模版
@@ -104,6 +167,53 @@ const handleExceed = (): void => {
 
 /**
  * @function
+ * @desc 基于导入产生的taskId, 循环加载导入状态
+ */
+const loopQueryImportStatus = () => {
+  taskInfo.value.isLoading = true;
+  apis.getImportFileStatus({ taskId: taskInfo.value.taskId }).then((res) => {
+    if (res) {
+      const { status } = res;
+      if (status === 'SUCCESS') {
+        const resData: any = { 
+          ...pick(res, ['totalCount', 'successCount', 'failureCount', 'failedDetails']) 
+        };
+
+        taskInfo.value = {
+          ...taskInfo.value,
+          isLoading: false,
+          isComplete: true,
+          resData
+        };
+
+        message.alert('文件上传完毕');
+      } else {
+        setTimeout(() => {
+          loopQueryImportStatus();
+        }, taskInfo.value.loopTime);
+      }
+    }
+  });
+}
+
+/**
+ * @function
+ * @desc 导出错误报告
+ */
+const loadErrorReport = async () => {
+  try {
+    // 发起导出
+    exportErrorReportLoading.value = true
+    const data = await apis.downloadErrorReport({ taskId: taskInfo.value.taskId });
+    download.excel(data, '导入错误报告.xls')
+  } catch {
+  } finally {
+    exportErrorReportLoading.value = false
+  }
+}
+
+/**
+ * @function
  * @desc 文件上传成功
  */
 const submitFormSuccess = (response: any) => {
@@ -119,33 +229,12 @@ const submitFormSuccess = (response: any) => {
     return
   }
 
-  const { failureCount, successCount, failedDetails } = response.data;
-  if (failureCount > 0) {
-    ElMessageBox({
-      title: '提示',
-      message: h('div', null, [
-        h('p', null, [
-          h('span', null, '成功数量：'),
-          h('span', { style: 'color: green; font-weight: 600;' }, successCount),
-          h('span', null, '，失败数量：'),
-          h('span', { style: 'color: red; font-weight: 600;' }, failureCount),
-        ]),
-        h('p', null, [
-          h('span', null, '失败原因：'),
-          h('span', { style: 'color: teal' }, failedDetails.join(',')),
-        ]),
-      ]),
-    }).finally(() => {
-      formLoading.value = false;
-      dialogVisible.value = false;
-      emit('complete');
-    });
-  } else {
-    message.alert('上传成功');
-    formLoading.value = false;
-    dialogVisible.value = false;
-    emit('complete');
-  }
+  taskInfo.value = {
+    ...taskInfo.value,
+    taskId: response.data,
+  };
+
+  loopQueryImportStatus();
 }
 
 /**
@@ -166,34 +255,6 @@ const submitForm = async () => {
   }
 
   uploadRef.value!.submit();
-
-  // ElMessageBox({
-  //     title: '提示',
-  //     message: h('div', null, [
-  //       h('p', null, [
-  //         h('span', null, '请确认合同上传无误，'),
-  //         h('span', { style: 'color: red; font-weight: 600;' }, '一旦上传不可再次更改！'),
-  //         h('span', null, '若后续合同发生变动，可返回列表项，点击'),
-  //         h('span', { style: 'color: green; font-weight: 600;' }, '"申请合同修改"'),
-  //         h('span', null, '向上级进行审批，审批通过后允许合同重新上传'),
-  //       ]),
-  //     ]),
-  //     icon: markRaw(Warning),
-  //     type: 'warning'
-  //   }).then(() => {
-  //     formRef.value?.validate().then(res => {
-  //       const orderDate = dayjs(formData.orderDate).format('YYYY-MM-DD HH:mm:ss');
-  //       uploadProps.value.data = {
-  //         id: props.record.id,
-  //         orderDate
-  //       };
-
-  //       importUrl.value = `${importUrl.value}?id=${props.record.id}&orderDate=${orderDate}`;
-
-  //       uploadRef.value!.submit();
-  //     })
-  //   }).finally(() => {
-  //   });
 }
 </script>
 <script lang="ts">
