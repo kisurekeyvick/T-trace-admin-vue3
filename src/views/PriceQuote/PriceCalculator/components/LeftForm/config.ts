@@ -306,13 +306,13 @@ export const getCalcluatorPriceInfo = ({
     vat,
     otherPrice
   } = otherFormData;
-  const discountsTestingCost = detectPrice * discountPercent * 0.01 + epibolyPrice;
+  const discountsTestingCost = detectPrice * discountPercent * 0.01 + epibolyPrice + otherPrice;
   Object.assign(otherFormData, {
     discountsTestingCost,
     detectPrice,
     epibolyPrice
   });
-  const otherTotalPrice = discountsTestingCost + travelPrice + expertReviewPrice + reportCompilationPrice + otherPrice;
+  const otherTotalPrice = discountsTestingCost + travelPrice + expertReviewPrice + reportCompilationPrice;
   const vatPrice = otherTotalPrice * vat * 0.01;
 
   /** 第三步，计算总价 */

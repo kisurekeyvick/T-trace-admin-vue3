@@ -544,14 +544,38 @@
             @change="formItemPriceChange"
           />
         </el-form-item>
-        <el-form-item label="折扣系数(%):" prop="discountPercent">
+        
+        <el-form-item label="折扣系数:" prop="discountPercent">
+          <el-input
+            class="otheFormItemInputNumber"
+            size="small"
+            :readonly="readable"
+            style="width: 120px"
+          >
+            <template #prefix>
+              <el-input-number
+                v-model="otherFormData.discountPercent"
+                :min="0"
+                :max="100"
+                :step="0.01"
+                :precision="2"
+                controls-position="right"
+                size="small"
+                :readonly="readable"
+                @change="formItemPriceChange"
+                style="width: 100px"
+              />
+            </template>
+            <template #suffix>%</template>
+          </el-input>
+        </el-form-item>
+
+        <el-form-item label="其他附加费用(元):" prop="otherPrice">
           <el-input-number
             class="otheFormItemInputNumber"
-            v-model="otherFormData.discountPercent"
+            v-model="otherFormData.otherPrice"
             :min="0"
-            :max="100"
             :step="0.01"
-            :precision="2"
             controls-position="right"
             size="small"
             :readonly="readable"
@@ -659,32 +683,32 @@
             @change="formItemPriceChange"
           />
         </el-form-item>
-        <el-form-item label="其他费用(元):" prop="otherPrice">
-          <el-input-number
-            class="otheFormItemInputNumber"
-            v-model="otherFormData.otherPrice"
-            :min="0"
-            :step="0.01"
-            controls-position="right"
-            size="small"
-            :readonly="readable"
-            @change="formItemPriceChange"
-          />
-        </el-form-item>
-        <el-form-item label="税收管理费(%):" prop="vat">
-          <el-input-number
-            class="otheFormItemInputNumber"
-            v-model="otherFormData.vat"
-            :min="0"
-            :max="100"
-            :step="0.01"
-            :precision="2"
-            controls-position="right"
-            size="small"
-            :readonly="readable"
-            @change="formItemPriceChange"
-          />
-        </el-form-item>
+
+      <el-form-item label="税收管理费:" prop="vat">
+        <el-input
+          class="otheFormItemInputNumber"
+          size="small"
+          :readonly="readable"
+          style="width: 120px" 
+        >
+          <template #prefix>
+            <el-input-number
+              v-model="otherFormData.vat"
+              :min="0"
+              :max="100"
+              :step="0.01"
+              :precision="2"
+              controls-position="right"
+              size="small"
+              :readonly="readable"
+              @change="formItemPriceChange"
+              style="width: 100px"
+            />
+          </template>
+          <template #suffix>%</template>
+        </el-input>
+      </el-form-item>
+
 
         <el-form-item label="备注:" prop="remark">
           <el-input
