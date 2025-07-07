@@ -173,7 +173,7 @@ export const buildTdData = () => {
     frequency: 1,
     points: 1,
     period: 1,
-    productPrice: 1,
+    productPrice: 0,
     /** 总价 */
     businessPrice: 0
   }
