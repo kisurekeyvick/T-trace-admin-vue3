@@ -4,36 +4,16 @@
       ref="formRef"
       :model="formData"
       :rules="formRules"
-      label-width="100px"
+      label-width="120px"
       v-loading="formLoading"
     >
-      <el-form-item label="序号" prop="serialNo">
-        <el-input v-model="formData.serialNo" placeholder="请输入序号" />
-      </el-form-item>
-      <el-form-item label="申请日期" prop="applyDate">
-        <el-date-picker
-          v-model="formData.applyDate"
-          type="date"
-          value-format="x"
-          placeholder="选择申请日期"
+      <el-form-item label="申请用印文件" prop="preSealFilePath">
+        <UploadFile
+          v-model="formData.preSealFilePath"
+          :fileType="['pdf']"
+          :limit="1"
+          :fileSize="50"
         />
-      </el-form-item>
-      <el-form-item label="用印日期" prop="sealDate">
-        <el-date-picker
-          v-model="formData.sealDate"
-          type="date"
-          value-format="x"
-          placeholder="选择用印日期"
-        />
-      </el-form-item>
-      <el-form-item label="申请用印文件名称" prop="applyFileName">
-        <el-input v-model="formData.applyFileName" placeholder="请输入申请用印文件名称" />
-      </el-form-item>
-      <el-form-item label="用印前文件路径" prop="preSealFilePath">
-        <el-input v-model="formData.preSealFilePath" placeholder="请输入用印前文件路径" />
-      </el-form-item>
-      <el-form-item label="已用印后文件路径" prop="postSealFilePath">
-        <el-input v-model="formData.postSealFilePath" placeholder="请输入已用印后文件路径" />
       </el-form-item>
       <el-form-item label="用印类型" prop="sealType">
         <el-select v-model="formData.sealType" placeholder="请选择用印类型">
@@ -46,29 +26,15 @@
         </el-select>
       </el-form-item>
       <el-form-item label="是否电子用印" prop="isESeal">
-        <el-radio-group v-model="formData.isESeal">
-          <el-radio label="1">请选择字典生成</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="申请人" prop="applicant">
-        <el-input v-model="formData.applicant" placeholder="请输入申请人" />
-      </el-form-item>
-      <el-form-item label="审批人" prop="approver">
-        <el-input v-model="formData.approver" placeholder="请输入审批人" />
-      </el-form-item>
-      <el-form-item label="审批结果" prop="approvalResult">
-        <el-input v-model="formData.approvalResult" placeholder="请输入审批结果" />
-      </el-form-item>
-      <el-form-item label="审批日期" prop="approvalDate">
-        <el-date-picker
-          v-model="formData.approvalDate"
-          type="date"
-          value-format="x"
-          placeholder="选择审批日期"
-        />
-      </el-form-item>
-      <el-form-item label="流程实例的编号" prop="processInstanceId">
-        <el-input v-model="formData.processInstanceId" placeholder="请输入流程实例的编号" />
+        <el-select
+          v-model="formData.isESeal"
+          placeholder="请选择是否电子用印"
+          clearable
+          class="!w-240px"
+        >
+          <el-option label="是" :value="true" />
+          <el-option label="否" :value="false" />
+        </el-select>
       </el-form-item>
     </el-form>
     <template #footer>
@@ -78,7 +44,8 @@
   </Dialog>
 </template>
 <script setup lang="ts">
-import { getStrDictOptions, DICT_TYPE } from '@/utils/dict'
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
+import { UploadFile } from '@/components/UploadFile';
 import * as apis from '@/api/contract/sealApply/index';
 
 const message = useMessage() // 消息弹窗
@@ -88,21 +55,14 @@ const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref({
-  serialNo: undefined,
-  applyDate: undefined,
-  sealDate: undefined,
+  preSealFilePath: '',
   applyFileName: undefined,
-  preSealFilePath: undefined,
-  postSealFilePath: undefined,
   sealType: undefined,
   isESeal: undefined,
-  applicant: undefined,
-  approver: undefined,
-  approvalResult: undefined,
-  approvalDate: undefined,
-  processInstanceId: undefined
 })
 const formRules = reactive({
+  preSealFilePath: [{ required: true, message: '请上传文件', trigger: 'blur' }],
+  sealType: [{ required: true, message: '请选择用印类型', trigger: 'blur' }],
   isESeal: [{ required: true, message: '是否电子用印不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
@@ -110,7 +70,7 @@ const formRef = ref() // 表单 Ref
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
+  dialogTitle.value = type === 'create' ? '新增' : '修改';
   formType.value = type
   resetForm()
   // 修改时，设置数据
@@ -152,19 +112,10 @@ const submitForm = async () => {
 /** 重置表单 */
 const resetForm = () => {
   formData.value = {
-    serialNo: undefined,
-    applyDate: undefined,
-    sealDate: undefined,
+    preSealFilePath: '',
     applyFileName: undefined,
-    preSealFilePath: undefined,
-    postSealFilePath: undefined,
     sealType: undefined,
     isESeal: undefined,
-    applicant: undefined,
-    approver: undefined,
-    approvalResult: undefined,
-    approvalDate: undefined,
-    processInstanceId: undefined
   }
   formRef.value?.resetFields()
 }
