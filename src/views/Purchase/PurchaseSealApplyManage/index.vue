@@ -33,7 +33,7 @@
       <el-form-item label="用印文件名称" prop="applyFileName">
         <el-input
           v-model="queryParams.applyFileName"
-          placeholder="请输入申请用印文件名称"
+          placeholder="请输入用印文件名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
@@ -199,20 +199,13 @@ const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  serialNo: undefined,
   applyDate: [],
   sealDate: [],
   applyFileName: undefined,
-  preSealFilePath: undefined,
-  postSealFilePath: undefined,
+  // preSealFilePath: undefined,
+  // postSealFilePath: undefined,
   sealType: undefined,
   isESeal: undefined,
-  applicant: undefined,
-  approver: undefined,
-  approvalResult: undefined,
-  approvalDate: [],
-  processInstanceId: undefined,
-  createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中

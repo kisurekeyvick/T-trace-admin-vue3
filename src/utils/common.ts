@@ -306,3 +306,7 @@ export const downloadFileByUrl = (url: string, filename: string) => {
   a.click();
   document.body.removeChild(a);
 }
+
+export const getRelativeFile = () => {
+  
+}
