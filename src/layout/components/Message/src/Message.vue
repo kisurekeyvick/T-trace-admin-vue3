@@ -30,6 +30,24 @@ const goMyList = () => {
   })
 }
 
+/**
+ * @function
+ * @desc 判断是否为跳转链接
+ */
+const contentIsUrl = (item: any) => {
+  try {
+    const url = item.templateContent;
+    const pattern = /^(https?|ftp):\/\/[^\s/$.?#].[^\s]*$/i;
+    return pattern.test(url);
+  } catch (e) {
+    return false;
+  }
+}
+
+const skipPage = (item: any) => {
+
+}
+
 // ========== 初始化 =========
 onMounted(() => {
   // 首次加载小红点
@@ -45,7 +63,7 @@ onMounted(() => {
 </script>
 <template>
   <div class="message">
-    <ElPopover :width="400" placement="bottom" trigger="click">
+    <ElPopover :width="500" placement="bottom" trigger="click">
       <template #reference>
         <ElBadge :is-dot="unreadCount > 0" class="item">
           <Icon :size="18" class="cursor-pointer" icon="ep:bell" @click="getList" />

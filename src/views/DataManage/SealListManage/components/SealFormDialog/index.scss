@@ -1,0 +1,35 @@
+.detectionFactor {
+  width: 100%;
+  border-radius: 4px;
+  border: 1px solid #ebeef5;
+
+  &-selected {
+  }
+
+  &-title {
+    text-align: center;
+    border-bottom: 1px solid #ebeef5;
+  }
+
+  &-list {
+    min-height: 60px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 12px;
+  }
+
+  .factor-item {
+    cursor: pointer;
+    margin: 0 6px 6px 0;
+  }
+}
+
+.productDetectionsBox {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.elTagTaskItem {
+  margin-right: 8px;
+}
