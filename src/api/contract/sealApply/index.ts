@@ -4,33 +4,33 @@ import { getParamsToQuery } from '@/utils/common';
 import { useDEVBaseUrl } from '@/config/axios/config';
 
 /** 【用印申请】分页 */
-export const getSealList = (params: any) => {
+export const getSealApplyPage = (params: any) => {
   return request.get({ url: 'trace/seal-apply/page', params,  })
 }
 
 /** 【用印申请】详情 */
-export const getSealDetail = (params: any) => {
-  return request.get({ url: 'trace/seal-apply/get', params,  })
+export const getSealApply = (id: number) => {
+  return request.get({ url: `/trace/seal-apply/get?id=` + id })
 }
 
 /** 【用印申请】新增 */
-export const createSeal = (data: any) => {
+export const createSealApply = (data: any) => {
   return request.post({ url: 'trace/seal-apply/create', data,  })
 }
 
 /** 【用印申请】更新 */
-export const updateSeal = (data: any) => {
+export const updateSealApply = (data: any) => {
   return request.put({ url: 'trace/seal-apply/update', data,  })
 }
 
 /** 【用印申请】删除 */
-export const deleteSeal = (id: number) => {
+export const deleteSealApply = (id: number) => {
   return request.delete({ url: 'trace/seal-apply/delete?id=' + id,  })
 }
 
 /** 【用印申请】下载  */
-export const exportSeal = (params: any) => {
-  return request.download({ url: 'trace/seal-apply/export-doc', params,  })
+export const exportSealApply = (params: any) => {
+  return request.download({ url: 'trace/seal-apply/export-excel', params,  })
 }
 
 /** 【用印申请】获取印章图片  */

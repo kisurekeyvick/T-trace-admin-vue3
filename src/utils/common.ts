@@ -287,3 +287,22 @@ export const downloadFileByPromise = (url: string, filename: string) => {
       xhr.send();
   });
 };
+
+export const getFileTypeByUrl = (url: string) => {
+  const strList = url.split('.');
+  if (Array.isArray(strList) && strList.length > 1) {
+    return strList[strList.length - 1];
+  }
+
+  return '';
+}
+
+export const downloadFileByUrl = (url: string, filename: string) => {
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.download = filename || 'downloaded-file'; // 设置下载的文件名
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}

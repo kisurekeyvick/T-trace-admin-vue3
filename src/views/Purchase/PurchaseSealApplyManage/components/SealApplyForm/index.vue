@@ -79,12 +79,8 @@
 </template>
 <script setup lang="ts">
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict'
-import { SealApplyApi, SealApplyVO } from '@/api/trace/sealapply'
+import * as apis from '@/api/contract/sealApply/index';
 
-/** 用印申请 表单 */
-defineOptions({ name: 'SealApplyForm' })
-
-const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
@@ -92,7 +88,6 @@ const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref({
-  id: undefined,
   serialNo: undefined,
   applyDate: undefined,
   sealDate: undefined,
@@ -122,7 +117,7 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await SealApplyApi.getSealApply(id)
+      formData.value = await apis.getSealApply(id)
     } finally {
       formLoading.value = false
     }
@@ -138,13 +133,13 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as SealApplyVO
+    const data = formData.value as any;
     if (formType.value === 'create') {
-      await SealApplyApi.createSealApply(data)
-      message.success(t('common.createSuccess'))
+      await apis.createSealApply(data)
+      message.success('保存成功')
     } else {
-      await SealApplyApi.updateSealApply(data)
-      message.success(t('common.updateSuccess'))
+      await apis.updateSealApply(data)
+      message.success('保存成功')
     }
     dialogVisible.value = false
     // 发送操作成功的事件
@@ -157,7 +152,6 @@ const submitForm = async () => {
 /** 重置表单 */
 const resetForm = () => {
   formData.value = {
-    id: undefined,
     serialNo: undefined,
     applyDate: undefined,
     sealDate: undefined,
@@ -175,3 +169,9 @@ const resetForm = () => {
   formRef.value?.resetFields()
 }
 </script>
+<script lang="ts">
+export default { name: 'SealApplyForm' };
+</script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>
