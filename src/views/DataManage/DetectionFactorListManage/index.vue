@@ -15,7 +15,7 @@
           placeholder="请输入"
         />
       </el-form-item>
-      <el-form-item label="分类:" prop="sampleTypeId">
+      <!-- <el-form-item label="分类:" prop="sampleTypeId">
         <el-tree-select
           v-model="queryParams.sampleTypeId"
           :data="sampleTypeOptions"
@@ -25,7 +25,7 @@
           :render-after-expand="false"
           style="width: 240px"
         />
-      </el-form-item>
+      </el-form-item> -->
       <!-- <el-form-item label="创建时间" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
