@@ -6,17 +6,8 @@
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
-      label-width="68px"
+      label-width="110px"
     >
-      <el-form-item label="序号" prop="serialNo">
-        <el-input
-          v-model="queryParams.serialNo"
-          placeholder="请输入序号"
-          clearable
-          @keyup.enter="handleQuery"
-          class="!w-240px"
-        />
-      </el-form-item>
       <el-form-item label="申请日期" prop="applyDate">
         <el-date-picker
           v-model="queryParams.applyDate"
@@ -25,7 +16,7 @@
           start-placeholder="开始日期"
           end-placeholder="结束日期"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
-          class="!w-220px"
+          class="!w-240px"
         />
       </el-form-item>
       <el-form-item label="用印日期" prop="sealDate">
@@ -36,31 +27,13 @@
           start-placeholder="开始日期"
           end-placeholder="结束日期"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
-          class="!w-220px"
+          class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="申请用印文件名称" prop="applyFileName">
+      <el-form-item label="用印文件名称" prop="applyFileName">
         <el-input
           v-model="queryParams.applyFileName"
           placeholder="请输入申请用印文件名称"
-          clearable
-          @keyup.enter="handleQuery"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item label="用印前文件路径" prop="preSealFilePath">
-        <el-input
-          v-model="queryParams.preSealFilePath"
-          placeholder="请输入用印前文件路径"
-          clearable
-          @keyup.enter="handleQuery"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item label="已用印后文件路径" prop="postSealFilePath">
-        <el-input
-          v-model="queryParams.postSealFilePath"
-          placeholder="请输入已用印后文件路径"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
@@ -91,72 +64,19 @@
           <el-option label="请选择字典生成" value="" />
         </el-select>
       </el-form-item>
-      <el-form-item label="申请人" prop="applicant">
-        <el-input
-          v-model="queryParams.applicant"
-          placeholder="请输入申请人"
-          clearable
-          @keyup.enter="handleQuery"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item label="审批人" prop="approver">
-        <el-input
-          v-model="queryParams.approver"
-          placeholder="请输入审批人"
-          clearable
-          @keyup.enter="handleQuery"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item label="审批结果" prop="approvalResult">
-        <el-input
-          v-model="queryParams.approvalResult"
-          placeholder="请输入审批结果"
-          clearable
-          @keyup.enter="handleQuery"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item label="审批日期" prop="approvalDate">
-        <el-date-picker
-          v-model="queryParams.approvalDate"
-          value-format="YYYY-MM-DD HH:mm:ss"
-          type="daterange"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
-          class="!w-220px"
-        />
-      </el-form-item>
-      <el-form-item label="流程实例的编号" prop="processInstanceId">
-        <el-input
-          v-model="queryParams.processInstanceId"
-          placeholder="请输入流程实例的编号"
-          clearable
-          @keyup.enter="handleQuery"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
-          v-model="queryParams.createTime"
-          value-format="YYYY-MM-DD HH:mm:ss"
-          type="daterange"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
-          class="!w-220px"
-        />
-      </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button type="primary" @click="handleQuery">
+          <Icon icon="ep:search" class="mr-5px" /> 
+          搜索
+        </el-button>
+        <el-button @click="resetQuery">
+          <Icon icon="ep:refresh" class="mr-5px" /> 
+          重置
+        </el-button>
         <el-button
           type="primary"
           plain
           @click="openForm('create')"
-          v-hasPermi="['trace:seal-apply:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
@@ -165,7 +85,6 @@
           plain
           @click="handleExport"
           :loading="exportLoading"
-          v-hasPermi="['trace:seal-apply:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
         </el-button>
@@ -175,33 +94,40 @@
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="主键ID" align="center" prop="id" />
-      <el-table-column label="序号" align="center" prop="serialNo" />
-      <el-table-column label="申请日期" align="center" prop="applyDate" />
-      <el-table-column label="用印日期" align="center" prop="sealDate" />
-      <el-table-column label="申请用印文件名称" align="center" prop="applyFileName" />
-      <el-table-column label="用印前文件路径" align="center" prop="preSealFilePath" />
-      <el-table-column label="已用印后文件路径" align="center" prop="postSealFilePath" />
-      <el-table-column label="用印类型" align="center" prop="sealType">
+    <el-table 
+      v-loading="loading" 
+      :data="list" 
+      :stripe="true" 
+      :show-overflow-tooltip="true"
+    >
+      <el-table-column fixed label="用印文件名称" min-width="200" show-overflow-tooltip align="left" prop="applyFileName" />
+      <!-- <el-table-column label="用印前文件路径" align="left" prop="preSealFilePath" />
+      <el-table-column label="已用印后文件路径" align="left" prop="postSealFilePath" /> -->
+      <el-table-column fixed label="用印类型" align="left" prop="sealType">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.SEAL_APPLICATION_TYPE" :value="scope.row.sealType" />
         </template>
       </el-table-column>
-      <el-table-column label="是否电子用印" align="center" prop="isESeal" />
-      <el-table-column label="申请人" align="center" prop="applicant" />
-      <el-table-column label="审批人" align="center" prop="approver" />
-      <el-table-column label="审批结果" align="center" prop="approvalResult" />
-      <el-table-column label="审批日期" align="center" prop="approvalDate" />
-      <el-table-column label="流程实例的编号" align="center" prop="processInstanceId" />
+      <el-table-column label="是否电子用印" min-width="150" align="left" prop="isESeal" />
+      <el-table-column label="申请人" min-width="150" align="left" prop="applicant" />
+      <el-table-column label="申请日期" min-width="180" align="left" :formatter="dateFormatter" prop="applyDate" />
+      <el-table-column label="用印日期" min-width="180" align="left" :formatter="dateFormatter" prop="sealDate" />
+      <el-table-column label="审批人" min-width="150" align="left" prop="approver" />
+      <el-table-column label="审批结果" min-width="150" align="left" prop="approvalResult" />
+      <el-table-column label="审批日期" min-width="180" align="left" :formatter="dateFormatter" prop="approvalDate" />
       <el-table-column
         label="创建时间"
-        align="center"
+        align="left"
         prop="createTime"
         :formatter="dateFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" min-width="120px">
+      <el-table-column 
+        fixed="right" 
+        label="操作" 
+        align="center" 
+        width="120px"
+      >
         <template #default="scope">
           <el-button
             link
