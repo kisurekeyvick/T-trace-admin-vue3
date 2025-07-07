@@ -8,7 +8,7 @@
       v-loading="formLoading"
     >
       <el-form-item label="申请用印文件" prop="preSealFilePath">
-        <UploadFile
+        <CustomUploadFile
           v-model="formData.preSealFilePath"
           :fileType="['pdf']"
           :limit="1"
@@ -45,8 +45,9 @@
 </template>
 <script setup lang="ts">
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
-import { UploadFile } from '@/components/UploadFile';
+import { CustomUploadFile } from '@/components/UploadFile';
 import * as apis from '@/api/contract/sealApply/index';
+import { omit } from 'lodash-es';
 
 const message = useMessage() // 消息弹窗
 
@@ -54,7 +55,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref({
+const formData = ref<any>({
   preSealFilePath: '',
   applyFileName: undefined,
   sealType: undefined,
@@ -77,7 +78,15 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await apis.getSealApply(id)
+      const source: any = await apis.getSealApply(id);
+      const fileInfo = {
+        path: source['preSealFilePath'],
+        name: source['applyFileName'],
+      };
+      formData.value = {
+        ...omit(source, ['preSealFilePath', 'applyFileName']),
+        preSealFilePath: JSON.stringify(fileInfo)
+      };
     } finally {
       formLoading.value = false
     }
@@ -94,11 +103,21 @@ const submitForm = async () => {
   formLoading.value = true
   try {
     const data = formData.value as any;
+    const fileInfo = JSON.parse(data.preSealFilePath);
+
     if (formType.value === 'create') {
-      await apis.createSealApply(data)
+      await apis.createSealApply({
+        ...omit(data, ['preSealFilePath']),
+        preSealFilePath: fileInfo['path'],
+        applyFileName: fileInfo['name'],
+      })
       message.success('保存成功')
     } else {
-      await apis.updateSealApply(data)
+      await apis.updateSealApply({
+        ...omit(data, ['preSealFilePath']),
+        preSealFilePath: fileInfo['path'],
+        applyFileName: fileInfo['name'],
+      })
       message.success('保存成功')
     }
     dialogVisible.value = false
