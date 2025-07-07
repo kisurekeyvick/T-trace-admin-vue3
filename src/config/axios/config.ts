@@ -1,5 +1,8 @@
 const useBaseUrlPrefix = () => {
-  if (process.env.NODE_ENV === 'development') {
+  if (
+    process.env.NODE_ENV === 'development' ||
+    process.env.NODE_ENV === 'local'
+  ) {
     return import.meta.env.VITE_BASE_URL;
   } else {
     return window.location.origin;
@@ -12,6 +15,7 @@ const useDEVBaseUrl = () => {
 
 const config: {
   base_url: string
+  file_prePath: string
   result_code: number | string
   default_headers: AxiosHeaders
   request_timeout: number
@@ -20,6 +24,8 @@ const config: {
    * api请求基础路径
    */
   base_url: useBaseUrlPrefix() + import.meta.env.VITE_API_URL,
+  /** 文件路径，前缀 */
+  file_prePath: useBaseUrlPrefix() + import.meta.env.VITE_FILE_BUCKET,
   /**
    * 接口成功返回状态码
    */
