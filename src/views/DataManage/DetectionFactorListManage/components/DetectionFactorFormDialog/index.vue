@@ -19,7 +19,7 @@
           show-word-limit
         />
       </el-form-item>
-      <el-form-item label="分类:" prop="sampleTypeId">
+      <!-- <el-form-item label="分类:" prop="sampleTypeId">
         <el-tree-select
           v-model="formData.sampleTypeId"
           :data="categoryOptions"
@@ -29,7 +29,7 @@
           :render-after-expand="false"
           style="width: 240px"
         />
-      </el-form-item>
+      </el-form-item> -->
       <!-- <el-form-item label="关联介质:" prop="mediums">
         <el-select v-model="formData.mediums" clearable placeholder="请选择">
           <el-option

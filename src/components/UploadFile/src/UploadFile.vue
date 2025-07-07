@@ -35,16 +35,16 @@
       <template #file="row">
         <div class="flex items-center">
           <span v-if="!row.file.editing">{{ row.file.name }}</span>
-          <el-input
-            v-else
-            v-model="row.file.editName"
-            size="small"
-            style="width: 420px"
-            @blur="saveEditName(row.file)"
-            @keyup.enter="saveEditName(row.file)"
-            @keydown.delete.stop
-            @keydown.backspace.stop
-          />
+          <template v-else>
+            <el-input
+              v-model="row.file.editName"
+              size="small"
+              style="width: 420px"
+              @keydown.enter.stop
+            />
+            <el-button size="small" type="primary" @click="saveEditName(row.file)">确认</el-button>
+            <el-button size="small" @click="cancelEditName(row.file)">取消</el-button>
+          </template>
           <div class="ml-10px">
             <el-link
               :href="host + row.file.url"
@@ -192,6 +192,9 @@ const saveEditName = (file: any) => {
     file.name = file.editName
     emitUpdateModelValue()
   }
+  file.editing = false
+}
+const cancelEditName = (file: any) => {
   file.editing = false
 }
 
