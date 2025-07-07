@@ -61,7 +61,8 @@
           clearable
           class="!w-240px"
         >
-          <el-option label="请选择字典生成" value="" />
+          <el-option label="是" :value="true" />
+          <el-option label="否" :value="false" />
         </el-select>
       </el-form-item>
       <el-form-item>
@@ -108,7 +109,7 @@
           <dict-tag :type="DICT_TYPE.SEAL_APPLICATION_TYPE" :value="scope.row.sealType" />
         </template>
       </el-table-column>
-      <el-table-column label="是否电子用印" min-width="150" align="left" prop="isESeal" />
+      <el-table-column label="是否电子用印" min-width="150" align="left" prop="isESealFormat" />
       <el-table-column label="申请人" min-width="150" align="left" prop="applicant" />
       <el-table-column label="申请日期" min-width="180" align="left" :formatter="dateFormatter" prop="applyDate" />
       <el-table-column label="用印日期" min-width="180" align="left" :formatter="dateFormatter" prop="sealDate" />
@@ -126,14 +127,13 @@
         fixed="right" 
         label="操作" 
         align="center" 
-        width="120px"
+        width="170px"
       >
         <template #default="scope">
           <el-button
             link
             type="primary"
             @click="openForm('update', scope.row.id)"
-            v-hasPermi="['trace:seal-apply:update']"
           >
             编辑
           </el-button>
@@ -141,10 +141,26 @@
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
-            v-hasPermi="['trace:seal-apply:delete']"
           >
             删除
           </el-button>
+
+          <el-dropdown>
+            <span class="el-dropdown-link">
+              更多
+              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+            </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item >
+                  下载用印前文件
+                </el-dropdown-item>
+                <el-dropdown-item >
+                  下载已用印后文件
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </template>
       </el-table-column>
     </el-table>
@@ -203,7 +219,13 @@ const getList = async () => {
   loading.value = true
   try {
     const data = await SealApplyApi.getSealApplyPage(queryParams)
-    list.value = data.list
+    list.value = data.list.map(item => {
+      const { isESeal } = item;
+      return {
+        ...item,
+        isESealFormat: isESeal === true ? '是' : isESeal === false ? '否' : ''
+      }
+    })
     total.value = data.total
   } finally {
     loading.value = false
@@ -261,3 +283,6 @@ onMounted(() => {
   getList()
 })
 </script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>

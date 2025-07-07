@@ -240,5 +240,17 @@ export enum DICT_TYPE {
   IOT_PRODUCT_FUNCTION_TYPE = 'iot_product_function_type', // IOT 产品功能类型
   IOT_DATA_TYPE = 'iot_data_type', // IOT 数据类型
   IOT_UNIT_TYPE = 'iot_unit_type', // IOT 单位类型
-  IOT_RW_TYPE = 'iot_rw_type' // IOT 读写类型
+  IOT_RW_TYPE = 'iot_rw_type', // IOT 读写类型
+
+  // ===================== 私有业务层 ===================
+  /** 通用审批状态 */
+  Audit_Status = 'audit_status',
+  /** 用印类型 */
+  Seal_Type = 'seal_type',
+  /** 【采购管理-购销合同】税率 */
+  Purchase_Tax_Type = 'purchase_tax_type',
+  /** 【采购管理-购销合同】发票类型 */
+  Purchase_Invoice_Type = 'purchase_invoice_type',
+    /** 用印申请类型 */
+  SEAL_APPLICATION_TYPE = 'seal_application_type',
 }

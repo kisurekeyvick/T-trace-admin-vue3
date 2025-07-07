@@ -105,7 +105,6 @@ import * as DeptApi from '@/api/system/dept'
 import { cloneDeep } from 'lodash-es';
 import { defaultProps, handleTree } from '@/utils/tree'
 import SealFormDialog from './components/SealFormDialog/index.vue';
-import { debug } from 'console';
 
 const message = useMessage() // 消息弹窗
 
