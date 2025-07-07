@@ -202,7 +202,6 @@ const cancelEditName = (file: any) => {
 watch(
   () => props.modelValue,
   (val: string | string[]) => {
-    debugger
     if (!val) {
       fileList.value = [] // fix：处理掉缓存，表单重置后上传组件的内容并没有重置
       return
@@ -210,7 +209,6 @@ watch(
 
     fileList.value = [] // 保障数据为空
     const list: string[] = isString(val) ? val.split(';') : (val as string[])
-    debugger
     list.forEach((item) => {
       try {
         const obj = JSON.parse(item)
