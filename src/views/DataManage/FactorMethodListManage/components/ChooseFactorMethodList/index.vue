@@ -80,10 +80,10 @@
           row-key="id"
         >
           <el-table-column align="left" type="selection" :selectable="selecMultipleTable" width="55" />
-          <el-table-column align="left" min-width="200" label="检测因子" show-overflow-tooltip prop="name" />
-          <el-table-column align="left" min-width="200" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
-          <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
-          <el-table-column align="left" min-width="200" label="关联介质" show-overflow-tooltip prop="mediumsFormat" />
+          <el-table-column align="left" min-width="80" label="检测因子" show-overflow-tooltip prop="name" />
+          <el-table-column align="left" min-width="250" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
+          <el-table-column align="left" min-width="50" label="价格(元)" prop="price" />
+          <!-- <el-table-column align="left" min-width="200" label="关联介质" show-overflow-tooltip prop="mediumsFormat" />
           <el-table-column align="left" min-width="200" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
             <template #default="scope">
               <template v-for="(item, index) in scope.row.instrumentMiddleCategoriesList" :key="index">
@@ -94,8 +94,8 @@
               </template>
             </template>
           </el-table-column>
-          <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" />
-          <el-table-column align="left" min-width="300" label="备注" prop="description" />
+          <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" /> -->
+          <el-table-column align="left" min-width="100" label="备注" prop="description" />
         </el-table>
       </template>
       <template v-else>
@@ -117,10 +117,10 @@
               />
             </template>
           </el-table-column>
-          <el-table-column align="left" min-width="200" label="检测因子" show-overflow-tooltip prop="name" />
-          <el-table-column align="left" min-width="200" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
-          <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
-          <el-table-column align="left" min-width="200" label="关联介质" show-overflow-tooltip prop="mediumsFormat" />
+          <el-table-column align="left" min-width="80" label="检测因子" show-overflow-tooltip prop="detectionName" />
+          <el-table-column align="left" min-width="250" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
+          <el-table-column align="left" min-width="50" label="价格(元)" prop="price" />
+          <!-- <el-table-column align="left" min-width="200" label="关联介质" show-overflow-tooltip prop="mediumsFormat" />
           <el-table-column align="left" min-width="200" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
             <template #default="scope">
               <template v-for="(item, index) in scope.row.instrumentMiddleCategoriesList" :key="index">
@@ -131,8 +131,8 @@
               </template>
             </template>
           </el-table-column>
-          <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" />
-          <el-table-column align="left" min-width="300" label="备注" prop="description" />
+          <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" /> -->
+          <el-table-column align="left" min-width="100" label="备注" prop="description" />
         </el-table>
       </template>
 
@@ -267,8 +267,10 @@ const getList = async () => {
     }
 
     let detectionMethodName = '';
+    let detectionName = '';
     if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
       detectionMethodName = detectionFactors[0]['detectionMethodName'];
+      detectionName = detectionFactors[0]['detectionName'];
     }
 
     const instrumentMiddleCategoriesIdList = (instrumentMiddleCategories || '').split(',');
@@ -278,6 +280,7 @@ const getList = async () => {
     return {
       ...item,
       detectionMethodName,
+      detectionName,
       instrumentMiddleCategoriesList,
       mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums
     }
