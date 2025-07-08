@@ -45,7 +45,7 @@
     >
       <el-table-column align="left" label="公章名称" prop="name" />
       <el-table-column align="left" label="图片" prop="sealUrl" />
-      <el-table-column align="left" label="归属部门" prop="departMentList" />
+      <!-- <el-table-column align="left" label="归属部门" prop="departMentList" /> -->
       <el-table-column align="left" label="备注" prop="remark" />
       <el-table-column
         label="创建时间"

@@ -25,7 +25,7 @@
           :limit="1"
         /> 
       </el-form-item>
-      <el-form-item label="归属部门:" prop="deptIds">
+      <!-- <el-form-item label="归属部门:" prop="deptIds">
         <el-tree-select
           v-model="formData.deptIds"
           :data="deptList"
@@ -36,7 +36,7 @@
           node-key="id"
           placeholder="请选择归属部门"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="备注:" prop="description">
         <el-input 
           :rows="5"
@@ -131,12 +131,11 @@ const submit = () => {
       return;
     }
 
-    formProps.value.loading = true;   
-    debugger 
+    formProps.value.loading = true;
     const payload = {
-      ...pick(formData.value, ['name', 'remark', 'deptIds']),
+      ...pick(formData.value, ['name', 'remark']),
     };
-
+    
     const useApiFunc = props.action === 'edit' ? apis.updateDataSeal({
       id: props.record?.id,
       ...payload,

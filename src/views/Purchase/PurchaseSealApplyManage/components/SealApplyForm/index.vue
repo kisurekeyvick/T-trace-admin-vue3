@@ -36,6 +36,13 @@
           <el-option label="否" :value="false" />
         </el-select>
       </el-form-item>
+      <el-form-item label="用印理由" prop="reason">
+        <el-input 
+          v-model="formData.reason"
+          :rows="5"
+          type="textarea"
+        />
+      </el-form-item>
     </el-form>
     <template #footer>
       <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
@@ -60,6 +67,7 @@ const formData = ref<any>({
   applyFileName: undefined,
   sealType: undefined,
   isESeal: undefined,
+  reason: '',
 })
 const formRules = reactive({
   preSealFilePath: [{ required: true, message: '请上传文件', trigger: 'blur' }],
