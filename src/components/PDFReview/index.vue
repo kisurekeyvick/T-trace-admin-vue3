@@ -238,8 +238,14 @@ const handleSealDragStart = (event: any, sealItem) => {
 const dropSealToPDF = (event: DragEvent | MouseEvent) => {
   event.preventDefault && event.preventDefault();
 
-  const target = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null;
-  const canvas = target?.closest('canvas') as HTMLCanvasElement | null;
+  let canvas: HTMLCanvasElement | null = null;
+  const elements = document.elementsFromPoint(event.clientX, event.clientY);
+  for (const el of elements) {
+    if (el instanceof HTMLCanvasElement) {
+      canvas = el;
+      break;
+    }
+  }
   if (!canvas) return;
 
   const rect = canvas.getBoundingClientRect();
@@ -288,10 +294,12 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
   }
 
   const scale = 1.8;
-  const pdfX = (event.clientX - rect.left) / scale;
-  const pdfY = (canvas.height - (event.clientY - rect.top)) / scale;
-  const width = parseFloat(finalSealStyle.value.width as string) / scale;
-  const height = parseFloat(finalSealStyle.value.height as string) / scale;
+  const widthPx = parseFloat(finalSealStyle.value.width as string);
+  const heightPx = parseFloat(finalSealStyle.value.height as string);
+  const pdfX = offsetX / scale;
+  const pdfY = (canvas.height - (offsetY + heightPx)) / scale;
+  const width = widthPx / scale;
+  const height = heightPx / scale;
 
   const cache: SealLocation = {
     pdfPageNum: pageNum,
@@ -408,8 +416,12 @@ const clearCurPage = async () => {
       sealLocationList: sealLocationList.value,
       pageNum: pagination.pageNum
     }).then(() => {
-      const nextList = sealLocationList.value.filter(i => i.pdfPageNum === pagination.pageNum);
-      sealLocationList.value = nextList;
+      sealLocationList.value = sealLocationList.value.filter(
+        i => i.pdfPageNum !== pagination.pageNum
+      );
+      pdfSealList.value = pdfSealList.value.filter(
+        i => i.pdfPageNum !== pagination.pageNum
+      );
     });
   } catch (error) {}
 }
@@ -423,6 +435,7 @@ const clearAll = async () => {
     await message.confirm(`是否全部删除?`, '提示');
     clearAllSealImage().then(() => {
       sealLocationList.value.length = 0;
+      pdfSealList.value.length = 0;
     });
   } catch (error) {}
 }
@@ -436,7 +449,9 @@ const SEALDeleteByID = async (sealID: string) => {
     await message.confirm(`是否确认删除?`, '提示');
     clearSealImageBySealID(sealID).then(() => {
       const index = sealLocationList.value.findIndex(i => i.sealID === sealID);
-      sealLocationList.value.splice(index, 1);
+      if (index > -1) sealLocationList.value.splice(index, 1);
+      const idx = pdfSealList.value.findIndex(i => i.sealID === sealID);
+      if (idx > -1) pdfSealList.value.splice(idx, 1);
     });
   } catch (error) {}
 }
