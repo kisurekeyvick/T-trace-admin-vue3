@@ -66,7 +66,11 @@
                           :rule="detailForm.rule"
                         />
                       </el-col>
-                      <div v-if="processDefinition?.formType === BpmModelFormType.CUSTOM">
+                      <p></p>
+                      <!-- <div v-if="processDefinition?.formType === BpmModelFormType.CUSTOM">
+                        <BusinessFormComponent :id="processInstance.businessKey" />
+                      </div> -->
+                      <div v-if="canShowBusinessFormComponent">
                         <BusinessFormComponent :id="processInstance.businessKey" />
                       </div>
                     </div>
@@ -249,6 +253,7 @@ const updateCustomBpmnAuditViewShow = (backupProcessDetail: any) => {
 }
 
 /** 加载流程实例 */
+const canShowBusinessFormComponent = ref<boolean>(false);
 const BusinessFormComponent = ref<any>(null) // 异步组件
 /** 获取审批详情 */
 const getApprovalDetail = async () => {
@@ -306,7 +311,14 @@ const getApprovalDetail = async () => {
       })
     } else {
       // 注意：data.processDefinition.formCustomViewPath 是组件的全路径，例如说：/crm/contract/detail/index.vue
-      BusinessFormComponent.value = registerComponent(data.processDefinition.formCustomViewPath)
+      // BusinessFormComponent.value = registerComponent(data.processDefinition.formCustomViewPath)
+    }
+
+    if (data.processDefinition.formCustomViewPath) {
+      BusinessFormComponent.value = registerComponent(data.processDefinition.formCustomViewPath);
+      canShowBusinessFormComponent.value = true;
+    } else {
+      canShowBusinessFormComponent.value = false;
     }
 
     // 获取审批节点，显示 Timeline 的数据
