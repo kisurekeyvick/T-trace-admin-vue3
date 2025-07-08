@@ -6,14 +6,14 @@
       :rules="formRule"
       :label-width="140"
     >
-      <el-form-item label="人工差旅费(元):" prop="travelPrice">
+      <!-- <el-form-item label="人工差旅费(元):" prop="travelPrice">
         <el-input-number
           class="otheFormItemInputNumber"
           v-model="formData.travelPrice"
           :min="0"
           controls-position="right"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="专家评审费(元):" prop="expertReviewPrice">
         <el-input-number
           class="otheFormItemInputNumber"

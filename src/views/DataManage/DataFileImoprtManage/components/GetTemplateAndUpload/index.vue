@@ -40,7 +40,7 @@
           :action="importUrl"
           :data="uploadProps.data"
           :auto-upload="false"
-          :disabled="formLoading"
+          :disabled="disableFileUpload"
           :headers="uploadHeaders"
           :limit="1"
           :on-error="submitFormError"
@@ -74,8 +74,13 @@
     </template>
 
     <div class="footer">
-      <el-button @click="preStep">上一步</el-button>
-      <el-button type="primary" @click="submitForm">点击上传</el-button>
+      <template v-if="!taskInfo.isComplete">
+        <el-button @click="preStep">上一步</el-button>
+        <el-button type="primary" @click="submitForm">点击上传</el-button>
+      </template>
+      <template v-else>
+        <el-button @click="preStep">返回</el-button>
+      </template>
     </div>
   </div>
 </template>
@@ -166,6 +171,17 @@ const handleExceed = (): void => {
 }
 
 /**
+ * @desc 是否禁用文件上传
+ */
+const disableFileUpload = computed(() => {
+  if (taskInfo.value.isComplete) {
+    return true;
+  }
+
+  return formLoading.value;
+})
+
+/**
  * @function
  * @desc 基于导入产生的taskId, 循环加载导入状态
  */
@@ -186,7 +202,7 @@ const loopQueryImportStatus = () => {
           resData
         };
 
-        message.alert('文件上传完毕');
+        message.success('文件上传完毕');
       } else {
         setTimeout(() => {
           loopQueryImportStatus();
