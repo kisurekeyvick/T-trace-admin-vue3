@@ -37,7 +37,6 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import { ShoppingCart } from '@element-plus/icons-vue';
 import ChooseFactorMethodList from '@/views/DataManage/FactorMethodListManage/components/ChooseFactorMethodList/index.vue';
 import ChooseSubcontractFactorList from '@/views/DataManage/DataSubcontractFactorListManage/components/ChooseSubcontractFactorList/index.vue';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';

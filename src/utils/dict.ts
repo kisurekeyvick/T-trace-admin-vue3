@@ -253,4 +253,6 @@ export enum DICT_TYPE {
   Purchase_Invoice_Type = 'purchase_invoice_type',
     /** 用印申请类型 */
   SEAL_APPLICATION_TYPE = 'seal_application_type',
+  /** 项目类别 */
+  Project_Type = 'project_type'
 }

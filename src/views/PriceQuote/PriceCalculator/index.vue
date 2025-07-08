@@ -94,9 +94,9 @@
 <script lang="ts" setup>
 import { useRouter } from 'vue-router';
 import { usePriceStore } from '@/store/modules/price';
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import * as apis from '@/api/quotedPrice/record/index';
 import * as QuotedPriceConfigApis from '@/api/quotedPrice/config/index';
-import * as DictDataApi from '@/api/system/dict/dict.data';
 import { pick } from 'lodash-es';
 import LeftForm from './components/LeftForm/index.vue';
 import { panelNameEnum, payloadActionEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
@@ -331,26 +331,11 @@ const handleSave = async (status?: string) => {
  * @desc 加载词典数据
  */
 const loadDictData = () => {
-  const instrumentPayload = {
-    dictType: 'project_type',
-    pageNo: 1,
-    pageSize: 50
-  };
-
-  return new Promise((resolve) => {
-    Promise.all([
-      DictDataApi.getDictDataPage(instrumentPayload),
-    ]).then(res => {
-      const [projectTypeRes] = res;
-      projectTypeOptions.value = projectTypeRes.list.map(i => {
-        return {
-          ...i,
-          value: Number(i.value)
-        }
-      });
-
-      resolve('');
-    });
+  projectTypeOptions.value = getStrDictOptions(DICT_TYPE.Project_Type).map(i => {
+    return {
+      ...i,
+      value: Number(i.value)
+    }
   });
 }
 
