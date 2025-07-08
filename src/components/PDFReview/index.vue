@@ -252,8 +252,9 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
   const offsetX = event.clientX - rect.left - dragInfo.initX;
   const offsetY = event.clientY - rect.top - dragInfo.initY;
 
-  const left = `${offsetX}px`;
-  const top = `${offsetY + canvas.offsetTop}px`;
+  // position relative to the pdfViewer container
+  const left = `${canvas.offsetLeft + offsetX}px`;
+  const top = `${canvas.offsetTop + offsetY}px`;
 
   let sealID = dragInfo.sealID;
   let img: HTMLImageElement | null = null;
