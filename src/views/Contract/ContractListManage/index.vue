@@ -175,7 +175,7 @@
           <template v-if="canShowDownlaod(scope.row)">
             <el-button link type="primary" size="small" @click="handleRecordAction('downloadWord', scope.row)">
               <el-icon><Download /></el-icon>
-              合同文本
+              合同(文本)
             </el-button>
           </template>
 
