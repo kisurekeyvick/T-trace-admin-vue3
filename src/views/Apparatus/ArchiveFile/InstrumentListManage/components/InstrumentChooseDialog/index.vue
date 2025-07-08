@@ -176,7 +176,7 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/apparatus/instrument/index';
-import * as DictDataApi from '@/api/system/dict/dict.data';
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import * as DeptApis from '@/api/system/dept/index';
 import { handleTree } from '@/utils/tree';
 import { getStatusOptionsList, getCheckTypeOptionsList } from '@/views/Apparatus/ArchiveFile/InstrumentListManage/config';
@@ -300,22 +300,16 @@ const getList = async () => {
  * @desc 加载词典数据
  */
 const loadDictData = () => {
-  const instrumentPayload = {
-    dictType: 'instrument_classification',
-    pageNo: 1,
-    pageSize: 50
-  };
+  instrumentTypeOptions.value = getStrDictOptions(DICT_TYPE.Instrument_Classification);
 
   return new Promise((resolve, reject) => {
     Promise.all([
-      DictDataApi.getDictDataPage(instrumentPayload),
       DeptApis.getDeptPage({
         pageNo: 1,
         pageSize: 100,
       })
     ]).then(res => {
-      const [instrumentRes, deptRes] = res;
-      instrumentTypeOptions.value = instrumentRes.list;
+      const [deptRes] = res;
       deptOptions.value = handleTree(deptRes);
 
       resolve('');

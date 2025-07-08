@@ -136,7 +136,7 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/quotedPrice/mallList/index';
-import * as DictDataApi from '@/api/system/dict/dict.data';
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import { goodsType } from '../MallFormDialog/config';
 import { cloneDeep } from 'lodash-es';
 import { ElTable } from 'element-plus';
@@ -239,22 +239,10 @@ const getList = async () => {
  * @function
  * @desc 加载词典数据
  */
- const loadDictData = () => {
-  const instrumentPayload = {
-    dictType: 'detection_instrument_type',
-    pageNo: 1,
-    pageSize: 50
-  };
-
+const loadDictData = () => {
   return new Promise((resolve) => {
-    Promise.all([
-      DictDataApi.getDictDataPage(instrumentPayload),
-    ]).then(res => {
-      const [instrumentRes] = res;
-      typeOptions.value = instrumentRes.list;
-
-      resolve('');
-    });
+    typeOptions.value = getStrDictOptions(DICT_TYPE.Detection_Instrument_Type);
+    resolve('');
   });
 }
 

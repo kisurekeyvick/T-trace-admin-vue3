@@ -181,7 +181,6 @@ import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import { useRouter } from 'vue-router';
 import download from '@/utils/download';
 import * as apis from '@/api/quotedPrice/record/index';
-import * as DictDataApi from '@/api/system/dict/dict.data';
 import { priceFormat } from '@/views/PriceQuote/PriceCalculator/config';
 import { getRecordAbnormalOptions, recordStatusList, canShowLaunchAudit,
   getFixdOperationWidth

@@ -154,7 +154,7 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/apparatus/sampler/index';
-import * as DictDataApi from '@/api/system/dict/dict.data';
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import dayjs from 'dayjs';
 import SamplerFormDialog from '@/views/Apparatus/SamplerListManage/components/SamplerFormDialog/index.vue';
 import SamplerImportDialog from '@/views/Apparatus/SamplerListManage/components/SamplerImportDialog/index.vue';
@@ -350,29 +350,10 @@ const handleCompleteImport = () => {
  * @desc 加载词典数据
  */
  const loadDictData = () => {
-  const instrumentPayload = {
-    dictType: 'detection_instrument_type',
-    pageNo: 1,
-    pageSize: 50
-  };
-
-  const calibratorPayload = {
-    dictType: 'calibrator_instrument_type',
-    pageNo: 1,
-    pageSize: 50
-  };
-
   return new Promise((resolve, reject) => {
-    Promise.all([
-      DictDataApi.getDictDataPage(instrumentPayload),
-      DictDataApi.getDictDataPage(calibratorPayload),
-    ]).then(res => {
-      const [instrumentRes, calibratorRes] = res;
-      instrumentTypeOptions.value = instrumentRes.list;
-      calibratorTypeOptions.value = calibratorRes.list;
-
-      resolve('');
-    });
+    instrumentTypeOptions.value = getStrDictOptions(DICT_TYPE.Detection_Instrument_Type);
+    calibratorTypeOptions.value = getStrDictOptions(DICT_TYPE.Calibrator_Instrument_Type);
+    resolve('');
   });
 }
 

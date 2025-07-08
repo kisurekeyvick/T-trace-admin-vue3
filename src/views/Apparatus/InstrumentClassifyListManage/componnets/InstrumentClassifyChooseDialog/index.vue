@@ -119,7 +119,7 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/apparatus/classify/index';
-import * as DictDataApi from '@/api/system/dict/dict.data';
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import type { IListItem } from '@/views/Apparatus/InstrumentClassifyListManage/config';
 import { getStatusOptions } from '@/views/Apparatus/InstrumentClassifyListManage/config';
@@ -262,29 +262,10 @@ const submit = () => {
  * @desc 加载词典数据
  */
 const loadDictData = () => {
-  const instrumentPayload = {
-    dictType: 'instrument_classification',
-    pageNo: 1,
-    pageSize: 50
-  };
-
-  const calibratorPayload = {
-    dictType: 'instrument_tag',
-    pageNo: 1,
-    pageSize: 50
-  };
-
   return new Promise((resolve, reject) => {
-    Promise.all([
-      DictDataApi.getDictDataPage(instrumentPayload),
-      DictDataApi.getDictDataPage(calibratorPayload),
-    ]).then(res => {
-      const [classifyRes, tagsRes] = res;
-      classifyOptions.value = classifyRes.list;
-      tagsOptions.value = tagsRes.list;
-
-      resolve('');
-    });
+    classifyOptions.value = getStrDictOptions(DICT_TYPE.Instrument_Classification);
+    tagsOptions.value = getStrDictOptions(DICT_TYPE.Instrument_Tag);
+    resolve('');
   });
 }
 

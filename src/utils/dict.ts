@@ -254,5 +254,19 @@ export enum DICT_TYPE {
     /** 用印申请类型 */
   SEAL_APPLICATION_TYPE = 'seal_application_type',
   /** 项目类别 */
-  Project_Type = 'project_type'
+  Project_Type = 'project_type',
+  /** 仪器类型 */
+  Instrument_Classification = 'instrument_classification',
+  /** 采样仪器类型 */
+  Detection_Instrument_Type = 'detection_instrument_type',
+  /** 校准仪器类型 */
+  Calibrator_Instrument_Type = 'calibrator_instrument_type',
+  /** 仪器标签 */
+  Instrument_Tag = 'instrument_tag',
+  /** 介质 */
+  Medium = 'medium',
+  /** 项目性质 */
+  Project_Character = 'project_character',
+  /** 质控管理样品类型 */
+  Auality_Control_Sample_Type = 'auality_control_sample_type'
 }

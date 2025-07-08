@@ -74,7 +74,7 @@
 import * as apis from '@/api/entrust/entrustSample/index';
 import * as SamplePlanApis from '@/api/sample/plan/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
-import * as DictDataApi from '@/api/system/dict/dict.data';
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import SampleManageOrderDetailDialog from './components/SampleManageOrderDetailDialog/index.vue';
 import { useRouter } from 'vue-router';

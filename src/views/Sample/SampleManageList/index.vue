@@ -142,7 +142,7 @@
 <script lang="ts" setup>
 import * as apis from '@/api/sample/plan/index';
 import dayjs from 'dayjs';
-import * as DictDataApi from '@/api/system/dict/dict.data';
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import { omit } from 'lodash-es';
@@ -288,26 +288,15 @@ const handleView = (record: any) => {
  * @desc 加载基础词典相关信息数据
  */
 const loadDictData = () => {
-  const samplePayload = {
-    pageNo: 1,
-    pageSize: -1
-  };
-
-  const projectCharacterType = {
-    dictType: 'project_character',
-    pageNo: 1,
-    pageSize: 50
-  }
+  projectCharacterOptions.value = getStrDictOptions(DICT_TYPE.Project_Character)
 
   return new Promise((resolve) => {
     Promise.all([
-      SampleTypeApis.getSampleTypeList(samplePayload),
-      DictDataApi.getDictDataPage(projectCharacterType),
+      SampleTypeApis.getSampleTypeList({ pageNo: 1, pageSize: -1 }),
     ]).then(res => {
-      const [sampleTypeRes, projectCharacterRes] = res;
+      const [sampleTypeRes] = res;
       sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
       flatSampleTypeOptions.value = flatSampleTypeTree(sampleTypeRes.list);
-      projectCharacterOptions.value = projectCharacterRes.list;
 
       resolve('');
     });

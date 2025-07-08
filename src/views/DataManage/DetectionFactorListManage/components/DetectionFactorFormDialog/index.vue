@@ -125,7 +125,7 @@ import {
 import type { FormInstance, FormRules } from 'element-plus';
 import * as apis from '@/api/data/detectionFactor/index';
 import DetectionFactorChoose from '@/views/DataManage/DetectionFactorListManage/components/DetectionFactorChoose/index.vue';
-import * as DictDataApi from '@/api/system/dict/dict.data';
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
 import { Plus, Delete, EditPen } from '@element-plus/icons-vue';
@@ -279,30 +279,7 @@ const submit = () => {
   });
 }
 
-// const loadDictData = () => {
-//   const instrumentPayload = {
-//     dictType: 'detection_instrument_type',
-//     pageNo: 1,
-//     pageSize: 50
-//   };
-//   DictDataApi.getDictDataPage(instrumentPayload).then(res => {
-//     const { list } = res;
-//     instrumentTypeOptions.value = list;
-//   });
-
-//   const mediumPayload = {
-//     dictType: 'medium',
-//     pageNo: 1,
-//     pageSize: 50
-//   };
-//   DictDataApi.getDictDataPage(mediumPayload).then(res => {
-//     const { list } = res;
-//     mediumOptions.value = list;
-//   });
-// }
-
 onMounted(() => {
-  // loadDictData();
 })
 </script>
 <script lang="ts">

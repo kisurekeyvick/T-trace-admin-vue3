@@ -234,7 +234,7 @@
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs';
-import * as DictDataApi from '@/api/system/dict/dict.data';
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import ProcessInstanceTaskList from '@/views/bpm/processInstance/detail/ProcessInstanceTaskList.vue';
 import { type FormInstance, type FormRules } from 'element-plus';
 import { cloneDeep, omit, pick, debounce } from 'lodash-es';
@@ -530,34 +530,17 @@ const onInitFormData = async (resData: any) => {
  * @desc 加载词典数据
  */
 const loadDictData = () => {
-  const invoiceTypePayload = {
-    dictType: 'purchase_invoice_type',
-    pageNo: 1,
-    pageSize: 50
-  };
-
-  const taxPayload = {
-    dictType: 'purchase_tax_type',
-    pageNo: 1,
-    pageSize: 50
-  };
-
   return new Promise((resolve) => {
-    Promise.all([
-      DictDataApi.getDictDataPage(invoiceTypePayload),
-      DictDataApi.getDictDataPage(taxPayload),
-    ]).then(res => {
-      const [invoiceTypeRes, taxRes] = res;
-      invoiceTypeOptions.value = invoiceTypeRes.list.map(i => ({
-        ...i,
-        value: Number(i.value)
-      }));
-      taxOptions.value = taxRes.list.map(i => ({
-        ...i,
-        value: Number(i.value)
-      }));
-      resolve('');
-    });
+    invoiceTypeOptions.value = getStrDictOptions(DICT_TYPE.Purchase_Invoice_Type).map(i => ({
+      ...i,
+      value: Number(i.value)
+    }))
+    taxOptions.value = getStrDictOptions(DICT_TYPE.Purchase_Tax_Type).map(i => ({
+      ...i,
+      value: Number(i.value)
+    }))
+
+    resolve('');
   });
 }
 

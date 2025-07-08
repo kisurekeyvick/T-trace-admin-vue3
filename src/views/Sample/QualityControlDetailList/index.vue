@@ -194,7 +194,7 @@
 import * as apis from '@/api/entrust/entrustSample/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import * as QualityListApis from '@/api/qualityControl/qualityControlList/index';
-import * as DictDataApi from '@/api/system/dict/dict.data';
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 // import MeasurePointFormDialog from '@/views/Entrust/EntrustFormPage/components/MeasurePointFormDialog/index.vue';
 import QualityFormDialog from '@/views/Sample/QualityControlDetailList/components/QualityFormDialog/index.vue';
@@ -449,29 +449,18 @@ const handleDeleteQuality = async (record) => {
  * @desc 加载词典数据
  */
 const loadDictData = () => {
-  const sampleTypePayload = {
-    pageNo: 1,
-    pageSize: -1
-  };
-
-  const aualityTypePayload = {
-    dictType: 'auality_control_sample_type',
-    pageNo: 1,
-    pageSize: 50
-  };
+  aualityTypeOptions.value = getStrDictOptions(DICT_TYPE.Auality_Control_Sample_Type).map(i => ({
+    ...i,
+    value: Number(i.value)
+  }));
 
   return new Promise((resolve) => {
     Promise.all([
-      SampleTypeApis.getSampleTypeList(sampleTypePayload),
-      DictDataApi.getDictDataPage(aualityTypePayload),
+      SampleTypeApis.getSampleTypeList({ pageNo: 1, pageSize: -1 }),
     ]).then(res => {
-      const [sampleTypeRes, aualityTypeRes] = res;
+      const [sampleTypeRes] = res;
       sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
       flatSampleTypeOptions.value = flatSampleTypeTree(sampleTypeRes.list);
-      aualityTypeOptions.value = aualityTypeRes.list.map(i => ({
-        ...i,
-        value: Number(i.value)
-      }));
 
       resolve('');
     });

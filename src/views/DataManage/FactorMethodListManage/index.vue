@@ -129,7 +129,7 @@
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
 import * as apis from '@/api/quotedPrice/mallList/index';
-import * as DictDataApi from '@/api/system/dict/dict.data';
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import MallFormDialog from './components/MallFormDialog/index.vue';
@@ -309,32 +309,19 @@ const columnDataIsEmpty = (data: any) => {
  * @desc 加载词典数据
  */
 const loadDictData = () => {
-  const instrumentPayload = {
-    dictType: 'detection_instrument_type',
-    pageNo: 1,
-    pageSize: 50
-  };
-
-  const mediumPayload = {
-    dictType: 'medium',
-    pageNo: 1,
-    pageSize: 50
-  };
-
   const sampleTypePayload = {
     pageNo: 1,
     pageSize: -1
   };
 
+  instrumentTypeOptions.value = getStrDictOptions(DICT_TYPE.Detection_Instrument_Type)
+  mediumOptions.value = getStrDictOptions(DICT_TYPE.Medium)
+
   return new Promise((resolve) => {
     Promise.all([
-      DictDataApi.getDictDataPage(instrumentPayload),
-      DictDataApi.getDictDataPage(mediumPayload),
       SampleTypeApis.getSampleTypeList(sampleTypePayload)
     ]).then(res => {
-      const [instrumentRes, mediumRes, sampleTypeRes] = res;
-      instrumentTypeOptions.value = instrumentRes.list;
-      mediumOptions.value = mediumRes.list;
+      const [sampleTypeRes] = res;
       sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
       flatSampleTypeOptions.value = flatSampleTypeTree(sampleTypeRes.list);
 

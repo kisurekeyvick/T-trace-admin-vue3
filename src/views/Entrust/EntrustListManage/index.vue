@@ -220,7 +220,7 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/entrust/entrustList/index';
-import * as DictDataApi from '@/api/system/dict/dict.data';
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import * as DetectionFactorApis from '@/api/data/detectionFactor/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
@@ -428,38 +428,20 @@ const handleQualityControl = (record: any) => {
  * @desc 加载词典数据
  */
 const loadDictData = () => {
-  const instrumentPayload = {
-    dictType: 'detection_instrument_type',
-    pageNo: 1,
-    pageSize: 50
-  };
-
-  const samplePayload = {
-    pageNo: 1,
-    pageSize: -1
-  };
-
-  const projectCharacterType = {
-    dictType: 'project_character',
-    pageNo: 1,
-    pageSize: 50
-  }
+  instrumentTypeOptions.value = getStrDictOptions(DICT_TYPE.Detection_Instrument_Type)
+  projectCharacterOptions.value = getStrDictOptions(DICT_TYPE.Project_Character)
 
   return new Promise((resolve, reject) => {
     Promise.all([
-      DictDataApi.getDictDataPage(instrumentPayload),
-      SampleTypeApis.getSampleTypeList(samplePayload),
+      SampleTypeApis.getSampleTypeList({ pageNo: 1, pageSize: -1 }),
       DetectionFactorApis.getDetectionFactorList({ pageNo: 1, pageSize: -1 }),
-      DictDataApi.getDictDataPage(projectCharacterType),
     ]).then(res => {
-      const [detectionRes, sampleTypeRes, detectionFactorRes, projectCharacterRes] = res;
-      instrumentTypeOptions.value = detectionRes.list;
+      const [sampleTypeRes, detectionFactorRes] = res;
       sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
       detectionFactorptions.value = detectionFactorRes.list.map(item => ({
         label: item.name,
         value: String(item.id)
       }));
-      projectCharacterOptions.value = projectCharacterRes.list;
 
       resolve('');
     });
