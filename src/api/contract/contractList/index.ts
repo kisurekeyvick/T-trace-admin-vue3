@@ -39,6 +39,11 @@ export const exportContract = (params: any) => {
 }
 
 /** 【合同管理】下载合同  */
+export const exportContractPDF = (params: any) => {
+  return request.download({ url: 'trace/contract/export-pdf', params,  })
+}
+
+/** 【合同管理】下载合同  */
 export const exportContractList = (data: any) => {
   return request.download({ url: 'trace/contract/export-excel', data,  })
 }

@@ -173,8 +173,16 @@
             复制
           </el-button> -->
           <template v-if="canShowDownlaod(scope.row)">
-            <el-button link type="primary" size="small" @click="handleRecordAction('downloadProcessFile', scope.row)">
-              生成合同文本
+            <el-button link type="primary" size="small" @click="handleRecordAction('downloadWord', scope.row)">
+              <el-icon><Download /></el-icon>
+              合同文本
+            </el-button>
+          </template>
+
+          <template v-if="canShowPDFDownlaod(scope.row)">
+            <el-button link type="primary" size="small" @click="handleRecordAction('downloadPDF', scope.row)">
+              <el-icon><Download /></el-icon>
+              合同(盖章)
             </el-button>
           </template>
 
@@ -266,7 +274,7 @@
 <script lang="ts" setup>
 import { Link } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
-import { ArrowDown } from '@element-plus/icons-vue';
+import { ArrowDown, Download } from '@element-plus/icons-vue';
 import { useRouter } from 'vue-router';
 import * as apis from '@/api/contract/contractList/index';
 import dayjs from 'dayjs';
@@ -278,7 +286,8 @@ import CustomUploadFile from '@/components/CustomUploadFile/index.vue';
 import { getContractStatusOptions, contractStatusList, getProjectTypeOptions,
   projectTypeList, canShowDownlaod, canShowUpload, canShowDelete, canShowEdit,
   canShowLaunchAudit, downloadProcessFile, canShowView, getContractTypeOptions,
-  contractTypeList, canShowDownlaodProcerssFile, getFixdOperationWidth, canReChange
+  contractTypeList, canShowDownlaodProcerssFile, getFixdOperationWidth, canReChange,
+  canShowPDFDownlaod
 } from './config';
 import type { IListItem } from './config';
 
@@ -445,7 +454,7 @@ const handleExport = async () => {
  */
 const handleRecordAction = (
   action: 'change' | 'add' | 'view' | 'copy' | 'delete' | 'edit' | 'audit' | 
-    'upload' | 'downloadProcessFile' | 'export' | 'contractAlteration', 
+    'upload' | 'downloadWord' | 'downloadPDF' | 'export' | 'contractAlteration', 
   record?: any
 ) => {
   if (action === 'add') {
@@ -469,10 +478,12 @@ const handleRecordAction = (
       record: cloneDeep(record),
       title: `上传 "${record.name}" 合同文件`
     })
-  } else if (action === 'downloadProcessFile') {
-    /** 下载流程中的文件 */
-    // downloadProcessFile(record.processInstanceId);
-    handleDownload(record);
+  } else if (action === 'downloadWord') {
+    /** 下载合同文本 */
+    handleDownloadWord(record);
+  } else if (action === 'downloadPDF') {
+    /** 下载盖章后的合同 */
+    handleDownloadPDF(record);
   } else if (action === 'export') {
     /** 导出 */
     handleExport();
@@ -505,17 +516,7 @@ const handleRecordAction = (
  * @function
  * @desc 下载合同
  */
-const handleDownload = async (record) => {
-  // if (!record.fileUrl) {
-  //   message.warning('暂无合同文件可供下载')
-  //   return;
-  // }
-
-  // if (record.fileUrl) {
-  //   window.open(record.fileUrl);
-  //   return;
-  // }
-
+const handleDownloadWord = async (record) => {
   const messageInstance = ElMessage({
     message: h('p', { style: 'line-height: 1; font-size: 14px' }, [
       h('span', null, '文件正在下载中......'),
@@ -530,6 +531,27 @@ const handleDownload = async (record) => {
     messageInstance.close();
   });
   download.word(data, '合同文本.docx');
+}
+
+/**
+ * @function
+ * @desc 下载盖章后的合同
+ */
+const handleDownloadPDF= async (record) => {
+  const messageInstance = ElMessage({
+    message: h('p', { style: 'line-height: 1; font-size: 14px' }, [
+      h('span', null, '文件正在下载中......'),
+    ]),
+    duration: 0
+  });
+
+  const payload = {
+    id: record.id
+  }
+  const data = await apis.exportContractPDF(payload).finally(() => {
+    messageInstance.close();
+  });
+  download.pdf(data, '合同（盖章）.docx');
 }
 
 /**

@@ -77,6 +77,17 @@ export const canShowDownlaod = (record: any) => {
 
 /**
  * @function
+ * @desc 是否能够下载pdf
+ * @param record 
+ * @returns 
+ */
+export const canShowPDFDownlaod  = (record: any) => {
+  const { status, stockType } = record;
+  return Number(stockType) === 0 && (!([0, 10, 20].includes(Number(status))));
+}
+
+/**
+ * @function
  * @desc 是否能够下载合同
  */
 export const canShowDownlaodProcerssFile = (record: any) => {
