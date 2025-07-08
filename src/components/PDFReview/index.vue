@@ -246,6 +246,9 @@ const handleSealDropInPDF = (event: any) => {
     sealStyle: finalSealStyle
   }, imgMousedownListener);
 
+  // 记录当前拖拽印章对应的 sealID，方便后续处理
+  dragInfo.sealID = cacheImgLocationItem.sealID;
+
   /** 缓存记录 */
   if (isNew) {
     sealLocationList.value.push(cacheImgLocationItem);
@@ -255,13 +258,18 @@ const handleSealDropInPDF = (event: any) => {
       sealLocationList.value[index] = cacheImgLocationItem;
     }
   }
+
+  return {
+    sealID: cacheImgLocationItem.sealID,
+    isNew
+  };
 }
 
 /**
  * @function
  * @desc 获取canvas坐标并转换为pdf坐标
  */
-const handlePdfDrop = (event: DragEvent) => {
+const handlePdfDrop = (event: DragEvent, sealID: string) => {
   event.preventDefault();
 
   const target = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null;
@@ -283,30 +291,25 @@ const handlePdfDrop = (event: DragEvent) => {
     pageNum = Number(match[1]);
   }
 
-  const width = parseFloat(finalSealStyle.value.width as string);
-  const height = parseFloat(finalSealStyle.value.height as string);
+  const width = parseFloat(finalSealStyle.value.width as string) / scale;
+  const height = parseFloat(finalSealStyle.value.height as string) / scale;
 
-  const sealID = generateRandomId('SEAL_');
   const info: PdfSealInfo = {
     sealID,
     pdfPageNum: pageNum,
     pdfX,
     pdfY,
-    width: width / scale,
-    height: height / scale,
+    width,
+    height,
     sealUrl: dragInfo.sealItem.url
   };
-  pdfSealList.value.push(info);
 
-  const img = document.createElement('img');
-  img.id = sealID;
-  img.src = dragInfo.sealItem.url;
-  img.style.position = 'absolute';
-  img.style.left = `${offsetX}px`;
-  img.style.top = `${offsetY}px`;
-  img.style.width = `${width}px`;
-  img.style.height = `${height}px`;
-  canvas.parentElement?.appendChild(img);
+  const index = pdfSealList.value.findIndex(i => i.sealID === sealID);
+  if (index > -1) {
+    pdfSealList.value[index] = info;
+  } else {
+    pdfSealList.value.push(info);
+  }
 };
 
 /**
@@ -325,8 +328,8 @@ const PDFDragOver = (e: any) => {
 const PDFDrop = (e: any) => {
   /** 阻止默认行为以允许放置 */
   e.preventDefault();
-  handleSealDropInPDF(e);
-  handlePdfDrop(e);
+  const { sealID } = handleSealDropInPDF(e);
+  handlePdfDrop(e, sealID);
 }
 
 const PDFClick = (e: any) => {
