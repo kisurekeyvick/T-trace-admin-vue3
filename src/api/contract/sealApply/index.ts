@@ -39,6 +39,6 @@ export const getSealImgList = (params: any) => {
 }
 
 /** 【用印申请】生成电子签章文件并上传 */
-export const generateSeal = (params: any) => {
-  return request.post({ url: 'trace/seal-apply/generate-e-seal', params,  })
+export const generateSeal = (data: any) => {
+  return request.post({ url: 'trace/seal-apply/generate-e-seal', data,  })
 }

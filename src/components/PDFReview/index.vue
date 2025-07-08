@@ -147,16 +147,17 @@ const pdfSealList = ref<PdfSealInfo[]>([]);
 /**
  * @desc 公章的样式
  */
+const defaultSealPx = 128; // PDF原始坐标系下的宽高
+const sealScale = ref(1); // 实际缩放系数
 const finalSealStyle = computed(() => {
-  const defaultSealStyle = {
-    width: '120px',
-    height: '120px'
-  }
-
+  // 计算实际显示宽高，保证和PDF坐标系一致
+  const width = (defaultSealPx * sealScale.value) + 'px';
+  const height = (defaultSealPx * sealScale.value) + 'px';
   return {
-    ...defaultSealStyle,
+    width,
+    height,
     ...props.sealStyle
-  }
+  };
 });
 
 const mapedSealLocationList = computed(() => {
@@ -186,10 +187,11 @@ const dragInfo = reactive<IDragInfo>({
  * @function
  * @desc 【初始化】pdf初始化展示
  */
+const scale = 2;
 const PDFInit = () => {
   PDFUtilsRef.value = new Pdfh5(PDFHTMLRef.value, {
     pdfurl: props.pdfUrl,
-    scale: 1.8,
+    scale: scale,
     zoomEnable: false,
   });
 
@@ -199,6 +201,18 @@ const PDFInit = () => {
       pagination.pageNum = 1;
       pagination.total = totalNum;
       isLoading.value = false;
+
+      // 获取canvas实际缩放系数
+      nextTick(() => {
+        const container = PDFHTMLRef.value;
+        const canvas = container ? container.querySelector('canvas') : null;
+        if (canvas) {
+          const containerWidth = container.getBoundingClientRect().width;
+          const canvasWidth = canvas.width;
+          // 避免除0
+          sealScale.value = containerWidth > 0 ? (canvasWidth / containerWidth) : 1;
+        }
+      });
     }
   });
 
@@ -294,7 +308,6 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
     pageNum = Number(match[1]);
   }
 
-  const scale = 1.8;
   const widthPx = parseFloat(finalSealStyle.value.width as string);
   const heightPx = parseFloat(finalSealStyle.value.height as string);
   const pdfX = offsetX / scale;
