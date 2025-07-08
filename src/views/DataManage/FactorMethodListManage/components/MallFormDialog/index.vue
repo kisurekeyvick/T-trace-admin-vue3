@@ -270,7 +270,7 @@ const loadDetail = () => {
       const { detectionFactors } = res;
       if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
         const originFactor = detectionFactors[0];
-        const { detectionMethodId, detectionMethodName, detectionName } = originFactor;
+        const { detectionMethodId, detectionMethodName } = originFactor;
 
         /** 更新检测方法 */
         methodInfo.value = {
@@ -278,14 +278,13 @@ const loadDetail = () => {
           name: detectionMethodName
         };
 
-        const name = `${detectionName}-${detectionMethodName}`;
         detectionFactorRef.value = {
           originId: originFactor.id,
           ...pick(originFactor, [
             'detectionId', 'detectionName',
           ]),
           id: originFactor.detectionId,
-          name
+          name: originFactor.detectionName
         };
       }
     }

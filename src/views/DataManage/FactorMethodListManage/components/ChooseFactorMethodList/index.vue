@@ -91,8 +91,8 @@
           row-key="id"
         >
           <el-table-column align="left" fixed type="selection" :selectable="selecMultipleTable" width="55" />
-          <el-table-column align="left" fixed min-width="300" label="检测因子" show-overflow-tooltip prop="name" />
-          <el-table-column align="left" fixed min-width="250" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
+          <el-table-column align="left" fixed min-width="150" label="检测因子" show-overflow-tooltip prop="detectionName" />
+          <el-table-column align="left" fixed min-width="400" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
           <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="typeFormat">
             <template #default="scope">
               <template v-if="scope.row.typeFormat">
@@ -135,8 +135,8 @@
               />
             </template>
           </el-table-column>
-          <el-table-column align="left" fixed min-width="300" label="检测因子" show-overflow-tooltip prop="name" />
-          <el-table-column align="left" fixed min-width="250" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
+          <el-table-column align="left" fixed min-width="150" label="检测因子" show-overflow-tooltip prop="detectionName" />
+          <el-table-column align="left" fixed min-width="400" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
           <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="typeFormat">
             <template #default="scope">
               <template v-if="scope.row.typeFormat">

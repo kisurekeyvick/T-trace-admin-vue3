@@ -261,8 +261,10 @@ const loadQuotedPriceConfig = () => {
     QuotedPriceConfigApis.getQuotePriceDetail().then(res => {
       if (res) {
         const formData = pick(res, [
-            'travelPrice', 'expertReviewPrice', 'reportCompilationPrice', 'vat'
-          ]);
+          // 'travelPrice', 
+          'expertReviewPrice', 'reportCompilationPrice', 'vat'
+        ]);
+        formData['travelPrice'] = 0;
 
         LeftFormRef.value && LeftFormRef.value.onInitOtherFormData(formData);
         resolve('');

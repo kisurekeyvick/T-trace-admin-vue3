@@ -339,7 +339,7 @@
                           disabled
                         />
                       </span>
-                      <span>{{ factorItem.businessPrice }}</span>
+                      <span class="final-businessPrice">{{ factorItem.businessPrice }}</span>
 
                       <div 
                         class="tableBody-factorOperation"

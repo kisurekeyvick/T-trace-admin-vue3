@@ -139,6 +139,12 @@
           @include inputNumberStyle;
         }
 
+        .final-businessPrice {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
         .tableBody-factorOperation {
           position: absolute;
           right: -70px;
