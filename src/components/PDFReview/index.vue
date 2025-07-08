@@ -104,8 +104,9 @@
 import { propTypes } from '@/utils/propTypes';
 import { debounce } from 'min-dash';
 import { Delete, Location } from '@element-plus/icons-vue';
-import { buildSealLocation, generateRandomId,
-  createImgForInsertPdf, clearAllSealImage,
+import {
+  generateRandomId,
+  clearAllSealImage,
   clearSealImageByPageNum, formatSealLocationList, clearSealImageBySealID,
   doSEALLocationByID
 } from './config';
@@ -220,56 +221,16 @@ const handleSealDragStart = (event: any, sealItem) => {
     initX: event.offsetX,
     initY: event.offsetY,
     sealItem: { ...sealItem },
-    sealID: ''
+    sealID: '',
+    hadDrag: false
   });
 }
 
 /**
  * @function
- * @desc  【拖拽】【公章】【drop事件】
- *       drop触发，将公章内容
+ * @desc 根据拖拽位置生成印章并记录坐标
  */
-const handleSealDropInPDF = (event: any) => {
-  const imgMousedownListener = (e: any) => {
-    const sealID = e.target.id;
-    Object.assign(dragInfo, {
-        initX: e.offsetX,
-        initY: e.offsetY,
-        sealID
-    });
-    console.log('我见听到鼠标mousedown了', e, 'dragInfo', dragInfo)
-  }
-  
-  const { cache: cacheImgLocationItem, isNew } = createImgForInsertPdf({
-    dragInfo, event,
-    pagination,
-    sealStyle: finalSealStyle
-  }, imgMousedownListener);
-
-  // 记录当前拖拽印章对应的 sealID，方便后续处理
-  dragInfo.sealID = cacheImgLocationItem.sealID;
-
-  /** 缓存记录 */
-  if (isNew) {
-    sealLocationList.value.push(cacheImgLocationItem);
-  } else {
-    const index = sealLocationList.value.findIndex(i => i.sealID === cacheImgLocationItem.sealID);
-    if (index > -1) {
-      sealLocationList.value[index] = cacheImgLocationItem;
-    }
-  }
-
-  return {
-    sealID: cacheImgLocationItem.sealID,
-    isNew
-  };
-}
-
-/**
- * @function
- * @desc 获取canvas坐标并转换为pdf坐标
- */
-const handlePdfDrop = (event: DragEvent, sealID: string) => {
+const dropSealToPDF = (event: DragEvent) => {
   event.preventDefault();
 
   const target = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null;
@@ -277,12 +238,47 @@ const handlePdfDrop = (event: DragEvent, sealID: string) => {
   if (!canvas) return;
 
   const rect = canvas.getBoundingClientRect();
-  const offsetX = event.clientX - rect.left;
-  const offsetY = event.clientY - rect.top;
+  const offsetX = event.clientX - rect.left - dragInfo.initX;
+  const offsetY = event.clientY - rect.top - dragInfo.initY;
 
-  const scale = 1.8;
-  const pdfX = offsetX / scale;
-  const pdfY = (canvas.height - offsetY) / scale;
+  const left = `${offsetX}px`;
+  const top = `${offsetY + canvas.offsetTop}px`;
+
+  let sealID = dragInfo.sealID;
+  let img: HTMLImageElement | null = null;
+  if (sealID) {
+    img = document.querySelector(`#${sealID}`) as HTMLImageElement;
+  }
+
+  if (!img) {
+    sealID = generateRandomId('INSERT_SEAL_');
+    img = document.createElement('img');
+    const { sealItem } = dragInfo;
+    img.src = sealItem.url;
+    img.alt = sealItem.label;
+    img.draggable = true;
+    img.id = sealID;
+    img.className = 'NSERT_SEAL';
+    img.addEventListener('mousedown', (e: MouseEvent) => {
+      Object.assign(dragInfo, {
+        initX: e.offsetX,
+        initY: e.offsetY,
+        sealID,
+        hadDrag: false
+      });
+    });
+    const viewer = document.querySelector('.pdfViewer');
+    viewer?.appendChild(img);
+  }
+
+  img.style.cssText = `
+    width: ${finalSealStyle.value.width};
+    height: ${finalSealStyle.value.height};
+    position: absolute;
+    z-index: 200;
+    left: ${left};
+    top: ${top};
+  `;
 
   const pageContainer = canvas.parentElement;
   let pageNum = pagination.pageNum;
@@ -291,8 +287,31 @@ const handlePdfDrop = (event: DragEvent, sealID: string) => {
     pageNum = Number(match[1]);
   }
 
+  const scale = 1.8;
+  const pdfX = (event.clientX - rect.left) / scale;
+  const pdfY = (canvas.height - (event.clientY - rect.top)) / scale;
   const width = parseFloat(finalSealStyle.value.width as string) / scale;
   const height = parseFloat(finalSealStyle.value.height as string) / scale;
+
+  const cache: SealLocation = {
+    pdfPageNum: pageNum,
+    pdfWidth: canvas.clientWidth,
+    pdfHeight: canvas.clientHeight,
+    sealName: dragInfo.sealItem.label,
+    sealUrl: dragInfo.sealItem.url,
+    sealID,
+    sealX: offsetX,
+    sealY: offsetY,
+    domRef: img,
+    scrollTop: offsetY + canvas.offsetTop
+  };
+
+  const idx = sealLocationList.value.findIndex(i => i.sealID === sealID);
+  if (idx > -1) {
+    sealLocationList.value[idx] = cache;
+  } else {
+    sealLocationList.value.push(cache);
+  }
 
   const info: PdfSealInfo = {
     sealID,
@@ -310,6 +329,9 @@ const handlePdfDrop = (event: DragEvent, sealID: string) => {
   } else {
     pdfSealList.value.push(info);
   }
+
+  dragInfo.sealID = sealID;
+  dragInfo.hadDrag = true;
 };
 
 /**
@@ -328,8 +350,8 @@ const PDFDragOver = (e: any) => {
 const PDFDrop = (e: any) => {
   /** 阻止默认行为以允许放置 */
   e.preventDefault();
-  const { sealID } = handleSealDropInPDF(e);
-  handlePdfDrop(e, sealID);
+  if (dragInfo.hadDrag) return;
+  dropSealToPDF(e);
 }
 
 const PDFClick = (e: any) => {
