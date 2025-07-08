@@ -173,7 +173,12 @@ const dragInfo = reactive<IDragInfo>({
   y: 0,
   fixedSealStyle: {},
   sealItem: {},
-  sealID: ''
+  sealID: '',
+  dragging: false,
+  startClientX: 0,
+  startClientY: 0,
+  startLeft: 0,
+  startTop: 0
 });
 
 
@@ -230,8 +235,8 @@ const handleSealDragStart = (event: any, sealItem) => {
  * @function
  * @desc 根据拖拽位置生成印章并记录坐标
  */
-const dropSealToPDF = (event: DragEvent) => {
-  event.preventDefault();
+const dropSealToPDF = (event: DragEvent | MouseEvent) => {
+  event.preventDefault && event.preventDefault();
 
   const target = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null;
   const canvas = target?.closest('canvas') as HTMLCanvasElement | null;
@@ -256,20 +261,15 @@ const dropSealToPDF = (event: DragEvent) => {
     const { sealItem } = dragInfo;
     img.src = sealItem.url;
     img.alt = sealItem.label;
-    img.draggable = true;
+    img.draggable = false;
     img.id = sealID;
     img.className = 'NSERT_SEAL';
-    img.addEventListener('mousedown', (e: MouseEvent) => {
-      Object.assign(dragInfo, {
-        initX: e.offsetX,
-        initY: e.offsetY,
-        sealID,
-        hadDrag: false
-      });
-    });
+    img.onmousedown = startSealMove;
     const viewer = document.querySelector('.pdfViewer');
     viewer?.appendChild(img);
   }
+
+  img!.onmousedown = startSealMove;
 
   img.style.cssText = `
     width: ${finalSealStyle.value.width};
@@ -332,6 +332,45 @@ const dropSealToPDF = (event: DragEvent) => {
 
   dragInfo.sealID = sealID;
   dragInfo.hadDrag = true;
+};
+
+const startSealMove = (e: MouseEvent) => {
+  const img = e.target as HTMLImageElement;
+  if (!img) return;
+  Object.assign(dragInfo, {
+    initX: e.offsetX,
+    initY: e.offsetY,
+    sealID: img.id,
+    sealItem: { label: img.alt, url: img.src },
+    dragging: true,
+    startClientX: e.clientX,
+    startClientY: e.clientY,
+    startLeft: parseFloat(img.style.left) || 0,
+    startTop: parseFloat(img.style.top) || 0,
+    hadDrag: false
+  });
+  document.addEventListener('mousemove', moveSeal);
+  document.addEventListener('mouseup', endSealMove);
+};
+
+const moveSeal = (e: MouseEvent) => {
+  if (!dragInfo.dragging) return;
+  const img = document.querySelector(`#${dragInfo.sealID}`) as HTMLImageElement;
+  if (!img) return;
+  const diffX = e.clientX - (dragInfo.startClientX || 0);
+  const diffY = e.clientY - (dragInfo.startClientY || 0);
+  const left = (dragInfo.startLeft || 0) + diffX;
+  const top = (dragInfo.startTop || 0) + diffY;
+  img.style.left = `${left}px`;
+  img.style.top = `${top}px`;
+};
+
+const endSealMove = (e: MouseEvent) => {
+  if (!dragInfo.dragging) return;
+  document.removeEventListener('mousemove', moveSeal);
+  document.removeEventListener('mouseup', endSealMove);
+  dragInfo.dragging = false;
+  dropSealToPDF(e);
 };
 
 /**

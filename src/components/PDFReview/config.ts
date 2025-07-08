@@ -28,7 +28,12 @@ export interface IDragInfo {
   y: number,
   fixedSealStyle: any,
   sealItem: any,
-  sealID: string
+  sealID: string,
+  dragging?: boolean,
+  startClientX?: number,
+  startClientY?: number,
+  startLeft?: number,
+  startTop?: number
 }
 
 export interface PdfSealInfo {
