@@ -90,8 +90,6 @@ import { isString } from '@/utils/is'
 import { useUpload } from '@/components/UploadFile/src/useUpload'
 import { UploadFile } from 'element-plus/es/components/upload/src/upload'
 
-defineOptions({ name: 'UploadFile' })
-
 const message = useMessage() // 消息弹窗
 const host = window.location.origin + import.meta.env.VITE_FILE_BUCKET
 const emit = defineEmits(['update:modelValue'])
@@ -232,6 +230,9 @@ const emitUpdateModelValue = () => {
   }
   emit('update:modelValue', result)
 }
+</script>
+<script lang="ts">
+export default { name: 'BussinessUploadFile' };
 </script>
 <style lang="scss" scoped>
 .upload-file-uploader {

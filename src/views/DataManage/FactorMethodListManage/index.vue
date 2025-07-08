@@ -24,8 +24,8 @@
           class="!w-240px" 
           placeholder="请选择"
         >
-          <el-option label="是" :value="true" />
-          <el-option label="否" :value="false" />
+          <el-option label="分包" :value="true" />
+          <el-option label="自营" :value="false" />
         </el-select>
       </el-form-item>
       <el-form-item>
@@ -60,7 +60,7 @@
       <!-- <el-table-column align="left" min-width="100" label="种类" prop="typeFormat" /> -->
       <el-table-column align="left" fixed min-width="200" label="检测因子" show-overflow-tooltip prop="name" />
       <el-table-column align="left" fixed min-width="200" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
-      <el-table-column align="left" fixed min-width="150" label="因子类型" show-overflow-tooltip prop="typeFormat">
+      <el-table-column align="left" fixed min-width="100" label="是否分包" show-overflow-tooltip prop="typeFormat">
         <template #default="scope">
           <template v-if="scope.row.typeFormat">
             <el-tag class="elTag" type="primary">{{ scope.row.typeFormat }}</el-tag>
@@ -189,9 +189,9 @@ const resetQuery = () => {
  */
 const getTypeFormat = (bool: any) => {
   if (bool === true) {
-    return '自营'
-  } else if (bool === false) {
     return '分包'
+  } else if (bool === false) {
+    return '自营'
   } else {
     return ''
   }

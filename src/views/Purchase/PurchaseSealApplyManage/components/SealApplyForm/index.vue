@@ -8,7 +8,7 @@
       v-loading="formLoading"
     >
       <el-form-item label="申请用印文件" prop="preSealFilePath">
-        <CustomUploadFile
+        <BussinessUploadFile
           v-model="formData.preSealFilePath"
           :fileType="['pdf']"
           :limit="1"
@@ -45,7 +45,7 @@
 </template>
 <script setup lang="ts">
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
-import { CustomUploadFile } from '@/components/UploadFile';
+import { BussinessUploadFile } from '@/components/UploadFile';
 import * as apis from '@/api/contract/sealApply/index';
 import { omit } from 'lodash-es';
 
