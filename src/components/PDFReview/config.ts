@@ -1,7 +1,3 @@
-export const buildSealLocation = () => {
-
-}
-
 export const generateRandomId = (prefix: string, length = 8) => {
   return `${prefix || ''}${Math.random().toString(36).substring(2, length + 2)}`;
 }
@@ -32,117 +28,22 @@ export interface IDragInfo {
   y: number,
   fixedSealStyle: any,
   sealItem: any,
+  sealID: string,
+  dragging?: boolean,
+  startClientX?: number,
+  startClientY?: number,
+  startLeft?: number,
+  startTop?: number
+}
+
+export interface PdfSealInfo {
   sealID: string
-}
-
-const getPageContainerOffsetTopByPageNum = (pageNum: number) => {
-  if (pageNum <= 1) {
-    return 0
-  } else {
-    const page = document.querySelector(`.pageContainer${pageNum}`)! as HTMLDivElement;
-    const offsetHeight = page.offsetTop;
-    return offsetHeight;
-  }
-}
-
-export const createImgForInsertPdf = ({
-  dragInfo, event, pagination, sealStyle
-}: {
-  dragInfo: IDragInfo; event: any;
-  pagination: Pagination;
-  sealStyle: any
-}, mousedownListener: any) => {
-  const offsetTop = getPageContainerOffsetTopByPageNum(pagination.pageNum);
-  const { offsetX, offsetY } = event;
-  const x = offsetX + dragInfo.initX;
-  const y = offsetY - dragInfo.initY;
-  const left = `${x}px`;
-  const top = `${y + offsetTop}px`;
-
-  if (dragInfo.sealID) {
-    /** 如果是存在的，走更新节点属性 */
-    const sealID = dragInfo.sealID;
-    const { sealItem } = dragInfo;
-    const img = document.querySelector(`#${sealID}`)! as HTMLImageElement;
-    img.draggable = true;
-    img.style.cssText = `
-      width: ${sealStyle?.width || '120px'};
-      height: ${sealStyle?.height || '120px'};
-      position: absolute;
-      z-index: 200;
-      left: ${left};
-      top: ${top};
-      draggable: true;
-    `;
-
-    const page = document.querySelector('.pageContainer')!;
-    const cache: SealLocation = {
-      pdfPageNum: pagination.pageNum,
-      pdfWidth: page?.clientWidth,
-      pdfHeight: page?.clientHeight,
-      sealName: sealItem.label,
-      sealUrl: sealItem.url,
-      sealID,
-      sealX: x,
-      sealY: y,
-      domRef: img,
-      scrollTop: y + offsetTop
-    };
-
-    return {
-      cache,
-      isNew: false,
-    };
-  } else {
-    /** 不存在的，走新增 */
-    /** 创建元素 */
-    const img = document.createElement('img');
-    const sealID = generateRandomId('INSERT_SEAL_');
-    const { sealItem } = dragInfo;
-    img.src = sealItem.url;
-    img.alt = sealItem.label;
-    img.draggable = true;
-    img.id = sealID;
-    img.className = 'NSERT_SEAL';
-    img.style.cssText = `
-      width: 150px;
-      height: 150px;
-      position: absolute;
-      z-index: 200;
-      left: ${left};
-      top: ${top};
-    `;
-    img.addEventListener('mousedown', mousedownListener);
-
-    // const pdfClassName = `.pageContainer${pagination.pageNum}`;
-    // const parentHTML = document.querySelector(pdfClassName)!;
-    // parentHTML.insertBefore(img, parentHTML.firstChild)
-    // parentHTML.appendChild(img);
-
-    /** 找到父级节点，并插入 */
-    const pdfClassName = '.pdfViewer'; //`.pageContainer${pageNum}`;
-    const parentHTML = document.querySelector(pdfClassName)!;
-    parentHTML.appendChild(img);
-
-    const page = document.querySelector('.pageContainer')!;
-    const cache: SealLocation = {
-      pdfPageNum: pagination.pageNum,
-      pdfWidth: page?.clientWidth,
-      pdfHeight: page?.clientHeight,
-      sealName: sealItem.label,
-      sealUrl: sealItem.url,
-      sealID,
-      sealX: x,
-      sealY: y,
-      domRef: img,
-      scrollTop: y + offsetTop
-    };
-    
-    return {
-      cache,
-      isNew: true
-    };
-  }
+  pdfPageNum: number
+  pdfX: number
+  pdfY: number
+  width: number
+  height: number
+  sealUrl: string
 }
 
 /**

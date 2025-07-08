@@ -12,7 +12,7 @@
 </template>
 <script lang="ts" setup>
 import PDFReview from '@/components/PDFReview/index.vue';
-import type { SealLocation } from '@/components/PDFReview/config';
+import type { SealLocation,PdfSealInfo} from '@/components/PDFReview/config';
 import * as apis from '@/api/contract/sealApply/index';
 import { propTypes } from '@/utils/propTypes'
 import { config } from '@/config/axios/config';
@@ -54,18 +54,28 @@ const loadData = () => {
 /**
  * @function
  * @desc 执行保存
- * @param parmas 
+ * @param params 
  */
-const handleSave = (parmas: {
+const handleSave = (params: {
   sealLocationList: SealLocation[]
+  pdfSealList: PdfSealInfo[]
 }) => {
   debugger
   const payload = {
     sealApplyId: props.id,
     pdfPath: pedOriginUrl.value,
     /** todo */
-    sealImagePath: '',
-    positions: []
+    sealImagePath: '2',
+    positions: params.pdfSealList.map(item => ({
+    pageNum: item.pdfPageNum,
+    x: item.pdfX,
+    y: 841.92-item.pdfY
+    }))
+    // positions: params.sealLocationList.map(item => ({
+    // pageNum: item.pdfPageNum,
+    // x: item.sealX,
+    // y: item.sealY
+    // }))
   }
   apis.generateSeal(payload).then(() => {
     message.success('保存成功')

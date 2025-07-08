@@ -104,12 +104,13 @@
 import { propTypes } from '@/utils/propTypes';
 import { debounce } from 'min-dash';
 import { Delete, Location } from '@element-plus/icons-vue';
-import { buildSealLocation, generateRandomId,
-  createImgForInsertPdf, clearAllSealImage,
+import {
+  generateRandomId,
+  clearAllSealImage,
   clearSealImageByPageNum, formatSealLocationList, clearSealImageBySealID,
   doSEALLocationByID
 } from './config';
-import type { SealLocation, Pagination, IDragInfo } from './config';
+import type { SealLocation, Pagination, IDragInfo, PdfSealInfo } from './config';
 
 const Pdfh5 = window.Pdfh5 as any;
 
@@ -141,20 +142,22 @@ const pagination = reactive<Pagination>({
 
 /** 公章位置信息 */
 const sealLocationList = ref<Array<SealLocation>>([]);
+const pdfSealList = ref<PdfSealInfo[]>([]);
 
 /**
  * @desc 公章的样式
  */
+const defaultSealPx = 128; // PDF原始坐标系下的宽高
+const sealScale = ref(1); // 实际缩放系数
 const finalSealStyle = computed(() => {
-  const defaultSealStyle = {
-    width: '120px',
-    height: '120px'
-  }
-
+  // 计算实际显示宽高，保证和PDF坐标系一致
+  const width = (defaultSealPx * sealScale.value) + 'px';
+  const height = (defaultSealPx * sealScale.value) + 'px';
   return {
-    ...defaultSealStyle,
+    width,
+    height,
     ...props.sealStyle
-  }
+  };
 });
 
 const mapedSealLocationList = computed(() => {
@@ -171,7 +174,12 @@ const dragInfo = reactive<IDragInfo>({
   y: 0,
   fixedSealStyle: {},
   sealItem: {},
-  sealID: ''
+  sealID: '',
+  dragging: false,
+  startClientX: 0,
+  startClientY: 0,
+  startLeft: 0,
+  startTop: 0
 });
 
 
@@ -179,10 +187,11 @@ const dragInfo = reactive<IDragInfo>({
  * @function
  * @desc 【初始化】pdf初始化展示
  */
+const scale = 2;
 const PDFInit = () => {
   PDFUtilsRef.value = new Pdfh5(PDFHTMLRef.value, {
     pdfurl: props.pdfUrl,
-    scale: 1.8,
+    scale: scale,
     zoomEnable: false,
   });
 
@@ -192,6 +201,18 @@ const PDFInit = () => {
       pagination.pageNum = 1;
       pagination.total = totalNum;
       isLoading.value = false;
+
+      // 获取canvas实际缩放系数
+      nextTick(() => {
+        const container = PDFHTMLRef.value;
+        const canvas = container ? container.querySelector('canvas') : null;
+        if (canvas) {
+          const containerWidth = container.getBoundingClientRect().width;
+          const canvasWidth = canvas.width;
+          // 避免除0
+          sealScale.value = containerWidth > 0 ? (canvasWidth / containerWidth) : 1;
+        }
+      });
     }
   });
 
@@ -219,42 +240,160 @@ const handleSealDragStart = (event: any, sealItem) => {
     initX: event.offsetX,
     initY: event.offsetY,
     sealItem: { ...sealItem },
-    sealID: ''
+    sealID: '',
+    hadDrag: false
   });
 }
 
 /**
  * @function
- * @desc  【拖拽】【公章】【drop事件】
- *       drop触发，将公章内容
+ * @desc 根据拖拽位置生成印章并记录坐标
  */
-const handleSealDropInPDF = (event: any) => {
-  const imgMousedownListener = (e: any) => {
-    const sealID = e.target.id;
-    Object.assign(dragInfo, {
-        initX: e.offsetX,
-        initY: e.offsetY,
-        sealID
-    });
-    console.log('我见听到鼠标mousedown了', e, 'dragInfo', dragInfo)
-  }
-  
-  const { cache: cacheImgLocationItem, isNew } = createImgForInsertPdf({
-    dragInfo, event,
-    pagination,
-    sealStyle: finalSealStyle
-  }, imgMousedownListener);
+const dropSealToPDF = (event: DragEvent | MouseEvent) => {
+  event.preventDefault && event.preventDefault();
 
-  /** 缓存记录 */
-  if (isNew) {
-    sealLocationList.value.push(cacheImgLocationItem);
-  } else {
-    const index = sealLocationList.value.findIndex(i => i.sealID === cacheImgLocationItem.sealID);
-    if (index > -1) {
-      sealLocationList.value[index] = cacheImgLocationItem;
+  let canvas: HTMLCanvasElement | null = null;
+  const elements = document.elementsFromPoint(event.clientX, event.clientY);
+  for (const el of elements) {
+    if (el instanceof HTMLCanvasElement) {
+      canvas = el;
+      break;
     }
   }
-}
+  if (!canvas) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const offsetX = event.clientX - rect.left - dragInfo.initX;
+  const offsetY = event.clientY - rect.top - dragInfo.initY;
+
+  // position relative to the pdfViewer container
+  const left = `${canvas.offsetLeft + offsetX}px`;
+  const top = `${canvas.offsetTop + offsetY}px`;
+
+  let sealID = dragInfo.sealID;
+  let img: HTMLImageElement | null = null;
+  if (sealID) {
+    img = document.querySelector(`#${sealID}`) as HTMLImageElement;
+  }
+
+  if (!img) {
+    sealID = generateRandomId('INSERT_SEAL_');
+    img = document.createElement('img');
+    const { sealItem } = dragInfo;
+    img.src = sealItem.url;
+    img.alt = sealItem.label;
+    img.draggable = false;
+    img.id = sealID;
+    img.className = 'NSERT_SEAL';
+    img.onmousedown = startSealMove;
+    const viewer = document.querySelector('.pdfViewer');
+    viewer?.appendChild(img);
+  }
+
+  img!.onmousedown = startSealMove;
+
+  img.style.cssText = `
+    width: ${finalSealStyle.value.width};
+    height: ${finalSealStyle.value.height};
+    position: absolute;
+    z-index: 200;
+    left: ${left};
+    top: ${top};
+  `;
+
+  const pageContainer = canvas.parentElement;
+  let pageNum = pagination.pageNum;
+  const match = pageContainer?.className.match(/pageContainer(\d+)/);
+  if (match) {
+    pageNum = Number(match[1]);
+  }
+
+  const widthPx = parseFloat(finalSealStyle.value.width as string);
+  const heightPx = parseFloat(finalSealStyle.value.height as string);
+  const pdfX = offsetX / scale;
+  const pdfY = (canvas.height - (offsetY + heightPx)) / scale;
+  const width = widthPx / scale;
+  const height = heightPx / scale;
+
+  const cache: SealLocation = {
+    pdfPageNum: pageNum,
+    pdfWidth: canvas.clientWidth,
+    pdfHeight: canvas.clientHeight,
+    sealName: dragInfo.sealItem.label,
+    sealUrl: dragInfo.sealItem.url,
+    sealID,
+    sealX: offsetX,
+    sealY: offsetY,
+    domRef: img,
+    scrollTop: offsetY + canvas.offsetTop
+  };
+
+  const idx = sealLocationList.value.findIndex(i => i.sealID === sealID);
+  if (idx > -1) {
+    sealLocationList.value[idx] = cache;
+  } else {
+    sealLocationList.value.push(cache);
+  }
+
+  const info: PdfSealInfo = {
+    sealID,
+    pdfPageNum: pageNum,
+    pdfX,
+    pdfY,
+    width,
+    height,
+    sealUrl: dragInfo.sealItem.url
+  };
+
+  const index = pdfSealList.value.findIndex(i => i.sealID === sealID);
+  if (index > -1) {
+    pdfSealList.value[index] = info;
+  } else {
+    pdfSealList.value.push(info);
+  }
+
+  dragInfo.sealID = sealID;
+  dragInfo.hadDrag = true;
+};
+
+const startSealMove = (e: MouseEvent) => {
+  const img = e.target as HTMLImageElement;
+  if (!img) return;
+  Object.assign(dragInfo, {
+    initX: e.offsetX,
+    initY: e.offsetY,
+    sealID: img.id,
+    sealItem: { label: img.alt, url: img.src },
+    dragging: true,
+    startClientX: e.clientX,
+    startClientY: e.clientY,
+    startLeft: parseFloat(img.style.left) || 0,
+    startTop: parseFloat(img.style.top) || 0,
+    hadDrag: false
+  });
+  document.addEventListener('mousemove', moveSeal);
+  document.addEventListener('mouseup', endSealMove);
+};
+
+const moveSeal = (e: MouseEvent) => {
+  if (!dragInfo.dragging) return;
+  const img = document.querySelector(`#${dragInfo.sealID}`) as HTMLImageElement;
+  if (!img) return;
+  const diffX = e.clientX - (dragInfo.startClientX || 0);
+  const diffY = e.clientY - (dragInfo.startClientY || 0);
+  const left = (dragInfo.startLeft || 0) + diffX;
+  const top = (dragInfo.startTop || 0) + diffY;
+  img.style.left = `${left}px`;
+  img.style.top = `${top}px`;
+};
+
+const endSealMove = (e: MouseEvent) => {
+  if (!dragInfo.dragging) return;
+  document.removeEventListener('mousemove', moveSeal);
+  document.removeEventListener('mouseup', endSealMove);
+  dragInfo.dragging = false;
+  dropSealToPDF(e);
+};
 
 /**
  * @function
@@ -272,7 +411,8 @@ const PDFDragOver = (e: any) => {
 const PDFDrop = (e: any) => {
   /** 阻止默认行为以允许放置 */
   e.preventDefault();
-  handleSealDropInPDF(e);
+  if (dragInfo.hadDrag) return;
+  dropSealToPDF(e);
 }
 
 const PDFClick = (e: any) => {
@@ -290,8 +430,12 @@ const clearCurPage = async () => {
       sealLocationList: sealLocationList.value,
       pageNum: pagination.pageNum
     }).then(() => {
-      const nextList = sealLocationList.value.filter(i => i.pdfPageNum === pagination.pageNum);
-      sealLocationList.value = nextList;
+      sealLocationList.value = sealLocationList.value.filter(
+        i => i.pdfPageNum !== pagination.pageNum
+      );
+      pdfSealList.value = pdfSealList.value.filter(
+        i => i.pdfPageNum !== pagination.pageNum
+      );
     });
   } catch (error) {}
 }
@@ -305,6 +449,7 @@ const clearAll = async () => {
     await message.confirm(`是否全部删除?`, '提示');
     clearAllSealImage().then(() => {
       sealLocationList.value.length = 0;
+      pdfSealList.value.length = 0;
     });
   } catch (error) {}
 }
@@ -318,7 +463,9 @@ const SEALDeleteByID = async (sealID: string) => {
     await message.confirm(`是否确认删除?`, '提示');
     clearSealImageBySealID(sealID).then(() => {
       const index = sealLocationList.value.findIndex(i => i.sealID === sealID);
-      sealLocationList.value.splice(index, 1);
+      if (index > -1) sealLocationList.value.splice(index, 1);
+      const idx = pdfSealList.value.findIndex(i => i.sealID === sealID);
+      if (idx > -1) pdfSealList.value.splice(idx, 1);
     });
   } catch (error) {}
 }
@@ -337,7 +484,8 @@ const SEALLocationByID = (sealID: string) => {
  */
 const save = () => {
   emit('save', {
-    sealLocationList: sealLocationList.value
+    sealLocationList: sealLocationList.value,
+    pdfSealList: pdfSealList.value
   })
 }
 
