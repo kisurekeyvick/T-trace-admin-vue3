@@ -109,7 +109,7 @@ import { buildSealLocation, generateRandomId,
   clearSealImageByPageNum, formatSealLocationList, clearSealImageBySealID,
   doSEALLocationByID
 } from './config';
-import type { SealLocation, Pagination, IDragInfo } from './config';
+import type { SealLocation, Pagination, IDragInfo, PdfSealInfo } from './config';
 
 const Pdfh5 = window.Pdfh5 as any;
 
@@ -141,6 +141,7 @@ const pagination = reactive<Pagination>({
 
 /** 公章位置信息 */
 const sealLocationList = ref<Array<SealLocation>>([]);
+const pdfSealList = ref<PdfSealInfo[]>([]);
 
 /**
  * @desc 公章的样式
@@ -258,6 +259,58 @@ const handleSealDropInPDF = (event: any) => {
 
 /**
  * @function
+ * @desc 获取canvas坐标并转换为pdf坐标
+ */
+const handlePdfDrop = (event: DragEvent) => {
+  event.preventDefault();
+
+  const target = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null;
+  const canvas = target?.closest('canvas') as HTMLCanvasElement | null;
+  if (!canvas) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const offsetX = event.clientX - rect.left;
+  const offsetY = event.clientY - rect.top;
+
+  const scale = 1.8;
+  const pdfX = offsetX / scale;
+  const pdfY = (canvas.height - offsetY) / scale;
+
+  const pageContainer = canvas.parentElement;
+  let pageNum = pagination.pageNum;
+  const match = pageContainer?.className.match(/pageContainer(\d+)/);
+  if (match) {
+    pageNum = Number(match[1]);
+  }
+
+  const width = parseFloat(finalSealStyle.value.width as string);
+  const height = parseFloat(finalSealStyle.value.height as string);
+
+  const sealID = generateRandomId('SEAL_');
+  const info: PdfSealInfo = {
+    sealID,
+    pdfPageNum: pageNum,
+    pdfX,
+    pdfY,
+    width: width / scale,
+    height: height / scale,
+    sealUrl: dragInfo.sealItem.url
+  };
+  pdfSealList.value.push(info);
+
+  const img = document.createElement('img');
+  img.id = sealID;
+  img.src = dragInfo.sealItem.url;
+  img.style.position = 'absolute';
+  img.style.left = `${offsetX}px`;
+  img.style.top = `${offsetY}px`;
+  img.style.width = `${width}px`;
+  img.style.height = `${height}px`;
+  canvas.parentElement?.appendChild(img);
+};
+
+/**
+ * @function
  * @desc  【拖拽】【DPF】【dragOver事件】
  */
 const PDFDragOver = (e: any) => {
@@ -273,6 +326,7 @@ const PDFDrop = (e: any) => {
   /** 阻止默认行为以允许放置 */
   e.preventDefault();
   handleSealDropInPDF(e);
+  handlePdfDrop(e);
 }
 
 const PDFClick = (e: any) => {
@@ -337,7 +391,8 @@ const SEALLocationByID = (sealID: string) => {
  */
 const save = () => {
   emit('save', {
-    sealLocationList: sealLocationList.value
+    sealLocationList: sealLocationList.value,
+    pdfSealList: pdfSealList.value
   })
 }
 

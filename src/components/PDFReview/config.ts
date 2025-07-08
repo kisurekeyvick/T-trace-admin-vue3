@@ -35,6 +35,16 @@ export interface IDragInfo {
   sealID: string
 }
 
+export interface PdfSealInfo {
+  sealID: string
+  pdfPageNum: number
+  pdfX: number
+  pdfY: number
+  width: number
+  height: number
+  sealUrl: string
+}
+
 const getPageContainerOffsetTopByPageNum = (pageNum: number) => {
   if (pageNum <= 1) {
     return 0
