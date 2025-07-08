@@ -3,7 +3,88 @@
     class="h-50px bottom-10 text-14px flex items-center color-#32373c dark:color-#fff font-bold btn-container"
   >
     <!-- 【通过】按钮 -->
-    <el-popover
+    <el-button class="mr-20px" plain type="success" @click="openPopover('approve')">
+      <Icon icon="ep:select" />&nbsp; {{ getButtonDisplayName(OperationButtonType.APPROVE) }}
+    </el-button>
+    <el-dialog
+      v-model="popOverVisible.approve"
+      title=""
+      width="800"
+    >
+      <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
+        <el-form
+          label-position="top"
+          class="mb-auto bpmnFormBox"
+          ref="approveFormRef"
+          :model="approveReasonForm"
+          :rules="approveReasonRule"
+          label-width="100px"
+        >
+          <el-card v-if="runningTask?.formId > 0" class="mb-15px !-mt-10px">
+            <div>
+              <span class="el-icon-picture-outline"> 填写表单【{{ runningTask?.formName }}】 </span>
+            </div>
+
+            <form-create
+              v-model="approveForm.value"
+              v-model:api="approveFormFApi"
+              :option="approveForm.option"
+              :rule="approveForm.rule"
+            />
+          </el-card>
+          <el-form-item :label="`${nodeTypeName}意见`" prop="reason">
+            <el-input
+              v-model="approveReasonForm.reason"
+              :placeholder="`请输入${nodeTypeName}意见`"
+              type="textarea"
+              :rows="4"
+            />
+          </el-form-item>
+          <el-form-item
+            label="下一个节点的审批人"
+            prop="nextAssignees"
+            v-if="nextAssigneesActivityNode.length > 0"
+          >
+            <div class="ml-10px -mt-15px -mb-35px">
+              <ProcessInstanceTimeline
+                :activity-nodes="nextAssigneesActivityNode"
+                :show-status-icon="false"
+                @select-user-confirm="selectNextAssigneesConfirm"
+              />
+            </div>
+          </el-form-item>
+          <el-form-item
+            v-if="runningTask.signEnable"
+            label="签名"
+            prop="signPicUrl"
+            ref="approveSignFormRef"
+          >
+            <el-button @click="signRef.open()">点击签名</el-button>
+            <el-image
+              class="w-90px h-40px ml-5px"
+              v-if="approveReasonForm.signPicUrl"
+              :src="approveReasonForm.signPicUrl"
+              :preview-src-list="[approveReasonForm.signPicUrl]"
+            />
+          </el-form-item>
+        </el-form>
+      </div>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button
+            :disabled="formLoading"
+            type="success"
+            @click="handleAudit(true, approveFormRef)"
+          >
+            {{ getButtonDisplayName(OperationButtonType.APPROVE) }}
+          </el-button>
+          <el-button @click="closePopover('approve', approveFormRef)"> 取消 </el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <!-- <el-popover
       :visible="popOverVisible.approve"
       placement="top-end"
       :width="420"
@@ -16,7 +97,6 @@
           <Icon icon="ep:select" />&nbsp; {{ getButtonDisplayName(OperationButtonType.APPROVE) }}
         </el-button>
       </template>
-      <!-- 审批表单 -->
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
         <el-form
           label-position="top"
@@ -84,10 +164,52 @@
           </el-form-item>
         </el-form>
       </div>
-    </el-popover>
+    </el-popover> -->
 
     <!-- 【拒绝】按钮 -->
-    <el-popover
+    <el-button class="mr-20px" plain type="danger" @click="openPopover('reject')">
+      <Icon icon="ep:close" />&nbsp; {{ getButtonDisplayName(OperationButtonType.REJECT) }}
+    </el-button>
+    <el-dialog
+      v-model="popOverVisible.reject"
+      title=""
+      width="800"
+    >
+      <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
+        <el-form
+          label-position="top"
+          class="mb-auto bpmnFormBox"
+          ref="rejectFormRef"
+          :model="rejectReasonForm"
+          :rules="rejectReasonRule"
+          label-width="100px"
+        >
+          <el-form-item label="审批意见" prop="reason">
+            <el-input
+              v-model="rejectReasonForm.reason"
+              placeholder="请输入审批意见"
+              type="textarea"
+              :rows="4"
+            />
+          </el-form-item>
+        </el-form>
+      </div>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button
+            :disabled="formLoading"
+            type="danger"
+            @click="handleAudit(false, rejectFormRef)"
+          >
+            {{ getButtonDisplayName(OperationButtonType.REJECT) }}
+          </el-button>
+          <el-button @click="closePopover('reject', rejectFormRef)"> 取消 </el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <!-- <el-popover
       :visible="popOverVisible.reject"
       placement="top-end"
       :width="420"
@@ -99,7 +221,6 @@
           <Icon icon="ep:close" />&nbsp; {{ getButtonDisplayName(OperationButtonType.REJECT) }}
         </el-button>
       </template>
-      <!-- 审批表单 -->
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
         <el-form
           label-position="top"
@@ -129,10 +250,66 @@
           </el-form-item>
         </el-form>
       </div>
-    </el-popover>
+    </el-popover> -->
 
     <!-- 【抄送】按钮 -->
-    <el-popover
+    <div @click="openPopover('copy')" class="hover-bg-gray-100 rounded-xl p-6px">
+      <Icon :size="14" icon="svg-icon:send" />&nbsp;
+      {{ getButtonDisplayName(OperationButtonType.COPY) }}
+    </div>
+    <el-dialog
+      v-model="popOverVisible.copy"
+      title=""
+      width="800"
+    >
+      <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
+        <el-form
+          label-position="top"
+          class="mb-auto bpmnFormBox"
+          ref="copyFormRef"
+          :model="copyForm"
+          :rules="copyFormRule"
+          label-width="100px"
+        >
+          <el-form-item label="抄送人" prop="copyUserIds">
+            <el-select
+              v-model="copyForm.copyUserIds"
+              clearable
+              style="width: 100%"
+              multiple
+              placeholder="请选择抄送人"
+            >
+              <el-option
+                v-for="item in userOptions"
+                :key="item.id"
+                :label="item.nickname"
+                :value="item.id"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="抄送意见" prop="copyReason">
+            <el-input
+              v-model="copyForm.copyReason"
+              clearable
+              placeholder="请输入抄送意见"
+              type="textarea"
+              :rows="3"
+            />
+          </el-form-item>
+        </el-form>
+      </div>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button :disabled="formLoading" type="primary" @click="handleCopy">
+            {{ getButtonDisplayName(OperationButtonType.COPY) }}
+          </el-button>
+          <el-button @click="closePopover('copy', copyFormRef)"> 取消 </el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <!-- <el-popover
       :visible="popOverVisible.copy"
       placement="top-start"
       :width="420"
@@ -187,10 +364,67 @@
           </el-form-item>
         </el-form>
       </div>
-    </el-popover>
+    </el-popover> -->
 
     <!-- 【转办】按钮 -->
-    <el-popover
+    <div @click="openPopover('transfer')" class="hover-bg-gray-100 rounded-xl p-6px">
+      <Icon :size="14" icon="fa:share-square-o" />&nbsp;
+      {{ getButtonDisplayName(OperationButtonType.TRANSFER) }}
+    </div>
+    <el-dialog
+      v-model="popOverVisible.transfer"
+      title=""
+      width="800"
+    >
+      <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
+        <el-form
+          label-position="top"
+          class="mb-auto"
+          ref="transferFormRef"
+          :model="transferForm"
+          :rules="transferFormRule"
+          label-width="100px"
+        >
+          <el-form-item label="新审批人" prop="assigneeUserId">
+            <el-select v-model="transferForm.assigneeUserId" clearable style="width: 100%">
+              <el-option
+                v-for="item in userOptions"
+                :key="item.id"
+                :label="item.nickname"
+                :value="item.id"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="审批意见" prop="reason">
+            <el-input
+              v-model="transferForm.reason"
+              clearable
+              placeholder="请输入审批意见"
+              type="textarea"
+              :rows="3"
+            />
+          </el-form-item>
+          <el-form-item>
+            <el-button :disabled="formLoading" type="primary" @click="handleTransfer()">
+              {{ getButtonDisplayName(OperationButtonType.TRANSFER) }}
+            </el-button>
+            <el-button @click="closePopover('transfer', transferFormRef)"> 取消 </el-button>
+          </el-form-item>
+        </el-form>
+      </div>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button :disabled="formLoading" type="primary" @click="handleTransfer()">
+            {{ getButtonDisplayName(OperationButtonType.TRANSFER) }}
+          </el-button>
+          <el-button @click="closePopover('transfer', transferFormRef)"> 取消 </el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+
+    <!-- <el-popover
       :visible="popOverVisible.transfer"
       placement="top-start"
       :width="420"
@@ -239,10 +473,60 @@
           </el-form-item>
         </el-form>
       </div>
-    </el-popover>
+    </el-popover> -->
 
     <!-- 【委派】按钮 -->
-    <el-popover
+    <div @click="openPopover('delegate')" class="hover-bg-gray-100 rounded-xl p-6px">
+      <Icon :size="14" icon="ep:position" />&nbsp;
+      {{ getButtonDisplayName(OperationButtonType.DELEGATE) }}
+    </div>
+    <el-dialog
+      v-model="popOverVisible.delegate"
+      title=""
+      width="800"
+    >
+      <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
+        <el-form
+          label-position="top"
+          class="mb-auto"
+          ref="delegateFormRef"
+          :model="delegateForm"
+          :rules="delegateFormRule"
+          label-width="100px"
+        >
+          <el-form-item label="接收人" prop="delegateUserId">
+            <el-select v-model="delegateForm.delegateUserId" clearable style="width: 100%">
+              <el-option
+                v-for="item in userOptions"
+                :key="item.id"
+                :label="item.nickname"
+                :value="item.id"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="审批意见" prop="reason">
+            <el-input
+              v-model="delegateForm.reason"
+              clearable
+              placeholder="请输入审批意见"
+              type="textarea"
+              :rows="3"
+            />
+          </el-form-item>
+        </el-form>
+      </div>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button :disabled="formLoading" type="primary" @click="handleDelegate()">
+            {{ getButtonDisplayName(OperationButtonType.DELEGATE) }}
+          </el-button>
+          <el-button @click="closePopover('delegate', delegateFormRef)"> 取消 </el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <!-- <el-popover
       :visible="popOverVisible.delegate"
       placement="top-start"
       :width="420"
@@ -291,10 +575,63 @@
           </el-form-item>
         </el-form>
       </div>
-    </el-popover>
+    </el-popover> -->
 
     <!-- 【加签】按钮 当前任务审批人为A，向前加签选了一个C，则需要C先审批，然后再是A审批，向后加签B，A审批完，需要B再审批完，才算完成这个任务节点 -->
-    <el-popover
+    <div @click="openPopover('addSign')" class="hover-bg-gray-100 rounded-xl p-6px">
+      <Icon :size="14" icon="ep:plus" />&nbsp;
+      {{ getButtonDisplayName(OperationButtonType.ADD_SIGN) }}
+    </div>
+    <el-dialog
+      v-model="popOverVisible.addSign"
+      title=""
+      width="800"
+    >
+      <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
+        <el-form
+          label-position="top"
+          class="mb-auto"
+          ref="addSignFormRef"
+          :model="addSignForm"
+          :rules="addSignFormRule"
+          label-width="100px"
+        >
+          <el-form-item label="加签处理人" prop="addSignUserIds">
+            <el-select v-model="addSignForm.addSignUserIds" multiple clearable style="width: 100%">
+              <el-option
+                v-for="item in userOptions"
+                :key="item.id"
+                :label="item.nickname"
+                :value="item.id"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="审批意见" prop="reason">
+            <el-input
+              v-model="addSignForm.reason"
+              clearable
+              placeholder="请输入审批意见"
+              type="textarea"
+              :rows="3"
+            />
+          </el-form-item>
+        </el-form>
+      </div>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button :disabled="formLoading" type="primary" @click="handlerAddSign('before')">
+            向前{{ getButtonDisplayName(OperationButtonType.ADD_SIGN) }}
+          </el-button>
+          <el-button :disabled="formLoading" type="primary" @click="handlerAddSign('after')">
+            向后{{ getButtonDisplayName(OperationButtonType.ADD_SIGN) }}
+          </el-button>
+          <el-button @click="closePopover('addSign', addSignFormRef)"> 取消 </el-button>
+        </div>
+      </template>
+    </el-dialog>
+    
+    <!-- <el-popover
       :visible="popOverVisible.addSign"
       placement="top-start"
       :width="420"
@@ -346,7 +683,7 @@
           </el-form-item>
         </el-form>
       </div>
-    </el-popover>
+    </el-popover> -->
 
     <!-- 【减签】按钮 -->
     <el-popover
