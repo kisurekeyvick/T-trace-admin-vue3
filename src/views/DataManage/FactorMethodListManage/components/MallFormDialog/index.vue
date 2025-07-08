@@ -47,7 +47,6 @@
             @click="handleDetectionFactorAction('choose')"
           />
         </div>
-
         <!-- <div class="detectionFactorsBox">
           <template v-if="formData.name">
             <el-tag 
@@ -69,6 +68,17 @@
           />
         </div> -->
       </el-form-item>
+      <el-form-item label="是否分包" prop="isSubContractFactor">
+          <el-select 
+            v-model="formData.isSubContractFactor" 
+            clearable 
+            class="!w-240px" 
+            placeholder="请选择"
+          >
+            <el-option label="分包" :value="true" />
+            <el-option label="自营" :value="false" />
+          </el-select>
+        </el-form-item>
       <el-form-item label="价格(元):" prop="price">
         <el-input-number
           v-model="formData.price"
@@ -198,11 +208,12 @@ const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入名称', trigger: 'blur' }],
+  isSubContractFactor: [{  required: true, message: '请选择', trigger: 'blur' }],
   detectionFactor: [{  required: true, message: '请选择关联检测因子', trigger: 'blur' }],
   type: [{  required: true, message: '请选择因子套餐类型', trigger: 'blur' }],
   price: [{  required: true, message: '请输入价格', trigger: 'blur' }],
-  mediums: [{  required: true, message: '请选择', trigger: 'blur' }],
-  duration: [{  required: true, message: '请输入', trigger: 'blur' }],
+  // mediums: [{  required: true, message: '请选择', trigger: 'blur' }],
+  // duration: [{  required: true, message: '请输入', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
@@ -252,14 +263,14 @@ const loadDetail = () => {
         ...pick(res, [
           'name', 'description', 'detectionFactors',
           'price', 'type', 'duration', 'instrumentMiddleCategories',
-          'mediums'
+          'mediums', 'isSubContractFactor'
         ]),
       }
 
       const { detectionFactors } = res;
       if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
         const originFactor = detectionFactors[0];
-        const { detectionMethodId, detectionMethodName } = originFactor;
+        const { detectionMethodId, detectionMethodName, detectionName } = originFactor;
 
         /** 更新检测方法 */
         methodInfo.value = {
@@ -267,13 +278,14 @@ const loadDetail = () => {
           name: detectionMethodName
         };
 
+        const name = `${detectionName}-${detectionMethodName}`;
         detectionFactorRef.value = {
           originId: originFactor.id,
           ...pick(originFactor, [
             'detectionId', 'detectionName',
           ]),
           id: originFactor.detectionId,
-          name: originFactor.detectionName
+          name
         };
       }
     }
@@ -381,7 +393,7 @@ const submit = () => {
 
     formProps.value.loading = true;    
     const payload = {
-      ...pick(formData.value, ['price', 'description', 'type']),
+      ...pick(formData.value, ['price', 'description', 'type', 'isSubContractFactor']),
       name: detectionFactorRef.value.name,
       detectionFactors: [detectionFactorRef.value].map(item => {
         const { isNew } = item;

@@ -18,6 +18,17 @@
             placeholder="请输入"
           />
         </el-form-item>
+        <el-form-item label="是否分包" prop="isSubContractFactor">
+          <el-select 
+            v-model="queryParams.isSubContractFactor" 
+            clearable 
+            class="!w-240px" 
+            placeholder="请选择"
+          >
+            <el-option label="分包" :value="true" />
+            <el-option label="自营" :value="false" />
+          </el-select>
+        </el-form-item>
 
         <el-form-item>
           <el-button type="primary" @click="handleQuery">
@@ -79,9 +90,16 @@
           ref="multipleTableRef"
           row-key="id"
         >
-          <el-table-column align="left" type="selection" :selectable="selecMultipleTable" width="55" />
-          <el-table-column align="left" min-width="80" label="检测因子" show-overflow-tooltip prop="name" />
-          <el-table-column align="left" min-width="250" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
+          <el-table-column align="left" fixed type="selection" :selectable="selecMultipleTable" width="55" />
+          <el-table-column align="left" fixed min-width="300" label="检测因子" show-overflow-tooltip prop="name" />
+          <el-table-column align="left" fixed min-width="250" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
+          <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="typeFormat">
+            <template #default="scope">
+              <template v-if="scope.row.typeFormat">
+                <el-tag class="elTag" type="primary">{{ scope.row.typeFormat }}</el-tag>
+              </template>
+            </template>
+          </el-table-column>
           <el-table-column align="left" min-width="50" label="价格(元)" prop="price" />
           <!-- <el-table-column align="left" min-width="200" label="关联介质" show-overflow-tooltip prop="mediumsFormat" />
           <el-table-column align="left" min-width="200" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
@@ -117,9 +135,16 @@
               />
             </template>
           </el-table-column>
-          <el-table-column align="left" min-width="80" label="检测因子" show-overflow-tooltip prop="detectionName" />
-          <el-table-column align="left" min-width="250" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
-          <el-table-column align="left" min-width="50" label="价格(元)" prop="price" />
+          <el-table-column align="left" fixed min-width="300" label="检测因子" show-overflow-tooltip prop="name" />
+          <el-table-column align="left" fixed min-width="250" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
+          <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="typeFormat">
+            <template #default="scope">
+              <template v-if="scope.row.typeFormat">
+                <el-tag class="elTag" type="primary">{{ scope.row.typeFormat }}</el-tag>
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" min-width="100" label="价格(元)" prop="price" />
           <!-- <el-table-column align="left" min-width="200" label="关联介质" show-overflow-tooltip prop="mediumsFormat" />
           <el-table-column align="left" min-width="200" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
             <template #default="scope">
@@ -176,7 +201,7 @@ const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
   name: '',
-  type: '',
+  isSubContractFactor: undefined,
 });
 
 /** 套餐种类 */
@@ -248,6 +273,21 @@ const columnDataIsEmpty = (data: any) => {
   }
 }
 
+/**
+ * @function
+ * @desc format 是否分包
+ * @param bool 
+ */
+ const getTypeFormat = (bool: any) => {
+  if (bool === true) {
+    return '分包'
+  } else if (bool === false) {
+    return '自营'
+  } else {
+    return ''
+  }
+}
+
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
@@ -261,7 +301,7 @@ const getList = async () => {
   });
 
   list.value = dataList.map((item, index) => {
-    const { detectionFactors, instrumentMiddleCategories, mediums } = item;
+    const { detectionFactors, instrumentMiddleCategories, mediums, isSubContractFactor } = item;
     if (selectedFactor.value && selectedFactor.value.id === item.id) {
       radio.value = index;
     }
@@ -282,7 +322,8 @@ const getList = async () => {
       detectionMethodName,
       detectionName,
       instrumentMiddleCategoriesList,
-      mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums
+      mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums,
+      typeFormat: getTypeFormat(isSubContractFactor),
     }
   });
 
@@ -341,11 +382,13 @@ const getList = async () => {
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
+  radio.value = '';
   getList()
 }
 
 /** 重置按钮操作 */
 const resetQuery = () => {
+  radio.value = '';
   queryFormRef.value.resetFields()
   handleQuery()
 }

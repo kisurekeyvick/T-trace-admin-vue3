@@ -177,6 +177,7 @@
 import { ElMessage } from 'element-plus';
 import { ArrowDown } from '@element-plus/icons-vue';
 import { h, onMounted, ref, reactive } from 'vue';
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import { useRouter } from 'vue-router';
 import download from '@/utils/download';
 import * as apis from '@/api/quotedPrice/record/index';
@@ -363,25 +364,15 @@ const handleDownload = async (record) => {
  * @desc 加载词典数据
  */
  const loadDictData = () => {
-  const instrumentPayload = {
-    dictType: 'project_type',
-    pageNo: 1,
-    pageSize: 50
-  };
-
   return new Promise((resolve) => {
-    Promise.all([
-      DictDataApi.getDictDataPage(instrumentPayload),
-    ]).then(res => {
-      const [projectTypeRes] = res;
-      projectTypeOptions.value = projectTypeRes.list.map(i => {
-        return {
-          ...i, value: Number(i.value)
-        }
-      });
-
-      resolve('');
+    projectTypeOptions.value = getStrDictOptions(DICT_TYPE.Project_Type).map(i => {
+      return {
+        ...i,
+        value: Number(i.value)
+      }
     });
+
+    resolve('');
   });
 }
 
