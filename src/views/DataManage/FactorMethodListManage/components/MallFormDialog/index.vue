@@ -212,8 +212,8 @@ const formRule = reactive<FormRules<any>>({
   detectionFactor: [{  required: true, message: '请选择关联检测因子', trigger: 'blur' }],
   type: [{  required: true, message: '请选择因子套餐类型', trigger: 'blur' }],
   price: [{  required: true, message: '请输入价格', trigger: 'blur' }],
-  mediums: [{  required: true, message: '请选择', trigger: 'blur' }],
-  duration: [{  required: true, message: '请输入', trigger: 'blur' }],
+  // mediums: [{  required: true, message: '请选择', trigger: 'blur' }],
+  // duration: [{  required: true, message: '请输入', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
@@ -270,7 +270,7 @@ const loadDetail = () => {
       const { detectionFactors } = res;
       if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
         const originFactor = detectionFactors[0];
-        const { detectionMethodId, detectionMethodName } = originFactor;
+        const { detectionMethodId, detectionMethodName, detectionName } = originFactor;
 
         /** 更新检测方法 */
         methodInfo.value = {
@@ -278,13 +278,14 @@ const loadDetail = () => {
           name: detectionMethodName
         };
 
+        const name = `${detectionName}-${detectionMethodName}`;
         detectionFactorRef.value = {
           originId: originFactor.id,
           ...pick(originFactor, [
             'detectionId', 'detectionName',
           ]),
           id: originFactor.detectionId,
-          name: originFactor.detectionName
+          name
         };
       }
     }

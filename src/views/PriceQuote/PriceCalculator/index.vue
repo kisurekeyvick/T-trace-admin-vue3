@@ -20,7 +20,6 @@
       <template v-else>
         <ContentWrap>
           <!-- 右侧抽屉固定展示 -->
-           <p>{{ showPanelName }}</p>
           <LeftForm 
             :readable="false"
             :projectTypeOptions="projectTypeOptions"
