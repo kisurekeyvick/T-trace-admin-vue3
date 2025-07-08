@@ -89,7 +89,10 @@ export const createImgForInsertPdf = ({
       scrollTop: y + offsetTop
     };
 
-    return cache;
+    return {
+      cache,
+      isNew: false,
+    };
   } else {
     /** 不存在的，走新增 */
     /** 创建元素 */
@@ -134,8 +137,11 @@ export const createImgForInsertPdf = ({
       domRef: img,
       scrollTop: y + offsetTop
     };
-
-    return cache;
+    
+    return {
+      cache,
+      isNew: true
+    };
   }
 }
 

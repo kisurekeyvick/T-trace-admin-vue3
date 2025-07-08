@@ -15,13 +15,13 @@
       :show-file-list="false"
     >
       <template v-if="modelValue">
-        <img :src="modelValue" class="upload-image" />
+        <img :src="getFinalImage(modelValue)" class="upload-image" />
         <div class="upload-handle" @click.stop>
           <div v-if="!disabled" class="handle-icon" @click="editImg">
             <Icon icon="ep:edit" />
             <span v-if="showBtnText">{{ t('action.edit') }}</span>
           </div>
-          <div class="handle-icon" @click="imagePreview(modelValue)">
+          <div class="handle-icon" @click="imagePreview(getFinalImage(modelValue))">
             <Icon icon="ep:zoom-in" />
             <span v-if="showBtnText">{{ t('action.detail') }}</span>
           </div>
@@ -48,7 +48,7 @@
 
 <script lang="ts" setup>
 import type { UploadProps } from 'element-plus'
-
+import { config } from '@/config/axios/config';
 import { generateUUID } from '@/utils'
 import { propTypes } from '@/utils/propTypes'
 import { createImageViewer } from '@/components/ImageViewer'
@@ -119,6 +119,14 @@ const beforeUpload: UploadProps['beforeUpload'] = (rawFile) => {
 const uploadSuccess: UploadProps['onSuccess'] = (res: any): void => {
   message.success('上传成功')
   emit('update:modelValue', res.data)
+}
+
+const getFinalImage = (modelValueStr) => {
+  if (modelValueStr) {
+    return `${config.file_prePath}${modelValueStr}`;
+  }
+
+  return modelValueStr;
 }
 
 // 图片上传错误提示

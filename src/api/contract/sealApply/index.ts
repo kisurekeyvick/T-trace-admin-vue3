@@ -9,7 +9,7 @@ export const getSealApplyPage = (params: any) => {
 }
 
 /** 【用印申请】详情 */
-export const getSealApply = (id: number) => {
+export const getSealApply = (id: string) => {
   return request.get({ url: `/trace/seal-apply/get?id=` + id })
 }
 

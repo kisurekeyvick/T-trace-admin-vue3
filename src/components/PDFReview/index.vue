@@ -76,7 +76,7 @@
               <span class="heastoryItem">
                 <p>{{ child.label }}</p>
                 <el-image 
-                  style="width: 80px; height: 60px"
+                  style="width: 80px; height: 80px"
                   :src="child.info.sealUrl"
                   fit="fill"
                 />
@@ -237,14 +237,21 @@ const handleSealDropInPDF = (event: any) => {
     console.log('我见听到鼠标mousedown了', e, 'dragInfo', dragInfo)
   }
   
-  const cacheImgLocationItem = createImgForInsertPdf({
+  const { cache: cacheImgLocationItem, isNew } = createImgForInsertPdf({
     dragInfo, event,
     pagination,
     sealStyle: finalSealStyle
   }, imgMousedownListener);
 
   /** 缓存记录 */
-  sealLocationList.value.push(cacheImgLocationItem);
+  if (isNew) {
+    sealLocationList.value.push(cacheImgLocationItem);
+  } else {
+    const index = sealLocationList.value.findIndex(i => i.sealID === cacheImgLocationItem.sealID);
+    if (index > -1) {
+      sealLocationList.value[index] = cacheImgLocationItem;
+    }
+  }
 }
 
 /**

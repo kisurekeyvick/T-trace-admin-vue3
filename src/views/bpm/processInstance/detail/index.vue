@@ -50,8 +50,6 @@
           </template>
           <!-- 表单信息 -->
           <el-tab-pane label="审批表单" name="form">
-            <p>processDefinition?.formType: {{ processDefinition?.formType }}</p>
-            <p>processDefinition?.businessKey: {{ processDefinition?.businessKey }}</p>
             <div class="form-scroll-area">
               <el-scrollbar>
                 <el-row>
