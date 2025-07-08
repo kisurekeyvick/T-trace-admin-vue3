@@ -5,15 +5,19 @@
       <PDFReview 
         :pdfUrl="pdfUrl"
         :sealList="sealList"
+        @save="handleSave"
       />
     </template>
   </div>
 </template>
 <script lang="ts" setup>
-import PDFReview from '@/components/PDFReview/index.vue'
+import PDFReview from '@/components/PDFReview/index.vue';
+import type { SealLocation } from '@/components/PDFReview/config';
 import * as apis from '@/api/contract/sealApply/index';
 import { propTypes } from '@/utils/propTypes'
 import { config } from '@/config/axios/config';
+
+const message = useMessage()
 
 // 接受父组件参数
 const props = defineProps({
@@ -26,6 +30,7 @@ const sealList = ref<Array<{
 }>>([])
 
 const pdfUrl = ref<string>();
+const pedOriginUrl = ref<string>();
 
 const loadData = () => {
   apis.getSealImgList({}).then((res) => {
@@ -36,15 +41,34 @@ const loadData = () => {
       }]
     }
   });
-  // apis.getSealApply(props.id).then((res) => {
-  //   debugger
-  // })
-  apis.getSealApply('2').then((res) => {
+
+  apis.getSealApply(props.id || '2').then((res) => {
     if (res) {
       const { preSealFilePath } = res;
       pdfUrl.value = `${config.file_prePath}${preSealFilePath}`;
-      console.log('pdfUrl.value', pdfUrl.value)
+      pedOriginUrl.value = preSealFilePath;
     }
+  });
+}
+
+/**
+ * @function
+ * @desc 执行保存
+ * @param parmas 
+ */
+const handleSave = (parmas: {
+  sealLocationList: SealLocation[]
+}) => {
+  debugger
+  const payload = {
+    sealApplyId: props.id,
+    pdfPath: pedOriginUrl.value,
+    /** todo */
+    sealImagePath: '',
+    positions: []
+  }
+  apis.generateSeal(payload).then(() => {
+    message.success('保存成功')
   });
 }
 

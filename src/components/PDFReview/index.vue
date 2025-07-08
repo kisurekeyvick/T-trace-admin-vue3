@@ -116,6 +116,8 @@ const Pdfh5 = window.Pdfh5 as any;
 const activeNames = ref<string>('')
 const message = useMessage();
 
+const emit = defineEmits(['save'])
+
 // 定义属性
 const props = defineProps({
   pdfUrl: propTypes.string.def('').isRequired,
@@ -329,7 +331,15 @@ const SEALLocationByID = (sealID: string) => {
   doSEALLocationByID(sealID);
 }
 
-const save = () => {}
+/**
+ * @function
+ * @desc 保存
+ */
+const save = () => {
+  emit('save', {
+    sealLocationList: sealLocationList.value
+  })
+}
 
 onMounted(() => {
   PDFInit();
