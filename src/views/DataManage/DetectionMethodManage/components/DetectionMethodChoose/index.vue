@@ -90,7 +90,7 @@
           row-key="id"
         >
           <el-table-column align="left" type="selection" width="55" />
-          <el-table-column align="left" label="分析方法名称" prop="name" />
+          <el-table-column align="left" fixed min-width="500" show-overflow-tooltip label="分析方法名称" prop="name" />
           <el-table-column align="left" label="在用" prop="enableFormat" />
           <el-table-column align="left" label="计量认证" prop="cmaFormat" />
           <el-table-column align="left" label="实验室认可" prop="laboratoryAccreditationFormat" />
@@ -115,7 +115,7 @@
               />
             </template>
           </el-table-column>
-          <el-table-column align="left" label="分析方法名称" prop="name" />
+          <el-table-column align="left" fixed min-width="300" show-overflow-tooltip label="分析方法名称" prop="name" />
           <el-table-column align="left" label="在用" prop="enableFormat" />
           <el-table-column align="left" label="计量认证" prop="cmaFormat" />
           <el-table-column align="left" label="实验室认可" prop="laboratoryAccreditationFormat" />

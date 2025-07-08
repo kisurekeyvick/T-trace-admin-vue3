@@ -5,7 +5,7 @@
     width="1350"
     @close="cancel()"
   >
-    <el-tabs 
+    <!-- <el-tabs 
       v-model="choosedFactorActiveName" 
       type="card"
       @tab-click="handleTabChange"
@@ -26,7 +26,13 @@
           ref="ChooseSubcontractFactorListRef"
         />
       </el-tab-pane>
-    </el-tabs>
+    </el-tabs> -->
+    <ChooseFactorMethodList 
+      :choosedFactor="selectFactor"
+      :multiple="false"
+      :disableIdList="[]"
+      ref="ChooseFactorMethodListRef"
+    />
 
     <template #footer>
       <div class="dialog-footer">
@@ -63,7 +69,7 @@ const choosedFactorActiveName = ref<productTypeEnum>(productTypeEnum.self);
 /** 自营因子列表选择 */
 const ChooseFactorMethodListRef = ref<any>(null);
 /** 分包因子列表选择 */
-const ChooseSubcontractFactorListRef = ref<any>(null);
+// const ChooseSubcontractFactorListRef = ref<any>(null);
 
 /** 选择的因子 */
 const selectFactor = ref<any>(null);
@@ -99,16 +105,6 @@ watch(() => props.panelData, (panelData: any) => {
   }
 }, { immediate: true });
 
-const handleTabChange = () => {
-  if (choosedFactorActiveName.value === productTypeEnum.self) {
-    /** 当前选择的是自营 */
-    ChooseSubcontractFactorListRef?.value?.onReset();
-  } else {
-    /** 当前选择的是分包 */
-    ChooseFactorMethodListRef?.value?.onReset();
-  }
-}
-
 /**
  * @function
  * @desc 取消
@@ -122,28 +118,19 @@ const cancel = () => {
  * @desc 获取选择的因子
  */
 const getChoosedFactor = () => {
-  if (choosedFactorActiveName.value === productTypeEnum.self) {
-    /** 当前选择的是自营 */
-    const data = ChooseFactorMethodListRef?.value?.onSubmit();
-    if (data) {
-      return {
-        ...pick(data, ['id', 'price', 'name'])
-      };
+  const data = ChooseFactorMethodListRef?.value?.onSubmit();
+  if (data) {
+    const { isSubContractFactor } = data;
+    const factorValue = {
+      ...pick(data, ['id', 'price', 'name'])
     }
-
-    return null;
-  } else {
-    /** 当前选择的是分包 */
-    const data = ChooseSubcontractFactorListRef?.value?.onSubmit();
-    if (data) {
-      return {
-        ...pick(data, ['id', 'price']),
-        name: data['factor']
-      };
-    }
-
-    return null;
+    return {
+      factorValue,
+      productType: isSubContractFactor === false ? productTypeEnum.self : productTypeEnum.epiboly
+    };
   }
+
+  return null;
 }
 
 /**
@@ -153,22 +140,18 @@ const getChoosedFactor = () => {
 const handleComplete = () => {
   const data = getChoosedFactor();
   if (data) {
+    const { factorValue, productType } = data;
     const payload: IChangePayload = {
       action: payloadActionEnum.rightPanelFactorUpdate,
       payload: {
-        value: cloneDeep(data),
-        productType: choosedFactorActiveName.value
+        value: cloneDeep(factorValue),
+        productType
       }
     };
     
     emit('complete', payload);
   }
 }
-
-/** 初始化 **/
-onMounted(() => {
-  // getList();
-})
 </script>
 <script lang="ts">
 export default { name: 'ChooseFactorDialog' };

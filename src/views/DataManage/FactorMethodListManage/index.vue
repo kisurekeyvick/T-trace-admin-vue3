@@ -58,8 +58,8 @@
     >
       <!-- <el-table-column align="left" fixed width="150" label="名称" prop="name" /> -->
       <!-- <el-table-column align="left" min-width="100" label="种类" prop="typeFormat" /> -->
-      <el-table-column align="left" fixed min-width="200" label="检测因子" show-overflow-tooltip prop="name" />
-      <el-table-column align="left" fixed min-width="200" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
+      <el-table-column align="left" fixed min-width="300" label="检测因子" show-overflow-tooltip prop="name" />
+      <el-table-column align="left" fixed min-width="300" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
       <el-table-column align="left" fixed min-width="100" label="是否分包" show-overflow-tooltip prop="typeFormat">
         <template #default="scope">
           <template v-if="scope.row.typeFormat">
