@@ -101,23 +101,14 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { propTypes } from '@/utils/propTypes';
-import { debounce } from 'min-dash';
 import { Delete, Location } from '@element-plus/icons-vue';
-import {
-  generateRandomId,
-  clearAllSealImage,
-  clearSealImageByPageNum, formatSealLocationList, clearSealImageBySealID,
-  doSEALLocationByID
-} from './config';
+import { generateRandomId, clearAllSealImage, clearSealImageByPageNum, formatSealLocationList, clearSealImageBySealID, doSEALLocationByID } from './config';
 import type { SealLocation, Pagination, IDragInfo, PdfSealInfo } from './config';
 
 const Pdfh5 = window.Pdfh5 as any;
-
-const activeNames = ref<string>('')
+const activeNames = ref('');
 const message = useMessage();
-
-const emit = defineEmits(['save'])
+const emit = defineEmits(['save']);
 
 // 定义属性
 const props = defineProps({
@@ -149,30 +140,19 @@ const pdfSealList = ref<PdfSealInfo[]>([]);
  */
 const defaultSealPx = 128; // PDF原始坐标系下的宽高
 const sealScale = ref(1); // 实际缩放系数
-const finalSealStyle = computed(() => {
-  // 计算实际显示宽高，保证和PDF坐标系一致
-  const width = (defaultSealPx ) + 'px';
-  const height = (defaultSealPx ) + 'px';
-  return {
-    width,
-    height,
-    ...props.sealStyle
-  };
-});
+const finalSealStyle = computed(() => ({
+  width: defaultSealPx + 'px',
+  height: defaultSealPx + 'px',
+  ...props.sealStyle
+}));
 
-const mapedSealLocationList = computed(() => {
-  const treeList = formatSealLocationList(sealLocationList.value);
-  return treeList;
-})
+const mapedSealLocationList = computed(() => formatSealLocationList(sealLocationList.value));
 
 /** 拖拽信息 */
 const dragInfo = reactive<IDragInfo>({
   hadDrag: false,
   initX: 0,
   initY: 0,
-  x: 0,
-  y: 0,
-  fixedSealStyle: {},
   sealItem: {},
   sealID: '',
   dragging: false,
@@ -275,10 +255,6 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
   const widthPx = parseFloat(finalSealStyle.value.width as string);
   const heightPx = parseFloat(finalSealStyle.value.height as string);
 
-  // ⚠️ 计算 CSS 下 seal 左上角坐标（鼠标减去中心）
-  const sealCssLeft = canvas.offsetLeft + offsetX - widthPx / 2;
-  const sealCssTop = canvas.offsetTop + offsetY - heightPx / 2;
-
   // 创建 seal DOM 元素
   let sealID = dragInfo.sealID;
   let img: HTMLImageElement | null = null;
@@ -298,39 +274,46 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
     img.onmousedown = startSealMove;
     const viewer = document.querySelector('.pdfViewer');
     viewer?.appendChild(img);
+    // 只在新建时设置初始位置，中心对齐
+    img.style.cssText = `
+      width: ${finalSealStyle.value.width};
+      height: ${finalSealStyle.value.height};
+      position: absolute;
+      z-index: 200;
+      left: ${canvas.offsetLeft + offsetX - widthPx / 2}px;
+      top: ${canvas.offsetTop + offsetY - heightPx / 2}px;
+    `;
   }
 
   img!.onmousedown = startSealMove;
-
-  img.style.cssText = `
-    width: ${finalSealStyle.value.width};
-    height: ${finalSealStyle.value.height};
-    position: absolute;
-    z-index: 200;
-    left: ${sealCssLeft}px;
-    top: ${sealCssTop}px;
-  `;
 
   // 获取当前页码
   const pageContainer = canvas.parentElement;
   let pageNum = pagination.pageNum;
   const match = pageContainer?.className.match(/pageContainer(\d+)/);
   if (match) pageNum = Number(match[1]);
+  // 计算印章在pdf上的比例位置
+  // const realScale = sealScale.value; // canvas 实际像素 / CSS 尺寸
+  const pdfWidth = canvas.clientWidth;
+  const pdfHeight = canvas.clientHeight;
 
-  // ✅ 修正：计算 PDF 坐标时必须除以 sealScale
-  const realScale = sealScale.value; // canvas 实际像素 / CSS 尺寸
-  debugger
-  const sealCenterPdfX = (offsetX * realScale - widthPx / 2 * realScale) / scale;
-  const sealCenterPdfY = (offsetY * realScale + heightPx / 2 * realScale) / scale;
+  // 印章中心点在canvas上的坐标（CSS像素）
+  const sealCenterCssX = offsetX;
+  const sealCenterCssY = offsetY;
 
-  const width = widthPx / scale;
-  const height = heightPx / scale;
+  // 转为比例（0~1）
+  const ratioX = sealCenterCssX / pdfWidth;
+  const ratioY = sealCenterCssY / pdfHeight;
+
+  // 印章宽高比例
+  const widthRatio = widthPx / pdfWidth;
+  const heightRatio = heightPx / pdfHeight;
 
   // 保存本地位置
   const cache: SealLocation = {
     pdfPageNum: pageNum,
-    pdfWidth: canvas.clientWidth,
-    pdfHeight: canvas.clientHeight,
+    pdfWidth,
+    pdfHeight,
     sealName: dragInfo.sealItem.label,
     sealUrl: dragInfo.sealItem.url,
     sealID,
@@ -347,14 +330,14 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
     sealLocationList.value.push(cache);
   }
 
-  // 保存 PDF 坐标（用于提交后台）
+  // 保存比例坐标（用于提交后台）
   const info: PdfSealInfo = {
     sealID,
     pdfPageNum: pageNum,
-    pdfX: sealCenterPdfX,
-    pdfY: sealCenterPdfY,
-    width,
-    height,
+    ratioX, // 印章中心点x方向占pdf宽度的比例
+    ratioY, // 印章中心点y方向占pdf高度的比例
+    widthRatio, // 印章宽度占pdf宽度的比例
+    heightRatio, // 印章高度占pdf高度的比例
     sealUrl: dragInfo.sealItem.url
   };
 
@@ -366,6 +349,7 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
   }
 
   dragInfo.sealID = sealID;
+  dragInfo.hadDrag = true;
   dragInfo.hadDrag = true;
 };
 
@@ -408,13 +392,7 @@ const moveSeal = (e: MouseEvent) => {
   if (!dragInfo.dragging) return;
   const img = document.querySelector(`#${dragInfo.sealID}`) as HTMLImageElement;
   if (!img) return;
-  const diffX = e.clientX - (dragInfo.startClientX || 0);
-  const diffY = e.clientY - (dragInfo.startClientY || 0);
-  const left = (dragInfo.startLeft || 0) + diffX;
-  const top = (dragInfo.startTop || 0) + diffY;
-  
-  
-    // 计算图片中心点
+  // 计算图片中心点
   const rect = img.getBoundingClientRect();
   const centerX = rect.width / 2;
   const centerY = rect.height / 2;
@@ -427,9 +405,6 @@ const moveSeal = (e: MouseEvent) => {
     img.style.left = `${left}px`;
     img.style.top = `${top}px`;
   }
-  
-  // img.style.left = `${left}px`;
-  // img.style.top = `${top}px`;
 };
 
 const endSealMove = (e: MouseEvent) => {
@@ -460,9 +435,7 @@ const PDFDrop = (e: any) => {
   dropSealToPDF(e);
 }
 
-const PDFClick = (e: any) => {
-  console.log('e', e)
-}
+const PDFClick = () => {};
 
 /**
  * @function

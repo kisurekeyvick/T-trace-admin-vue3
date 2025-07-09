@@ -68,8 +68,8 @@ const handleSave = (params: {
     sealImagePath: '2',
     positions: params.pdfSealList.map(item => ({
     pageNum: item.pdfPageNum,
-    x: item.pdfX,
-    y: 841.92-item.pdfY
+    x: item.ratioX,
+    y: item.ratioY
     }))
     // positions: params.sealLocationList.map(item => ({
     // pageNum: item.pdfPageNum,

@@ -37,13 +37,13 @@ export interface IDragInfo {
 }
 
 export interface PdfSealInfo {
-  sealID: string
-  pdfPageNum: number
-  pdfX: number
-  pdfY: number
-  width: number
-  height: number
-  sealUrl: string
+sealID: string
+pdfPageNum: number
+ratioX: number // 印章中心点x方向占pdf宽度的比例
+ratioY: number // 印章中心点y方向占pdf高度的比例
+widthRatio: number // 印章宽度占pdf宽度的比例
+heightRatio: number // 印章高度占pdf高度的比例
+sealUrl: string
 }
 
 /**
