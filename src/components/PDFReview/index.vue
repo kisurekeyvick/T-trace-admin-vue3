@@ -236,13 +236,22 @@ const PDFPageChange = () => {
  * @desc 【拖拽】【dragStart事件】
  */
 const handleSealDragStart = (event: any, sealItem) => {
+  const startImg = event.target as HTMLImageElement
+  const startRect = startImg.getBoundingClientRect()
+  const width = parseFloat(finalSealStyle.value.width as string)
+  const height = parseFloat(finalSealStyle.value.height as string)
+
+  const ratioX = width / startRect.width
+  const ratioY = height / startRect.height
+
   Object.assign(dragInfo, {
-    initX: event.offsetX,
-    initY: event.offsetY,
+    // Scale the offset so the drop position matches the enlarged image
+    initX: event.offsetX * ratioX,
+    initY: event.offsetY * ratioY,
     sealItem: { ...sealItem },
     sealID: '',
     hadDrag: false
-  });
+  })
 }
 
 /**
