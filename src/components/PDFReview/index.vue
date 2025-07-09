@@ -151,8 +151,8 @@ const defaultSealPx = 128; // PDF原始坐标系下的宽高
 const sealScale = ref(1); // 实际缩放系数
 const finalSealStyle = computed(() => {
   // 计算实际显示宽高，保证和PDF坐标系一致
-  const width = (defaultSealPx * sealScale.value) + 'px';
-  const height = (defaultSealPx * sealScale.value) + 'px';
+  const width = (defaultSealPx ) + 'px';
+  const height = (defaultSealPx ) + 'px';
   return {
     width,
     height,
@@ -241,8 +241,8 @@ const handleSealDragStart = (event: any, sealItem) => {
   const width = parseFloat(finalSealStyle.value.width as string)
   const height = parseFloat(finalSealStyle.value.height as string)
 
-  const ratioX = width / startRect.width
-  const ratioY = height / startRect.height
+  const ratioX =  startRect.width/width
+  const ratioY =  startRect.height/height
 
   Object.assign(dragInfo, {
     // Scale the offset so the drop position matches the enlarged image
@@ -254,12 +254,8 @@ const handleSealDragStart = (event: any, sealItem) => {
   })
 }
 
-/**
- * @function
- * @desc 根据拖拽位置生成印章并记录坐标
- */
 const dropSealToPDF = (event: DragEvent | MouseEvent) => {
-  event.preventDefault && event.preventDefault();
+  event.preventDefault?.();
 
   let canvas: HTMLCanvasElement | null = null;
   const elements = document.elementsFromPoint(event.clientX, event.clientY);
@@ -271,14 +267,19 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
   }
   if (!canvas) return;
 
-  const rect = canvas.getBoundingClientRect();
-  const offsetX = event.clientX - rect.left - dragInfo.initX;
-  const offsetY = event.clientY - rect.top - dragInfo.initY;
+  const canvasRect = canvas.getBoundingClientRect();
+  const offsetX = event.clientX - canvasRect.left;
+  const offsetY = event.clientY - canvasRect.top;
 
-  // position relative to the pdfViewer container
-  const left = `${canvas.offsetLeft + offsetX}px`;
-  const top = `${canvas.offsetTop + offsetY}px`;
+  // 获取 seal 的像素宽高
+  const widthPx = parseFloat(finalSealStyle.value.width as string);
+  const heightPx = parseFloat(finalSealStyle.value.height as string);
 
+  // ⚠️ 计算 CSS 下 seal 左上角坐标（鼠标减去中心）
+  const sealCssLeft = canvas.offsetLeft + offsetX - widthPx / 2;
+  const sealCssTop = canvas.offsetTop + offsetY - heightPx / 2;
+
+  // 创建 seal DOM 元素
   let sealID = dragInfo.sealID;
   let img: HTMLImageElement | null = null;
   if (sealID) {
@@ -306,24 +307,26 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
     height: ${finalSealStyle.value.height};
     position: absolute;
     z-index: 200;
-    left: ${left};
-    top: ${top};
+    left: ${sealCssLeft}px;
+    top: ${sealCssTop}px;
   `;
 
+  // 获取当前页码
   const pageContainer = canvas.parentElement;
   let pageNum = pagination.pageNum;
   const match = pageContainer?.className.match(/pageContainer(\d+)/);
-  if (match) {
-    pageNum = Number(match[1]);
-  }
+  if (match) pageNum = Number(match[1]);
 
-  const widthPx = parseFloat(finalSealStyle.value.width as string);
-  const heightPx = parseFloat(finalSealStyle.value.height as string);
-  const pdfX = offsetX / scale;
-  const pdfY = (canvas.height - (offsetY + heightPx)) / scale;
+  // ✅ 修正：计算 PDF 坐标时必须除以 sealScale
+  const realScale = sealScale.value; // canvas 实际像素 / CSS 尺寸
+  debugger
+  const sealCenterPdfX = (offsetX * realScale - widthPx / 2 * realScale) / scale;
+  const sealCenterPdfY = (offsetY * realScale + heightPx / 2 * realScale) / scale;
+
   const width = widthPx / scale;
   const height = heightPx / scale;
 
+  // 保存本地位置
   const cache: SealLocation = {
     pdfPageNum: pageNum,
     pdfWidth: canvas.clientWidth,
@@ -344,11 +347,12 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
     sealLocationList.value.push(cache);
   }
 
+  // 保存 PDF 坐标（用于提交后台）
   const info: PdfSealInfo = {
     sealID,
     pdfPageNum: pageNum,
-    pdfX,
-    pdfY,
+    pdfX: sealCenterPdfX,
+    pdfY: sealCenterPdfY,
     width,
     height,
     sealUrl: dragInfo.sealItem.url
@@ -365,12 +369,28 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
   dragInfo.hadDrag = true;
 };
 
+
 const startSealMove = (e: MouseEvent) => {
   const img = e.target as HTMLImageElement;
   if (!img) return;
+
+  // 计算图片中心点
+  const rect = img.getBoundingClientRect();
+  const centerX = rect.width / 2;
+  const centerY = rect.height / 2;
+
+  // 让图片中心对准鼠标
+  const parentRect = img.parentElement?.getBoundingClientRect();
+  if (parentRect) {
+    const left = e.clientX - parentRect.left - centerX;
+    const top = e.clientY - parentRect.top - centerY;
+    img.style.left = `${left}px`;
+    img.style.top = `${top}px`;
+  }
+
   Object.assign(dragInfo, {
-    initX: e.offsetX,
-    initY: e.offsetY,
+    initX: centerX,
+    initY: centerY,
     sealID: img.id,
     sealItem: { label: img.alt, url: img.src },
     dragging: true,
@@ -392,8 +412,24 @@ const moveSeal = (e: MouseEvent) => {
   const diffY = e.clientY - (dragInfo.startClientY || 0);
   const left = (dragInfo.startLeft || 0) + diffX;
   const top = (dragInfo.startTop || 0) + diffY;
-  img.style.left = `${left}px`;
-  img.style.top = `${top}px`;
+  
+  
+    // 计算图片中心点
+  const rect = img.getBoundingClientRect();
+  const centerX = rect.width / 2;
+  const centerY = rect.height / 2;
+
+  // 让图片中心对准鼠标
+  const parentRect = img.parentElement?.getBoundingClientRect();
+  if (parentRect) {
+    const left = e.clientX - parentRect.left - centerX;
+    const top = e.clientY - parentRect.top - centerY;
+    img.style.left = `${left}px`;
+    img.style.top = `${top}px`;
+  }
+  
+  // img.style.left = `${left}px`;
+  // img.style.top = `${top}px`;
 };
 
 const endSealMove = (e: MouseEvent) => {
