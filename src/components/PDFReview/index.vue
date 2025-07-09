@@ -277,19 +277,19 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
     img.alt = sealItem.label;
     img.draggable = false;
     img.id = sealID;
-    img.className = 'NSERT_SEAL';
-    img.onmousedown = startSealMove;
+    img.className = 'INSERT_SEAL';
+    img.style.pointerEvents = 'auto';
+    img.style.cursor = 'move';
+    img.style.position = 'absolute';
+    img.style.zIndex = '9999';
+    img.onmousedown = (e) => { console.log('mousedown', e); startSealMove(e); };
     const viewer = canvas.parentElement;
     viewer?.appendChild(img);
     // 只在新建时设置初始位置，中心对齐
-    img.style.cssText = `
-      width: ${finalSealStyle.value.width};
-      height: ${finalSealStyle.value.height};
-      position: absolute;
-      z-index: 200;
-      left: ${canvas.offsetLeft + offsetX - widthPx / 2}px;
-      top: ${canvas.offsetTop + offsetY - heightPx / 2}px;
-    `;
+    img.style.width = finalSealStyle.value.width as string;
+    img.style.height = finalSealStyle.value.height as string;
+    img.style.left = `${canvas.offsetLeft + offsetX - widthPx / 2}px`;
+    img.style.top = `${canvas.offsetTop + offsetY - heightPx / 2}px`;
   }
 
   img!.onmousedown = startSealMove;
