@@ -14,6 +14,7 @@ import PDFReview from '@/components/PDFReview/index.vue';
 import type { SealLocation, PdfSealInfo } from '@/components/PDFReview/config';
 import * as apis from '@/api/contract/sealApply/index';
 import { config } from '@/config/axios/config';
+import { t } from '@/hooks/web/useI18n';
 
 const message = useMessage();
 
@@ -66,22 +67,19 @@ const loadSealInfo = () => {
   pdfSealList: PdfSealInfo[]
 }) => {
   debugger
-  const payload = {
-    sealApplyId: props.formId,
-    pdfPath: pedOriginUrl.value,
-    /** todo */
-    sealImagePath: '2',
-    positions: params.pdfSealList.map(item => ({
-    pageNum: item.pdfPageNum,
-    x: item.pdfX,
-    y: 841.92-item.pdfY
-    }))
-    // positions: params.sealLocationList.map(item => ({
-    // pageNum: item.pdfPageNum,
-    // x: item.sealX,
-    // y: item.sealY
-    // }))
-  }
+   const payload = {
+     sealApplyId: props.formId,
+     pdfPath: pedOriginUrl.value,
+     sealImageId: '1',
+     sealImagePath: '1',
+     positions: params.pdfSealList.map(item => ({
+       pageNum: item.pdfPageNum,
+       x: item.ratioX,
+       y: item.ratioY,
+       precent: true
+     }))
+   };
+
   apis.generateSeal(payload).then(() => {
     message.success('保存成功');
     emit('complete');
