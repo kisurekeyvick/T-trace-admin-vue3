@@ -1,36 +1,34 @@
 <template>
   <div class="PDFReviewForm">
     <template v-if="pdfUrl">
-      <PDFReview 
-        :pdfUrl="pdfUrl"
-        :sealList="sealList"
-        @save="handleSave"
-      />
+      <PDFReview :pdfUrl="pdfUrl" :sealList="sealList" @save="handleSave" />
     </template>
   </div>
 </template>
 <script lang="ts" setup>
-import PDFReview from '@/components/PDFReview/index.vue';
-import type { SealLocation, PdfSealInfo } from '@/components/PDFReview/config';
-import * as apis from '@/api/contract/sealApply/index';
-import { config } from '@/config/axios/config';
-import { t } from '@/hooks/web/useI18n';
+import PDFReview from "@/components/PDFReview/index.vue";
+import type { SealLocation, PdfSealInfo } from "@/components/PDFReview/config";
+import * as apis from "@/api/contract/sealApply/index";
+import { config } from "@/config/axios/config";
+import { t } from "@/hooks/web/useI18n";
 
 const message = useMessage();
 
 /** emit事件 */
-const emit = defineEmits(['complete']);
+const emit = defineEmits(["complete"]);
 
 /** 传递的参数 */
 const props = defineProps<{
-  formId: string
+  formId: string;
 }>();
 
 /** 公章 */
-const sealList = ref<Array<{
-  url: string
-  label: string
-}>>([]);
+const sealList = ref<
+  Array<{
+    url: string;
+    label: string;
+  }>
+>([]);
 const pdfUrl = ref<string>();
 const pedOriginUrl = ref<string>();
 
@@ -41,10 +39,12 @@ const pedOriginUrl = ref<string>();
 const loadSealInfo = () => {
   apis.getSealImgList({}).then((res) => {
     if (res) {
-      sealList.value = [{
-        url: `${config.file_prePath}${res}`,
-        label: '公章'
-      }]
+      sealList.value = [
+        {
+          url: `${config.file_prePath}${res}`,
+          label: "公章",
+        },
+      ];
     }
   });
 
@@ -55,44 +55,43 @@ const loadSealInfo = () => {
       pedOriginUrl.value = preSealFilePath;
     }
   });
-}
+};
 
 /**
  * @function
  * @desc 执行保存
- * @param params 
+ * @param params
  */
- const handleSave = (params: {
-  sealLocationList: SealLocation[]
-  pdfSealList: PdfSealInfo[]
+const handleSave = (params: {
+  sealLocationList: SealLocation[];
+  pdfSealList: PdfSealInfo[];
 }) => {
-  debugger
-   const payload = {
-     sealApplyId: props.formId,
-     pdfPath: pedOriginUrl.value,
-     sealImageId: '1',
-     sealImagePath: '1',
-     positions: params.pdfSealList.map(item => ({
-       pageNum: item.pdfPageNum,
-       x: item.ratioX,
-       y: item.ratioY,
-       precent: true
-     }))
-   };
+  const payload = {
+    sealApplyId: props.formId,
+    pdfPath: pedOriginUrl.value,
+    sealImageId: "1",
+    sealImagePath: "1",
+    positions: params.pdfSealList.map((item) => ({
+      pageNum: item.pdfPageNum,
+      x: item.ratioX,
+      y: item.ratioY,
+      percent: true,
+    })),
+  };
 
   apis.generateSeal(payload).then(() => {
-    message.success('保存成功');
-    emit('complete');
+    message.success("保存成功");
+    emit("complete");
   });
-}
+};
 
 onMounted(() => {
   loadSealInfo();
-})
+});
 </script>
 <script lang="ts">
-export default { name: 'PDFReviewForm' };
+export default { name: "PDFReviewForm" };
 </script>
 <style lang="scss" scoped>
-@import url('./index.scss');
+@import url("./index.scss");
 </style>

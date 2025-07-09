@@ -101,22 +101,29 @@
   </div>
 </template>
 <script lang="ts" setup>
+
+import { ref, reactive, computed, onMounted, nextTick } from 'vue';
 import { Delete, Location } from '@element-plus/icons-vue';
 import { generateRandomId, clearAllSealImage, clearSealImageByPageNum, formatSealLocationList, clearSealImageBySealID, doSEALLocationByID } from './config';
 import type { SealLocation, Pagination, IDragInfo, PdfSealInfo } from './config';
 
-const Pdfh5 = window.Pdfh5 as any;
+const Pdfh5 = (window as any).Pdfh5;
 const activeNames = ref('');
 const message = useMessage();
 const emit = defineEmits(['save']);
 
-// 定义属性
-const props = defineProps({
-  pdfUrl: propTypes.string.def('').isRequired,
-  maxZoom: propTypes.number.def(5),
-  sealList: propTypes.array.def([]),
-  sealStyle: propTypes.object.def({})
-});
+// 定义属性（使用TypeScript类型注解方式）
+interface SealItem {
+  label: string;
+  url: string;
+}
+
+const props = defineProps<{
+  pdfUrl: string;
+  maxZoom?: number;
+  sealList: SealItem[];
+  sealStyle?: Record<string, any>;
+}>();
 
 /** pdf是否加载完成 */
 const isLoading = ref<boolean>(true);
@@ -272,7 +279,7 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
     img.id = sealID;
     img.className = 'NSERT_SEAL';
     img.onmousedown = startSealMove;
-    const viewer = document.querySelector('.pdfViewer');
+    const viewer = canvas.parentElement;
     viewer?.appendChild(img);
     // 只在新建时设置初始位置，中心对齐
     img.style.cssText = `
