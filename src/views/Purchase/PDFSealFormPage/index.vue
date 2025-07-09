@@ -1,88 +1,190 @@
 <template>
-  <div>
-    <!-- <DevelopingResult /> -->
-    <template v-if="pdfUrl">
-      <PDFReview 
-        :pdfUrl="pdfUrl"
-        :sealList="sealList"
-        @save="handleSave"
+  <div class="PDFSealForm" v-loading="loading">
+    <!-- 申请表单 -->
+    <SealApplyForm 
+      :title="title"
+      :action="actionRef"
+      :readable="disable"
+      :inBpmnView="businessKey ? true : false"
+      ref="formRef"
+    />
+
+    <!-- PDF盖章 -->
+    <template v-if="pdfInfo.show">
+      <PDFReviewForm 
+        :formId="formIdRef"
       />
     </template>
+
+    <!-- 非bpmn流程下，才能展示 -->
+    <div class="footer" v-if="!businessKey">
+      <el-button @click="handleCancel" class="big-btn">{{ disable ? '返回' : '取消' }}</el-button>
+      
+      <template v-if="actionRef !== 'view'">
+        <!-- 普通编辑 -->
+        <el-button @click="handleSaveForm('audit')" class="big-btn" type="primary">保存并发起审批</el-button>
+      </template>
+    </div>
   </div>
 </template>
 <script lang="ts" setup>
-import PDFReview from '@/components/PDFReview/index.vue';
-import type { SealLocation,PdfSealInfo} from '@/components/PDFReview/config';
+/** 流程相关信息 */
+import { BpmnProcessDefinitionKeyEnum, BpmnSealApplicationStepEnum,
+  BpmnProcessList
+} from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
+import * as ProcessInstanceApi from '@/api/bpm/processInstance';
+import { NodeType, CandidateStrategy } from '@/components/SimpleProcessDesignerV2/src/consts'
+/** 业务信息 */
+import SealApplyForm from './components/SealApplyForm/index.vue';
+import PDFReviewForm from './components/PDFReviewForm/index.vue';
 import * as apis from '@/api/contract/sealApply/index';
-import { propTypes } from '@/utils/propTypes'
-import { config } from '@/config/axios/config';
+import { buildTitle } from './config';
 
-const message = useMessage()
+const message = useMessage();
+const router = useRouter();
 
-// 接受父组件参数
-const props = defineProps({
-  id: propTypes.string.def(''),
-})
+/** 传递的参数 */
+const props = defineProps<{
+  /** 表单ID */
+  businessKey?: string
+  queryInfo: {
+    id: string
+    taskId: string
+    processDefinitionKey: BpmnProcessDefinitionKeyEnum | ''
+  }
+  /** 流程实例 */
+  processDetail: any
+  activityNodes: ProcessInstanceApi.ApprovalNodeInfo[]
+}>();
 
-const sealList = ref<Array<{
-  url: string
-  label: string
-}>>([])
+/** 新增/编辑 */
+const formRef = ref()
+const actionRef = ref<'add' | 'edit' | 'view'>('add');
+const formIdRef = ref<string>('');
+const title = ref<string>('');
+const disable = ref<boolean>(true);
+const loading = ref<boolean>(false);
 
-const pdfUrl = ref<string>();
-const pedOriginUrl = ref<string>();
+/** 流程信息 */
+const processFinish = ref<boolean>(true);
+/** pdf操作信息 */
+const pdfInfo = ref<{
+  show: boolean
+  disable: boolean
+}>({
+  show: false,
+  disable: false
+});
 
-const loadData = () => {
-  apis.getSealImgList({}).then((res) => {
-    if (res) {
-      sealList.value = [{
-        url: `${config.file_prePath}${res}`,
-        label: '公章'
-      }]
+/**
+ * @function
+ * @desc 取消
+ */
+const handleCancel = () => {
+  history.go(-1);
+}
+
+/**
+ * @function
+ * @desc 保存
+ */
+const handleSaveForm = async (status?: string) => {
+  loading.value = true;
+  const formData = await formRef?.value.onGetFormData();
+  const useApi = actionRef.value === 'add' ? 
+    apis.createSealApply(formData) :
+    apis.updateSealApply({
+      ...formData,
+      id: formRef.value
+    });
+
+  useApi.then(res => {
+    if (res && status === 'audit') {
+      message.success('发起审核成功');
+      handleCancel();
     }
-  });
-
-  apis.getSealApply(props.id || '2').then((res) => {
-    if (res) {
-      const { preSealFilePath } = res;
-      pdfUrl.value = `${config.file_prePath}${preSealFilePath}`;
-      pedOriginUrl.value = preSealFilePath;
-    }
+  }).finally(() => {
+    loading.value = false;
   });
 }
 
 /**
  * @function
- * @desc 执行保存
- * @param params 
+ * @desc 加载表单数据
  */
-const handleSave = (params: {
-  sealLocationList: SealLocation[]
-  pdfSealList: PdfSealInfo[]
-}) => {
-  debugger
-  const payload = {
-    sealApplyId: props.id,
-    pdfPath: pedOriginUrl.value,
-    /** todo */
-    sealImagePath: '2',
-    positions: params.pdfSealList.map(item => ({
-    pageNum: item.pdfPageNum,
-    x: item.pdfX,
-    y: 841.92-item.pdfY
-    }))
-    // positions: params.sealLocationList.map(item => ({
-    // pageNum: item.pdfPageNum,
-    // x: item.sealX,
-    // y: item.sealY
-    // }))
+const laodFormData = () => {
+  if (formIdRef.value) {
+    loading.value = true;
+    apis.getSealApply(formIdRef.value).then(res => {
+      if (res) {
+        formRef.value.onInitFormData(res);
+      }
+    }).finally(() => {
+      loading.value = false;
+    });
   }
-  apis.generateSeal(payload).then(() => {
-    message.success('保存成功')
-  });
+}
+
+/**
+ * @function
+ * @desc 合同详情/编辑的参数获取
+ */
+const updateQueryParamsByRouter = () => {
+  const { query } = router.currentRoute.value;
+  const { action, formId } = query as any;
+  formIdRef.value = formId || '';
+  actionRef.value = action || 'add';
+  disable.value = ['view'].includes(actionRef.value);
+}
+
+/**
+ * @function
+ * @desc 应用于bpmn流程合同单预览
+ */
+const updateQueryParmasByProps = () => {
+  const businessKey = props.businessKey;
+  actionRef.value = 'view';
+  disable.value = true;
+  formIdRef.value = businessKey || '';
+
+  /** 判断流程是否结束 */
+  const lastActivity = props.activityNodes[props.activityNodes.length - 1];
+  const isFinish = NodeType.END_EVENT_NODE === lastActivity.nodeType;
+  processFinish.value = isFinish;
+
+  /** 更新pdf配置信息 */
+  const getShowValue = () => {
+    if (isFinish) {
+      return true;
+    }
+
+    const { taskDefinitionKey } = props.processDetail.todoTask;
+    const inPDFProcess = taskDefinitionKey === BpmnSealApplicationStepEnum.ESealProcessing;
+    return inPDFProcess && businessKey ? true : false;
+  };
+  pdfInfo.value = {
+    show: getShowValue(),
+    disable: isFinish
+  };
+}
+
+const updateQueryParams = () => {
+  if (props.businessKey) {
+    updateQueryParmasByProps();
+  } else {
+    updateQueryParamsByRouter();
+    title.value = buildTitle(actionRef.value);
+  }
 }
 
 onMounted(() => {
-  loadData();
+  updateQueryParams();
+  laodFormData();
 })
 </script>
+<script lang="ts">
+export default { name: 'PDFSealFormPage' };
+</script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>

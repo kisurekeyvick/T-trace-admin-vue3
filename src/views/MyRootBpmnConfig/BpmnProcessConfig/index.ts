@@ -74,7 +74,9 @@ export const enum BpmnSealApplicationStepEnum {
   /** 【步骤1】 综合室审批 */
   SealApplicationComposite = 'Activity_0e74k9r',
   /** 【步骤2】 用印归档 */
-  SealApplicationArchive = 'Activity_0fekg28'
+  SealApplicationArchive = 'Activity_0fekg28',
+  /** 【步骤】电子用印 */
+  ESealProcessing = 'eSealProcessing'
 }
 
 /**【分包组】【分包申请】审批步骤 */

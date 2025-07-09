@@ -77,7 +77,7 @@
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleFormAction('add')"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
@@ -104,7 +104,7 @@
       <el-table-column fixed label="用印文件名称" min-width="200" show-overflow-tooltip align="left" prop="applyFileName" />
       <!-- <el-table-column label="用印前文件路径" align="left" prop="preSealFilePath" />
       <el-table-column label="已用印后文件路径" align="left" prop="postSealFilePath" /> -->
-      <el-table-column fixed label="用印类型" align="left" prop="sealType">
+      <el-table-column fixed label="用印类型" min-width="120" align="left" prop="sealType">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.SEAL_APPLICATION_TYPE" :value="scope.row.sealType" />
         </template>
@@ -133,7 +133,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleFormAction('edit', scope.row)"
           >
             编辑
           </el-button>
@@ -178,20 +178,17 @@
       @pagination="getList"
     />
   </ContentWrap>
-
-  <!-- 表单弹窗：添加/修改 -->
-  <SealApplyForm ref="formRef" @success="getList" />
 </template>
 <script setup lang="ts">
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as apis from '@/api/contract/sealApply/index';
-import SealApplyForm from './components/SealApplyForm/index.vue';
 import { config } from '@/config/axios/config';
 import { getFileTypeByUrl, downloadFileByUrl } from '@/utils/common';
 
 const message = useMessage() // 消息弹窗
+const router = useRouter();
 
 const loading = ref(true) // 列表的加载中
 const list = ref<any[]>([]) // 列表的数据
@@ -257,6 +254,20 @@ const handleDelete = async (id: number) => {
     // 刷新列表
     await getList()
   } catch {}
+}
+
+/**
+ * @function
+ * @desc 表单操作
+ */
+const handleFormAction = (action: 'add' | 'edit', record: any) => {
+  if (action === 'add') {
+    /** 新增 */
+    router.push(`/purchase/pdfSealFormPage?action=add`);
+  } else if (action === 'edit') {
+    /** 编辑 */
+    router.push(`/purchase/pdfSealFormPage?action=edit&formId=${record.id}`);
+  }
 }
 
 /** 导出按钮操作 */

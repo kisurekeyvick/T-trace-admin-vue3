@@ -71,7 +71,13 @@
                         <BusinessFormComponent :id="processInstance.businessKey" />
                       </div> -->
                       <div v-if="canShowBusinessFormComponent">
-                        <BusinessFormComponent :id="processInstance.businessKey" />
+                        <BusinessFormComponent 
+                          :id="processInstance.businessKey"
+                          :businessKey="processInstance.businessKey"
+                          :queryInfo="queryInfo"
+                          :processDetail="customBpmnAuditDetailViewInfo.backupProcessDetail"
+                          :activityNodes="activityNodes"
+                        />
                       </div>
                     </div>
                     <div
