@@ -351,7 +351,17 @@ const loadTaskForms = async () => {
       tempForm.rule.forEach((item: any) => {
         item.props = { ...item.props, disabled: true }
       })
-      map.set(task.formId, tempForm)
+      // 只保留有内容的表单
+      const hasValue = tempForm.rule.some((ruleItem: any) => {
+        const field = ruleItem.field
+        const val = tempForm.value[field]
+        if (Array.isArray(val)) return val.length > 0
+        if (typeof val === 'object' && val !== null) return Object.keys(val).length > 0
+        return val !== undefined && val !== null && val !== ''
+      })
+      if (hasValue) {
+        map.set(task.formId, tempForm)
+      }
     }
   })
   taskForms.value = Array.from(map.values())
