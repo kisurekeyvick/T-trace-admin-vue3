@@ -8,6 +8,14 @@
       :inline="true"
       label-width="110px"
     >
+      <el-form-item label="申请编号" prop="serialNo">
+        <el-input
+          v-model="queryParams.serialNo"
+          placeholder="请输入申请编号"
+          clearable
+          class="!w-240px"
+        />
+      </el-form-item>
       <el-form-item label="申请日期" prop="applyDate">
         <el-date-picker
           v-model="queryParams.applyDate"
@@ -35,7 +43,6 @@
           v-model="queryParams.applyFileName"
           placeholder="请输入用印文件名称"
           clearable
-          @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
@@ -101,9 +108,8 @@
       :stripe="true" 
       :show-overflow-tooltip="true"
     >
-      <el-table-column fixed label="用印文件名称" min-width="200" show-overflow-tooltip align="left" prop="applyFileName" />
-      <!-- <el-table-column label="用印前文件路径" align="left" prop="preSealFilePath" />
-      <el-table-column label="已用印后文件路径" align="left" prop="postSealFilePath" /> -->
+      <el-table-column fixed label="申请编号" min-width="250" show-overflow-tooltip align="left" prop="serialNo" />
+      <el-table-column fixed label="用印文件名称" min-width="250" show-overflow-tooltip align="left" prop="applyFileName" />
       <el-table-column fixed label="用印类型" min-width="120" align="left" prop="sealType">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.SEAL_APPLICATION_TYPE" :value="scope.row.sealType" />
@@ -120,6 +126,7 @@
       </el-table-column>
       <el-table-column label="申请人" min-width="150" align="left" prop="applicant" />
       <el-table-column label="申请日期" min-width="180" align="left" :formatter="dateFormatter" prop="applyDate" />
+      <el-table-column label="用印理由" min-width="350" show-overflow-tooltip align="left" prop="applyReason" />
       <el-table-column label="用印日期" min-width="180" align="left" :formatter="dateFormatter" prop="sealDate" />
       <el-table-column label="审批人" min-width="150" align="left" prop="approver" />
       <el-table-column label="审批结果" min-width="150" align="left" prop="approvalResult" />
@@ -135,7 +142,7 @@
         fixed="right" 
         label="操作" 
         align="center" 
-        width="170px"
+        width="250px"
       >
         <template #default="scope">
           <template v-if="canEdit(scope.row)">
@@ -157,9 +164,35 @@
               删除
             </el-button>
           </template>
-          
 
-          <el-dropdown
+          <template v-if="scope.row.preSealFilePath">
+            <el-link
+              :href="getFileFullPath(scope.row.preSealFilePath)"
+              :download="scope.row.applyFileName"
+              target="_blank"
+              type="primary"
+              :icon="Download"
+              class="link-file"
+              :underline="false"
+            >
+              用印前文件
+            </el-link>
+          </template>
+
+          <template v-if="scope.row.postSealFilePath">
+            <el-link
+              :href="getFileFullPath(scope.row.postSealFilePath)"
+              :download="scope.row.applyFileName"
+              target="_blank"
+              type="primary"
+              :icon="Download"
+              class="link-file"
+              :underline="false"
+            >
+              盖章后文件
+            </el-link>
+          </template>
+          <!-- <el-dropdown
             @command="(command) => handleCommand(command, scope.row)"
           >
             <span class="el-dropdown-link">
@@ -180,7 +213,7 @@
                 </template>
               </el-dropdown-menu>
             </template>
-          </el-dropdown>
+          </el-dropdown> -->
         </template>
       </el-table-column>
     </el-table>
@@ -194,12 +227,13 @@
   </ContentWrap>
 </template>
 <script setup lang="ts">
+import { Download } from '@element-plus/icons-vue';
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as apis from '@/api/contract/sealApply/index';
 import { config } from '@/config/axios/config';
-import { getFileTypeByUrl, downloadFile } from '@/utils/common';
+import { getFileTypeByUrl, downloadFile, getFileFullPath } from '@/utils/common';
 import { statusList, getStatusOptions, canEdit, canDelete } from './config';
 
 const message = useMessage() // 消息弹窗
@@ -211,6 +245,7 @@ const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
+  serialNo: '',
   applyDate: [],
   sealDate: [],
   applyFileName: undefined,
