@@ -89,8 +89,8 @@ const handleCancel = () => {
  * @desc 保存
  */
 const handleSaveForm = async (status?: string) => {
-  loading.value = true;
   const formData = await formRef?.value.onGetFormData();
+  loading.value = true;
   const useApi = actionRef.value === 'add' ? 
     apis.createSealApply(formData) :
     apis.updateSealApply({
