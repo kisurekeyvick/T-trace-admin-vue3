@@ -1,7 +1,12 @@
 <template>
   <div class="PDFReviewForm">
     <template v-if="pdfUrl">
-      <PDFReview :pdfUrl="pdfUrl" :sealList="sealList" @save="handleSave" />
+      <PDFReview 
+        :pdfUrl="pdfUrl" 
+        :sealList="sealList"
+        ref="PDFReviewRef" 
+        @save="handleSave" 
+      />
     </template>
   </div>
 </template>
@@ -31,6 +36,7 @@ const sealList = ref<
 >([]);
 const pdfUrl = ref<string>();
 const pedOriginUrl = ref<string>();
+const PDFReviewRef = ref();
 
 /**
  * @function
@@ -66,24 +72,36 @@ const handleSave = (params: {
   sealLocationList: SealLocation[];
   pdfSealList: PdfSealInfo[];
 }) => {
-  const payload = {
-    sealApplyId: props.formId,
-    pdfPath: pedOriginUrl.value,
-    sealImageId: "1",
-    sealImagePath: "1",
-    positions: params.pdfSealList.map((item) => ({
-      pageNum: item.pdfPageNum,
-      x: item.ratioX,
-      y: item.ratioY,
-      percent: true,
-    })),
-  };
+  return new Promise((resolve) => {
+    const payload = {
+      sealApplyId: props.formId,
+      pdfPath: pedOriginUrl.value,
+      sealImageId: "1",
+      sealImagePath: "1",
+      positions: params.pdfSealList.map((item) => ({
+        pageNum: item.pdfPageNum,
+        x: item.ratioX,
+        y: item.ratioY,
+        percent: true,
+      })),
+    };
 
-  apis.generateSeal(payload).then(() => {
-    message.success("保存成功");
-    emit("complete");
+    apis.generateSeal(payload).then(() => {
+      message.success("保存成功");
+      emit("complete");
+      resolve('');
+    });
   });
 };
+
+const onSave = () => {
+  const params = PDFReviewRef.value.onGetFormData();
+  return handleSave(params);
+}
+
+defineExpose({
+  'onSave': onSave,
+})
 
 onMounted(() => {
   loadSealInfo();

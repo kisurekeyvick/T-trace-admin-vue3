@@ -11,9 +11,24 @@
 
     <!-- PDF盖章 -->
     <template v-if="pdfInfo.show">
-      <PDFReviewForm 
-        :formId="formIdRef"
-      />
+      <el-button type="primary" @click="handlePDFAction('show')">去盖章</el-button>
+      
+      <el-dialog
+        v-model="pdfInfo.dialogVisible"
+        title="电子印章"
+        :fullscreen="true"
+      >
+        <PDFReviewForm 
+          :formId="formIdRef"
+          @complete="handlePDFAction('complete')"
+          ref="PDFReviewFormRef"
+        />
+
+        <template #footer>
+          <el-button @click="handlePDFAction('hide')">取消</el-button>
+          <!-- <el-button type="primary" @click="handlePDFComplete">完成盖章</el-button> -->
+        </template>
+      </el-dialog>
     </template>
 
     <!-- 非bpmn流程下，才能展示 -->
@@ -58,7 +73,7 @@ const props = defineProps<{
 }>();
 
 /** 新增/编辑 */
-const formRef = ref()
+const formRef = ref();
 const actionRef = ref<'add' | 'edit' | 'view'>('add');
 const formIdRef = ref<string>('');
 const title = ref<string>('');
@@ -68,12 +83,15 @@ const loading = ref<boolean>(false);
 /** 流程信息 */
 const processFinish = ref<boolean>(true);
 /** pdf操作信息 */
+const PDFReviewFormRef = ref();
 const pdfInfo = ref<{
   show: boolean
   disable: boolean
+  dialogVisible: boolean
 }>({
   show: false,
-  disable: false
+  disable: false,
+  dialogVisible: false
 });
 
 /**
@@ -106,6 +124,19 @@ const handleSaveForm = async (status?: string) => {
   }).finally(() => {
     loading.value = false;
   });
+}
+
+/**
+ * @function
+ * @desc pdf操作
+ * @param action 
+ */
+const handlePDFAction = (action: 'show' | 'complete' | 'hide') => {
+  if (action === 'show') {
+    pdfInfo.value.dialogVisible = true;
+  } else if (['hide', 'complete'].includes(action)) {
+    pdfInfo.value.dialogVisible = false;
+  }
 }
 
 /**
@@ -164,7 +195,8 @@ const updateQueryParmasByProps = () => {
   };
   pdfInfo.value = {
     show: getShowValue(),
-    disable: isFinish
+    disable: isFinish,
+    dialogVisible: false
   };
 }
 
