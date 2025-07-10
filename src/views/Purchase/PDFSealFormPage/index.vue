@@ -9,8 +9,16 @@
       ref="formRef"
     />
 
-    <!-- PDF盖章 -->
-    <template v-if="pdfInfo.show">
+    <template v-if="pdfInfo.showDownload">
+      <!-- 只有电子印章才能下载 -->
+      <div class="PDF-download">
+        <el-button :icon="Link" type="text" plain @click="handlePDFAction('download')">
+          下载电子印章
+        </el-button>
+      </div>
+    </template>
+    <template v-else-if="pdfInfo.show">
+      <!-- PDF电子盖章(手动盖章) -->
       <div class="PDF-action">
         <el-button :icon="Stamp" class="big-btn" type="primary" @click="handlePDFAction('show')">点击盖章</el-button>
       </div>
@@ -34,6 +42,7 @@
         </template>
       </el-dialog>
     </template>
+    
 
     <!-- 非bpmn流程下，才能展示 -->
     <div class="footer" v-if="!businessKey">
@@ -54,11 +63,12 @@ import { BpmnProcessDefinitionKeyEnum, BpmnSealApplicationStepEnum,
 import * as ProcessInstanceApi from '@/api/bpm/processInstance';
 import { NodeType, CandidateStrategy } from '@/components/SimpleProcessDesignerV2/src/consts'
 /** 业务信息 */
-import { Stamp } from '@element-plus/icons-vue';
+import { Stamp, Link } from '@element-plus/icons-vue';
 import SealApplyForm from './components/SealApplyForm/index.vue';
 import PDFReviewForm from './components/PDFReviewForm/index.vue';
 import * as apis from '@/api/contract/sealApply/index';
 import { buildTitle } from './config';
+import { cloneDeep } from 'lodash-es';
 
 const message = useMessage();
 const router = useRouter();
@@ -84,6 +94,7 @@ const formIdRef = ref<string>('');
 const title = ref<string>('');
 const disable = ref<boolean>(true);
 const loading = ref<boolean>(false);
+const cacheFormData = ref();
 
 /** 流程信息 */
 const processFinish = ref<boolean>(true);
@@ -93,10 +104,12 @@ const pdfInfo = ref<{
   show: boolean
   disable: boolean
   dialogVisible: boolean
+  showDownload: boolean
 }>({
   show: false,
   disable: false,
-  dialogVisible: false
+  dialogVisible: false,
+  showDownload: false
 });
 
 /**
@@ -136,11 +149,13 @@ const handleSaveForm = async (status?: string) => {
  * @desc pdf操作
  * @param action 
  */
-const handlePDFAction = (action: 'show' | 'complete' | 'hide') => {
+const handlePDFAction = (action: 'show' | 'complete' | 'hide' | 'download') => {
   if (action === 'show') {
     pdfInfo.value.dialogVisible = true;
   } else if (['hide', 'complete'].includes(action)) {
     pdfInfo.value.dialogVisible = false;
+  } else if (action === 'download') {
+    debugger
   }
 }
 
@@ -150,14 +165,21 @@ const handlePDFAction = (action: 'show' | 'complete' | 'hide') => {
  */
 const laodFormData = () => {
   if (formIdRef.value) {
-    loading.value = true;
-    apis.getSealApply(formIdRef.value).then(res => {
-      if (res) {
-        formRef.value.onInitFormData(res);
-      }
-    }).finally(() => {
-      loading.value = false;
-    });
+    return new Promise((resolve) => {
+      loading.value = true;
+      apis.getSealApply(formIdRef.value).then(res => {
+        if (res) {
+          cacheFormData.value = cloneDeep(res);
+          formRef.value.onInitFormData(res);
+
+          resolve('')
+        }
+      }).finally(() => {
+        loading.value = false;
+      });
+    })
+  } else {
+    return Promise.reject('');
   }
 }
 
@@ -175,14 +197,14 @@ const updateQueryParamsByRouter = () => {
 
 /**
  * @function
- * @desc 应用于bpmn流程合同单预览
+ * @desc 【流程】更好些pdf的配置信息
  */
-const updateQueryParmasByProps = () => {
-  const businessKey = props.businessKey;
-  actionRef.value = 'view';
-  disable.value = true;
-  formIdRef.value = businessKey || '';
+const updatePDFInfo = () => {
+  if (!props.businessKey) {
+    return;
+  }
 
+  const businessKey = props.businessKey;
   /** 判断流程是否结束 */
   const lastActivity = props.activityNodes[props.activityNodes.length - 1];
   const isFinish = NodeType.END_EVENT_NODE === lastActivity.nodeType && lastActivity.status !== -1;
@@ -201,8 +223,20 @@ const updateQueryParmasByProps = () => {
   pdfInfo.value = {
     show: getShowValue(),
     disable: isFinish,
-    dialogVisible: false
+    dialogVisible: false,
+    showDownload: isFinish
   };
+}
+
+/**
+ * @function
+ * @desc 应用于bpmn流程合同单预览
+ */
+const updateQueryParmasByProps = () => {
+  const businessKey = props.businessKey;
+  actionRef.value = 'view';
+  disable.value = true;
+  formIdRef.value = businessKey || '';
 }
 
 const updateQueryParams = () => {
@@ -216,7 +250,9 @@ const updateQueryParams = () => {
 
 onMounted(() => {
   updateQueryParams();
-  laodFormData();
+  laodFormData().then(() => {
+    updatePDFInfo();
+  });
 })
 </script>
 <script lang="ts">
