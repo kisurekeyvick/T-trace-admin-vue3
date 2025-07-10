@@ -155,15 +155,16 @@
             </el-button>
           </template>
           
-          <!-- <template v-if="canDelete(scope.row)">
+          <template v-if="canDelete(scope.row)">
             <el-button
               link
               type="danger"
               @click="handleDelete(scope.row.id)"
+              v-hasPermi="['trace:purchase-application:delete']"
             >
               删除
             </el-button>
-          </template> -->
+          </template>
 
           <template v-if="scope.row.preSealFilePath">
             <el-link

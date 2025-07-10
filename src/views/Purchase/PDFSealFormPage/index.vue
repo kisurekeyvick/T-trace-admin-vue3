@@ -222,7 +222,7 @@ const updatePDFInfo = () => {
   }
 
   const businessKey = props.businessKey;
-  
+
   /** 判断流程是否结束 */
   const lastActivity = props.activityNodes[props.activityNodes.length - 1];
   const isFinish = NodeType.END_EVENT_NODE === lastActivity.nodeType && lastActivity.status !== -1;
@@ -243,6 +243,10 @@ const updatePDFInfo = () => {
   const getShowValue = () => {
     if (isFinish) {
       return true;
+    }
+
+    if (!props.processDetail.todoTask) {
+      return false;
     }
 
     const { taskDefinitionKey } = props.processDetail.todoTask;
