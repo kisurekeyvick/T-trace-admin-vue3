@@ -12,9 +12,19 @@
     <template v-if="pdfInfo.showDownload">
       <!-- 只有电子印章才能下载 -->
       <div class="PDF-download">
-        <el-button :icon="Link" type="text" plain @click="handlePDFAction('download')">
+        <!-- <el-button 
+          :icon="Link" type="text" plain @click="handlePDFAction('download')">
           下载电子印章
-        </el-button>
+        </el-button> -->
+        <el-link
+          :href="getFileFullPath(cacheFormData.postSealFilePath)"
+          :download="cacheFormData.applyFileName"
+          target="_blank"
+          type="primary"
+          :icon="Link"
+        >
+          &nbsp;下载电子印章
+        </el-link>
       </div>
     </template>
     <template v-else-if="pdfInfo.show">
@@ -69,6 +79,7 @@ import PDFReviewForm from './components/PDFReviewForm/index.vue';
 import * as apis from '@/api/contract/sealApply/index';
 import { buildTitle } from './config';
 import { cloneDeep } from 'lodash-es';
+import { getFileFullPath, downloadFile } from '@/utils/common';
 
 const message = useMessage();
 const router = useRouter();
@@ -155,7 +166,13 @@ const handlePDFAction = (action: 'show' | 'complete' | 'hide' | 'download') => {
   } else if (['hide', 'complete'].includes(action)) {
     pdfInfo.value.dialogVisible = false;
   } else if (action === 'download') {
-    debugger
+    const { applyFileName, postSealFilePath } = cacheFormData.value;
+
+    downloadFile({
+      fileUrl: postSealFilePath,
+      fileName: applyFileName,
+      isRelativePath: true
+    });
   }
 }
 
@@ -205,10 +222,22 @@ const updatePDFInfo = () => {
   }
 
   const businessKey = props.businessKey;
+  
   /** 判断流程是否结束 */
   const lastActivity = props.activityNodes[props.activityNodes.length - 1];
   const isFinish = NodeType.END_EVENT_NODE === lastActivity.nodeType && lastActivity.status !== -1;
   processFinish.value = isFinish;
+
+  /** 判断是否能够下载电子印章 */
+  const getShowDownloadValue = () => {
+    const { isESeal } = cacheFormData.value;
+    if (!isESeal) {
+      /** 非电子印章，则不展示下载入口 */
+      return false;
+    }
+
+    return isFinish;
+  }
 
   /** 更新pdf配置信息 */
   const getShowValue = () => {
@@ -224,7 +253,7 @@ const updatePDFInfo = () => {
     show: getShowValue(),
     disable: isFinish,
     dialogVisible: false,
-    showDownload: isFinish
+    showDownload: getShowDownloadValue()
   };
 }
 

@@ -109,7 +109,15 @@
           <dict-tag :type="DICT_TYPE.SEAL_APPLICATION_TYPE" :value="scope.row.sealType" />
         </template>
       </el-table-column>
-      <el-table-column label="是否电子用印" min-width="150" align="left" prop="isESealFormat" />
+      <el-table-column label="是否电子用印" min-width="120" align="left" prop="isESealFormat" />
+      <el-table-column align="left" width="120" label="状态" prop="statusFormat">
+        <template #default="scope">
+          <el-tag 
+            :type="scope.row.statusTag">
+            {{ scope.row.statusFormat }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="申请人" min-width="150" align="left" prop="applicant" />
       <el-table-column label="申请日期" min-width="180" align="left" :formatter="dateFormatter" prop="applyDate" />
       <el-table-column label="用印日期" min-width="180" align="left" :formatter="dateFormatter" prop="sealDate" />
@@ -130,20 +138,26 @@
         width="170px"
       >
         <template #default="scope">
-          <el-button
-            link
-            type="primary"
-            @click="handleFormAction('edit', scope.row)"
-          >
-            编辑
-          </el-button>
-          <el-button
-            link
-            type="danger"
-            @click="handleDelete(scope.row.id)"
-          >
-            删除
-          </el-button>
+          <template v-if="canEdit(scope.row)">
+            <el-button
+              link
+              type="primary"
+              @click="handleFormAction('edit', scope.row)"
+            >
+              编辑
+            </el-button>
+          </template>
+          
+          <template v-if="canDelete(scope.row)">
+            <el-button
+              link
+              type="danger"
+              @click="handleDelete(scope.row.id)"
+            >
+              删除
+            </el-button>
+          </template>
+          
 
           <el-dropdown
             @command="(command) => handleCommand(command, scope.row)"
@@ -161,7 +175,7 @@
                 </template>
                 <template v-if="scope.row.postSealFilePath">
                   <el-dropdown-item command="postSealFilePath">
-                    下载已用印后文件
+                    下载盖章后文件
                   </el-dropdown-item>
                 </template>
               </el-dropdown-menu>
@@ -185,7 +199,8 @@ import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as apis from '@/api/contract/sealApply/index';
 import { config } from '@/config/axios/config';
-import { getFileTypeByUrl, downloadFileByUrl } from '@/utils/common';
+import { getFileTypeByUrl, downloadFile } from '@/utils/common';
+import { statusList, getStatusOptions, canEdit, canDelete } from './config';
 
 const message = useMessage() // 消息弹窗
 const router = useRouter();
@@ -207,15 +222,20 @@ const queryParams = reactive({
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 
+/** 合同状态 */
+const statusOptions = ref<any[]>(getStatusOptions());
+
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
     const data = await apis.getSealApplyPage(queryParams)
     list.value = data.list.map(item => {
-      const { isESeal } = item;
+      const { isESeal, status } = item;
       return {
         ...item,
+        statusFormat: statusList[status]?.label || status,
+        statusTag: statusList[status]?.tagType || 'info',
         isESealFormat: isESeal === true ? '是' : isESeal === false ? '否' : ''
       }
     })
@@ -294,13 +314,16 @@ const handleCommand = (command: 'preSealFilePath' | 'postSealFilePath', record: 
     command === 'preSealFilePath' ||
     command === 'postSealFilePath'
   ) {
-    const fileUrl = `${config.file_prePath}${record[command]}`;
     const commandList = {
       preSealFilePath: '用印前文件',
       postSealFilePath: '已用印后文件',
     };
     const fileName = `${record.applyFileName || ''}_${commandList[command]}.${getFileTypeByUrl(record[command])}`;
-    downloadFileByUrl(fileUrl, fileName);
+    downloadFile({
+      fileUrl: record[command], 
+      fileName,
+      isRelativePath: true
+    });
   }
 }
 

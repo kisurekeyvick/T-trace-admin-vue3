@@ -1,6 +1,7 @@
 import CryptoJS from 'crypto-js';
 import JSEncrypt from 'jsencrypt';
 import dayjs from 'dayjs';
+import { config } from '@/config/axios/config';
 
 //get请求参数拼接
 export const getParamsToQuery = (obj: any): string => {
@@ -297,16 +298,46 @@ export const getFileTypeByUrl = (url: string) => {
   return '';
 }
 
-export const downloadFileByUrl = (url: string, filename: string) => {
-  const a = document.createElement('a');
-  a.href = url;
-  a.target = '_blank';
-  a.download = filename || 'downloaded-file'; // 设置下载的文件名
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+/**
+ * @function
+ * @desc 获取文件完整路径
+ * @param fileUrl 
+ * @returns 
+ */
+export const getFileFullPath = (fileUrl: string) => {
+  return `${config.file_prePath}${fileUrl}`;
 }
 
-export const getRelativeFile = () => {
-  
-}
+/**
+ * @function
+ * @desc 通过url 下载文件
+ * @param url 
+ * @param fileName 
+ */
+export const downloadFile = ({
+  fileUrl, fileName, isRelativePath
+}: {
+  fileUrl: string, fileName?: string, isRelativePath: boolean
+}) => {
+  const xhr = new XMLHttpRequest();
+  const url = isRelativePath ? `${config.file_prePath}${fileUrl}` : fileUrl;
+  xhr.open('GET', url, true);
+  xhr.responseType = 'blob';
+  debugger
+  xhr.onload = function () {
+      if (xhr.status === 200) {
+        debugger
+          const blob = new Blob([xhr.response], {
+              type: xhr.getResponseHeader('Content-Type') || undefined,
+          });
+          const urlData = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = urlData;
+          a.download = fileName || 'filename';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(urlData);
+      }
+  };
+};
