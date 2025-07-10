@@ -11,7 +11,9 @@
 
     <!-- PDF盖章 -->
     <template v-if="pdfInfo.show">
-      <el-button type="primary" @click="handlePDFAction('show')">去盖章</el-button>
+      <div class="PDF-action">
+        <el-button :icon="Stamp" class="big-btn" type="primary" @click="handlePDFAction('show')">点击盖章</el-button>
+      </div>
       
       <el-dialog
         v-model="pdfInfo.dialogVisible"
@@ -25,8 +27,10 @@
         />
 
         <template #footer>
-          <el-button @click="handlePDFAction('hide')">取消</el-button>
-          <!-- <el-button type="primary" @click="handlePDFComplete">完成盖章</el-button> -->
+          <div class="dialog-footer">
+            <el-button type="primary" plain @click="handlePDFAction('hide')">取消</el-button>
+            <!-- <el-button type="primary" @click="handlePDFComplete">完成盖章</el-button> -->
+          </div>
         </template>
       </el-dialog>
     </template>
@@ -50,6 +54,7 @@ import { BpmnProcessDefinitionKeyEnum, BpmnSealApplicationStepEnum,
 import * as ProcessInstanceApi from '@/api/bpm/processInstance';
 import { NodeType, CandidateStrategy } from '@/components/SimpleProcessDesignerV2/src/consts'
 /** 业务信息 */
+import { Stamp } from '@element-plus/icons-vue';
 import SealApplyForm from './components/SealApplyForm/index.vue';
 import PDFReviewForm from './components/PDFReviewForm/index.vue';
 import * as apis from '@/api/contract/sealApply/index';
@@ -180,7 +185,7 @@ const updateQueryParmasByProps = () => {
 
   /** 判断流程是否结束 */
   const lastActivity = props.activityNodes[props.activityNodes.length - 1];
-  const isFinish = NodeType.END_EVENT_NODE === lastActivity.nodeType;
+  const isFinish = NodeType.END_EVENT_NODE === lastActivity.nodeType && lastActivity.status !== -1;
   processFinish.value = isFinish;
 
   /** 更新pdf配置信息 */

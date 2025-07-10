@@ -10,7 +10,8 @@
       </template>
 
       <!--【合同组】【合同起草/检测委托合同起草审核】-->
-      <template v-if="
+      <template
+      v-if="
         matchShowBpmnAuditDetail(BpmnProcessDefinitionKeyEnum.contractDrafting) ||
         matchShowBpmnAuditDetail(BpmnProcessDefinitionKeyEnum.contractHistory)
       ">
@@ -113,7 +114,7 @@ const matchShowBpmnAuditDetail = (processDefinitionKey: BpmnProcessDefinitionKey
 
   if (Array.isArray(includeList) && includeList.length > 0) {
     const lastActivity = props.activityNodes[props.activityNodes.length - 1];
-    const isFinish = NodeType.END_EVENT_NODE === lastActivity.nodeType;
+    const isFinish = NodeType.END_EVENT_NODE === lastActivity.nodeType && lastActivity.status !== -1;
     processFinish.value = isFinish;
     
     if (isFinish && props.processDetail.processDefinition.key === processDefinitionKey) {

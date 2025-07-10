@@ -1,5 +1,10 @@
 <template>
-  <div class="SealApplyForm">
+  <div
+    class="SealApplyForm" 
+    :class="[
+      inBpmnView ? 'inBpmnView' : 'baseForm'
+    ]"
+  >
     <p class="SealApplyForm-title" v-if="title">
       {{ title }}
     </p>
