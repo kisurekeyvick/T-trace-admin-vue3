@@ -6,6 +6,7 @@
       :action="uploadUrl"
       :auto-upload="autoUpload"
       :before-upload="beforeUpload"
+      :before-remove="beforeRemove"
       :disabled="disabled"
       :drag="drag"
       :http-request="httpRequest"
@@ -32,57 +33,54 @@
           格式为 <b style="color: #f56c6c">{{ fileType.join('/') }}</b> 的文件
         </div>
       </template>
-      <template #file="row">
-        <div class="flex items-center">
-          <span v-if="!row.file.editing">{{ row.file.name }}</span>
+      <template #file="{ file }">
+        <div class="flex items-center upload-file-item">
+          <span v-if="!file.editing">{{ file.name }}</span>
           <template v-else>
             <el-input
-              v-model="row.file.editName"
+              v-model="file.editBaseName"
               size="small"
-              style="width: 420px"
+              style="width: 350px"
               @keydown.enter.stop
             />
-            <el-button size="small" type="primary" @click="saveEditName(row.file)">确认</el-button>
-            <el-button size="small" @click="cancelEditName(row.file)">取消</el-button>
+            <span>.{{ file.extension }}</span>
+            <el-button size="small" type="primary" @click="saveEditName(file)">确认</el-button>
+            <el-button size="small" @click="cancelEditName(file)">取消</el-button>
           </template>
           <div class="ml-10px">
             <el-link
-              :href="host + row.file.url"
+              :href="host + file.url"
               :underline="false"
-              :download="row.file.name || (row.file.url ? row.file.url.split('/').pop() : '下载文件')"
+              :download="file.name"
               target="_blank"
               type="primary"
-            >
-              下载
-            </el-link>
+            >下载</el-link>
           </div>
           <div class="ml-10px">
-            <el-button link type="primary" @click="editFileName(row.file)" v-if="!row.file.editing">重命名</el-button>
-            <el-button link type="danger" @click="handleRemove(row.file)"> 删除</el-button>
+            <el-button link type="primary" @click="editFileName(file)" v-if="!file.editing">重命名</el-button>
+            <el-button link type="danger" @click="handleRemove(file)">删除</el-button>
           </div>
         </div>
       </template>
     </el-upload>
   </div>
 
-  <!-- 上传操作禁用时 -->
-  <div v-if="disabled" class="upload-file">
-    <div v-for="(file, index) in fileList" :key="index" class="flex items-center file-list-item">
+  <div v-else class="upload-file">
+    <div v-for="(file, idx) in fileList" :key="idx" class="flex items-center file-list-item">
       <span>{{ file.name }}</span>
       <div class="ml-10px">
         <el-link
           :href="host + file.url"
           :underline="false"
-          :download="file.name || (file.url ? file.url.split('/').pop() : '下载文件')"
+          :download="file.name"
           target="_blank"
           type="primary"
-        >
-          下载
-        </el-link>
+        >下载</el-link>
       </div>
     </div>
   </div>
 </template>
+
 <script lang="ts" setup>
 import { propTypes } from '@/utils/propTypes'
 import type { UploadInstance, UploadProps, UploadRawFile, UploadUserFile } from 'element-plus'
@@ -90,182 +88,164 @@ import { isString } from '@/utils/is'
 import { useUpload } from '@/components/UploadFile/src/useUpload'
 import { UploadFile } from 'element-plus/es/components/upload/src/upload'
 
-defineOptions({ name: 'UploadFile' })
-
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const host = window.location.origin + import.meta.env.VITE_FILE_BUCKET
 const emit = defineEmits(['update:modelValue'])
 
+defineOptions({ name: 'UploadFile' })
+
 const props = defineProps({
   modelValue: propTypes.oneOfType<string | string[]>([String, Array<String>]).isRequired,
-  fileType: propTypes.array.def(['doc', 'xls', 'ppt', 'txt', 'pdf']), // 文件类型, 例如['png', 'jpg', 'jpeg']
-  fileSize: propTypes.number.def(5), // 大小限制(MB)
-  limit: propTypes.number.def(5), // 数量限制
-  autoUpload: propTypes.bool.def(true), // 自动上传
-  drag: propTypes.bool.def(false), // 拖拽上传
-  isShowTip: propTypes.bool.def(true), // 是否显示提示
-  disabled: propTypes.bool.def(false) // 是否禁用上传组件 ==> 非必传（默认为 false）
+  fileType: propTypes.array.def(['doc', 'xls', 'ppt', 'txt', 'pdf']),
+  fileSize: propTypes.number.def(5),
+  limit: propTypes.number.def(5),
+  autoUpload: propTypes.bool.def(true),
+  drag: propTypes.bool.def(false),
+  isShowTip: propTypes.bool.def(true),
+  disabled: propTypes.bool.def(false)
 })
 
-// ========== 上传相关 ==========
 const uploadRef = ref<UploadInstance>()
 const uploadList = ref<UploadUserFile[]>([])
-const fileList = ref<UploadUserFile[]>([])
-const uploadNumber = ref<number>(0)
-
+// Extended file with editing state
+interface EditableFile extends UploadUserFile {
+  editing: boolean
+  editBaseName: string
+  extension: string
+}
+const fileList = ref<EditableFile[]>([])
+const uploadNumber = ref(0)
 const { uploadUrl, httpRequest } = useUpload()
 
-// 文件上传之前判断
-const beforeUpload: UploadProps['beforeUpload'] = (file: UploadRawFile) => {
+// Prevent default remove
+const beforeRemove: UploadProps['beforeRemove'] = () => false
+
+// Upload validations
+const beforeUpload: UploadProps['beforeUpload'] = file => {
   if (fileList.value.length >= props.limit) {
     message.error(`上传文件数量不能超过${props.limit}个!`)
     return false
   }
-  let fileExtension = ''
-  if (file.name.lastIndexOf('.') > -1) {
-    fileExtension = file.name.slice(file.name.lastIndexOf('.') + 1)
-  }
-  const isImg = props.fileType.some((type: string) => {
-    if (file.type.indexOf(type) > -1) return true
-    return !!(fileExtension && fileExtension.indexOf(type) > -1)
-  })
-  const isLimit = file.size < props.fileSize * 1024 * 1024
-  if (!isImg) {
-    message.error(`文件格式不正确, 请上传${props.fileType.join('/')}格式!`)
+  const ext = file.name.split('.').pop()?.toLowerCase() || ''
+  if (!props.fileType.includes(ext)) {
+    message.error(`请上传${props.fileType.join('/')}格式文件`)
     return false
   }
-  if (!isLimit) {
-    message.error(`上传文件大小不能超过${props.fileSize}MB!`)
+  if (file.size > props.fileSize * 1024 * 1024) {
+    message.error(`文件大小不能超过${props.fileSize}MB`)
     return false
   }
-  message.success('正在上传文件，请稍候...')
   uploadNumber.value++
+  message.success('正在上传，请稍候...')
+  return true
 }
-// 处理上传的文件发生变化
-// const handleFileChange = (uploadFile: UploadFile): void => {
-//   uploadRef.value.data.path = uploadFile.name
-// }
-// 文件上传成功
-const handleFileSuccess: UploadProps['onSuccess'] = (
-  res: any,
-  uploadFile: UploadFile
-): void => {
+
+// On upload success, construct EditableFile
+const handleFileSuccess: UploadProps['onSuccess'] = (res, uploadFile) => {
   message.success('上传成功')
-  // 删除自身
-  const index = fileList.value.findIndex((item) => item.uid === uploadFile.uid)
-  fileList.value.splice(index, 1)
+  const idx = fileList.value.findIndex(f => f.uid === uploadFile.uid)
+  if (idx !== -1) fileList.value.splice(idx, 1)
   uploadList.value.push({ name: uploadFile.name, url: res.data })
-  if (uploadList.value.length == uploadNumber.value) {
-    fileList.value.push(...uploadList.value)
+  if (uploadList.value.length === uploadNumber.value) {
+    const newFiles = uploadList.value.map(f => {
+      const dot = f.name.lastIndexOf('.')
+      return {
+        ...f,
+        editing: false,
+        editBaseName: f.name.substring(0, dot),
+        extension: f.name.substring(dot + 1)
+      }
+    })
+    fileList.value.push(...newFiles)
     uploadList.value = []
     uploadNumber.value = 0
     emitUpdateModelValue()
   }
 }
-// 文件数超出提示
-const handleExceed: UploadProps['onExceed'] = (): void => {
-  message.error(`上传文件数量不能超过${props.limit}个!`)
-}
-// 上传错误提示
-const excelUploadError: UploadProps['onError'] = (): void => {
-  message.error('导入数据失败，请您重新上传！')
-}
-// 删除上传文件
+
+const handleExceed: UploadProps['onExceed'] = () => message.error(`上传文件数量不能超过${props.limit}个!`)
+const excelUploadError: UploadProps['onError'] = () => message.error('上传失败，请重试！')
 const handleRemove = (file: UploadFile) => {
-  const index = fileList.value.map((f) => f.name).indexOf(file.name)
-  if (index > -1) {
-    fileList.value.splice(index, 1)
+  const idx = fileList.value.findIndex(f => f.name === file.name)
+  if (idx !== -1) {
+    fileList.value.splice(idx, 1)
     emitUpdateModelValue()
   }
 }
-const handlePreview: UploadProps['onPreview'] = (uploadFile) => {
-  console.log(uploadFile)
-}
+const handlePreview: UploadProps['onPreview'] = uploadFile => console.log(uploadFile)
 
-// 编辑文件名
-const editFileName = (file: any) => {
-  file.editing = true
-  file.editName = file.name
-}
-const saveEditName = (file: any) => {
-  if (file.editName && file.editName !== file.name) {
-    file.name = file.editName
-    emitUpdateModelValue()
-  }
+// Editing handlers
+const editFileName = (file: EditableFile) => file.editing = true
+const saveEditName = (file: EditableFile) => {
+  file.name = `${file.editBaseName}.${file.extension}`
   file.editing = false
+  emitUpdateModelValue()
 }
-const cancelEditName = (file: any) => {
-  file.editing = false
-}
+const cancelEditName = (file: EditableFile) => file.editing = false
 
-// 监听模型绑定值变动
+// Watch modelValue
 watch(
   () => props.modelValue,
-  (val: string | string[]) => {
-    if (!val) {
-      fileList.value = [] // fix：处理掉缓存，表单重置后上传组件的内容并没有重置
-      return
-    }
-
-    fileList.value = [] // 保障数据为空
-    const list: string[] = isString(val) ? val.split(',') : (val as string[])
-    list.forEach((item) => {
+  val => {
+    fileList.value = []
+    if (!val) return
+    const arr = isString(val) ? val.split(';') : (val as string[])
+    arr.forEach(item => {
+      let parsedName: string, parsedUrl: string
       try {
         const obj = JSON.parse(item)
-        fileList.value.push({ name: obj.name, url: obj.path })
-      } catch (e) {
-        fileList.value.push({ name: item.substring(item.lastIndexOf('/') + 1), url: item })
+        parsedName = obj.name
+        parsedUrl = obj.path
+      } catch {
+        parsedName = item.split('/').pop()!
+        parsedUrl = item
       }
+      const dot = parsedName.lastIndexOf('.')
+      fileList.value.push({
+        name: parsedName,
+        url: parsedUrl,
+        editing: false,
+        editBaseName: parsedName.substring(0, dot),
+        extension: parsedName.substring(dot + 1)
+      })
     })
   },
   { immediate: true, deep: true }
 )
-// 发送文件链接列表更新
+
 const emitUpdateModelValue = () => {
-  // 情况1：数组结果
-  let result: string | string[] = fileList.value.map((file) =>
-    JSON.stringify({ path: file.url!, name: file.name })
+  const out = fileList.value.map(f => JSON.stringify({ path: f.url!, name: f.name }))
+  emit('update:modelValue', props.limit === 1 || isString(props.modelValue)
+    ? out.join(';')
+    : out
   )
-  // 情况2：逗号分隔的字符串
-  if (props.limit === 1 || isString(props.modelValue)) {
-    result = result.join(',')
-  }
-  emit('update:modelValue', result)
 }
 </script>
-<style lang="scss" scoped>
-.upload-file-uploader {
-  margin-bottom: 5px;
-}
 
+<script lang="ts">
+export default { name: 'BusinessUploadFile' }
+</script>
+
+<style lang="scss" scoped>
+.upload-file-uploader { margin-bottom: 5px; }
+/* no animation */
+:deep(.el-upload-list__item),
+:deep(.el-upload-list__item-enter-active),
+:deep(.el-upload-list__item-leave-active) {
+  transition: none !important;
+  animation: none !important;
+}
+.upload-file-item { outline: none; }
 :deep(.upload-file-list .el-upload-list__item) {
-  position: relative;
+  border: 1px solid #e4e7ed;
   margin-bottom: 10px;
   line-height: 2;
-  border: 1px solid #e4e7ed;
 }
-
-:deep(.el-upload-list__item-file-name) {
-  max-width: 250px;
-}
-
-:deep(.upload-file-list .ele-upload-list__item-content) {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: inherit;
-}
-
-:deep(.ele-upload-list__item-content-action .el-link) {
-  margin-right: 10px;
-}
-
 .file-list-item {
   padding: 0 12px;
   border: 1px dashed var(--el-border-color-darker);
   border-radius: 8px;
-
-  & > span {
+  > span {
     display: inline-block;
     max-width: 400px;
     overflow: hidden;
