@@ -38,6 +38,8 @@
               :placeholder="`请输入${nodeTypeName}意见`"
               type="textarea"
               :rows="4"
+              maxlength="200"
+              show-word-limit
             />
           </el-form-item>
           <el-form-item
@@ -123,6 +125,8 @@
               :placeholder="`请输入${nodeTypeName}意见`"
               type="textarea"
               :rows="4"
+              maxlength="200"
+              show-word-limit
             />
           </el-form-item>
           <el-form-item
@@ -190,6 +194,8 @@
               placeholder="请输入审批意见"
               type="textarea"
               :rows="4"
+              maxlength="200"
+              show-word-limit
             />
           </el-form-item>
         </el-form>
@@ -236,6 +242,8 @@
               placeholder="请输入审批意见"
               type="textarea"
               :rows="4"
+              maxlength="200"
+              show-word-limit
             />
           </el-form-item>
           <el-form-item>
@@ -402,6 +410,8 @@
               placeholder="请输入审批意见"
               type="textarea"
               :rows="3"
+              maxlength="200"
+              show-word-limit
             />
           </el-form-item>
           <el-form-item>
@@ -463,6 +473,8 @@
               placeholder="请输入审批意见"
               type="textarea"
               :rows="3"
+              maxlength="200"
+              show-word-limit
             />
           </el-form-item>
           <el-form-item>
@@ -511,6 +523,8 @@
               placeholder="请输入审批意见"
               type="textarea"
               :rows="3"
+              maxlength="200"
+              show-word-limit
             />
           </el-form-item>
         </el-form>
@@ -565,6 +579,8 @@
               placeholder="请输入审批意见"
               type="textarea"
               :rows="3"
+              maxlength="200"
+              show-word-limit
             />
           </el-form-item>
           <el-form-item>
@@ -613,6 +629,8 @@
               placeholder="请输入审批意见"
               type="textarea"
               :rows="3"
+              maxlength="200"
+              show-word-limit
             />
           </el-form-item>
         </el-form>
@@ -670,6 +688,8 @@
               placeholder="请输入审批意见"
               type="textarea"
               :rows="3"
+              maxlength="200"
+              show-word-limit
             />
           </el-form-item>
           <el-form-item>
@@ -724,6 +744,8 @@
               placeholder="请输入审批意见"
               type="textarea"
               :rows="3"
+              maxlength="200"
+              show-word-limit
             />
           </el-form-item>
           <el-form-item>
