@@ -38,11 +38,12 @@
           <span v-if="!file.editing">{{ file.name }}</span>
           <template v-else>
             <el-input
-              v-model="file.editName"
+              v-model="file.editBaseName"
               size="small"
-              style="width: 420px"
+              style="width: 350px"
               @keydown.enter.stop
             />
+            <span>.{{ file.extension }}</span>
             <el-button size="small" type="primary" @click="saveEditName(file)">确认</el-button>
             <el-button size="small" @click="cancelEditName(file)">取消</el-button>
           </template>
@@ -104,11 +105,17 @@ const props = defineProps({
 
 const uploadRef = ref<UploadInstance>()
 const uploadList = ref<UploadUserFile[]>([])
-const fileList = ref<UploadUserFile[]>([])
+// fileList store UploadUserFile extended with editing fields
+interface EditableFile extends UploadUserFile {
+  editing?: boolean
+  editBaseName?: string
+  extension?: string
+}
+const fileList = ref<EditableFile[]>([])
 const uploadNumber = ref(0)
 const { uploadUrl, httpRequest } = useUpload()
 
-// 阻止 delete/backspace 删除（默认删除被 cancel）
+// Block default remove
 const beforeRemove: UploadProps['beforeRemove'] = () => false
 
 const beforeUpload: UploadProps['beforeUpload'] = file => {
@@ -136,7 +143,17 @@ const handleFileSuccess: UploadProps['onSuccess'] = (res, uploadFile) => {
   fileList.value.splice(idx, 1)
   uploadList.value.push({ name: uploadFile.name, url: res.data })
   if (uploadList.value.length === uploadNumber.value) {
-    fileList.value = [...fileList.value, ...uploadList.value]
+    const newList = uploadList.value.map(file => {
+      const name = file.name
+      const dot = name.lastIndexOf('.')
+      return {
+        ...file,
+        editing: false,
+        editBaseName: name.substring(0, dot),
+        extension: name.substring(dot + 1)
+      }
+    })
+    fileList.value = [...fileList.value, ...newList]
     uploadList.value = []
     uploadNumber.value = 0
     emitUpdateModelValue()
@@ -154,18 +171,17 @@ const handleRemove = (file: UploadFile) => {
 }
 const handlePreview: UploadProps['onPreview'] = uploadFile => console.log(uploadFile)
 
-const editFileName = (file: any) => {
+const editFileName = (file: EditableFile) => {
   file.editing = true
-  file.editName = file.name
 }
-const saveEditName = (file: any) => {
-  if (file.editName && file.editName !== file.name) {
-    file.name = file.editName
+const saveEditName = (file: EditableFile) => {
+  if (file.editBaseName && file.extension) {
+    file.name = `${file.editBaseName}.${file.extension}`
     emitUpdateModelValue()
   }
   file.editing = false
 }
-const cancelEditName = (file: any) => file.editing = false
+const cancelEditName = (file: EditableFile) => file.editing = false
 
 watch(
   () => props.modelValue,
@@ -174,21 +190,36 @@ watch(
     if (!val) return
     const arr = isString(val) ? val.split(';') : (val as string[])
     arr.forEach(item => {
+      let name = ''
+      let url = ''
       try {
         const obj = JSON.parse(item)
-        fileList.value.push({ name: obj.name, url: obj.path })
+        name = obj.name
+        url = obj.path
       } catch {
-        fileList.value.push({ name: item.split('/').pop()!, url: item })
+        name = item.split('/').pop()!;
+        url = item;
       }
+      const dot = name.lastIndexOf('.')
+      fileList.value.push({
+        name,
+        url,
+        editing: false,
+        editBaseName: name.substring(0, dot),
+        extension: name.substring(dot + 1)
+      })
     })
   },
   { immediate: true, deep: true }
 )
 
 const emitUpdateModelValue = () => {
-  let out = fileList.value.map(f => JSON.stringify({ path: f.url!, name: f.name }))
-  if (props.limit === 1 || isString(props.modelValue)) out = (out as string[]).join(';')
-  emit('update:modelValue', out)
+  const out = fileList.value.map(f =>
+    JSON.stringify({ path: f.url!, name: f.name })
+  )
+  emit('update:modelValue', props.limit === 1 || isString(props.modelValue)
+    ? out.join(';') : out
+  )
 }
 </script>
 
@@ -198,41 +229,15 @@ export default { name: 'BusinessUploadFile' }
 
 <style lang="scss" scoped>
 .upload-file-uploader { margin-bottom: 5px; }
-
-/* 去除动画 */
-:deep(:deep(.el-upload-list__item),
-  :deep(.el-upload-list__item-enter-active),
-  :deep(.el-upload-list__item-leave-active)) {
-  transition: none !important;
-  animation: none !important;
+/* no animation */
+:deep(.el-upload-list__item),
+:deep(.el-upload-list__item-enter-active),
+:deep(.el-upload-list__item-leave-active) {
+  transition: none !important; animation: none !important;
 }
-
 .upload-file-item { outline: none; }
-:deep(.upload-file-list .el-upload-list__item) {
-  position: relative;
-  margin-bottom: 10px;
-  line-height: 2;
-  border: 1px solid #e4e7ed;
-}
-
-:deep(.el-upload-list__item-file-name) { max-width: 250px; }
-:deep(.upload-file-list .ele-upload-list__item-content) {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-:deep(.ele-upload-list__item-content-action .el-link) { margin-right: 10px; }
-
-.file-list-item {
-  padding: 0 12px;
-  border: 1px dashed var(--el-border-color-darker);
-  border-radius: 8px;
-  & > span {
-    display: inline-block;
-    max-width: 400px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+:deep(.upload-file-list .el-upload-list__item) { border:1px solid #e4e7ed; margin-bottom:10px; line-height:2; }
+.file-list-item { padding:0 12px; border:1px dashed var(--el-border-color-darker); border-radius:8px;
+  > span { display:inline-block; max-width:400px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 }
 </style>
