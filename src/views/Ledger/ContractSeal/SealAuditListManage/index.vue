@@ -166,6 +166,7 @@
       <el-table-column label="用印地点" align="center" prop="sealPlace" />
       <el-table-column label="申请人" align="center" prop="applicant" />
       <el-table-column label="审批人" align="center" prop="approver" />
+      <el-table-column label="用印人" align="center" prop="sealUser" />
       <el-table-column label="审批结果" align="center" prop="approvalResult" />
       <el-table-column label="审批日期" align="center" prop="approvalDateFormat" />
       <el-table-column

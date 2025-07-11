@@ -108,14 +108,14 @@
       :stripe="true" 
       :show-overflow-tooltip="true"
     >
-      <el-table-column fixed label="申请编号" min-width="250" show-overflow-tooltip align="left" prop="serialNo" />
+      <el-table-column fixed label="申请编号" min-width="200" show-overflow-tooltip align="left" prop="serialNo" />
       <el-table-column fixed label="用印文件名称" min-width="250" show-overflow-tooltip align="left" prop="applyFileName" />
       <el-table-column fixed label="用印类型" min-width="120" align="left" prop="sealType">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.SEAL_APPLICATION_TYPE" :value="scope.row.sealType" />
         </template>
       </el-table-column>
-      <el-table-column label="是否电子用印" min-width="120" align="left" prop="isESealFormat" />
+      <el-table-column label="电子用印" min-width="80" align="left" prop="isESealFormat" />
       <el-table-column align="left" width="120" label="状态" prop="statusFormat">
         <template #default="scope">
           <el-tag 
@@ -124,20 +124,22 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="申请人" min-width="150" align="left" prop="applicant" />
+      <el-table-column label="申请人" min-width="100" align="left" prop="applicant" />
       <el-table-column label="申请日期" min-width="180" align="left" :formatter="dateFormatter" prop="applyDate" />
       <el-table-column label="用印理由" min-width="350" show-overflow-tooltip align="left" prop="applyReason" />
+      <el-table-column label="用印人" min-width="100" align="left" prop="sealUser" />
       <el-table-column label="用印日期" min-width="180" align="left" :formatter="dateFormatter" prop="sealDate" />
       <el-table-column label="审批人" min-width="150" align="left" prop="approver" />
-      <el-table-column label="审批结果" min-width="150" align="left" prop="approvalResult" />
+      <!-- <el-table-column label="审批结果" min-width="150" align="left" prop="approvalResult" /> -->
       <el-table-column label="审批日期" min-width="180" align="left" :formatter="dateFormatter" prop="approvalDate" />
-      <el-table-column
+    
+      <!-- <el-table-column
         label="创建时间"
         align="left"
         prop="createTime"
         :formatter="dateFormatter"
         width="180px"
-      />
+      /> -->
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -176,7 +178,7 @@
               class="link-file"
               :underline="false"
             >
-              用印前文件
+              待用印文件
             </el-link>
           </template>
 
@@ -190,7 +192,7 @@
               class="link-file"
               :underline="false"
             >
-              盖章后文件
+              盖章文件
             </el-link>
           </template>
           <!-- <el-dropdown
