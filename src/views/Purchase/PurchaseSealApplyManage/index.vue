@@ -160,7 +160,7 @@
               link
               type="danger"
               @click="handleDelete(scope.row.id)"
-              v-hasPermi="['trace:purchase-application:delete']"
+              v-hasRole="['super_admin']"
             >
               删除
             </el-button>
