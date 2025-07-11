@@ -27,7 +27,7 @@
         </el-link>
       </div>
     </template>
-    <template v-else-if="pdfInfo.show">
+    <template v-else-if="pdfInfo.showEditPDF">
       <!-- PDF电子盖章(手动盖章) -->
       <div class="PDF-action">
         <el-button :icon="Stamp" class="big-btn" type="primary" @click="handlePDFAction('show')">点击盖章</el-button>
@@ -71,7 +71,7 @@ import { BpmnProcessDefinitionKeyEnum, BpmnSealApplicationStepEnum,
   BpmnProcessList
 } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
 import * as ProcessInstanceApi from '@/api/bpm/processInstance';
-import { NodeType, CandidateStrategy } from '@/components/SimpleProcessDesignerV2/src/consts'
+import { NodeType, CandidateStrategy } from '@/components/SimpleProcessDesignerV2/src/consts';
 /** 业务信息 */
 import { Stamp, Link } from '@element-plus/icons-vue';
 import SealApplyForm from './components/SealApplyForm/index.vue';
@@ -112,12 +112,12 @@ const processFinish = ref<boolean>(true);
 /** pdf操作信息 */
 const PDFReviewFormRef = ref();
 const pdfInfo = ref<{
-  show: boolean
+  showEditPDF: boolean
   disable: boolean
   dialogVisible: boolean
   showDownload: boolean
 }>({
-  show: false,
+  showEditPDF: false,
   disable: false,
   dialogVisible: false,
   showDownload: false
@@ -225,8 +225,11 @@ const updatePDFInfo = () => {
 
   /** 判断流程是否结束 */
   const lastActivity = props.activityNodes[props.activityNodes.length - 1];
-  const isFinish = NodeType.END_EVENT_NODE === lastActivity.nodeType && lastActivity.status !== -1;
-  processFinish.value = isFinish;
+  /** 流程全部走完，并且审批成功 */
+  const processComplete = NodeType.END_EVENT_NODE === lastActivity.nodeType && lastActivity.status !== -1;
+  /** 没有todoTask，则认为流程完成了 */
+  const isFinish = !props.processDetail.todoTask;
+  processFinish.value = processComplete || isFinish;
 
   /** 判断是否能够下载电子印章 */
   const getShowDownloadValue = () => {
@@ -236,16 +239,17 @@ const updatePDFInfo = () => {
       return false;
     }
 
-    return isFinish;
+    /** 只有审批通过了，才能展示 */
+    return processComplete;
   }
 
-  /** 更新pdf配置信息 */
-  const getShowValue = () => {
-    if (isFinish) {
-      return true;
-    }
-
-    if (!props.processDetail.todoTask) {
+  /** 是否展示电子印章 */
+  const getCanEditPDF = () => {
+    const { isESeal } = cacheFormData.value;
+    if (
+      !isESeal || isFinish
+    ) {
+      /** 非需要电子印章、或者流程结束、或者没有任务了，则不展示编辑电子印章入口 */
       return false;
     }
 
@@ -253,8 +257,9 @@ const updatePDFInfo = () => {
     const inPDFProcess = taskDefinitionKey === BpmnSealApplicationStepEnum.ESealProcessing;
     return inPDFProcess && businessKey ? true : false;
   };
+
   pdfInfo.value = {
-    show: getShowValue(),
+    showEditPDF: getCanEditPDF(),
     disable: isFinish,
     dialogVisible: false,
     showDownload: getShowDownloadValue()

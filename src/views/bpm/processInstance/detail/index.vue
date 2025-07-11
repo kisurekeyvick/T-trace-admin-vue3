@@ -138,7 +138,9 @@
           </el-tab-pane>
         </el-tabs>
 
-        <div class="b-t-solid border-t-1px border-[var(--el-border-color)]">
+        <div 
+          v-show="toggleShowOperationButton"
+          class="b-t-solid border-t-1px border-[var(--el-border-color)]">
           <!-- 操作栏按钮 -->
           <ProcessInstanceOperationButton
             ref="operationButtonRef"
@@ -197,6 +199,7 @@ const processInstance = ref<any>({}) // 流程实例
 const processDefinition = ref<any>({}) // 流程定义
 const processModelView = ref<any>({}) // 流程模型视图
 const operationButtonRef = ref() // 操作按钮组件 ref
+const toggleShowOperationButton = ref<boolean>(false); // 只有流程中，才需要展示按钮操作
 const taskForms = ref<any[]>([]) // 每个任务表单
 const auditIconsMap = {
   [TaskStatusEnum.RUNNING]: runningSvg,
@@ -280,11 +283,11 @@ const getApprovalDetail = async () => {
       return
     }
 
-    /** 更新bpmn自定义表单内容是否能够展示 */
-    updateCustomBpmnAuditViewShow(cloneDeep(data));
-
     processInstance.value = data.processInstance
     processDefinition.value = data.processDefinition
+    
+    /** 更新bpmn自定义表单内容是否能够展示 */
+    updateCustomBpmnAuditViewShow(cloneDeep(data));
 
     // 设置表单信息
     if (processDefinition.value.formType === BpmModelFormType.NORMAL) {
@@ -332,6 +335,7 @@ const getApprovalDetail = async () => {
 
     // 获取待办任务显示操作按钮
     operationButtonRef.value?.loadTodoTask(data.todoTask)
+    toggleShowOperationButton.value = data.todoTask ? true : false;
     // 加载任务表单
     await loadTaskForms()
   } finally {

@@ -25,7 +25,7 @@
         />
       </el-form-item>
       <el-form-item label="用印类型" prop="sealType">
-        <el-select v-model="formData.sealType" placeholder="请选择用印类型">
+        <el-select v-model="formData.sealType" clearable placeholder="请选择用印类型">
           <el-option
             v-for="dict in getStrDictOptions(DICT_TYPE.SEAL_APPLICATION_TYPE)"
             :key="dict.value"
@@ -48,8 +48,12 @@
       <el-form-item label="用印理由" prop="applyReason">
         <el-input 
           v-model="formData.applyReason"
+          placeholder="请输入用印理由"
           :rows="5"
           type="textarea"
+          clearable
+          maxlength="300"
+          show-word-limit
         />
       </el-form-item>
     </el-form>

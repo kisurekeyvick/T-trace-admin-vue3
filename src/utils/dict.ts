@@ -268,5 +268,7 @@ export enum DICT_TYPE {
   /** 项目性质 */
   Project_Character = 'project_character',
   /** 质控管理样品类型 */
-  Auality_Control_Sample_Type = 'auality_control_sample_type'
+  Auality_Control_Sample_Type = 'auality_control_sample_type',
+  /** 【采购管理-物资类型】 */
+  Purchase_Material_Type = 'purchase_material_type'
 }
