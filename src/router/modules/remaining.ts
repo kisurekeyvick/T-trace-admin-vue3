@@ -540,6 +540,25 @@ const remainingRouter: AppRouteRecordRaw[] = [
     ]
   },
   {
+    path: '/trace',
+    component: Layout,
+    name: 'Trace',
+    meta: {
+      hidden: true
+    },
+    children: [
+      {
+        path: 'sealmanage/generate-p12',
+        component: () => import('@/views/trace/sealmanage/GenerateP12.vue'),
+        name: 'GenerateP12',
+        meta: {
+          hidden: true,
+          title: '生成P12证书'
+        }
+      }
+    ]
+  },
+  {
     path: '/:pathMatch(.*)*',
     component: () => import('@/views/Error/404.vue'),
     name: '',

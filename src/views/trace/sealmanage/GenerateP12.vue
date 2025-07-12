@@ -16,24 +16,13 @@
 
 <script setup lang="ts">
 import { reactive } from 'vue'
+import forge from 'node-forge'
 
 const form = reactive({
   alias: '',
   password: ''
 })
 
-function loadForge(): Promise<any> {
-  return new Promise((resolve) => {
-    if ((window as any).forge) {
-      resolve((window as any).forge)
-    } else {
-      const script = document.createElement('script')
-      script.src = 'https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js'
-      script.onload = () => resolve((window as any).forge)
-      document.head.appendChild(script)
-    }
-  })
-}
 
 function arrayBufferFromBinary(str: string) {
   const buf = new ArrayBuffer(str.length)
@@ -45,7 +34,6 @@ function arrayBufferFromBinary(str: string) {
 }
 
 async function handleGenerate() {
-  const forge = await loadForge()
   const pki = forge.pki
   const keys = pki.rsa.generateKeyPair({ bits: 2048, workers: 2 })
   const cert = pki.createCertificate()
