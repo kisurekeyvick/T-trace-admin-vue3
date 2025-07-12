@@ -5,7 +5,7 @@
       :closable="false"
       type="warning"
       show-icon
-      title="本工具仅用于便捷生成符合条件的 P12 证书，我们不对证书的安全性及授权负责。如需更安全、可靠的证书，请使用 CA 机构发行的证书。"
+      title="本工具仅用于便捷生成符合条件的电子签章证书，无法保证证书法律效力。如需更安全、可靠的证书，请使用 CA 机构发行的证书。"
     />
     <el-form :model="form" label-width="120px" class="w-400px">
       <el-form-item label="证书别名">
