@@ -1,5 +1,12 @@
 <template>
   <ContentWrap>
+    <el-alert
+      class="mb-15px"
+      :closable="false"
+      type="warning"
+      show-icon
+      title="本工具仅用于便捷生成符合条件的 P12 证书，我们不对证书的安全性及授权负责。如需更安全、可靠的证书，请使用 CA 机构发行的证书。"
+    />
     <el-form :model="form" label-width="120px" class="w-400px">
       <el-form-item label="证书别名">
         <el-input v-model="form.alias" placeholder="请输入证书别名" />
