@@ -159,9 +159,10 @@ const PDFInit = () => {
       isLoading.value = false;
       nextTick(() => {
         const container = PDFHTMLRef.value;
-        const canvas = container?.querySelector('canvas');
-        if (canvas) {
-          const containerWidth = container.getBoundingClientRect().width;
+        const page = container?.querySelector('.pageContainer');
+        const canvas = page?.querySelector('canvas');
+        if (canvas && page) {
+          const containerWidth = page.getBoundingClientRect().width;
           const canvasWidth = canvas.width;
           sealScale.value = containerWidth > 0 ? (canvasWidth / containerWidth) : 1;
           updateAllSealElementStyle();
@@ -174,22 +175,41 @@ const PDFInit = () => {
   });
 };
 const updateAllSealElementStyle = () => {
-  for (const seal of sealLocationList.value) {
-    const img = document.getElementById(seal.sealID) as HTMLImageElement;
-    if (img) {
-      const width = (dragInfo.sealItem?.width ?? DEFAULT_SEAL_PX) / sealScale.value;
-      const height = (dragInfo.sealItem?.height ?? DEFAULT_SEAL_PX) / sealScale.value;
+  const container = PDFHTMLRef.value as HTMLElement | null;
+  if (!container) return;
+  for (const info of pdfSealList.value) {
+    const page = container.querySelector(`.pageContainer${info.pdfPageNum}`) as HTMLElement | null;
+    const canvas = page?.querySelector('canvas') as HTMLCanvasElement | null;
+    const img = document.getElementById(info.sealID) as HTMLImageElement | null;
+    if (page && canvas && img) {
+      const pdfWidth = canvas.clientWidth;
+      const pdfHeight = canvas.clientHeight;
+      const width = info.widthRatio * pdfWidth;
+      const height = info.heightRatio * pdfHeight;
       img.style.width = `${width}px`;
       img.style.height = `${height}px`;
+      img.style.left = `${info.ratioX * pdfWidth - width / 2}px`;
+      img.style.top = `${info.ratioY * pdfHeight - height / 2}px`;
+
+      const locIdx = sealLocationList.value.findIndex(i => i.sealID === info.sealID);
+      if (locIdx > -1) {
+        Object.assign(sealLocationList.value[locIdx], {
+          pdfWidth,
+          pdfHeight,
+          sealX: info.ratioX * pdfWidth,
+          sealY: info.ratioY * pdfHeight,
+        });
+      }
     }
   }
 };
 const handleWindowResize = () => {
   nextTick(() => {
     const container = PDFHTMLRef.value;
-    const canvas = container?.querySelector('canvas');
-    if (canvas) {
-      const containerWidth = container.getBoundingClientRect().width;
+    const page = container?.querySelector('.pageContainer');
+    const canvas = page?.querySelector('canvas');
+    if (canvas && page) {
+      const containerWidth = page.getBoundingClientRect().width;
       const canvasWidth = canvas.width;
       sealScale.value = containerWidth > 0 ? (canvasWidth / containerWidth) : 1;
       updateAllSealElementStyle();
