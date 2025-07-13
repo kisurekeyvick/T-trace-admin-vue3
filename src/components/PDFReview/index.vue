@@ -131,14 +131,15 @@ const sealLocationList = ref<Array<SealLocation>>([]);
 const pdfSealList = ref<PdfSealInfo[]>([]);
 const DEFAULT_SEAL_PX = 128;
 const sealScale = ref(1);
+const pdfScale = 2;
 const finalSealStyle = computed(() => {
   const seal = dragInfo.sealItem as SealItem;
   const rawWidth = seal?.width ?? DEFAULT_SEAL_PX;
   const rawHeight = seal?.height ?? DEFAULT_SEAL_PX;
   const scaleFactor = 1 / sealScale.value;
   return {
-    width: `${rawWidth * scaleFactor}px`,
-    height: `${rawHeight * scaleFactor}px`,
+    width: `${rawWidth   * scaleFactor * pdfScale}px`,
+    height: `${rawHeight  *scaleFactor *pdfScale}px`,
     ...props.sealStyle
   };
 });
@@ -147,11 +148,11 @@ const dragInfo = reactive<IDragInfo>({
   hadDrag: false, initX: 0, initY: 0, sealItem: {}, sealID: '', dragging: false,
   startClientX: 0, startClientY: 0, startLeft: 0, startTop: 0
 });
-const scale = 2;
+
 const PDFInit = () => {
   PDFUtilsRef.value = new Pdfh5(PDFHTMLRef.value, {
     pdfurl: props.pdfUrl,
-    scale: scale,
+    scale: pdfScale,
     zoomEnable: false,
   });
   PDFUtilsRef.value.on("complete", (status: string) => {
