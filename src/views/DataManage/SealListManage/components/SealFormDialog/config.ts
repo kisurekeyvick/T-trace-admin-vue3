@@ -5,9 +5,10 @@ export interface IFormData {
   sealWidth: number
   status: any
   // deptIds: any
+  sealType: number | undefined
   description: string
-  sealKeeperId: any,
-  sealKeeperName: any,
+  sealKeeperId?: any,
+  sealKeeperName?: any,
   [key:string]: any
 }
 
@@ -22,6 +23,7 @@ export const getInitFormData = (): IFormData => {
     sealHeight: 50,
     sealWidth: 50,
     status: undefined,
+    sealType: undefined,
     // deptIds: undefined,
     description: '',
     sealKeeperId: '',
