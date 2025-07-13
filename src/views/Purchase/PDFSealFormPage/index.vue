@@ -10,24 +10,21 @@
     />
 
     <template v-if="pdfInfo.showDownload">
-      <!-- 只有电子印章才能下载 -->
+      <!-- 只有条件允许的时候才能下载 -->
       <div class="PDF-download">
-        <!-- <el-button 
-          :icon="Link" type="text" plain @click="handlePDFAction('download')">
-          下载电子印章
-        </el-button> -->
         <el-link
           :href="getFileFullPath(cacheFormData.postSealFilePath)"
           :download="cacheFormData.applyFileName"
           target="_blank"
           type="primary"
           :icon="Link"
+          :disabled="!cacheFormData.postSealFilePath"
         >
-          &nbsp;下载电子印章
+          &nbsp;下载盖印文件
         </el-link>
       </div>
     </template>
-    <template v-else-if="pdfInfo.showEditPDF">
+    <template v-if="pdfInfo.showEditPDF">
       <!-- PDF电子盖章(手动盖章) -->
       <div class="PDF-action">
         <el-button :icon="Stamp" class="big-btn" type="primary" @click="handlePDFAction('show')">点击盖章</el-button>
@@ -38,17 +35,15 @@
         title="电子盖印处理"
         :fullscreen="true"
       >
-        <PDFReviewForm 
+        <PDFReviewForm
           :formId="formIdRef"
           @complete="handlePDFAction('complete')"
+          @cancel="handlePDFAction('hide')"
           ref="PDFReviewFormRef"
         />
 
         <template #footer>
-          <div class="dialog-footer">
-            <el-button type="primary" plain @click="handlePDFAction('hide')">取消</el-button>
-            <!-- <el-button type="primary" @click="handlePDFComplete">完成盖章</el-button> -->
-          </div>
+          <div class="dialog-footer"></div>
         </template>
       </el-dialog>
     </template>
@@ -165,6 +160,11 @@ const handlePDFAction = (action: 'show' | 'complete' | 'hide' | 'download') => {
     pdfInfo.value.dialogVisible = true;
   } else if (['hide', 'complete'].includes(action)) {
     pdfInfo.value.dialogVisible = false;
+    if (action === 'complete') {
+      laodFormData().then(() => {
+        updatePDFInfo();
+      });
+    }
   } else if (action === 'download') {
     const { applyFileName, postSealFilePath } = cacheFormData.value;
 
@@ -226,10 +226,14 @@ const updatePDFInfo = () => {
   /** 判断流程是否结束 */
   const lastActivity = props.activityNodes[props.activityNodes.length - 1];
   /** 流程全部走完，并且审批成功 */
-  const processComplete = NodeType.END_EVENT_NODE === lastActivity.nodeType && lastActivity.status !== -1;
+  const processComplete =
+    NodeType.END_EVENT_NODE === lastActivity.nodeType && lastActivity.status !== -1;
   /** 没有todoTask，则认为流程完成了 */
   const isFinish = !props.processDetail.todoTask;
   processFinish.value = processComplete || isFinish;
+  const inPDFProcess =
+    props.processDetail.todoTask?.taskDefinitionKey ===
+    BpmnSealApplicationStepEnum.ESealProcessing;
 
   /** 判断是否能够下载电子印章 */
   const getShowDownloadValue = () => {
@@ -239,8 +243,8 @@ const updatePDFInfo = () => {
       return false;
     }
 
-    /** 只有审批通过了，才能展示 */
-    return processComplete;
+    /** 流程已完成或者处于盖章步骤，才展示 */
+    return processFinish.value || inPDFProcess;
   }
 
   /** 是否展示电子印章 */
@@ -253,8 +257,6 @@ const updatePDFInfo = () => {
       return false;
     }
 
-    const { taskDefinitionKey } = props.processDetail.todoTask;
-    const inPDFProcess = taskDefinitionKey === BpmnSealApplicationStepEnum.ESealProcessing;
     return inPDFProcess && businessKey ? true : false;
   };
 

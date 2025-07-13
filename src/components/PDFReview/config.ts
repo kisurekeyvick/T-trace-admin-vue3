@@ -53,9 +53,8 @@ sealManageId: number;
  */
 export const clearSealImageBySealID = (sealID: string) => {
   return new Promise((resolve) => {
-    const child = document.querySelector(`#${sealID}`)!;
-    const parent = document.querySelector('.pdfViewer');
-    child && parent?.removeChild(child);
+    const child = document.querySelector(`#${sealID}`) as HTMLElement | null;
+    child?.parentElement?.removeChild(child);
 
     resolve('');
   })
@@ -81,9 +80,8 @@ export const clearSealImageByPageNum = ({
       return domRef
     }).filter(i => i) as Array<HTMLImageElement>;
 
-    const parent = document.querySelector('.pdfViewer');
     children.forEach(child => {
-      child && parent?.removeChild(child);
+      child?.parentElement?.removeChild(child);
     });
 
     resolve('');
@@ -96,11 +94,10 @@ export const clearSealImageByPageNum = ({
  */
 export const clearAllSealImage = () => {
   return new Promise((resolve) => {
-    const sealImgList = document.querySelectorAll('.NSERT_SEAL');
+    const sealImgList = document.querySelectorAll('.INSERT_SEAL');
     const children = Array.from(sealImgList);
-    const parent = document.querySelector('.pdfViewer');
     children.forEach(child => {
-      child && parent?.removeChild(child);
+      (child as HTMLElement).parentElement?.removeChild(child);
     });
 
     resolve('');

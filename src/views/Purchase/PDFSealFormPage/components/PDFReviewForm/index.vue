@@ -1,13 +1,14 @@
 <template>
   <div class="PDFReviewForm">
     <template v-if="pdfUrl">
-      <PDFReview 
-        :pdfUrl="pdfUrl" 
+      <PDFReview
+        :pdfUrl="pdfUrl"
         :sealList="sealList"
         :sealTotal="sealTotal"
         :loadMoreSeals="loadMoreSeals"
-        ref="PDFReviewRef" 
-        @save="handleSave" 
+        ref="PDFReviewRef"
+        @save="handleSave"
+        @cancel="onCancel"
       />
     </template>
   </div>
@@ -18,11 +19,12 @@ import type { SealLocation, PdfSealInfo } from "@/components/PDFReview/config";
 import * as apis from "@/api/contract/sealApply/index";
 import { config } from "@/config/axios/config";
 import { t } from "@/hooks/web/useI18n";
+import { ElLoading } from "element-plus";
 
 const message = useMessage();
 
 /** emit事件 */
-const emit = defineEmits(["complete"]);
+const emit = defineEmits(["complete", "cancel"]);
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -49,6 +51,7 @@ const sealTotal = ref(0);
 const pdfUrl = ref<string>();
 const pedOriginUrl = ref<string>();
 const PDFReviewRef = ref();
+const saving = ref();
 
 /**
  * @function
@@ -114,8 +117,13 @@ const handleSave = (params: {
   pdfSealList: PdfSealInfo[];
 }) => {
   return new Promise((resolve) => {
+    saving.value = ElLoading.service({
+      lock: true,
+      text: '正在处理...',
+      background: 'rgba(0, 0, 0, 0.6)'
+    })
     const positions = params.pdfSealList.map((item) => ({
-      sealManageId: item.sealManageId, 
+      sealManageId: item.sealManageId,
       pageNum: item.pdfPageNum,
       x: item.ratioX,
       y: item.ratioY,
@@ -127,17 +135,25 @@ const handleSave = (params: {
       positions
     };
 
-    apis.generateSeal(payload).then(() => {
-      message.success("保存成功");
-      emit("complete");
-      resolve('');
-    });
+    apis.generateSeal(payload)
+      .then(() => {
+        message.success('保存成功');
+        emit('complete');
+        resolve('');
+      })
+      .finally(() => {
+        saving.value?.close();
+      });
   });
 };
 
 const onSave = () => {
   const params = PDFReviewRef.value.onGetFormData();
   return handleSave(params);
+}
+
+const onCancel = () => {
+  emit('cancel');
 }
 
 defineExpose({

@@ -50,6 +50,9 @@
         <div class="toolItem">
           <el-button type="primary" @click="save">保存</el-button>
         </div>
+        <div class="toolItem">
+          <el-button plain @click="cancel">取消</el-button>
+        </div>
       </div>
       <div class="pdfList-canvas">
         <div 
@@ -105,7 +108,7 @@ import type { SealLocation, Pagination, IDragInfo, PdfSealInfo } from './config'
 const Pdfh5 = (window as any).Pdfh5;
 const activeNames = ref('');
 const message = useMessage();
-const emit = defineEmits(['save']);
+const emit = defineEmits(['save', 'cancel']);
 interface SealItem {
   label: string;
   url: string;
@@ -159,9 +162,10 @@ const PDFInit = () => {
       isLoading.value = false;
       nextTick(() => {
         const container = PDFHTMLRef.value;
-        const canvas = container?.querySelector('canvas');
-        if (canvas) {
-          const containerWidth = container.getBoundingClientRect().width;
+        const page = container?.querySelector('.pageContainer');
+        const canvas = page?.querySelector('canvas');
+        if (canvas && page) {
+          const containerWidth = page.getBoundingClientRect().width;
           const canvasWidth = canvas.width;
           sealScale.value = containerWidth > 0 ? (canvasWidth / containerWidth) : 1;
           updateAllSealElementStyle();
@@ -174,22 +178,41 @@ const PDFInit = () => {
   });
 };
 const updateAllSealElementStyle = () => {
-  for (const seal of sealLocationList.value) {
-    const img = document.getElementById(seal.sealID) as HTMLImageElement;
-    if (img) {
-      const width = (dragInfo.sealItem?.width ?? DEFAULT_SEAL_PX) / sealScale.value;
-      const height = (dragInfo.sealItem?.height ?? DEFAULT_SEAL_PX) / sealScale.value;
+  const container = PDFHTMLRef.value as HTMLElement | null;
+  if (!container) return;
+  for (const info of pdfSealList.value) {
+    const page = container.querySelector(`.pageContainer${info.pdfPageNum}`) as HTMLElement | null;
+    const canvas = page?.querySelector('canvas') as HTMLCanvasElement | null;
+    const img = document.getElementById(info.sealID) as HTMLImageElement | null;
+    if (page && canvas && img) {
+      const pdfWidth = canvas.clientWidth;
+      const pdfHeight = canvas.clientHeight;
+      const width = info.widthRatio * pdfWidth;
+      const height = info.heightRatio * pdfHeight;
       img.style.width = `${width}px`;
       img.style.height = `${height}px`;
+      img.style.left = `${info.ratioX * pdfWidth - width / 2}px`;
+      img.style.top = `${info.ratioY * pdfHeight - height / 2}px`;
+
+      const locIdx = sealLocationList.value.findIndex(i => i.sealID === info.sealID);
+      if (locIdx > -1) {
+        Object.assign(sealLocationList.value[locIdx], {
+          pdfWidth,
+          pdfHeight,
+          sealX: info.ratioX * pdfWidth,
+          sealY: info.ratioY * pdfHeight,
+        });
+      }
     }
   }
 };
 const handleWindowResize = () => {
   nextTick(() => {
     const container = PDFHTMLRef.value;
-    const canvas = container?.querySelector('canvas');
-    if (canvas) {
-      const containerWidth = container.getBoundingClientRect().width;
+    const page = container?.querySelector('.pageContainer');
+    const canvas = page?.querySelector('canvas');
+    if (canvas && page) {
+      const containerWidth = page.getBoundingClientRect().width;
       const canvasWidth = canvas.width;
       sealScale.value = containerWidth > 0 ? (canvasWidth / containerWidth) : 1;
       updateAllSealElementStyle();
@@ -254,16 +277,25 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
   const offsetX = event.clientX - canvasRect.left;
   const offsetY = event.clientY - canvasRect.top;
 
-  // 获取 seal 的像素宽高
-  const widthPx = parseFloat(finalSealStyle.value.width as string);
-  const heightPx = parseFloat(finalSealStyle.value.height as string);
-
-  // 创建 seal DOM 元素
   let sealID = dragInfo.sealID;
   let img: HTMLImageElement | null = null;
   if (sealID) {
     img = document.querySelector(`#${sealID}`) as HTMLImageElement;
   }
+
+  // 获取 seal 的像素宽高
+  let widthPx: number;
+  let heightPx: number;
+  if (img) {
+    const rect = img.getBoundingClientRect();
+    widthPx = rect.width;
+    heightPx = rect.height;
+  } else {
+    widthPx = parseFloat(finalSealStyle.value.width as string);
+    heightPx = parseFloat(finalSealStyle.value.height as string);
+  }
+
+  // 创建 seal DOM 元素
 
   if (!img) {
     sealID = generateRandomId('INSERT_SEAL_');
@@ -518,6 +550,10 @@ const save = () => {
     sealLocationList: sealLocationList.value,
     pdfSealList: pdfSealList.value
   })
+}
+
+const cancel = () => {
+  emit('cancel')
 }
 
 onMounted(() => {
