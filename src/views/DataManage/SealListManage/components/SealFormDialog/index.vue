@@ -12,10 +12,10 @@
       v-loading="formProps.loading"
       :label-width="130"
     >
-      <el-form-item label="公章名称:" prop="name">
+      <el-form-item label="印章名称:" prop="name">
         <el-input 
           v-model="formData.name"
-          placeholder="请输入公章名称"
+          placeholder="请输入印章名称"
           clearable
         />
       </el-form-item>
@@ -84,8 +84,8 @@ const emit = defineEmits(['close', 'complete']);
 const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  name: [{  required: true, message: '请输入公章名称', trigger: 'blur' }],
-  sealUrl: [{  required: true, message: '请上传公章图片', trigger: 'blur' }],
+  name: [{  required: true, message: '请输入印章名称', trigger: 'blur' }],
+  sealUrl: [{  required: true, message: '请上传印章图片', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean

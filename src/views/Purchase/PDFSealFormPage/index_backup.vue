@@ -37,7 +37,7 @@ const loadData = () => {
     if (res) {
       sealList.value = [{
         url: `${config.file_prePath}${res}`,
-        label: '公章'
+        label: '印章'
       }]
     }
   });

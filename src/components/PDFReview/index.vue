@@ -1,29 +1,34 @@
 <template>
   <div class="PDFReview" v-loading="isLoading">
-    <!-- 公章部分 -->
-    <div class="sealList">
-      <template v-for="(sealItem, index) in sealList" :key="index">
-        <div 
-          class="sealItem"
-        >
-          <p>{{ sealItem.label }}</p>
-          
-          <img 
-            class="sealItemImg"
-            style="width: 80px; height: 80px"
-            :src="sealItem.url" 
-            draggable="true"
-            @dragstart="handleSealDragStart($event, sealItem)"
-          />
-        </div>
-      </template>
-
-      <template v-if="Array.isArray(sealList) && sealList.length === 0">
-        <el-empty 
-          description="请配置公章"
-        />
-      </template>
+    <!-- 印章部分 -->
+   <div class="sealList">
+  <template v-for="(sealItem, index) in sealList" :key="index">
+    <div class="sealItem">
+      <p>{{ sealItem.label }}</p>
+      <img 
+        class="sealItemImg"
+        style="width: 80px; height: 80px"
+        :src="sealItem.url" 
+        draggable="true"
+        @dragstart="handleSealDragStart($event, sealItem)"
+      />
     </div>
+  </template>
+
+  <!-- 加载更多按钮 -->
+  <template v-if="hasMoreSeals">
+    <div class="sealItem-loadMore">
+      <el-button type="primary" size="small" @click="props.loadMoreSeals?.()">
+        加载更多
+      </el-button>
+    </div>
+  </template>
+
+  <template v-if="Array.isArray(sealList) && sealList.length === 0">
+    <el-empty description="请配置印章" />
+  </template>
+</div>
+
 
     <!-- pdf部分 -->
     <div class="pdfList">
@@ -116,14 +121,20 @@ const emit = defineEmits(['save']);
 interface SealItem {
   label: string;
   url: string;
+  width?: number;
+  height?: number;
 }
+
 
 const props = defineProps<{
   pdfUrl: string;
   maxZoom?: number;
   sealList: SealItem[];
   sealStyle?: Record<string, any>;
+  sealTotal?: number; // 印章总数
+  loadMoreSeals?: () => void; // 加载更多印章方法
 }>();
+
 
 /** pdf是否加载完成 */
 const isLoading = ref<boolean>(true);
@@ -138,23 +149,28 @@ const pagination = reactive<Pagination>({
   total: 1,
 });
 
-/** 公章位置信息 */
+/** 印章位置信息 */
 const sealLocationList = ref<Array<SealLocation>>([]);
 const pdfSealList = ref<PdfSealInfo[]>([]);
 
+const DEFAULT_SEAL_PX = 128;
+
+
 /**
- * @desc 公章的样式
+ * @desc 印章的样式
  */
-const defaultSealPx = 128; // PDF原始坐标系下的宽高
 const sealScale = ref(1); // 实际缩放系数
 const finalSealStyle = computed(() => {
-  const scaleFactor = 1 / sealScale.value; // 计算真实缩放因子
-  const dynamicWidth = defaultSealPx * scaleFactor;
-  const dynamicHeight = defaultSealPx * scaleFactor;
+  const seal = dragInfo.sealItem as SealItem;
+
+  const rawWidth = seal?.width ?? DEFAULT_SEAL_PX;
+  const rawHeight = seal?.height ?? DEFAULT_SEAL_PX;
+
+  const scaleFactor = 1 / sealScale.value;
 
   return {
-    width: `${dynamicWidth}px`,
-    height: `${dynamicHeight}px`,
+    width: `${rawWidth * scaleFactor}px`,
+    height: `${rawHeight * scaleFactor}px`,
     ...props.sealStyle
   };
 });
@@ -223,6 +239,11 @@ const PDFPageChange = () => {
     PDFUtilsRef.value.goto(pagination.pageNum);
   });
 }
+
+const hasMoreSeals = computed(() => {
+  return props.sealTotal && props.sealList.length < props.sealTotal;
+});
+
 
 /**
  * @function 
@@ -452,7 +473,7 @@ const PDFClick = () => {};
 
 /**
  * @function
- * @desc 清空当前页的公章信息
+ * @desc 清空当前页的印章信息
  */
 const clearCurPage = async () => {
   try {
@@ -473,7 +494,7 @@ const clearCurPage = async () => {
 
 /**
  * @function
- * @desc 清空所有公章位置信息
+ * @desc 清空所有印章位置信息
  */
 const clearAll = async () => {
   try {
@@ -487,7 +508,7 @@ const clearAll = async () => {
 
 /**
  * @function
- * @desc 删除某个公章
+ * @desc 删除某个印章
  */
 const SEALDeleteByID = async (sealID: string) => {
   try {

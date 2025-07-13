@@ -35,7 +35,7 @@
       
       <el-dialog
         v-model="pdfInfo.dialogVisible"
-        title="电子印章"
+        title="电子盖印处理"
         :fullscreen="true"
       >
         <PDFReviewForm 

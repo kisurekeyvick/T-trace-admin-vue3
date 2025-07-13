@@ -4,6 +4,8 @@
       <PDFReview 
         :pdfUrl="pdfUrl" 
         :sealList="sealList"
+        :sealTotal="sealTotal"
+        :loadMoreSeals="loadMoreSeals"
         ref="PDFReviewRef" 
         @save="handleSave" 
       />
@@ -27,40 +29,77 @@ const props = defineProps<{
   formId: string;
 }>();
 
-/** 公章 */
+/** 印章列表（分页加载） */
 const sealList = ref<
   Array<{
     url: string;
     label: string;
+    width?: number;
+    height?: number;
   }>
 >([]);
+
+/** 分页相关 */
+const sealPageNo = ref(1);
+const sealPageSize = 10;
+const sealTotal = ref(0);
+
+/** PDF 文件地址 */
 const pdfUrl = ref<string>();
 const pedOriginUrl = ref<string>();
 const PDFReviewRef = ref();
 
 /**
  * @function
- * @desc 加载公章信息
+ * @desc 加载印章信息（分页）
  */
-const loadSealInfo = () => {
-  apis.getSealImgList({}).then((res) => {
-    if (res) {
-      sealList.value = [
-        {
-          url: `${config.file_prePath}${res}`,
-          label: "公章",
-        },
-      ];
-    }
-  });
+const loadSealInfo = async () => {
+  try {
+    const sealRes = await apis.getSealImgList({
+      pageNo: sealPageNo.value,
+      pageSize: sealPageSize,
+    });
 
-  apis.getSealApply(props.formId).then((res) => {
-    if (res) {
-      const { preSealFilePath } = res;
-      pdfUrl.value = `${config.file_prePath}${preSealFilePath}`;
-      pedOriginUrl.value = preSealFilePath;
+    const list = sealRes?.list || [];
+    const total = sealRes?.total || 0;
+
+    const sealItems = list.map((item: any) => ({
+      url: `${config.file_prePath}${item.sealImagePath}`,
+      label: item.sealName || '印章',
+      width: item.sealWidth,
+      height: item.sealHeight
+    }));
+
+    if (sealPageNo.value === 1) {
+      sealList.value = sealItems;
+    } else {
+      sealList.value.push(...sealItems);
     }
-  });
+    
+    sealTotal.value = total;
+
+    // 加载 PDF 文件路径
+    if (!pdfUrl.value) {
+      const applyRes = await apis.getSealApply(props.formId);
+      if (applyRes?.preSealFilePath) {
+        pdfUrl.value = `${config.file_prePath}${applyRes.preSealFilePath}`;
+        pedOriginUrl.value = applyRes.preSealFilePath;
+      }
+    }
+  } catch (e) {
+    message.error("加载失败");
+  }
+};
+
+/**
+ * @function
+ * @desc 加载更多印章（点击“加载更多”按钮时触发）
+ */
+const loadMoreSeals = () => {
+  if (sealList.value.length < sealTotal.value) {
+    sealPageNo.value += 1;
+    loadSealInfo();
+  }
 };
 
 /**

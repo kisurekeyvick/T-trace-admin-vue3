@@ -7,12 +7,12 @@
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="公章名称" prop="name">
+      <el-form-item label="印章名称" prop="name">
         <el-input
           v-model="queryParams.name"
           class="!w-240px"
           clearable
-          placeholder="请输入公章名称"
+          placeholder="请输入印章名称"
         />
       </el-form-item>
 
@@ -43,7 +43,7 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" label="公章名称" prop="name" />
+      <el-table-column align="left" label="印章名称" prop="name" />
       <el-table-column align="left" label="图片" prop="sealUrl" />
       <!-- <el-table-column align="left" label="归属部门" prop="departMentList" /> -->
       <el-table-column align="left" label="备注" prop="remark" />
@@ -185,7 +185,7 @@ const handleFormAction = (action: 'add' | 'edit' | 'delete' | 'close', record?: 
     /** 新增 */
     sealFormProps.value = {
       show: true,
-      title: '新增公章',
+      title: '新增印章',
       record: null,
       action: 'add'
     };
@@ -193,7 +193,7 @@ const handleFormAction = (action: 'add' | 'edit' | 'delete' | 'close', record?: 
     /** 编辑 */
     sealFormProps.value = {
       show: true,
-      title: '编辑公章',
+      title: '编辑印章',
       record: cloneDeep(record),
       action: 'edit'
     };
@@ -208,7 +208,7 @@ const handleFormAction = (action: 'add' | 'edit' | 'delete' | 'close', record?: 
 
 /**
  * @function
- * @desc 完成公章操作
+ * @desc 完成印章操作
  */
 const handleCompleteSealForm = () => {
   handleFormAction('close');
