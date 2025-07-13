@@ -1,8 +1,13 @@
 export interface IFormData {
-  name: string
-  sealUrl: string
-  deptIds: any
-  remark: string
+  sealName: string
+  sealImagePath: string
+  sealHeight: number
+  sealWidth: number
+  status: any
+  // deptIds: any
+  description: string
+  sealKeeperId: any,
+  sealKeeperName: any,
   [key:string]: any
 }
 
@@ -12,9 +17,14 @@ export interface IFormData {
  */
 export const getInitFormData = (): IFormData => {
   return {
-    name: '',
-    sealUrl: '',
-    deptIds: undefined,
-    remark: ''
+    sealName: '',
+    sealImagePath: '',
+    sealHeight: 50,
+    sealWidth: 50,
+    status: undefined,
+    // deptIds: undefined,
+    description: '',
+    sealKeeperId: '',
+    sealKeeperName: '',
   }
 }

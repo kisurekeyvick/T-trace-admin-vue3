@@ -2,7 +2,7 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="700"
+    width="650"
     @close="cancel()"
   >
     <el-form
@@ -10,20 +10,48 @@
       :model="formData"
       :rules="formRule"
       v-loading="formProps.loading"
-      :label-width="130"
+      :label-width="90"
     >
-      <el-form-item label="印章名称:" prop="name">
+      <el-form-item label="印章名称:" prop="sealName">
         <el-input 
-          v-model="formData.name"
+          v-model="formData.sealName"
           placeholder="请输入印章名称"
           clearable
         />
       </el-form-item>
-      <el-form-item label="图片上传:" prop="sealUrl">
+      <el-form-item label="图片上传:" prop="sealImagePath">
         <UploadImg 
-          v-model="formData.sealUrl" 
+          v-model="formData.sealImagePath" 
           :limit="1"
         /> 
+      </el-form-item>
+      <el-form-item label="印章高度" prop="sealHeight">
+        <el-input-number 
+          v-model="formData.sealHeight" 
+          placeholder="请输入印章高度" 
+          :min="50"
+          clearable
+          class="!w-250px"
+          controls-position="right"
+        >
+          <template #prefix>
+            <span>像素</span>
+          </template>
+        </el-input-number >
+      </el-form-item>
+      <el-form-item label="印章宽度" prop="sealWidth">
+        <el-input-number
+          v-model="formData.sealWidth" 
+          placeholder="请输入印章宽度" 
+          :min="50"
+          clearable
+          class="!w-250px"
+          controls-position="right"
+        >
+          <template #prefix>
+            <span>像素</span>
+          </template>
+        </el-input-number >
       </el-form-item>
       <!-- <el-form-item label="归属部门:" prop="deptIds">
         <el-tree-select
@@ -37,13 +65,26 @@
           placeholder="请选择归属部门"
         />
       </el-form-item> -->
-      <el-form-item label="备注:" prop="description">
+      <el-form-item label="状态" prop="status">
+        <el-radio-group v-model="formData.status">
+          <el-radio
+            v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
+            :key="dict.value"
+            :label="dict.value"
+          >
+            {{ dict.label }}
+          </el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <el-form-item label="描述:" prop="description">
         <el-input 
           :rows="5"
           type="textarea"
           v-model="formData.description"
-          placeholder="请输入备注"
+          placeholder="请输入描述"
           clearable
+          maxlength="300"
+          show-word-limit
         />
       </el-form-item>
     </el-form>
@@ -57,6 +98,7 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import * as apis from '@/api/data/dataSeal/index';
 import { defaultProps } from '@/utils/tree'
@@ -72,7 +114,7 @@ const props = defineProps<{
   record: IFormData
   action: 'add' | 'edit'
   title: string
-  deptList: any[]
+  // deptList: any[]
 }>();
 
 const dialogVisible = ref(true);
@@ -84,8 +126,11 @@ const emit = defineEmits(['close', 'complete']);
 const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  name: [{  required: true, message: '请输入印章名称', trigger: 'blur' }],
+  sealName: [{  required: true, message: '请输入印章名称', trigger: 'blur' }],
   sealUrl: [{  required: true, message: '请上传印章图片', trigger: 'blur' }],
+  sealHeight: [{ required: true, message: '印章高度（像素）不能为空', trigger: 'blur' }],
+  sealWidth: [{ required: true, message: '印章宽度（像素）不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
 });
 const formProps = ref<{
   loading: boolean
@@ -111,12 +156,11 @@ const loadDetail = () => {
   }
 
   const { id } = props.record;
-  apis.getDataSealList({ id }).then(res => {
+  apis.getSealManage(id).then(res => {
     if (res) {
-      debugger
-      // formData.value = {
-
-      // };
+      formData.value = {
+        ...res,
+      };
     }
   });
 }
@@ -132,15 +176,11 @@ const submit = () => {
     }
 
     formProps.value.loading = true;
-    const payload = {
-      ...pick(formData.value, ['name', 'remark']),
-    };
-    
-    const useApiFunc = props.action === 'edit' ? apis.updateDataSeal({
+    const useApiFunc = props.action === 'edit' ? apis.updateSealManage({
       id: props.record?.id,
-      ...payload,
-    }) : apis.createDataSeal({
-      ...payload,
+      ...formData.value,
+    }) : apis.createSealManage({
+      ...formData.value,
     });
 
     useApiFunc.then(res => {

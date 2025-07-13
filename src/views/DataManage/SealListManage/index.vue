@@ -7,13 +7,28 @@
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="印章名称" prop="name">
+      <el-form-item label="印章名称" prop="sealName">
         <el-input
-          v-model="queryParams.name"
+          v-model="queryParams.sealName"
           class="!w-240px"
           clearable
           placeholder="请输入印章名称"
         />
+      </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-select
+          v-model="queryParams.status"
+          placeholder="请选择状态"
+          clearable
+          class="!w-240px"
+        >
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
 
       <el-form-item>
@@ -43,10 +58,24 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left" label="印章名称" prop="name" />
-      <el-table-column align="left" label="图片" prop="sealUrl" />
+      <el-table-column align="left"  fixed width="200" show-overflow-tooltip label="印章名称" prop="sealName" />
+      <el-table-column align="left" min-width="100" label="图片" prop="finalSealImagePath">
+        <template #default="scope">
+          <el-image 
+            style="width: 50px; height: 50px" 
+            :src="scope.row.finalSealImagePath" 
+            fit="fill" 
+          />
+        </template>
+      </el-table-column>
+      <el-table-column align="left" min-width="150"  label="图片尺寸（像素）" prop="sealImageSize" />
       <!-- <el-table-column align="left" label="归属部门" prop="departMentList" /> -->
-      <el-table-column align="left" label="备注" prop="remark" />
+      <el-table-column align="left" width="350" show-overflow-tooltip label="描述" prop="description" />
+      <el-table-column label="状态" align="center" prop="status">
+        <template #default="scope">
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+        </template>
+      </el-table-column>
       <el-table-column
         label="创建时间"
         align="left"
@@ -55,9 +84,10 @@
         width="180px"
       />
       <el-table-column 
+        fixed="right" 
         label="操作" 
         align="center" 
-        width="120px"
+        width="110px"
       >
         <template #default="scope">
           <el-button
@@ -99,12 +129,14 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
+import { getIntDictOptions, DICT_TYPE } from '@/utils/dict';
 import { dateFormatter } from '@/utils/formatTime';
 import * as apis from '@/api/data/dataSeal/index';
 import * as DeptApi from '@/api/system/dept'
 import { cloneDeep } from 'lodash-es';
 import { defaultProps, handleTree } from '@/utils/tree'
 import SealFormDialog from './components/SealFormDialog/index.vue';
+import { getFileFullPath } from '@/utils/common';
 
 const message = useMessage() // 消息弹窗
 
@@ -114,7 +146,8 @@ const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  name: '',
+  sealName: undefined,
+  status: undefined,
 })
 
 const queryFormRef = ref();
@@ -139,10 +172,14 @@ const sealFormProps = ref<{
 const getList = async () => {
   loading.value = true
   try {
-    const data = await apis.getDataSealList(queryParams)
+    const data = await apis.getSealManagePage(queryParams)
     list.value = data.list.map(i => {
+      const { sealHeight, sealWidth, sealImagePath } = i;
+      const finalSealImagePath = sealImagePath ? getFileFullPath(sealImagePath) : sealImagePath;
       return {
         ...i,
+        finalSealImagePath,
+        sealImageSize: `${sealWidth}px*${sealHeight}px`
       }
     })
     total.value = data.total
@@ -169,7 +206,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await apis.deleteDataSeal(id)
+    await apis.deleteSealManage(id)
     message.success('删除成功')
     // 刷新列表
     await getList()
@@ -218,20 +255,22 @@ const handleCompleteSealForm = () => {
 /**
  * @function
  * @desc 加载部门
- */
-const loadDeptList = async () => {
-  return new Promise((resolve) => {
-    DeptApi.getSimpleDeptList().then(res => {
-      deptList.value = handleTree(res);
-      resolve('');
-    })
-  });
-}
+//  */
+// const loadDeptList = async () => {
+//   return new Promise((resolve) => {
+//     DeptApi.getSimpleDeptList().then(res => {
+//       deptList.value = handleTree(res);
+//       resolve('');
+//     })
+//   });
+// }
 
 /** 初始化 **/
 onMounted(() => {
-  loadDeptList().then(() => {
-    getList();
-  });
+  // loadDeptList().then(() => {
+  //   getList();
+  // });
+
+  getList();
 })
 </script>
