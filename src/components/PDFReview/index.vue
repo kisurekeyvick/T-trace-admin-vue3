@@ -147,11 +147,17 @@ const pdfSealList = ref<PdfSealInfo[]>([]);
  */
 const defaultSealPx = 128; // PDF原始坐标系下的宽高
 const sealScale = ref(1); // 实际缩放系数
-const finalSealStyle = computed(() => ({
-  width: defaultSealPx + 'px',
-  height: defaultSealPx + 'px',
-  ...props.sealStyle
-}));
+const finalSealStyle = computed(() => {
+  const scaleFactor = 1 / sealScale.value; // 计算真实缩放因子
+  const dynamicWidth = defaultSealPx * scaleFactor;
+  const dynamicHeight = defaultSealPx * scaleFactor;
+
+  return {
+    width: `${dynamicWidth}px`,
+    height: `${dynamicHeight}px`,
+    ...props.sealStyle
+  };
+});
 
 const mapedSealLocationList = computed(() => formatSealLocationList(sealLocationList.value));
 

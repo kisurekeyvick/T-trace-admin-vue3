@@ -35,7 +35,7 @@ export const exportSealApply = (params: any) => {
 
 /** 【用印申请】获取印章图片  */
 export const getSealImgList = (params: any) => {
-  return request.get({ url: 'trace/seal-apply/default-seal-image-path', params,  })
+  return request.get({ url: 'trace/seal-manage/pageMySeal', params,  })
 }
 
 /** 【用印申请】生成电子签章文件并上传 */
