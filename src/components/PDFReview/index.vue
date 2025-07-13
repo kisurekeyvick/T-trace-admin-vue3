@@ -1,38 +1,33 @@
 <template>
   <div class="PDFReview" v-loading="isLoading">
     <!-- 印章部分 -->
-   <div class="sealList">
-  <template v-for="(sealItem, index) in sealList" :key="index">
-    <div class="sealItem">
-      <p>{{ sealItem.label }}</p>
-      <img 
-        class="sealItemImg"
-        style="width: 80px; height: 80px"
-        :src="sealItem.url" 
-        draggable="true"
-        @dragstart="handleSealDragStart($event, sealItem)"
-      />
+    <div class="sealList">
+      <template v-for="(sealItem, index) in sealList" :key="index">
+        <div class="sealItem">
+          <p>{{ sealItem.label }}</p>
+          <img 
+            class="sealItemImg"
+            style="width: 80px; height: 80px"
+            :src="sealItem.url" 
+            draggable="true"
+            @dragstart="handleSealDragStart($event, sealItem)"
+          />
+        </div>
+      </template>
+      <template v-if="hasMoreSeals">
+        <div class="sealItem-loadMore">
+          <el-button type="primary" size="small" @click="props.loadMoreSeals?.()">
+            加载更多
+          </el-button>
+        </div>
+      </template>
+      <template v-if="Array.isArray(sealList) && sealList.length === 0">
+        <el-empty description="请配置印章" />
+      </template>
     </div>
-  </template>
-
-  <!-- 加载更多按钮 -->
-  <template v-if="hasMoreSeals">
-    <div class="sealItem-loadMore">
-      <el-button type="primary" size="small" @click="props.loadMoreSeals?.()">
-        加载更多
-      </el-button>
-    </div>
-  </template>
-
-  <template v-if="Array.isArray(sealList) && sealList.length === 0">
-    <el-empty description="请配置印章" />
-  </template>
-</div>
-
 
     <!-- pdf部分 -->
     <div class="pdfList">
-      <!-- 工具 -->
       <div class="pdfList-tools">
         <div class="toolItem toolItem-pagination">
           <span class="tools-title">跳转至：</span>
@@ -56,7 +51,6 @@
           <el-button type="primary" @click="save">保存</el-button>
         </div>
       </div>
-
       <div class="pdfList-canvas">
         <div 
           id="PDFReviewCanvas" 
@@ -76,7 +70,6 @@
             <template #title>
               <span class="heastoryTitle">{{ pageSeal.label }}</span>
             </template>
-
             <template v-for="child in pageSeal.children" :key="child.id">
               <span class="heastoryItem">
                 <p>{{ child.label }}</p>
@@ -85,8 +78,7 @@
                   :src="child.info.sealUrl"
                   fit="fill"
                 />
-                <span class="heastoryItem-mask"
-                >
+                <span class="heastoryItem-mask">
                   <div class="maskItem" @click="SEALLocationByID(child.id)">
                     <p>定位</p>
                     <el-icon :size="20"><Location /></el-icon>
@@ -106,96 +98,52 @@
   </div>
 </template>
 <script lang="ts" setup>
-
-import { ref, reactive, computed, onMounted, nextTick } from 'vue';
+import { ref, reactive, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { Delete, Location } from '@element-plus/icons-vue';
 import { generateRandomId, clearAllSealImage, clearSealImageByPageNum, formatSealLocationList, clearSealImageBySealID, doSEALLocationByID } from './config';
 import type { SealLocation, Pagination, IDragInfo, PdfSealInfo } from './config';
-
 const Pdfh5 = (window as any).Pdfh5;
 const activeNames = ref('');
 const message = useMessage();
 const emit = defineEmits(['save']);
-
-// 定义属性（使用TypeScript类型注解方式）
 interface SealItem {
   label: string;
   url: string;
   width?: number;
   height?: number;
 }
-
-
 const props = defineProps<{
   pdfUrl: string;
   maxZoom?: number;
   sealList: SealItem[];
   sealStyle?: Record<string, any>;
-  sealTotal?: number; // 印章总数
-  loadMoreSeals?: () => void; // 加载更多印章方法
+  sealTotal?: number;
+  loadMoreSeals?: () => void;
 }>();
-
-
-/** pdf是否加载完成 */
 const isLoading = ref<boolean>(true);
-
-/** pdf的实例、pdf方法 */
 const PDFHTMLRef = ref<any>(null);
 const PDFUtilsRef = ref<any>(null);
-
-/** 分页 */
-const pagination = reactive<Pagination>({
-  pageNum: 1,
-  total: 1,
-});
-
-/** 印章位置信息 */
+const pagination = reactive<Pagination>({ pageNum: 1, total: 1 });
 const sealLocationList = ref<Array<SealLocation>>([]);
 const pdfSealList = ref<PdfSealInfo[]>([]);
-
 const DEFAULT_SEAL_PX = 128;
-
-
-/**
- * @desc 印章的样式
- */
-const sealScale = ref(1); // 实际缩放系数
+const sealScale = ref(1);
 const finalSealStyle = computed(() => {
   const seal = dragInfo.sealItem as SealItem;
-
   const rawWidth = seal?.width ?? DEFAULT_SEAL_PX;
   const rawHeight = seal?.height ?? DEFAULT_SEAL_PX;
-
   const scaleFactor = 1 / sealScale.value;
-
   return {
     width: `${rawWidth * scaleFactor}px`,
     height: `${rawHeight * scaleFactor}px`,
     ...props.sealStyle
   };
 });
-
 const mapedSealLocationList = computed(() => formatSealLocationList(sealLocationList.value));
-
-/** 拖拽信息 */
 const dragInfo = reactive<IDragInfo>({
-  hadDrag: false,
-  initX: 0,
-  initY: 0,
-  sealItem: {},
-  sealID: '',
-  dragging: false,
-  startClientX: 0,
-  startClientY: 0,
-  startLeft: 0,
-  startTop: 0
+  hadDrag: false, initX: 0, initY: 0, sealItem: {}, sealID: '', dragging: false,
+  startClientX: 0, startClientY: 0, startLeft: 0, startTop: 0
 });
-
-
-/**
- * @function
- * @desc 【初始化】pdf初始化展示
- */
 const scale = 2;
 const PDFInit = () => {
   PDFUtilsRef.value = new Pdfh5(PDFHTMLRef.value, {
@@ -203,37 +151,58 @@ const PDFInit = () => {
     scale: scale,
     zoomEnable: false,
   });
-
-  PDFUtilsRef.value.on("complete", (status, msg, time, ...rest) => {
+  PDFUtilsRef.value.on("complete", (status: string) => {
     if (status === 'success') {
       const { totalNum } = PDFUtilsRef.value;
       pagination.pageNum = 1;
       pagination.total = totalNum;
       isLoading.value = false;
-
-      // 获取canvas实际缩放系数
       nextTick(() => {
         const container = PDFHTMLRef.value;
-        const canvas = container ? container.querySelector('canvas') : null;
+        const canvas = container?.querySelector('canvas');
         if (canvas) {
           const containerWidth = container.getBoundingClientRect().width;
           const canvasWidth = canvas.width;
-          // 避免除0
           sealScale.value = containerWidth > 0 ? (canvasWidth / containerWidth) : 1;
+          updateAllSealElementStyle();
         }
       });
     }
   });
-
   PDFUtilsRef.value.on('scroll', (scrollTop: number, currentNum: number) => {
     pagination.pageNum = currentNum;
   });
-}
-
-/**
- * @function
- * @desc 【pdf分页】pdf页面发生变化
- */
+};
+const updateAllSealElementStyle = () => {
+  for (const seal of sealLocationList.value) {
+    const img = document.getElementById(seal.sealID) as HTMLImageElement;
+    if (img) {
+      const width = (dragInfo.sealItem?.width ?? DEFAULT_SEAL_PX) / sealScale.value;
+      const height = (dragInfo.sealItem?.height ?? DEFAULT_SEAL_PX) / sealScale.value;
+      img.style.width = `${width}px`;
+      img.style.height = `${height}px`;
+    }
+  }
+};
+const handleWindowResize = () => {
+  nextTick(() => {
+    const container = PDFHTMLRef.value;
+    const canvas = container?.querySelector('canvas');
+    if (canvas) {
+      const containerWidth = container.getBoundingClientRect().width;
+      const canvasWidth = canvas.width;
+      sealScale.value = containerWidth > 0 ? (canvasWidth / containerWidth) : 1;
+      updateAllSealElementStyle();
+    }
+  });
+};
+onMounted(() => {
+  PDFInit();
+  window.addEventListener('resize', handleWindowResize);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', handleWindowResize);
+});
 const PDFPageChange = () => {
   nextTick(() => {
     PDFUtilsRef.value.goto(pagination.pageNum);
@@ -372,7 +341,7 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
     ratioY, // 印章中心点y方向占pdf高度的比例
     widthRatio, // 印章宽度占pdf宽度的比例
     heightRatio, // 印章高度占pdf高度的比例
-    sealUrl: dragInfo.sealItem.url
+    sealManageId: dragInfo.sealItem.id 
   };
 
   const index = pdfSealList.value.findIndex(i => i.sealID === sealID);

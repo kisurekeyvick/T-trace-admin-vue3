@@ -36,6 +36,7 @@ const sealList = ref<
     label: string;
     width?: number;
     height?: number;
+    id?: number; // 加入 sealManageId
   }>
 >([]);
 
@@ -67,7 +68,8 @@ const loadSealInfo = async () => {
       url: `${config.file_prePath}${item.sealImagePath}`,
       label: item.sealName || '印章',
       width: item.sealWidth,
-      height: item.sealHeight
+      height: item.sealHeight,
+      id: item.id // 加入真实ID
     }));
 
     if (sealPageNo.value === 1) {
@@ -75,7 +77,7 @@ const loadSealInfo = async () => {
     } else {
       sealList.value.push(...sealItems);
     }
-    
+
     sealTotal.value = total;
 
     // 加载 PDF 文件路径
@@ -112,17 +114,17 @@ const handleSave = (params: {
   pdfSealList: PdfSealInfo[];
 }) => {
   return new Promise((resolve) => {
+    const positions = params.pdfSealList.map((item) => ({
+      sealManageId: item.sealManageId, 
+      pageNum: item.pdfPageNum,
+      x: item.ratioX,
+      y: item.ratioY,
+      percent: true
+    }));
+
     const payload = {
       sealApplyId: props.formId,
-      pdfPath: pedOriginUrl.value,
-      sealImageId: "1",
-      sealImagePath: "1",
-      positions: params.pdfSealList.map((item) => ({
-        pageNum: item.pdfPageNum,
-        x: item.ratioX,
-        y: item.ratioY,
-        percent: true,
-      })),
+      positions
     };
 
     apis.generateSeal(payload).then(() => {
