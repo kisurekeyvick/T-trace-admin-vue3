@@ -94,7 +94,7 @@ export const clearSealImageByPageNum = ({
  */
 export const clearAllSealImage = () => {
   return new Promise((resolve) => {
-    const sealImgList = document.querySelectorAll('.NSERT_SEAL');
+    const sealImgList = document.querySelectorAll('.INSERT_SEAL');
     const children = Array.from(sealImgList);
     children.forEach(child => {
       (child as HTMLElement).parentElement?.removeChild(child);

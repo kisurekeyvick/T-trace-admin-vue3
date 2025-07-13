@@ -1,13 +1,14 @@
 <template>
   <div class="PDFReviewForm">
     <template v-if="pdfUrl">
-      <PDFReview 
-        :pdfUrl="pdfUrl" 
+      <PDFReview
+        :pdfUrl="pdfUrl"
         :sealList="sealList"
         :sealTotal="sealTotal"
         :loadMoreSeals="loadMoreSeals"
-        ref="PDFReviewRef" 
-        @save="handleSave" 
+        ref="PDFReviewRef"
+        @save="handleSave"
+        @cancel="onCancel"
       />
     </template>
   </div>
@@ -22,7 +23,7 @@ import { t } from "@/hooks/web/useI18n";
 const message = useMessage();
 
 /** emit事件 */
-const emit = defineEmits(["complete"]);
+const emit = defineEmits(["complete", "cancel"]);
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -138,6 +139,10 @@ const handleSave = (params: {
 const onSave = () => {
   const params = PDFReviewRef.value.onGetFormData();
   return handleSave(params);
+}
+
+const onCancel = () => {
+  emit('cancel');
 }
 
 defineExpose({
