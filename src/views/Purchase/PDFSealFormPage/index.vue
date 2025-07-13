@@ -20,7 +20,7 @@
           :icon="Link"
           :disabled="!cacheFormData.postSealFilePath"
         >
-          &nbsp;下载盖印文件
+          &nbsp;下载已盖印文件
         </el-link>
       </div>
     </template>
