@@ -277,16 +277,25 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
   const offsetX = event.clientX - canvasRect.left;
   const offsetY = event.clientY - canvasRect.top;
 
-  // 获取 seal 的像素宽高
-  const widthPx = parseFloat(finalSealStyle.value.width as string);
-  const heightPx = parseFloat(finalSealStyle.value.height as string);
-
-  // 创建 seal DOM 元素
   let sealID = dragInfo.sealID;
   let img: HTMLImageElement | null = null;
   if (sealID) {
     img = document.querySelector(`#${sealID}`) as HTMLImageElement;
   }
+
+  // 获取 seal 的像素宽高
+  let widthPx: number;
+  let heightPx: number;
+  if (img) {
+    const rect = img.getBoundingClientRect();
+    widthPx = rect.width;
+    heightPx = rect.height;
+  } else {
+    widthPx = parseFloat(finalSealStyle.value.width as string);
+    heightPx = parseFloat(finalSealStyle.value.height as string);
+  }
+
+  // 创建 seal DOM 元素
 
   if (!img) {
     sealID = generateRandomId('INSERT_SEAL_');
