@@ -273,6 +273,9 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
     img.alt = sealItem.label;
     img.draggable = false;
     img.id = sealID;
+    if (sealItem.id) {
+      img.dataset.sealManageId = String(sealItem.id);
+    }
     img.className = 'INSERT_SEAL';
     img.style.pointerEvents = 'auto';
     img.style.cursor = 'move';
@@ -286,6 +289,10 @@ const dropSealToPDF = (event: DragEvent | MouseEvent) => {
     img.style.height = finalSealStyle.value.height as string;
     img.style.left = `${canvas.offsetLeft + offsetX - widthPx / 2}px`;
     img.style.top = `${canvas.offsetTop + offsetY - heightPx / 2}px`;
+  }
+
+  if (dragInfo.sealItem.id) {
+    img!.dataset.sealManageId = String(dragInfo.sealItem.id);
   }
 
   img!.onmousedown = startSealMove;
@@ -375,11 +382,14 @@ const startSealMove = (e: MouseEvent) => {
     img.style.top = `${top}px`;
   }
 
+  const sealManageId = img.dataset.sealManageId
+    ? Number(img.dataset.sealManageId)
+    : undefined;
   Object.assign(dragInfo, {
     initX: centerX,
     initY: centerY,
     sealID: img.id,
-    sealItem: { label: img.alt, url: img.src },
+    sealItem: { label: img.alt, url: img.src, id: sealManageId },
     dragging: true,
     startClientX: e.clientX,
     startClientY: e.clientY,
