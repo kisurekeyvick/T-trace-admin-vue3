@@ -54,7 +54,16 @@ async function handleGenerate() {
   cert.setIssuer(attrs)
   cert.sign(keys.privateKey, forge.md.sha256.create())
 
-  const p12Asn1 = forge.pkcs12.toPkcs12Asn1(keys.privateKey, [cert], form.password, { algorithm: '3des' })
+  const p12Asn1 = forge.pkcs12.toPkcs12Asn1(
+    keys.privateKey,
+    [cert],
+    form.password,
+    {
+      algorithm: '3des',
+      friendlyName: form.alias || 'certificate',
+      generateLocalKeyId: true
+    }
+  )
   const p12Der = forge.asn1.toDer(p12Asn1).getBytes()
   const arrayBuf = arrayBufferFromBinary(p12Der)
   const blob = new Blob([arrayBuf], { type: 'application/x-pkcs12' })
