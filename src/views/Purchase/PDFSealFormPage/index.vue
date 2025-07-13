@@ -38,17 +38,15 @@
         title="电子盖印处理"
         :fullscreen="true"
       >
-        <PDFReviewForm 
+        <PDFReviewForm
           :formId="formIdRef"
           @complete="handlePDFAction('complete')"
+          @cancel="handlePDFAction('hide')"
           ref="PDFReviewFormRef"
         />
 
         <template #footer>
-          <div class="dialog-footer">
-            <el-button type="primary" plain @click="handlePDFAction('hide')">取消</el-button>
-            <!-- <el-button type="primary" @click="handlePDFComplete">完成盖章</el-button> -->
-          </div>
+          <div class="dialog-footer"></div>
         </template>
       </el-dialog>
     </template>

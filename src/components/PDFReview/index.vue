@@ -50,6 +50,9 @@
         <div class="toolItem">
           <el-button type="primary" @click="save">保存</el-button>
         </div>
+        <div class="toolItem">
+          <el-button plain @click="cancel">取消</el-button>
+        </div>
       </div>
       <div class="pdfList-canvas">
         <div 
@@ -105,7 +108,7 @@ import type { SealLocation, Pagination, IDragInfo, PdfSealInfo } from './config'
 const Pdfh5 = (window as any).Pdfh5;
 const activeNames = ref('');
 const message = useMessage();
-const emit = defineEmits(['save']);
+const emit = defineEmits(['save', 'cancel']);
 interface SealItem {
   label: string;
   url: string;
@@ -538,6 +541,10 @@ const save = () => {
     sealLocationList: sealLocationList.value,
     pdfSealList: pdfSealList.value
   })
+}
+
+const cancel = () => {
+  emit('cancel')
 }
 
 onMounted(() => {
