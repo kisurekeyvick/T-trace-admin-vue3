@@ -10,12 +10,8 @@
     />
 
     <template v-if="pdfInfo.showDownload">
-      <!-- 只有电子印章才能下载 -->
+      <!-- 只有条件允许的时候才能下载 -->
       <div class="PDF-download">
-        <!-- <el-button 
-          :icon="Link" type="text" plain @click="handlePDFAction('download')">
-          下载电子印章
-        </el-button> -->
         <el-link
           :href="getFileFullPath(cacheFormData.postSealFilePath)"
           :download="cacheFormData.applyFileName"
@@ -24,11 +20,11 @@
           :icon="Link"
           :disabled="!cacheFormData.postSealFilePath"
         >
-          &nbsp;下载电子印章
+          &nbsp;下载盖印文件
         </el-link>
       </div>
     </template>
-    <template v-else-if="pdfInfo.showEditPDF">
+    <template v-if="pdfInfo.showEditPDF">
       <!-- PDF电子盖章(手动盖章) -->
       <div class="PDF-action">
         <el-button :icon="Stamp" class="big-btn" type="primary" @click="handlePDFAction('show')">点击盖章</el-button>

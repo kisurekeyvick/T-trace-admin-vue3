@@ -120,7 +120,7 @@ const handleSave = (params: {
     saving.value = ElLoading.service({
       lock: true,
       text: '正在处理...',
-      background: 'rgba(0, 0, 0, 0.7)'
+      background: 'rgba(0, 0, 0, 0.6)'
     })
     const positions = params.pdfSealList.map((item) => ({
       sealManageId: item.sealManageId,
