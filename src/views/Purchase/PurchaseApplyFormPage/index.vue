@@ -14,7 +14,7 @@
       <el-button @click="handleCancel" class="big-btn">{{ disable ? '返回' : '取消' }}</el-button>
       
       <template v-if="actionRef !== 'view'">
-        <!-- 普通编辑 -->
+        <el-button @click="handleSaveForm('draft')" class="big-btn" type="primary">保存草稿</el-button>
         <el-button @click="handleSaveForm('audit')" class="big-btn" type="primary">保存并发起审批</el-button>
       </template>
     </div>
@@ -30,7 +30,7 @@ import { NodeType, CandidateStrategy } from '@/components/SimpleProcessDesignerV
 /** 业务信息 */
 import ApplyForm from './components/ApplyForm/index.vue';
 import * as apis from '@/api/contract/purchaseApply';
-import { buildTitle } from './config';
+import { buildTitle, formUpdateEnum } from './config';
 import { cloneDeep } from 'lodash-es';
 
 const message = useMessage();
@@ -70,23 +70,19 @@ const handleCancel = () => {
   history.go(-1);
 }
 
+
+
+
 /**
  * @function
- * @desc 保存
+ * @desc 保存并发起审批
  */
-const handleSaveForm = async (status?: string) => {
-  const formData = await formRef?.value.onGetFormData();
+const saveAudit = async (payload) => {
+  const newId = await saveDraft(payload);
   loading.value = true;
-  const useApi = actionRef.value === 'add' ? 
-    apis.createPurchaseApplication(formData) :
-    apis.updatePurchaseApplication({
-      ...formData,
-      id: formRef.value
-    });
-
-  useApi.then(res => {
-    if (res && status === 'audit') {
-      message.success('发起审核成功');
+  apis.submitPurchaseApplication({ id: newId }).then(res => {
+    if (res) {
+      message.success('保存并发起审批成功');
       handleCancel();
     }
   }).finally(() => {
@@ -96,16 +92,77 @@ const handleSaveForm = async (status?: string) => {
 
 /**
  * @function
+ * @desc 保存
+ */
+const saveDraft = (formData) => {
+  return new Promise((resolve) => {
+    loading.value = true;
+
+    const useApi = actionRef.value === 'add' ? 
+    apis.createPurchaseApplication(formData) :
+    apis.updatePurchaseApplication({
+      ...formData,
+      id: formRef.value
+    });
+
+    useApi.then(res => {
+      if (res) {
+        resolve(res)
+      }
+    }).finally(() => {
+      loading.value = false;
+    });
+  })
+}
+
+/**
+ * @function
+ * @desc 保存
+ */
+const handleSaveForm = async (action?: string) => {
+  const formData = await formRef?.value.onGetFormData();
+
+  if (action === 'audit') {
+    saveAudit(formData);
+  } else if (action === 'draft') {
+    saveDraft(formData).then(() => {
+      message.success('保存成功');
+      handleCancel();
+    });
+  }
+}
+
+/**
+ * @function
+ * @desc 普通表单详情
+ */
+// const loadBaseDetail = () => {
+//   apis.getPurchaseApplication(formIdRef.value).then(res => {
+//     if (res) {
+//       formRef.value && formRef.value.onInitFormData({
+//         source: res,
+//         action: formUpdateEnum.formDetailUpdate
+//       });
+//     }
+//   });
+// }
+
+/**
+ * @function
  * @desc 加载表单数据
  */
-const laodFormData = () => {
+const laodDetail = () => {
   if (formIdRef.value) {
     return new Promise((resolve) => {
       loading.value = true;
       apis.getPurchaseApplication(formIdRef.value).then(res => {
         if (res) {
           cacheFormData.value = cloneDeep(res);
-          formRef.value.onInitFormData(res);
+          debugger
+          formRef.value.onInitFormData({
+            source: res,
+            action: formUpdateEnum.formDetailUpdate
+          });
 
           resolve('')
         }
@@ -153,7 +210,7 @@ const updateQueryParams = () => {
 
 onMounted(() => {
   updateQueryParams();
-  laodFormData();
+  laodDetail();
 })
 </script>
 <script lang="ts">

@@ -23,6 +23,11 @@ export const updatePurchaseApplication = (data: any) => {
   return request.put({ url: 'trace/purchase-application/update', data,  })
 }
 
+/** 【用印申请】发起流程 */
+export const submitPurchaseApplication = (data: any) => {
+  return request.post({ url: 'trace/purchase-application/submit', data,  })
+}
+
 /** 【用印申请】删除 */
 export const deletePurchaseApplication = (id: number) => {
   return request.delete({ url: 'trace/purchase-application/delete?id=' + id,  })

@@ -51,6 +51,25 @@ export const getUserInfo = async () => {
  */
 export const buildFormDataByResponse = (resData: any) => {
   const { applicationDetail } = resData;
+
+  const nextTableDataList = (applicationDetail || []).map(item => {
+    return {
+      key: generateUUID(),
+      ...pick(item, [
+        'name', 'specification', 'number', 'remark', 'vendor'
+      ])
+    }
+  });
+
+  return {
+    nextFormData: {
+      ...pick(resData, [
+        'applyReason', 'materialType', 'expectedDeliveryTime',
+        'remark'
+      ])
+    },
+    nextTableDataList
+  }
 }
 
 /**

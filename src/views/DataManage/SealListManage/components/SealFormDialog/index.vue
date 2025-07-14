@@ -39,7 +39,7 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="12">
+        <el-col :span="24">
           <el-form-item label="图片上传:" prop="sealImagePath">
             <UploadImg 
               v-model="formData.sealImagePath" 
@@ -140,7 +140,7 @@
             <template #title>
               <div class="warningMessage-title">
                 <span>请上传数字签名证书，如果没有证书，可使用便利化工具生成自签名测试证书</span>
-                <el-button type="primary" @click="handleP12Action('add')">去生成证书</el-button>
+                <el-button type="primary" @click="handleP12Action('add')">去生成P12证书</el-button>
               </div>
             </template>
           </el-alert>
@@ -349,7 +349,7 @@ const handleP12Action = (action: 'add' | 'complete' | 'close') => {
   if (action === 'add') {
     p12CertificateProps.value = {
       show: true,
-      title: '生成证书'
+      title: '生成P12证书'
     };
   } else if (
     action === 'close' ||
@@ -400,13 +400,24 @@ const submit = () => {
       sealKeeperName,
     };
 
+    let theFormData = {
+      ...formData.value,
+    };
+
+    if (!formData.value.p12FilePath) {
+      /** 编辑状态下，没有做覆盖p12操作 */
+      Object.assign(theFormData, {
+        alias: '', keystorePass: '', p12FilePath: ''
+      });
+    }
+
     const useApiFunc = props.action === 'edit' ? apis.updateSealManage({
       id: props.record?.id,
-      ...formData.value,
+      ...theFormData,
       status: Number(status),
       ...otherData
     }) : apis.createSealManage({
-      ...formData.value,
+      ...theFormData,
       status: Number(status),
       ...otherData
     });

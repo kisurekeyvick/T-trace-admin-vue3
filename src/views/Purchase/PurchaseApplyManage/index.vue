@@ -40,9 +40,15 @@
           v-model="queryParams.materialType"
           placeholder="请选择物资类型"
           clearable
+          filterable
           class="!w-240px"
         >
-          <el-option label="请选择字典生成" value="" />
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.Purchase_Material_Type)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
         </el-select>
       </el-form-item>
       <el-form-item label="采购明细" prop="applicationDetail">
@@ -60,7 +66,12 @@
           clearable
           class="!w-240px"
         >
-          <el-option label="请选择字典生成" value="" />
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.Audit_Status)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
         </el-select>
       </el-form-item>
       <el-form-item label="创建时间" prop="createTime">
@@ -115,13 +126,7 @@
       <el-table-column align="left" fixed width="150" show-overflow-tooltip label="客户" prop="customerName" />
       <el-table-column label="申请人"  min-width="150" align="left" prop="applyName" />
       <el-table-column label="申请人部门" min-width="180" align="left" prop="applyDeptName" />
-      <el-table-column
-        label="提交时间"
-        align="left"
-        prop="applyTime"
-        :formatter="dateFormatter"
-        width="180px"
-      />
+
       <el-table-column label="申请事由" min-width="300" show-overflow-tooltip align="left" prop="applyReason" />
       <el-table-column
         label="期望交付时间"
@@ -130,10 +135,18 @@
         :formatter="dateFormatter"
         width="180px"
       />
-      <el-table-column label="物资类型" align="left" prop="materialType" />
+      <el-table-column label="物资类型" min-width="200" align="left" prop="materialType">
+        <template #default="scope">
+          <dict-tag :type="DICT_TYPE.Purchase_Material_Type" :value="scope.row.materialType" />
+        </template>
+      </el-table-column>
       <!-- <el-table-column label="采购明细" align="left" prop="applicationDetail" /> -->
       <!-- <el-table-column label="附件" align="left" prop="fileUrl" /> -->
-      <el-table-column label="状态" align="left" prop="status" />
+      <el-table-column label="状态" align="center" prop="status">
+        <template #default="scope">
+          <dict-tag :type="DICT_TYPE.Audit_Status" :value="scope.row.status" />
+        </template>
+      </el-table-column>
       <el-table-column min-width="200" label="备注" align="left" prop="remark" />
       <el-table-column
         label="创建时间"
@@ -177,11 +190,11 @@
   </ContentWrap>
 </template>
 <script setup lang="ts">
+import { getIntDictOptions, DICT_TYPE } from '@/utils/dict';
 import { ElMessage } from 'element-plus';
 import { dateFormatter } from '@/utils/formatTime';
 import download from '@/utils/download';
 import * as apis from '@/api/contract/purchaseApply';
-import PurchaseApplicationForm from './PurchaseApplicationForm.vue';
 
 const message = useMessage();
 const router = useRouter();
@@ -274,7 +287,7 @@ const purchaseApplyAction = (action: 'add' | 'edit' | 'delete' | 'export', recor
   if (action === 'add') {
     router.push(`/purchase/purchaseApplyFormPage?action=add`);
   } else if (action === 'edit') {
-    router.push(`/purchase/purchaseApplyFormPage?action=edit?formId=${record.id}`);
+    router.push(`/purchase/purchaseApplyFormPage?action=edit&formId=${record.id}`);
   } else if (action === 'delete') {
     handleDelete(record.id);
   } else if (action === 'export') {
