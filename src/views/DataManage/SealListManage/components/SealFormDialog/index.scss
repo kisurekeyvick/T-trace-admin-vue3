@@ -24,6 +24,8 @@
   }
 }
 
+
+
 .productDetectionsBox {
   display: flex;
   align-items: center;
@@ -60,5 +62,25 @@
     button {
       margin-left: -100px;
     }
+  }
+}
+
+.warningMessage {
+  margin-bottom: 24px;
+  width: 100%;
+
+  ::v-deep {
+    .el-alert__content {
+      flex: 1;
+    }
+  }
+
+  &-title {
+    line-height: 32px;
+  }
+
+  button {
+    margin-left: 24px;
+    float: right;
   }
 }
