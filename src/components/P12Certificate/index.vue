@@ -59,7 +59,7 @@
           :disabled="disableGC"
           type="primary" 
           @click="handleGenerate">
-          生成证书
+          生成并下载
         </el-button>
       </div>
     </template>
