@@ -58,7 +58,8 @@
       :data="list"
       :width="1400"
     >
-      <el-table-column align="left"  fixed width="200" show-overflow-tooltip label="印章名称" prop="sealName" />
+      <el-table-column align="left" fixed width="80" label="印章编号" prop="id" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="印章名称" prop="sealName" />
       <el-table-column align="left" label="印章类型"  prop="sealType">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.Seal_Type" :value="scope.row.sealType" />

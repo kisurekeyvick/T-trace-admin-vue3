@@ -2,7 +2,7 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="650"
+    width="900"
     @close="cancel()"
   >
     <el-form
@@ -10,118 +10,194 @@
       :model="formData"
       :rules="formRule"
       v-loading="formProps.loading"
-      :label-width="90"
+      :label-width="120"
     >
-      <el-form-item label="印章名称:" prop="sealName">
-        <el-input 
-          v-model="formData.sealName"
-          placeholder="请输入印章名称"
-          clearable
-        />
-      </el-form-item>
-      <el-form-item label="印章类型" prop="sealType">
-        <el-select
-          v-model="formData.sealType"
-          placeholder="请选择印章类型"
-          clearable
-          class="!w-240px"
-        >
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.Seal_Type)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="图片上传:" prop="sealImagePath">
-        <UploadImg 
-          v-model="formData.sealImagePath" 
-          :limit="1"
-        /> 
-      </el-form-item>
-      <el-form-item label="印章高度" prop="sealHeight">
-        <el-input-number 
-          v-model="formData.sealHeight" 
-          placeholder="请输入印章高度" 
-          :min="50"
-          clearable
-          class="!w-250px"
-          controls-position="right"
-        >
-          <template #prefix>
-            <span>像素</span>
-          </template>
-        </el-input-number >
-      </el-form-item>
-      <el-form-item label="印章宽度" prop="sealWidth">
-        <el-input-number
-          v-model="formData.sealWidth" 
-          placeholder="请输入印章宽度" 
-          :min="50"
-          clearable
-          class="!w-250px"
-          controls-position="right"
-        >
-          <template #prefix>
-            <span>像素</span>
-          </template>
-        </el-input-number >
-      </el-form-item>
-      <el-form-item label="保管人员" required>
-        <template v-if="sealKeeperRef">
-          <el-tag 
-            class="elTagTaskItem"
-            type="success"
-            closable
-            @close="handleSealKeeperAction('clear')"
-          >{{ sealKeeperRef?.nickname }}</el-tag>
-        </template>
+      <el-tabs
+        v-model="activeName"
+        type="card"
+      >
+        <el-tab-pane label="基础配置" name="baseData">
+          <el-row :gutter="24">
+            <el-col :span="12">
+              <el-form-item label="印章名称:" prop="sealName">
+                <el-input 
+                  v-model="formData.sealName"
+                  placeholder="请输入印章名称"
+                  clearable
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="印章类型" prop="sealType">
+                <el-select
+                  v-model="formData.sealType"
+                  placeholder="请选择印章类型"
+                  clearable
+                  class="!w-240px"
+                >
+                  <el-option
+                    v-for="dict in getIntDictOptions(DICT_TYPE.Seal_Type)"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="图片上传:" prop="sealImagePath">
+                <UploadImg 
+                  v-model="formData.sealImagePath" 
+                  :limit="1"
+                /> 
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="印章高度:" prop="sealHeight">
+                <el-input-number 
+                  v-model="formData.sealHeight" 
+                  placeholder="请输入印章高度" 
+                  :min="50"
+                  clearable
+                  class="!w-250px"
+                  controls-position="right"
+                >
+                  <template #prefix>
+                    <span>像素</span>
+                  </template>
+                </el-input-number >
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="印章宽度:" prop="sealWidth">
+                <el-input-number
+                  v-model="formData.sealWidth" 
+                  placeholder="请输入印章宽度" 
+                  :min="50"
+                  clearable
+                  class="!w-250px"
+                  controls-position="right"
+                >
+                  <template #prefix>
+                    <span>像素</span>
+                  </template>
+                </el-input-number >
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="保管人员:" required>
+                <template v-if="sealKeeperRef">
+                  <el-tag 
+                    class="elTagTaskItem"
+                    type="success"
+                    closable
+                    @close="handleSealKeeperAction('clear')"
+                  >{{ sealKeeperRef?.nickname }}</el-tag>
+                </template>
 
-        <el-button 
-          class="elTagTaskItem-editBtn"
-          type="primary" 
-          plain
-          size="small"
-          :icon="EditPen"  
-          circle
-          @click="handleSealKeeperAction('choose')"
-        />
-      </el-form-item>
-      <!-- <el-form-item label="归属部门:" prop="deptIds">
-        <el-tree-select
-          v-model="formData.deptIds"
-          :data="deptList"
-          :props="defaultProps"
-          check-strictly
-          filterable
-          multiple
-          node-key="id"
-          placeholder="请选择归属部门"
-        />
-      </el-form-item> -->
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
-            :key="dict.value"
-            :label="dict.value"
+                <el-button 
+                  class="elTagTaskItem-editBtn"
+                  type="primary" 
+                  plain
+                  size="small"
+                  :icon="EditPen"  
+                  circle
+                  @click="handleSealKeeperAction('choose')"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="状态:" prop="status">
+                <el-radio-group v-model="formData.status">
+                  <el-radio
+                    v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
+                    :key="dict.value"
+                    :label="dict.value"
+                  >
+                    {{ dict.label }}
+                  </el-radio>
+                </el-radio-group>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="描述:" prop="description">
+                <el-input 
+                  :rows="5"
+                  type="textarea"
+                  v-model="formData.description"
+                  placeholder="请输入描述"
+                  clearable
+                  maxlength="300"
+                  show-word-limit
+                />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-tab-pane>
+        <el-tab-pane label="证书" name="certificateData">
+          <div 
+            class="uploadCertificateBox"
+            :class="[
+              formData.p12FilePath ? 'success' : ''
+            ]"
+            v-loading="isGenerate"
           >
-            {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="描述:" prop="description">
-        <el-input 
-          :rows="5"
-          type="textarea"
-          v-model="formData.description"
-          placeholder="请输入描述"
-          clearable
-          maxlength="300"
-          show-word-limit
-        />
-      </el-form-item>
+            <div class="uploadCertificateBox-alert">
+              <el-alert
+                class="mb-15px"
+                :closable="false"
+                type="warning"
+                show-icon
+                title="本工具仅用于便捷生成符合条件的电子签章证书，无法保证证书法律效力。如需更安全、可靠的证书，请使用 CA 机构发行的证书。"
+              />
+            </div>
+
+            <div class="uploadCertificateBox-alert" v-if="formData.p12FilePath">
+              <el-alert
+                class="mb-15px"
+                :closable="false"
+                type="success"
+                show-icon
+                title="证书已生成"
+              />
+            </div>
+
+            <el-row :gutter="24">
+              <el-col :span="12">
+                <el-form-item label="证书别名:" prop="alias">
+                  <el-input 
+                    v-model="formData.alias" 
+                    clearable 
+                    placeholder="请输入证书别名" 
+                  />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="Keystore密码:" prop="keystorePass">
+                  <el-input 
+                    v-model="formData.keystorePass" 
+                    type="password" 
+                    placeholder="请输入密码"
+                    clearable
+                  />
+                </el-form-item>
+              </el-col>
+              <el-col :span="24">
+                <el-form-item label=" ">
+                  <div class="centerBtn">
+                    <el-button 
+                      :disabled="disableGC"
+                      type="primary" 
+                      @click="handleGenerate">
+                      {{ formData.p12FilePath ? '重新生成证书' : '生成证书' }}
+                    </el-button>
+                  </div>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </div>
+        </el-tab-pane>
+      </el-tabs>
     </el-form>
 
     <template v-if="chooseSealKeeperProps.show">
@@ -145,16 +221,18 @@
 </template>
 <script lang="ts" setup>
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
+import { Plus, Delete, Flag, EditPen, Check } from '@element-plus/icons-vue';
 import * as apis from '@/api/data/dataSeal/index';
 import { defaultProps } from '@/utils/tree'
 import type { FormInstance, FormRules } from 'element-plus';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
-import { getInitFormData } from './config';
+import { useUpload } from '@/components/UploadFile/src/useUpload';
+import { getInitFormData, generateCertificateInfo } from './config';
 import type { IFormData } from './config';
 
 const message = useMessage();
+const { httpRequest } = useUpload('seal-config');
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -169,6 +247,11 @@ const dialogVisible = ref(true);
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
 
+const activeName = ref('baseData');
+
+/** 是否处于证书生成中 */
+const isGenerate = ref<boolean>(false);
+
 /** 表单变量 */
 const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
@@ -178,7 +261,9 @@ const formRule = reactive<FormRules<any>>({
   sealImagePath: [{  required: true, message: '请上传印章图片', trigger: 'blur' }],
   sealHeight: [{ required: true, message: '印章高度（像素）不能为空', trigger: 'blur' }],
   sealWidth: [{ required: true, message: '印章宽度（像素）不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
+  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
+  alias: [{ required: true, message: '请输入证书别名', trigger: 'blur' }],
+  keystorePass: [{ required: true, message: '请输入Keystore密码', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
@@ -238,6 +323,42 @@ const cancel = () => {
 }
 
 /**
+ * @desc 是否能够点击生成证书
+ */
+const disableGC = computed(() => {
+  const { alias, keystorePass } = formData.value;
+  if (alias && keystorePass) {
+    return false;
+  }
+
+  return true;
+})
+
+/**
+ * @function
+ * @desc 生成证书
+ *       (1) 通过alias、keystorePass生成blob文件
+ *       (2) 调用上传接口，返回res.data
+ *       (3) 更新formData的p12FilePath
+ */
+const handleGenerate = async () => {
+  const { blob } = generateCertificateInfo(formData.value);
+  isGenerate.value = true;
+  await httpRequest({
+    //@ts-ignore
+    file: blob,
+  }).then((res: any) => {
+    if (res.code === 0) {
+      message.success('证书生成成功！');
+      const p12FilePath = res.data;
+      formData.value.p12FilePath = p12FilePath;
+    }
+  }).finally(() => {
+    isGenerate.value = false;
+  });
+}
+
+/**
  * @function
  * @desc 加载详情
  */
@@ -271,6 +392,11 @@ const loadDetail = () => {
 const submit = () => {
   if (!sealKeeperRef.value) {
     message.warning('请选择保管人员');
+    return;
+  }
+
+  if (!formData.value.p12FilePath) {
+    message.warning('请生成证书');
     return;
   }
   

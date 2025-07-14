@@ -33,3 +33,32 @@
 .elTagTaskItem {
   margin-right: 8px;
 }
+
+.uploadCertificateBox {
+  background-color: rgba(243, 243, 243, 50%);
+  padding: 24px;
+  margin-bottom: 24px;
+  border-radius: 12px;
+  position: relative;
+
+  .iscompleteBox {
+    position: absolute;
+    z-index: 100;
+    top: 0;
+    right: 0;
+    color: green;
+  }
+
+  &-alert {
+    margin-bottom: 24px;
+  }
+
+  .centerBtn {
+    text-align: center;
+    width: 100%;
+
+    button {
+      margin-left: -100px;
+    }
+  }
+}
