@@ -91,7 +91,7 @@ export const buildFormDataForRequest = ({
       'applyTime', 'applyId', 'applyName',
       'applyDeptId', 'applyDeptName'
     ]),
-    expectedDeliveryTime: expectedDeliveryTime ? dayjs(expectedDeliveryTime).format('YYYY-MM-DD') : expectedDeliveryTime,    
+    expectedDeliveryTime: expectedDeliveryTime ? dayjs(expectedDeliveryTime).valueOf() : expectedDeliveryTime,    
     // fileUrl: fileObj.path,
     // fileName: fileObj.name,
     /** 委托单位 */

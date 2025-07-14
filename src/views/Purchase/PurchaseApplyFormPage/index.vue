@@ -158,7 +158,6 @@ const laodDetail = () => {
       apis.getPurchaseApplication(formIdRef.value).then(res => {
         if (res) {
           cacheFormData.value = cloneDeep(res);
-          debugger
           formRef.value.onInitFormData({
             source: res,
             action: formUpdateEnum.formDetailUpdate

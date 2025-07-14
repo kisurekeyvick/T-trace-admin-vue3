@@ -323,10 +323,8 @@ export const downloadFile = ({
   const url = isRelativePath ? `${config.file_prePath}${fileUrl}` : fileUrl;
   xhr.open('GET', url, true);
   xhr.responseType = 'blob';
-  debugger
   xhr.onload = function () {
       if (xhr.status === 200) {
-        debugger
           const blob = new Blob([xhr.response], {
               type: xhr.getResponseHeader('Content-Type') || undefined,
           });

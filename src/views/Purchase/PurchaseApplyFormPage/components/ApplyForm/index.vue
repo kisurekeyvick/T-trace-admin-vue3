@@ -471,7 +471,6 @@ const handleAddRow = (payload: {
   return new Promise((resolve, reject) => {
     formRef?.value?.validate().then( async (res) => {
       const userInfo = await getUserInfo();
-      debugger
       const result = buildFormDataForRequest({
         formData,
         formList: tableData.value.formList,
