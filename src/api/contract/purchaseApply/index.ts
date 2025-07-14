@@ -24,8 +24,8 @@ export const updatePurchaseApplication = (data: any) => {
 }
 
 /** 【用印申请】发起流程 */
-export const submitPurchaseApplication = (data: any) => {
-  return request.post({ url: 'trace/purchase-application/submit', data,  })
+export const submitPurchaseApplication = (id: number) => {
+  return request.post({ url: 'trace/purchase-application/submit?id=' + id,  })
 }
 
 /** 【用印申请】删除 */

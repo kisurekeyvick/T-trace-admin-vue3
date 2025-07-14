@@ -80,7 +80,7 @@ const handleCancel = () => {
 const saveAudit = async (payload) => {
   const newId = await saveDraft(payload);
   loading.value = true;
-  apis.submitPurchaseApplication({ id: newId }).then(res => {
+  apis.submitPurchaseApplication(newId as number).then(res => {
     if (res) {
       message.success('保存并发起审批成功');
       handleCancel();

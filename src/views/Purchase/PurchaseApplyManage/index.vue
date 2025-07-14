@@ -160,23 +160,41 @@
         label="操作" 
         align="center" 
         prop="type" 
-        min-width="120px"
+        :width="operationWidthRef"
       >
         <template #default="scope">
           <el-button
-            link
-            type="primary"
-            @click="purchaseApplyAction('edit', scope.row)"
+            link type="info" size="small"
+            @click="purchaseApplyAction('view', scope.row)"
           >
-            编辑
+            查看
           </el-button>
-          <el-button
-            link
-            type="danger"
-            @click="purchaseApplyAction('delete', scope.row)"
-          >
-            删除
-          </el-button>
+          <template v-if="canShowEdit(scope.row)">
+            <el-button
+              link
+              type="primary" size="small"
+              @click="purchaseApplyAction('edit', scope.row)"
+            >
+              编辑
+            </el-button>
+          </template>
+
+          <template v-if="canShowLaunchAudit(scope.row)">
+            <el-button link type="success" size="small" @click="purchaseApplyAction('audit', scope.row)">
+              发起审核
+            </el-button>
+          </template>
+
+          <template v-if="canShowDelete(scope.row)">
+            <el-button
+              link
+              type="danger" size="small"
+              @click="purchaseApplyAction('delete', scope.row)"
+            >
+              删除
+            </el-button>
+          </template>
+          
         </template>
       </el-table-column>
     </el-table>
@@ -195,6 +213,9 @@ import { ElMessage } from 'element-plus';
 import { dateFormatter } from '@/utils/formatTime';
 import download from '@/utils/download';
 import * as apis from '@/api/contract/purchaseApply';
+import { canShowDelete, canShowEdit, canShowLaunchAudit,
+  getFixdOperationWidth
+} from './config';
 
 const message = useMessage();
 const router = useRouter();
@@ -220,6 +241,8 @@ const queryParams = reactive({
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 
+const operationWidthRef = ref<number>(100);
+
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
@@ -227,6 +250,8 @@ const getList = async () => {
     const data = await apis.getPurchaseApplicationPage(queryParams)
     list.value = data.list
     total.value = data.total
+
+    operationWidthRef.value = getFixdOperationWidth(list.value);
   } finally {
     loading.value = false
   }
@@ -283,16 +308,27 @@ const handleExport = async () => {
  * @function
  * @desc 申请操作
  */
-const purchaseApplyAction = (action: 'add' | 'edit' | 'delete' | 'export', record?: any) => {
+const purchaseApplyAction = (
+  action: 'view' | 'add' | 'edit' | 'delete' | 'export' | 'audit', 
+  record?: any) => {
   if (action === 'add') {
     router.push(`/purchase/purchaseApplyFormPage?action=add`);
   } else if (action === 'edit') {
     router.push(`/purchase/purchaseApplyFormPage?action=edit&formId=${record.id}`);
+  } else if (action === 'view') {
+    router.push(`/purchase/purchaseApplyFormPage?action=view&formId=${record.id}`);
   } else if (action === 'delete') {
     handleDelete(record.id);
   } else if (action === 'export') {
     /** 导出 */
     handleExport();
+  } else if (action === 'audit') {
+    apis.submitPurchaseApplication(record.id).then((res) => {
+      if (res) {
+        message.success('发起审核成功');
+        handleQuery();
+      }
+    });
   }
 }
 
