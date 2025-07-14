@@ -551,7 +551,7 @@ const handleDownloadPDF= async (record) => {
   const data = await apis.exportContractPDF(payload).finally(() => {
     messageInstance.close();
   });
-  download.pdf(data, '合同（盖章）.docx');
+  download.pdf(data, '合同（盖章）.pdf');
 }
 
 /**
