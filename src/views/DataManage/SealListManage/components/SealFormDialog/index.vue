@@ -386,6 +386,15 @@ const loadDetail = () => {
 }
 
 /**
+ * todo
+ * @function
+ * @desc 上传之前，对证书进行校验
+ */
+const validBeforeSubmit = async () => {
+  return Promise.resolve(true);
+}
+
+/**
  * @function
  * @desc 表单提交
  */
@@ -400,10 +409,17 @@ const submit = () => {
     return;
   }
   
-  formRef.value?.validate((valid) => {
+  formRef.value?.validate( async (valid) => {
     if (!valid) {
       return;
     }
+
+    const isValid = await validBeforeSubmit();
+    if (!isValid) {
+      message.warning('证书校验不通过，请重新生成');
+      return;
+    }
+
 
     formProps.value.loading = true;
     const { status } = formData.value;
