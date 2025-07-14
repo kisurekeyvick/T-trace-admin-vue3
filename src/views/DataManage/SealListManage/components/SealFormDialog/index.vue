@@ -139,8 +139,8 @@
           >
             <template #title>
               <div class="warningMessage-title">
-                <span>请上传数字签名证书，如果没有证书，可使用便利化工具生成自签名测试证书</span>
-                <el-button type="primary" @click="handleP12Action('add')">去生成P12证书</el-button>
+                <span>请上传数字签名证书，如果暂无证书，可使用便利化工具生成自签名测试证书</span>
+                <el-button type="primary" @click="handleP12Action('add')">去生成P12格式证书</el-button>
               </div>
             </template>
           </el-alert>

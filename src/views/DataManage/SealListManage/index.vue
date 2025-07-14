@@ -60,20 +60,27 @@
     >
       <el-table-column align="left" fixed width="80" label="印章编号" prop="id" />
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="印章名称" prop="sealName" />
-      <el-table-column align="left" label="印章类型"  prop="sealType">
+      <el-table-column align="left" min-width="150" label="印章类型"  prop="sealType">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.Seal_Type" :value="scope.row.sealType" />
         </template>
       </el-table-column>
+
+      <!-- 图片列：增加点击预览 -->
       <el-table-column align="left" min-width="100" label="图片" prop="finalSealImagePath">
         <template #default="scope">
-          <el-image 
-            style="width: 50px; height: 50px" 
-            :src="scope.row.finalSealImagePath" 
-            fit="fill" 
-          />
+          <div style="cursor:pointer;display:inline-block;" @click="handlePreviewImage(scope.row.finalSealImagePath)">
+            <el-image 
+              style="width: 50px; height: 50px"
+              :src="scope.row.finalSealImagePath"
+              fit="fill"
+              preview-teleported="false"
+              :preview-src-list="[]"
+            />
+          </div>
         </template>
       </el-table-column>
+
       <el-table-column align="left" min-width="150"  label="图片尺寸（像素）" prop="sealImageSize" />
       <el-table-column align="left" min-width="150"  label="保管人员" prop="sealKeeperName" />
       <!-- <el-table-column align="left" label="归属部门" prop="departMentList" /> -->
@@ -133,8 +140,20 @@
         @complete="handleCompleteSealForm"
       />
     </template>
+
+    <!-- 图片预览弹窗 -->
+    <el-dialog v-model="previewDialogVisible" width="auto" :close-on-click-modal="true" :show-close="true" title="印章预览" align-center>
+      <div style="background:#fff; padding:16px; display:flex; justify-content:center; align-items:center;">
+        <el-image 
+          :src="previewImageUrl"
+          fit="contain"
+          style="max-width: 10vw; max-height: 20vh; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);" 
+        />
+      </div>
+    </el-dialog>
   </ContentWrap>
 </template>
+
 <script lang="ts" setup>
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict';
 import { dateFormatter } from '@/utils/formatTime';
@@ -159,10 +178,20 @@ const queryParams = reactive({
 
 const queryFormRef = ref();
 
+/** 图片预览弹窗相关 */
+const previewDialogVisible = ref(false)
+const previewImageUrl = ref('')
+
+/** 处理图片预览点击 */
+function handlePreviewImage(url: string) {
+  previewImageUrl.value = url
+  previewDialogVisible.value = true
+}
+
 /** 部门 */
 const deptList = ref<Tree[]>([]) 
 
-/** 套餐 弹窗 */
+/** 弹窗 */
 const sealFormProps = ref<{
   show: boolean
   record: any
