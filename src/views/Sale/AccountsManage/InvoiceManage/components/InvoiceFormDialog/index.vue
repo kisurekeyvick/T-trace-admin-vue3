@@ -9,28 +9,44 @@
       ref="formRef"
       :model="formData"
       :rules="formRule"
+      :disabled="disable"
       label-width="120px"
       v-loading="formProps.loading"
     >
-      <el-form-item label="关联合同项目:" required>
+      <!-- 扫码枪关联 -->
+      <el-form-item label="扫码查询合同:" prop="scanContractStr">
+        <el-input 
+          v-model="formData.scanContractStr"
+          placeholder="请使用扫码枪进行关联合同"
+          clearable
+          @change="handleScanContractChange"
+        >
+          <template #append>
+            <el-button :icon="Search" />
+          </template>
+        </el-input>
+      </el-form-item>
+      <el-form-item label="关联合同:" required>
         <template v-if="contractRef">
           <el-tag 
             class="elTagTaskItem"
             type="success"
-            closable
+            :closable="!disable"
             @close="handleContractAction('clear')"
           >{{ contractRef?.name }}</el-tag>
         </template>
 
-        <el-button 
-          class="elTagTaskItem-editBtn"
-          type="primary" 
-          plain
-          size="small"
-          :icon="EditPen"  
-          circle
-          @click="handleContractAction('choose')"
-        />
+        <template v-if="!disable">
+          <el-button 
+            class="elTagTaskItem-editBtn"
+            type="primary" 
+            plain
+            size="small"
+            :icon="EditPen"  
+            circle
+            @click="handleContractAction('choose')"
+          />
+        </template>
       </el-form-item>
 
       <template v-if="contractRef">
@@ -49,7 +65,7 @@
           controls-position="right"
         />
       </el-form-item>
-      <el-form-item label="开票时间:" prop="date">
+      <!-- <el-form-item label="开票时间:" prop="date">
         <el-date-picker
           v-model="formData.date"
           type="datetime"
@@ -58,8 +74,8 @@
           date-format="YYYY/MM/DD ddd"
           time-format="A hh:mm:ss"
         />
-      </el-form-item>
-      <el-form-item label="备注:" props="remark">
+      </el-form-item> -->
+      <el-form-item label="申请理由:" props="remark">
         <el-input
             type='textarea'
             :rows="4"
@@ -79,21 +95,25 @@
 
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="cancel()">取消</el-button>
-        <el-button :loading="formProps.loading" type="primary" @click="submit()">提交</el-button>
+        <el-button @click="cancel()">{{ disable ? '关闭' : '取消' }}</el-button>
+        <template v-if="!disable">
+          <el-button :loading="formProps.loading" type="primary" @click="submit()">提交</el-button>
+        </template>
       </div>
     </template>
   </Dialog>
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/sale/invoice/index';
+import * as ContractApis from '@/api/contract/contractList/index';
 import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
-import { Plus, EditPen } from '@element-plus/icons-vue';
+import { Plus, EditPen, Search } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
 import type { FormInstance, FormRules } from 'element-plus';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
+import { debounce } from 'min-dash';
 
 const message = useMessage();
 
@@ -103,6 +123,8 @@ const props = defineProps<{
   action: 'add' | 'edit' | 'view'
   title: string
 }>();
+
+const disable = props.action === 'view';
 
 /** 选择合同 */
 const contractRef = ref<any>(null); 
@@ -122,7 +144,7 @@ const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   amount: [{  required: true, message: '请输入开票金额', trigger: 'blur' }], 
-  date: [{  required: true, message: '请选择时间', trigger: 'blur' }], 
+  // date: [{  required: true, message: '请选择时间', trigger: 'blur' }], 
 });
 const formProps = ref<{
   loading: boolean
@@ -132,6 +154,31 @@ const formProps = ref<{
 
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
+
+/**
+ * @function
+ * @desc 加载关联合同信息
+ */
+const loadContractDetail = (event: string) => {
+  formProps.value.loading = true;
+  ContractApis.getContractDetail({
+    no: event
+  }).then(res => {
+    if (res) {
+      contractRef.value = res;
+    }
+  }).catch((err) => {
+    message.warning(err?.message || '获取不到合同信息');
+  }).finally(() => {
+    formProps.value.loading = false;
+  });
+}
+
+const handleScanContractChange = debounce((event: any) => {
+  if (event) {
+    loadContractDetail(event);
+  }
+}, 500)
 
 /**
  * @function
@@ -178,7 +225,7 @@ watch(() => props.record, (record) => {
     if (record && record.id) {
       const { contractId, contractName, customerId, customerName } = record;
       formData.value = {
-        ...pick(record, ['amount', 'date', 'remark'])
+        ...pick(record, ['amount', 'remark'])
       };
       /** 更新选择的合同 */
       contractRef.value = {
@@ -209,7 +256,7 @@ const submit = () => {
     const payload = {
       contractId,
       ...omit(formData.value, ['date']),
-      date: dayjs(formData.value.date).valueOf(),
+      // date: dayjs(formData.value.date).valueOf(),
       customerId,
     };
 

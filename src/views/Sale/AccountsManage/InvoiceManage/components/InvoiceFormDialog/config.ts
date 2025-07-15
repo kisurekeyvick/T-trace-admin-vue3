@@ -2,6 +2,8 @@ export interface IFormData {
   amount: number
   date: any
   remark: string
+  contractAction: boolean
+  scanContractStr: string
   [key:string]: any
 }
 
@@ -13,6 +15,8 @@ export const getInitFormData = (): IFormData => {
   return {
     amount: 1,
     date: undefined,
-    remark: ''
+    remark: '',
+    contractAction: true,
+    scanContractStr: '',
   }
 }
