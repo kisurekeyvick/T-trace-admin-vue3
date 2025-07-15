@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { formatDate } from '@/utils/formatTime'
 import * as NotifyMessageApi from '@/api/system/notify/message'
+import { Link } from '@element-plus/icons-vue';
 
 defineOptions({ name: 'Message' })
 
@@ -79,9 +80,20 @@ onMounted(() => {
                   <span class="message-title">
                     {{ item.templateNickname }}：{{ item.templateContent }}
                   </span>
-                  <span class="message-date">
-                    {{ formatDate(item.createTime) }}
-                  </span>
+                  <div class="message-bottom">
+                    <span class="message-date">
+                      {{ formatDate(item.createTime) }}
+                    </span>
+
+                    <span class="message-link">
+                      <el-link 
+                        :icon="Link"
+                        :href="item.templateParams.detailUrl"
+                      >
+                        点击前往{{ item.templateParams.processInstanceName }}
+                      </el-link>
+                    </span>
+                  </div>
                 </div>
               </div>
             </template>
@@ -134,9 +146,23 @@ onMounted(() => {
         margin-bottom: 5px;
       }
 
-      .message-date {
+      .message-date,
+      .message-link {
         font-size: 12px;
         color: var(--el-text-color-secondary);
+      }
+
+      .message-link {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 12px;
+      }
+
+      .message-bottom {
+        display: grid;
+        grid-template-columns: 180px 1fr;
+        align-items: center;
       }
     }
   }
