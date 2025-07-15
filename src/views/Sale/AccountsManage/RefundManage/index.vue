@@ -46,7 +46,7 @@
         <el-button 
           type="primary"
           plain
-          @click="handleAdd">
+          @click="handleRefundAction('add')">
           <Icon class="mr-5px" icon="ep:plus" />
           退款
         </el-button>
@@ -73,14 +73,22 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="120"
+        width="150"
       >
         <template #default="scope">
-          <el-button link type="info" size="small" @click="handleView(scope.row)">
+          <el-button link type="info" size="small" @click="handleRefundAction('view', scope.row)">
             查看
           </el-button>
-          <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
+          <el-button link type="primary" size="small" @click="handleRefundAction('edit', scope.row)">
             编辑
+          </el-button>
+          <el-button
+            link
+            type="danger"
+            @click="handleRefundAction('delete', scope.row)"
+            v-hasRole="['super_admin']"
+          >
+            删除
           </el-button>
         </template>
       </el-table-column>
@@ -114,6 +122,7 @@ import type { IListItem } from './config';
 import { omit } from 'lodash-es';
 
 const message = useMessage();
+const router = useRouter();
 
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
@@ -253,6 +262,21 @@ const handleCompleteFormDialog = () => {
       getList();
     });
   } catch {}
+}
+
+const handleRefundAction = (action: 'view' | 'add' | 'edit' | 'delete', record: any) => {
+  if (action === 'add') {
+    /** 新增 */
+    router.push(`/sale/accountsManage/refundFormPage?action=add`);
+  } else if (action === 'edit') {
+    /** 编辑 */
+    router.push(`/sale/accountsManage/refundFormPage?action=edit&formId=${record.id}`);
+  } else if (action === 'view') {
+    /** 编辑 */
+    router.push(`/sale/accountsManage/refundFormPage?action=view&formId=${record.id}`);
+  } else if (action === 'delete') {
+    handleDelete(record);
+  }
 }
 
 /** 初始化 **/

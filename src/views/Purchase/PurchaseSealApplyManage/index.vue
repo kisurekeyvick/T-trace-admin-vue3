@@ -144,9 +144,17 @@
         fixed="right" 
         label="操作" 
         align="center" 
-        width="250px"
+        width="280px"
       >
         <template #default="scope">
+          <el-button
+            link
+            type="info"
+            @click="handleFormAction('view', scope.row)"
+          >
+            查看
+          </el-button>
+
           <template v-if="canEdit(scope.row)">
             <el-button
               link
@@ -318,13 +326,16 @@ const handleDelete = async (id: number) => {
  * @function
  * @desc 表单操作
  */
-const handleFormAction = (action: 'add' | 'edit', record: any) => {
+const handleFormAction = (action: 'view' | 'add' | 'edit', record: any) => {
   if (action === 'add') {
     /** 新增 */
     router.push(`/purchase/pdfSealFormPage?action=add`);
   } else if (action === 'edit') {
     /** 编辑 */
     router.push(`/purchase/pdfSealFormPage?action=edit&formId=${record.id}`);
+  } else if (action === 'view') {
+    /** 编辑 */
+    router.push(`/purchase/pdfSealFormPage?action=view&formId=${record.id}`);
   }
 }
 

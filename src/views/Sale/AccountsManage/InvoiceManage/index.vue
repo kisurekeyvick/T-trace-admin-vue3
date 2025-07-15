@@ -48,7 +48,7 @@
           plain
           @click="handleAdd">
           <Icon class="mr-5px" icon="ep:plus" />
-          开票
+          开票申请
         </el-button>
       </el-form-item>
     </el-form>

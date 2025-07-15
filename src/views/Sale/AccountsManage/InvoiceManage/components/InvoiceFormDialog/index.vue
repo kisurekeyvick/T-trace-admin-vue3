@@ -14,18 +14,21 @@
       v-loading="formProps.loading"
     >
       <!-- 扫码枪关联 -->
-      <el-form-item label="扫码查询合同:" prop="scanContractStr">
-        <el-input 
-          v-model="formData.scanContractStr"
-          placeholder="请使用扫码枪进行关联合同"
-          clearable
-          @change="handleScanContractChange"
-        >
-          <template #append>
-            <el-button :icon="Search" />
-          </template>
-        </el-input>
-      </el-form-item>
+      <template v-if="disable">
+        <el-form-item label="扫码查询合同:" prop="scanContractStr">
+          <el-input 
+            v-model="formData.scanContractStr"
+            placeholder="请使用扫码枪进行关联合同"
+            clearable
+            class="!w-350px"
+            @change="handleScanContractChange"
+          >
+            <template #append>
+              <el-button :icon="Search" />
+            </template>
+          </el-input>
+        </el-form-item>
+      </template>
       <el-form-item label="关联合同:" required>
         <template v-if="contractRef">
           <el-tag 
@@ -110,10 +113,9 @@ import ContractChooseDialog from '@/views/Contract/ContractListManage/components
 import { Plus, EditPen, Search } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
 import type { FormInstance, FormRules } from 'element-plus';
-import { cloneDeep, omit, pick } from 'lodash-es';
+import { cloneDeep, omit, pick, debounce } from 'lodash-es';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
-import { debounce } from 'min-dash';
 
 const message = useMessage();
 

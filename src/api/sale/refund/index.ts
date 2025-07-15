@@ -18,6 +18,11 @@ export const getRefundList = (params: any) => {
   return request.get({ url: 'trace/contract/refund/page', params })
 }
 
+/** 【账目管理】【退款管理】分页 */
+export const getRefundDetail = (id: any) => {
+  return request.get({ url: 'trace/contract/refund/get?id=' + id})
+}
+
 /** 【账目管理】【退款管理】删除 */
 export const deleteRefund = (id: number) => {
   return request.delete({ url: 'trace/contract/refund/delete?id=' + id})

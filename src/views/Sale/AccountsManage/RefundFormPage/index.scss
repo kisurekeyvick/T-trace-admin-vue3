@@ -1,0 +1,12 @@
+@import '@/styles/common/common.scss';
+
+.RefundFormPage {
+  position: relative;
+  
+  .footer{
+    text-align: center;
+    margin-top: 32px;
+  
+    @include formFooterStyle;
+  }
+}
