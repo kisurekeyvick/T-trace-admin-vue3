@@ -9,6 +9,7 @@
       ref="formRef"
       :model="formData"
       :rules="formRule"
+      :disabled="disable"
       label-width="120px"
       v-loading="formProps.loading"
     >
@@ -17,20 +18,22 @@
           <el-tag 
             class="elTagTaskItem"
             type="success"
-            closable
+            :closable="!disable"
             @close="handleContractAction('clear')"
           >{{ contractRef?.name }}</el-tag>
         </template>
 
-        <el-button 
-          class="elTagTaskItem-editBtn"
-          type="primary" 
-          plain
-          size="small"
-          :icon="EditPen"  
-          circle
-          @click="handleContractAction('choose')"
-        />
+        <template v-if="!disable">
+          <el-button 
+            class="elTagTaskItem-editBtn"
+            type="primary" 
+            plain
+            size="small"
+            :icon="EditPen"  
+            circle
+            @click="handleContractAction('choose')"
+          />
+        </template>
       </el-form-item>
 
       <template v-if="contractRef">
@@ -49,7 +52,7 @@
           controls-position="right"
         />
       </el-form-item>
-      <el-form-item label="回款时间:" prop="date">
+      <!-- <el-form-item label="回款时间:" prop="date">
         <el-date-picker
           v-model="formData.date"
           type="datetime"
@@ -58,7 +61,7 @@
           date-format="YYYY/MM/DD ddd"
           time-format="A hh:mm:ss"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="备注:" props="remark">
         <el-input
             type='textarea'
@@ -80,7 +83,9 @@
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="cancel()">取消</el-button>
-        <el-button :loading="formProps.loading" type="primary" @click="submit()">提交</el-button>
+        <template v-if="!disable">
+          <el-button :loading="formProps.loading" type="primary" @click="submit()">提交</el-button>
+        </template>
       </div>
     </template>
   </Dialog>
@@ -104,6 +109,8 @@ const props = defineProps<{
   title: string
 }>();
 
+const disable = props.action === 'view';
+
 /** 选择合同 */
 const contractRef = ref<any>(null); 
 const chooseContractProps = ref<{
@@ -122,7 +129,7 @@ const formRef = ref<FormInstance>();
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   amount: [{  required: true, message: '请输入金额', trigger: 'blur' }], 
-  date: [{  required: true, message: '请选择时间', trigger: 'blur' }], 
+  // date: [{  required: true, message: '请选择时间', trigger: 'blur' }], 
 });
 const formProps = ref<{
   loading: boolean
@@ -178,7 +185,7 @@ watch(() => props.record, (record) => {
     if (record && record.id) {
       const { contractId, contractName, customerId, customerName } = record;
       formData.value = {
-        ...pick(record, ['amount', 'date', 'remark'])
+        ...pick(record, ['amount', 'remark'])
       };
       /** 更新选择的合同 */
       contractRef.value = {
@@ -209,7 +216,7 @@ const submit = () => {
     const payload = {
       contractId,
       ...omit(formData.value, ['date']),
-      date: dayjs(formData.value.date).valueOf(),
+      // date: dayjs(formData.value.date).valueOf(),
       customerId,
     };
 

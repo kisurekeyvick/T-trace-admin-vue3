@@ -206,7 +206,7 @@ const handleView = (record) => {
     show: true,
     record: cloneDeep(record),
     action: 'view',
-    title: '修改回款'
+    title: '查看回款'
   };
 }
 
