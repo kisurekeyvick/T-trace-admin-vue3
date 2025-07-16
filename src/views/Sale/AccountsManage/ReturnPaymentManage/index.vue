@@ -28,10 +28,12 @@
       <el-form-item label="回款时间" prop="time">
         <el-date-picker
           v-model="queryParams.time"
+          value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
-          start-placeholder="请选择开始时间"
-          end-placeholder="请选择结束时间"
-          format="YYYY-MM-DD"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
+          class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
@@ -73,7 +75,7 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="120"
+        width="150"
       >
         <template #default="scope">
           <el-button link type="info" size="small" @click="handleView(scope.row)">
@@ -81,6 +83,15 @@
           </el-button>
           <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
             编辑
+          </el-button>
+          <el-button
+            link
+            type="danger"
+            size="small"
+            @click="handleReturnPayAction('delete', scope.row)"
+            v-hasRole="['super_admin']"
+          >
+            删除
           </el-button>
         </template>
       </el-table-column>
@@ -144,18 +155,8 @@ const formProps = ref<{
 const getList = async () => {
   loading.value = true
   try {
-    const timePayload = {}
-    if (Array.isArray(queryParams.time) && queryParams.time.length > 0) {
-      const [start, end] = queryParams.time;
-      Object.assign(timePayload, {
-        startTime: dayjs(new Date(start)).format('YYYY-MM-DD 00:00:00'),
-        endTime: dayjs(new Date(end)).format('YYYY-MM-DD 23:59:59'),
-      });
-    }
-
     const payload = {
-      ...omit(queryParams, ['time']),
-      ...timePayload
+      ...queryParams
     };
     
     const { list: dataList, total: totalValue } = await apis.getReturnPaymentList(payload);
@@ -253,6 +254,18 @@ const handleDelete = async (record) => {
       getList();
     });
   } catch {}
+}
+
+/**
+ * @function
+ * @desc 回款操作
+ */
+const handleReturnPayAction = (action: 'view' | 'add' | 'edit' | 'delete', record: any) => {
+  if (action === 'add') {
+
+  } else if (action === 'delete') {
+    handleDelete(record);
+  }
 }
 
 /** 初始化 **/

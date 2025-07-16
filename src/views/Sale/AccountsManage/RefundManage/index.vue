@@ -28,10 +28,12 @@
       <el-form-item label="退款时间" prop="time">
         <el-date-picker
           v-model="queryParams.time"
+          value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
-          start-placeholder="请选择开始时间"
-          end-placeholder="请选择结束时间"
-          format="YYYY-MM-DD"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
+          class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
@@ -48,7 +50,7 @@
           plain
           @click="handleRefundAction('add')">
           <Icon class="mr-5px" icon="ep:plus" />
-          退款
+          退款申请
         </el-button>
       </el-form-item>
     </el-form>
@@ -85,6 +87,7 @@
           <el-button
             link
             type="danger"
+            size="small"
             @click="handleRefundAction('delete', scope.row)"
             v-hasRole="['super_admin']"
           >
@@ -136,7 +139,7 @@ const queryParams = reactive<any>({
 });
 const queryFormRef = ref() // 搜索的表单
 
-/** 回款表单弹窗 */
+/** 退款表单弹窗 */
 const formProps = ref<{
   show: boolean
   record: any
@@ -153,18 +156,8 @@ const formProps = ref<{
 const getList = async () => {
   loading.value = true
   try {
-    const timePayload = {}
-    if (Array.isArray(queryParams.time) && queryParams.time.length > 0) {
-      const [start, end] = queryParams.time;
-      Object.assign(timePayload, {
-        startTime: dayjs(new Date(start)).format('YYYY-MM-DD 00:00:00'),
-        endTime: dayjs(new Date(end)).format('YYYY-MM-DD 23:59:59'),
-      });
-    }
-
     const payload = {
-      ...omit(queryParams, ['time']),
-      ...timePayload
+      ...queryParams
     };
 
     const { list: dataList, total: totalValue } = await apis.getRefundList(payload);
@@ -192,61 +185,61 @@ const resetQuery = () => {
   handleQuery()
 }
 
-/**
- * @function
- * @desc 新增
- */
-const handleAdd = () => {
-  formProps.value = {
-    show: true,
-    record: null,
-    action: 'add',
-    title: '新增退款'
-  };
-}
+// /**
+//  * @function
+//  * @desc 新增
+//  */
+// const handleAdd = () => {
+//   formProps.value = {
+//     show: true,
+//     record: null,
+//     action: 'add',
+//     title: '新增退款'
+//   };
+// }
 
-/**
- * @function
- * @desc 查看
- */
-const handleView = (record) => {
-  formProps.value = {
-    show: true,
-    record: cloneDeep(record),
-    action: 'view',
-    title: '查看退款'
-  };
-}
+// /**
+//  * @function
+//  * @desc 查看
+//  */
+// const handleView = (record) => {
+//   formProps.value = {
+//     show: true,
+//     record: cloneDeep(record),
+//     action: 'view',
+//     title: '查看退款'
+//   };
+// }
 
-/**
- * @function
- * @desc 查看详情
- */
-const handleEdit = (record) => {
-  formProps.value = {
-    show: true,
-    record: cloneDeep(record),
-    action: 'edit',
-    title: '修改退款'
-  };
-}
+// /**
+//  * @function
+//  * @desc 查看详情
+//  */
+// const handleEdit = (record) => {
+//   formProps.value = {
+//     show: true,
+//     record: cloneDeep(record),
+//     action: 'edit',
+//     title: '修改退款'
+//   };
+// }
 
-/**
- * @function
- * @desc 关闭表单弹窗
- */
-const handleCloseFormDialog = () => {
-  formProps.value.show = false;
-}
+// /**
+//  * @function
+//  * @desc 关闭表单弹窗
+//  */
+// const handleCloseFormDialog = () => {
+//   formProps.value.show = false;
+// }
 
-/**
- * @function
- * @desc 完成表单填写
- */
-const handleCompleteFormDialog = () => {
-  handleCloseFormDialog();
-  getList();
-}
+// /**
+//  * @function
+//  * @desc 完成表单填写
+//  */
+// const handleCompleteFormDialog = () => {
+//   handleCloseFormDialog();
+//   getList();
+// }
 
 /**
  * @function
@@ -264,6 +257,10 @@ const handleCompleteFormDialog = () => {
   } catch {}
 }
 
+/**
+ * @function
+ * @desc 退款操作
+ */
 const handleRefundAction = (action: 'view' | 'add' | 'edit' | 'delete', record: any) => {
   if (action === 'add') {
     /** 新增 */

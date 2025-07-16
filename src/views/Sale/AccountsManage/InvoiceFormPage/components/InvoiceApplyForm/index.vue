@@ -1,0 +1,284 @@
+<template>
+  <div
+    class="InvoiceApplyForm" 
+    :class="[
+      inBpmnView ? 'inBpmnView' : 'baseForm'
+    ]"
+  >
+    <p class="InvoiceApplyForm-title" v-if="title">
+      {{ title }}
+    </p>
+
+    <el-tabs v-model="activeTab" type="card">
+      <el-tab-pane label="基础信息" name="baseDetail">
+        <el-form
+          ref="formRef"
+          :model="formData"
+          :rules="formRule"
+          :disabled="readable"
+          label-width="120px"
+          v-loading="formProps.loading"
+        >
+          <!-- 扫码枪关联 -->
+          <template v-if="!readable">
+            <el-form-item label="扫码查询合同:" prop="scanContractStr">
+              <el-input 
+                v-model="formData.scanContractStr"
+                placeholder="请使用扫码枪进行关联合同"
+                clearable
+                class="!w-350px"
+                @change="handleScanContractChange"
+              >
+                <template #append>
+                  <el-button :icon="Search" />
+                </template>
+              </el-input>
+            </el-form-item>
+          </template>
+          <el-form-item label="关联合同:" required>
+            <template v-if="contractRef">
+              <el-tag 
+                class="elTagTaskItem"
+                type="success"
+                :closable="!readable"
+                @close="handleContractAction('clear')"
+              >{{ contractRef?.name }}</el-tag>
+            </template>
+
+            <template v-if="!readable">
+              <el-button 
+                class="elTagTaskItem-editBtn"
+                type="primary" 
+                plain
+                size="small"
+                :icon="EditPen"  
+                circle
+                @click="handleContractAction('choose')"
+              />
+            </template>
+          </el-form-item>
+
+          <template v-if="contractRef">
+            <el-form-item label="关联客户:">
+              <span>{{ contractRef.customerName }}</span>
+            </el-form-item>
+          </template>
+
+          <el-form-item label="开票金额(元):" prop="amount">
+            <el-input-number
+              class="formItemInputNumber"
+              v-model="formData.amount"
+              :min="1"
+              :step="0.01"
+              :precision="2"
+              controls-position="right"
+            />
+          </el-form-item>
+          <el-form-item label="申请理由:" props="remark">
+            <el-input
+                type='textarea'
+                :rows="4"
+                v-model="formData.remark"
+              />
+          </el-form-item>
+        </el-form>
+      </el-tab-pane>
+      <template v-if="action === 'view' && !inBpmnView">
+        <el-tab-pane label="审批记录" name="bpmnRecord">
+          <el-scrollbar>
+            <ProcessInstanceTaskList
+              ref="processInstanceTaskListRef"
+            />
+          </el-scrollbar>
+        </el-tab-pane>
+      </template>
+    </el-tabs>
+
+    <template v-if="chooseContractProps.show">
+      <ContractChooseDialog 
+        :title="chooseContractProps.title"
+        :choosedContract="chooseContractProps.choosedContract"
+        @close="handleContractAction('close')"
+        @complete="handleCompleteChooseContract"
+      />
+    </template>
+  </div>
+</template>
+<script lang="ts" setup>
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
+import { BussinessUploadFile } from '@/components/UploadFile';
+import ProcessInstanceTaskList from '@/views/bpm/processInstance/detail/ProcessInstanceTaskList.vue';
+/** 业务层 */
+import * as ContractApis from '@/api/contract/contractList/index';
+import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
+import { Plus, EditPen, Search } from '@element-plus/icons-vue';
+import dayjs from 'dayjs';
+import type { FormInstance, FormRules } from 'element-plus';
+import { cloneDeep, omit, pick, debounce } from 'lodash-es';
+import { getInitFormData } from './config';
+import type { IFormData } from './config';
+
+const message = useMessage();
+
+/** 传递的参数 */
+const props = defineProps<{
+  readable: boolean
+  title: string
+  action: 'add' | 'edit' | 'view'
+  inBpmnView: boolean
+}>()
+
+/** 当前的Tab */
+const activeTab = ref('baseDetail')
+
+/** 选择合同 */
+const contractRef = ref<any>(null); 
+const chooseContractProps = ref<{
+  show: boolean
+  title: string
+  choosedContract: any,
+}>({
+  show: false,
+  title: '',
+  choosedContract: null,
+});
+
+/** 流程审批实例 */
+const processInstanceTaskListRef = ref<any>(null);
+
+const formRef = ref<FormInstance>();
+const formData = ref<IFormData>(getInitFormData());
+const formRule = reactive<FormRules<any>>({
+  amount: [{  required: true, message: '请输入开票金额', trigger: 'blur' }], 
+  // date: [{  required: true, message: '请选择时间', trigger: 'blur' }], 
+});
+const formProps = ref<{
+  loading: boolean
+}>({
+  loading: false
+});
+
+/**
+ * @function
+ * @desc 加载关联合同信息
+ */
+const loadContractDetail = (event: string) => {
+  formProps.value.loading = true;
+  ContractApis.getContractDetail({
+    no: event
+  }).then(res => {
+    if (res) {
+      contractRef.value = res;
+    }
+  }).catch((err) => {
+    message.warning(err?.message || '获取不到合同信息');
+  }).finally(() => {
+    formProps.value.loading = false;
+  });
+};
+
+const handleScanContractChange = debounce((event: any) => {
+  if (event) {
+    loadContractDetail(event);
+  }
+}, 500);
+
+/**
+ * @function
+ * @desc 针对选择关联的操作
+ */
+ const handleContractAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清除选择的合同 */
+    contractRef.value = null;
+  } else if (action === 'choose') {
+    /** 开始选择合同 */
+    chooseContractProps.value = {
+      show: true,
+      title: '合同选择',
+      choosedContract: contractRef.value || null
+    };
+  } else if (action === 'close') {
+    /** 取消选择合同 */
+    chooseContractProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成选择合同
+ */
+const handleCompleteChooseContract = async(contractInfo) => {
+  handleContractAction('close');
+  if (contractInfo) {
+    console.log('contractInfo', contractInfo)
+    contractRef.value = cloneDeep(contractInfo);
+  }
+}
+
+/**
+ * @function
+ * @desc 获取表单数据
+ */
+const onGetFormData = async () => {
+  return new Promise((resolve, reject) => {
+    if (!contractRef.value) {
+      message.warning('请选择关联合同项目!');
+      reject('');
+      return;
+    }
+
+    formRef?.value?.validate().then(res => {
+      const { id: contractId, customerId } = contractRef.value;
+      const payload = {
+        contractId,
+        ...omit(formData.value, ['date']),
+        // date: dayjs(formData.value.date).valueOf(),
+        customerId,
+      };
+
+      resolve(payload);
+    })
+  });
+}
+
+const loadBpmnTasks = (id: string) => {
+  if (processInstanceTaskListRef.value) {
+    processInstanceTaskListRef.value.onLoadTasks(id);
+  }
+}
+
+/**
+ * @function
+ * @desc 初始化表单数据
+ */
+ const onInitFormData = async (resData: any) => {
+  const { contractId, contractName, customerId, customerName } = resData;
+  formData.value = {
+    ...pick(resData, ['amount', 'date', 'remark'])
+  };
+  /** 更新选择的合同 */
+  contractRef.value = {
+    id: contractId,
+    name: contractName,
+    customerId,
+    customerName
+  };
+
+  nextTick(() => {
+    const { processInstanceId } = resData;
+    loadBpmnTasks(processInstanceId);
+  });
+}
+
+defineExpose({
+  'onGetFormData': onGetFormData,
+  'onInitFormData': onInitFormData
+})
+</script>
+<script lang="ts">
+export default { name: 'InvoiceApplyForm' };
+</script>
+<style lang="scss" scoped>
+@import url('./index.scss');
+</style>

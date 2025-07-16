@@ -18,6 +18,11 @@ export const getInvoiceList = (params: any) => {
   return request.get({ url: 'trace/contract/invoice/page', params })
 }
 
+/** 【账目管理】【开票管理】分页 */
+export const getInvoiceDetail = (id: any) => {
+  return request.get({ url: 'trace/contract/invoice/get?id=' + id })
+}
+
 /** 【账目管理】【开票管理】删除 */
 export const deleteInvoice = (id: number) => {
   return request.delete({ url: 'trace/contract/invoice/delete?id=' + id})

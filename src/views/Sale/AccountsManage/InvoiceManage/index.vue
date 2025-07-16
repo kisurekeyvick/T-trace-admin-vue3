@@ -28,10 +28,12 @@
       <el-form-item label="开票时间" prop="time">
         <el-date-picker
           v-model="queryParams.time"
+          value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
-          start-placeholder="请选择开始时间"
-          end-placeholder="请选择结束时间"
-          format="YYYY-MM-DD"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
+          class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
@@ -46,7 +48,7 @@
         <el-button 
           type="primary"
           plain
-          @click="handleAdd">
+          @click="handleInvoiceAction('add')">
           <Icon class="mr-5px" icon="ep:plus" />
           开票申请
         </el-button>
@@ -73,18 +75,21 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="120"
+        width="150"
       >
         <template #default="scope">
-          <el-button link type="info" size="small" @click="handleView(scope.row)">
+          <el-button link type="info" size="small" @click="handleInvoiceAction('view', scope.row)">
             查看
           </el-button>
-          <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
+          <el-button link type="primary" size="small" @click="handleInvoiceAction('edit', scope.row)">
             编辑
           </el-button>
-          <!-- <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
+          <el-button link type="danger" size="small" 
+            @click="handleInvoiceAction('delete', scope.row)"
+            v-hasRole="['super_admin']"
+          >
             删除
-          </el-button> -->
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -117,6 +122,7 @@ import type { IListItem } from './config';
 import { omit } from 'lodash-es';
 
 const message = useMessage();
+const router = useRouter();
 
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
@@ -147,18 +153,8 @@ const formProps = ref<{
 const getList = async () => {
   loading.value = true
   try {
-    const timePayload = {}
-    if (Array.isArray(queryParams.time) && queryParams.time.length > 0) {
-      const [start, end] = queryParams.time;
-      Object.assign(timePayload, {
-        startTime: dayjs(new Date(start)).format('YYYY-MM-DD 00:00:00'),
-        endTime: dayjs(new Date(end)).format('YYYY-MM-DD 23:59:59'),
-      });
-    }
-
     const payload = {
-      ...omit(queryParams, ['time']),
-      ...timePayload
+      ...queryParams
     };
 
     const { list: dataList, total: totalValue } = await apis.getInvoiceList(payload);
@@ -186,61 +182,61 @@ const resetQuery = () => {
   handleQuery()
 }
 
-/**
- * @function
- * @desc 新增
- */
-const handleAdd = () => {
-  formProps.value = {
-    show: true,
-    record: null,
-    action: 'add',
-    title: '新增开票'
-  };
-}
+// /**
+//  * @function
+//  * @desc 新增
+//  */
+// const handleAdd = () => {
+//   formProps.value = {
+//     show: true,
+//     record: null,
+//     action: 'add',
+//     title: '新增开票'
+//   };
+// }
 
-/**
- * @function
- * @desc 查看
- */
-const handleView = (record) => {
-  formProps.value = {
-    show: true,
-    record: cloneDeep(record),
-    action: 'view',
-    title: '查看开票'
-  };
-}
+// /**
+//  * @function
+//  * @desc 查看
+//  */
+// const handleView = (record) => {
+//   formProps.value = {
+//     show: true,
+//     record: cloneDeep(record),
+//     action: 'view',
+//     title: '查看开票'
+//   };
+// }
 
-/**
- * @function
- * @desc 查看详情
- */
-const handleEdit = (record) => {
-  formProps.value = {
-    show: true,
-    record: cloneDeep(record),
-    action: 'edit',
-    title: '修改开票'
-  };
-}
+// /**
+//  * @function
+//  * @desc 查看详情
+//  */
+// const handleEdit = (record) => {
+//   formProps.value = {
+//     show: true,
+//     record: cloneDeep(record),
+//     action: 'edit',
+//     title: '修改开票'
+//   };
+// }
 
-/**
- * @function
- * @desc 关闭表单弹窗
- */
-const handleCloseFormDialog = () => {
-  formProps.value.show = false;
-}
+// /**
+//  * @function
+//  * @desc 关闭表单弹窗
+//  */
+// const handleCloseFormDialog = () => {
+//   formProps.value.show = false;
+// }
 
-/**
- * @function
- * @desc 完成表单填写
- */
-const handleCompleteFormDialog = () => {
-  handleCloseFormDialog();
-  getList();
-}
+// /**
+//  * @function
+//  * @desc 完成表单填写
+//  */
+// const handleCompleteFormDialog = () => {
+//   handleCloseFormDialog();
+//   getList();
+// }
 
 /**
  * @function
@@ -256,6 +252,25 @@ const handleDelete = async (record) => {
       getList();
     });
   } catch {}
+}
+
+/**
+ * @function
+ * @desc 开票操作
+ */
+const handleInvoiceAction = (action: 'view' | 'add' | 'edit' | 'delete', record: any) => {
+  if (action === 'add') {
+    /** 新增 */
+    router.push(`/sale/accountsManage/invoiceFormPage?action=add`);
+  } else if (action === 'edit') {
+    /** 编辑 */
+    router.push(`/sale/accountsManage/invoiceFormPage?action=edit&formId=${record.id}`);
+  } else if (action === 'view') {
+    /** 编辑 */
+    router.push(`/sale/accountsManage/invoiceFormPage?action=view&formId=${record.id}`);
+  } else if (action === 'delete') {
+    handleDelete(record);
+  }
 }
 
 /** 初始化 **/
