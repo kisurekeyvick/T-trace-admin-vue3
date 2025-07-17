@@ -4,14 +4,37 @@
       <el-tabs 
         v-model="tabInfo.activeTab" 
         class="entrustForm-tabs"
+        type="card"
         @tab-change="handleTabChange"
       >
         <el-tab-pane label="委托信息" name="entrustInfo" />
-        <template v-if="tabInfo.action !== 'add'">
-          <el-tab-pane label="方法因子" name="factorMethod" />
-          <el-tab-pane label="测点配置" name="measurePoints" />
-        </template>
-      </el-tabs>
+          <template v-if="tabInfo.action !== 'add'">
+            <el-tab-pane label="方法因子" name="factorMethod">
+              <EntrustFactorMethod 
+                :action="tabInfo.action"
+                :entrustRecord="entrustRecord"
+                :factorMethodList="factorMethodList"
+              />
+            </el-tab-pane>
+            <el-tab-pane label="测点配置" name="measurePoints">
+              <MeasurePoints
+                :action="tabInfo.action"
+                :entrustRecord="entrustRecord"
+                :customerRecord="customerRecord"
+                :factorMethodList="factorMethodList"
+              />
+            </el-tab-pane>
+          </template>
+          <template v-if="tabInfo.action === 'view' && !businessKey">
+            <el-tab-pane label="审批记录" name="bpmnRecord">
+              <el-scrollbar>
+                <ProcessInstanceTaskList
+                  ref="processInstanceTaskListRef"
+                />
+              </el-scrollbar>
+            </el-tab-pane>
+          </template>
+        </el-tabs>
     </ContentWrap>
 
     <div class="content" v-loading="loading">
@@ -25,10 +48,11 @@
           :detectionFactorptions="detectionFactorptions"
           :projectCharacterOptions="projectCharacterOptions"
           :testMainBodyOptions="testMainBodyOptions"
+          :inBpmnView="businessKey ? true : false"
           @complete="handleCompleteEntrustInfo"
         />
       </template>
-      <template v-else-if="tabInfo.activeTab === 'factorMethod'">
+      <!-- <template v-else-if="tabInfo.activeTab === 'factorMethod'">
         <EntrustFactorMethod 
           :action="tabInfo.action"
           :entrustRecord="entrustRecord"
@@ -42,11 +66,19 @@
           :customerRecord="customerRecord"
           :factorMethodList="factorMethodList"
         />
-      </template>
+      </template> -->
     </div>
   </div>
 </template>
 <script lang="ts" setup>
+/** 流程相关信息 */
+import { BpmnProcessDefinitionKeyEnum, BpmnSealApplicationStepEnum,
+  BpmnProcessList
+} from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
+import * as ProcessInstanceApi from '@/api/bpm/processInstance';
+import { NodeType, CandidateStrategy } from '@/components/SimpleProcessDesignerV2/src/consts';
+import ProcessInstanceTaskList from '@/views/bpm/processInstance/detail/ProcessInstanceTaskList.vue';
+/** 业务信息 */
 import * as apis from '@/api/entrust/entrustList/index';
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import * as DetectionFactorApis from '@/api/data/detectionFactor/index';
@@ -63,8 +95,16 @@ const router = useRouter();
 
 /** 传递的参数 */
 const props = defineProps<{
-  /** 流程实例 */
+  /** 表单ID */
   businessKey?: string
+  queryInfo: {
+    id: string
+    taskId: string
+    processDefinitionKey: BpmnProcessDefinitionKeyEnum | ''
+  }
+  /** 流程实例 */
+  processDetail: any
+  activityNodes: ProcessInstanceApi.ApprovalNodeInfo[]
 }>();
 
 const tabInfo = ref<{
@@ -76,6 +116,9 @@ const tabInfo = ref<{
   action: 'add',
   activeTab: 'entrustInfo',
 });
+
+/** 流程审批实例 */
+const processInstanceTaskListRef = ref<any>(null);
 
 /** 状态选项 */
 const instrumentTypeOptions = ref<IOptions>([]);
@@ -148,7 +191,11 @@ const loadDictData = () => {
   });
 }
 
-
+const loadBpmnTasks = (id: string) => {
+  if (processInstanceTaskListRef.value) {
+    processInstanceTaskListRef.value.onLoadTasks(id);
+  }
+}
 
 /**
  * @function
@@ -182,6 +229,12 @@ const getEntrustDetail = () => {
       
       /** 加载方法因子 */
       loadEntrustFactorMethods(quotePriceDetail.id);
+
+      /** 加载流程审批任务 */
+      nextTick(() => {
+        const { processInstanceId } = res;
+        loadBpmnTasks(processInstanceId);
+      });
     }).finally(() => {
       loading.value = false;
     });

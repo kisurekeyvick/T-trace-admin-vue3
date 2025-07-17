@@ -66,7 +66,7 @@
       stripe
     >
       <el-table-column align="left" fixed min-width="150" show-overflow-tooltip label="因子名称" prop="name" />
-      <el-table-column align="left" min-width="150" label="分类" show-overflow-tooltip prop="sampleTypeFormat" />
+      <!-- <el-table-column align="left" min-width="150" label="分类" show-overflow-tooltip prop="sampleTypeFormat" /> -->
       <!-- <el-table-column align="left" min-width="150" label="关联介质" show-overflow-tooltip prop="mediumsFormat" /> -->
       <!-- <el-table-column align="left" min-width="220" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
         <template #default="scope">
@@ -207,16 +207,16 @@ const getList = async () => {
     const { list: dataList, total: totalValue } = await apis.getDetectionFactorList(payload);
     list.value = dataList.map(item => {
       const { 
-        // instrumentMiddleCategories, mediums, 
-        compound, sampleTypeId } = item;
+        // instrumentMiddleCategories, mediums, sampleTypeId
+        compound,  } = item;
       // const instrumentMiddleCategoriesIdList = instrumentMiddleCategories.split(',');
       // const instrumentMiddleCategoriesList = instrumentTypeOptions.value.filter(i => instrumentMiddleCategoriesIdList.includes(i.value));
       // const mediumsTarget = mediumOptions.value.find(i => i.value === mediums);
-      const sampleTypeTarget = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
+      // const sampleTypeTarget = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
 
       return {
         ...item,
-        sampleTypeFormat: sampleTypeTarget?.label || sampleTypeId,
+        // sampleTypeFormat: sampleTypeTarget?.label || sampleTypeId,
         compoundFormat: Number(compound) === 1 ? '是' : '否',
         // instrumentMiddleCategoriesList,
         createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',

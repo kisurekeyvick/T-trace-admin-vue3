@@ -102,7 +102,11 @@
           重置
         </el-button>
         <template v-if="pageType !== 'QualityControl'">
-          <el-button @click="addEntrustForm">
+          <el-button 
+            type="primary"
+            plain
+            @click="addEntrustForm"
+          >
             <Icon class="mr-5px" icon="ep:plus" />
             新增委托
           </el-button>

@@ -2,7 +2,7 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="700"
+    width="850"
     @close="cancel()"
   >
     <el-form
@@ -10,7 +10,7 @@
       :model="formData"
       :rules="formRule"
       v-loading="formProps.loading"
-      :label-width="130"
+      :label-width="120"
     >
       <!-- <el-form-item label="类型:" prop="type">
         <el-select
@@ -26,128 +26,170 @@
             />
         </el-select>
       </el-form-item> -->
-      <el-form-item label="关联检测因子:" v-if="formData.type !== goodTypeEnum.OTHER" required>
-        <div>
-          <template v-if="detectionFactorRef">
-            <el-tag 
-              class="elTagTaskItem"
-              type="success"
-              closable
-              @close="handleDetectionFactorAction('clear')"
-            >{{ detectionFactorRef.name }}</el-tag>
-          </template>
+      <el-row :gutter="24">
+        <el-col :span="12">
+          <el-form-item label="关联检测因子:" v-if="formData.type !== goodTypeEnum.OTHER" required>
+            <div>
+              <template v-if="detectionFactorRef">
+                <el-tag 
+                  class="elTagTaskItem"
+                  type="success"
+                  closable
+                  @close="handleDetectionFactorAction('clear')"
+                >{{ detectionFactorRef.name }}</el-tag>
+              </template>
 
-          <el-button 
-            class="detectionFactorsBox-editBtn"
-            type="primary" 
-            plain
-            size="small"
-            :icon="EditPen"  
-            circle
-            @click="handleDetectionFactorAction('choose')"
-          />
-        </div>
-        <!-- <div class="detectionFactorsBox">
-          <template v-if="formData.name">
-            <el-tag 
-              class="elTagTaskItem"
-              type="success"
-              closable
-              @close="removeDetectionFactor"
-            >{{ formData.name }}</el-tag>
-          </template>
+              <el-button 
+                class="detectionFactorsBox-editBtn"
+                type="primary" 
+                plain
+                size="small"
+                :icon="EditPen"  
+                circle
+                @click="handleDetectionFactorAction('choose')"
+              />
+            </div>
+            <!-- <div class="detectionFactorsBox">
+              <template v-if="formData.name">
+                <el-tag 
+                  class="elTagTaskItem"
+                  type="success"
+                  closable
+                  @close="removeDetectionFactor"
+                >{{ formData.name }}</el-tag>
+              </template>
 
-          <el-button 
-            class="detectionFactorsBox-editBtn"
-            type="primary" 
-            plain
-            size="small"
-            :icon="EditPen"  
-            circle
-            @click="handleShowDetectionFactorDialog"
-          />
-        </div> -->
-      </el-form-item>
-      <el-form-item label="是否分包" prop="isSubContractFactor">
-          <el-select 
-            v-model="formData.isSubContractFactor" 
-            clearable 
-            class="!w-240px" 
-            placeholder="请选择"
-          >
-            <el-option label="分包" :value="true" />
-            <el-option label="自营" :value="false" />
-          </el-select>
-        </el-form-item>
-      <el-form-item label="价格(元):" prop="price">
-        <el-input-number
-          v-model="formData.price"
-          :min="0"
-          controls-position="right"
-          placeholder="请输入价格"
-        />
-      </el-form-item>
-      <el-form-item label="关联检测方法:" prop="method">
-        <div class="">
-          <template v-if="methodInfo">
-            <el-tag 
-              class="elTagTaskItem"
-              type="success"
-              closable
-              @close="handlerMethodAction('clear')"
-            >{{ methodInfo?.name }}</el-tag>
-          </template>
+              <el-button 
+                class="detectionFactorsBox-editBtn"
+                type="primary" 
+                plain
+                size="small"
+                :icon="EditPen"  
+                circle
+                @click="handleShowDetectionFactorDialog"
+              />
+            </div> -->
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="关联检测方法:" prop="method">
+            <div class="">
+              <template v-if="methodInfo">
+                <el-tag 
+                  class="elTagTaskItem"
+                  type="success"
+                  closable
+                  @close="handlerMethodAction('clear')"
+                >{{ methodInfo?.name }}</el-tag>
+              </template>
 
-          <el-button 
-            class="detectionFactorsBox-editBtn"
-            type="primary" 
-            plain
-            size="small"
-            :icon="EditPen"  
-            circle
-            @click="handlerMethodAction('choose')"
-          />
-        </div>
-      </el-form-item>
-      <el-form-item label="关联介质:" prop="mediums">
-        <el-select v-model="formData.mediums" clearable placeholder="请选择">
-          <el-option
-            v-for="dict in mediumOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="关联采样仪类型:" prop="instrumentMiddleCategories">
-        <el-select
-          v-model="formData.instrumentMiddleCategories" 
-          multiple
-          clearable placeholder="请选择">
-          <el-option
-            v-for="dict in instrumentTypeOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="采样时长(分钟):" prop="duration">
-        <el-input-number
-            v-model="formData.duration"
-            :min="1"
-            controls-position="right"
-          />
-      </el-form-item>
-      <el-form-item label="备注:" prop="description">
-        <el-input 
-          :rows="5"
-          type="textarea"
-          v-model="formData.description"
-          placeholder="请输入备注"
-          clearable
-        />
-      </el-form-item>
+              <el-button 
+                class="detectionFactorsBox-editBtn"
+                type="primary" 
+                plain
+                size="small"
+                :icon="EditPen"  
+                circle
+                @click="handlerMethodAction('choose')"
+              />
+            </div>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="分类:" prop="sampleTypeId">
+            <el-tree-select
+              v-model="formData.sampleTypeId"
+              :data="categoryOptions"
+              check-strictly
+              clearable
+              filterable
+              :render-after-expand="false"
+              class="!w-240px" 
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="是否分包" prop="isSubContractFactor">
+            <el-select 
+              v-model="formData.isSubContractFactor" 
+              clearable 
+              class="!w-240px" 
+              placeholder="请选择"
+            >
+              <el-option label="分包" :value="true" />
+              <el-option label="自营" :value="false" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="价格(元):" prop="price">
+            <el-input-number
+              v-model="formData.price"
+              :min="0"
+              controls-position="right"
+              placeholder="请输入价格"
+              class="!w-240px" 
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="关联介质:" prop="mediums">
+            <el-select 
+              v-model="formData.mediums" 
+              clearable 
+              placeholder="请选择"
+              class="!w-240px"
+            >
+              <el-option
+                v-for="dict in mediumOptions"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="关联采样仪类型:" prop="instrumentMiddleCategories">
+            <el-select
+              v-model="formData.instrumentMiddleCategories" 
+              multiple
+              clearable 
+              placeholder="请选择"
+              class="!w-240px" 
+            >
+              <el-option
+                v-for="dict in instrumentTypeOptions"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="采样时长(分钟):" prop="duration">
+            <el-input-number
+                v-model="formData.duration"
+                :min="1"
+                controls-position="right"
+                placeholder="请输入"
+                class="!w-240px" 
+              />
+          </el-form-item>
+        </el-col>
+        <el-col :span="24">
+          <el-form-item label="备注:" prop="description">
+            <el-input 
+              :rows="5"
+              type="textarea"
+              v-model="formData.description"
+              placeholder="请输入备注"
+              clearable
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
     </el-form>
 
     <template v-if="detectionFactorDialogProps.show">
@@ -196,6 +238,7 @@ const props = defineProps<{
   title: string
   instrumentTypeOptions: any[]
   mediumOptions: any[]
+  categoryOptions: any[]
 }>();
 
 const dialogVisible = ref(true);
@@ -212,6 +255,7 @@ const formRule = reactive<FormRules<any>>({
   detectionFactor: [{  required: true, message: '请选择关联检测因子', trigger: 'blur' }],
   type: [{  required: true, message: '请选择因子套餐类型', trigger: 'blur' }],
   price: [{  required: true, message: '请输入价格', trigger: 'blur' }],
+  sampleTypeId: [{  required: true, message: '请选择', trigger: 'blur' }],
   // mediums: [{  required: true, message: '请选择', trigger: 'blur' }],
   // duration: [{  required: true, message: '请输入', trigger: 'blur' }],
 });
@@ -263,7 +307,7 @@ const loadDetail = () => {
         ...pick(res, [
           'name', 'description', 'detectionFactors',
           'price', 'type', 'duration', 'instrumentMiddleCategories',
-          'mediums', 'isSubContractFactor'
+          'mediums', 'isSubContractFactor', 'sampleTypeId'
         ]),
       }
 
@@ -392,7 +436,10 @@ const submit = () => {
 
     formProps.value.loading = true;    
     const payload = {
-      ...pick(formData.value, ['price', 'description', 'type', 'isSubContractFactor']),
+      ...pick(formData.value, [
+        'type', 'sampleTypeId', 'isSubContractFactor','price', 
+        'mediums', 'instrumentMiddleCategories', 'duration', 'description', 
+      ]),
       name: detectionFactorRef.value.name,
       detectionFactors: [detectionFactorRef.value].map(item => {
         const { isNew } = item;

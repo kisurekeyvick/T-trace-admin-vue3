@@ -166,8 +166,8 @@ const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入', trigger: 'blur' }],
   mediums: [{  required: true, message: '请选择', trigger: 'blur' }],
-  sampleTypeId: [{  required: true, message: '请选择', trigger: 'blur' }],
-  duration: [{  required: true, message: '请输入', trigger: 'blur' }],
+  // sampleTypeId: [{  required: true, message: '请选择', trigger: 'blur' }],
+  // duration: [{  required: true, message: '请输入', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean

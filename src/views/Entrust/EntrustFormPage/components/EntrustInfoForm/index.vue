@@ -1,5 +1,5 @@
 <template>
-  <div class="EntrustInfoForm">
+  <div class="EntrustInfoForm" v-loading="loading">
     <ContentWrap>
       <el-form
         ref="formRef"
@@ -7,7 +7,6 @@
         :rules="formRule"
         :disabled="disable"
         label-width="160px"
-        v-loading="formProps.loading"
       >
         <el-form-item label="关联合同:" required>
           <template v-if="disable">
@@ -398,10 +397,15 @@
       />
     </template>
 
-    <div class="footer" v-if="action !== 'view'">
-      <el-button class="big-btn" @click="cancel">返回</el-button>
-      <el-button class="big-btn" type="primary" @click="submit">保存</el-button>
-    </div>
+    <template v-if="!inBpmnView">
+      <div class="footer">
+        <el-button class="big-btn" @click="cancel">返回</el-button>
+        <template v-if="action !== 'view'">
+          <el-button class="big-btn" type="primary" @click="handleSave('draft')">保存</el-button>
+          <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button>
+        </template>
+      </div>
+    </template>
   </div>
 </template>
 <script lang="ts" setup>
@@ -424,6 +428,7 @@ const router = useRouter();
 const props = defineProps<{
   entrustRecord: any
   action: 'add' | 'edit' | 'view'
+  inBpmnView: boolean
   disable: boolean
   instrumentTypeOptions: IOptions
   sampleTypeOptions: IOptions
@@ -484,11 +489,8 @@ const formRule = reactive<FormRules<any>>({
   planSamplingCompleteDate: [{  required: true, message: '请选择时间', trigger: 'blur' }], 
   laboratoryPlanCompleteDate: [{  required: true, message: '请选择时间', trigger: 'blur' }],
 });
-const formProps = ref<{
-  loading: boolean
-}>({
-  loading: false
-});
+
+const loading = ref<boolean>(false);
 
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
@@ -575,9 +577,7 @@ const handleContractAction = (action: 'clear' | 'choose' | 'close') => {
 const handleCompleteChooseContract = async(contractInfo) => {
   handleContractAction('close');
   if (contractInfo) {
-    console.log('contractInfo', contractInfo)
     const nextContractData = await formatChoosedContract(contractInfo);
-    console.log('nextContractData', nextContractData)
     businessUserRef.value = {
       ...nextContractData['businessUserInfo']
     };
@@ -638,79 +638,126 @@ const reportTypeChange = () => {
 
 /**
  * @function
- * @desc 提交
+ * @desc 获取表单数据
  */
-const submit = () => {
-  if (!contractRef.value) {
-    message.warning('请选择关联合同!');
-    return;
-  }
-
-  if (!underTestCustomerRef.value) {
-    message.warning('请选择受测单位');
-    return;
-  }
-
-  if (!businessUserRef.value) {
-    message.warning('请选择受理人');
-    return;
-  }
-
-  formRef.value?.validate((valid) => {
-    if (!valid) {
+const onGetFormData = () => {
+  return new Promise((resolve, reject) => {
+    if (!contractRef.value) {
+      message.warning('请选择关联合同!');
+      reject('');
       return;
     }
 
-    formProps.value.loading = true;
-    const { businessUserId, businessUserName } = businessUserRef.value
+    if (!underTestCustomerRef.value) {
+      message.warning('请选择受测单位');
+      reject('');
+      return;
+    }
 
-    const { entrustDate, entrustAuditDate, planSamplingDate, planSamplingCompleteDate,
-      laboratoryPlanCompleteDate, planCompleteDate
-    } = formData.value;
-    const payload = {
-      ...formatRequestData({
-        contractRef: contractRef.value,
-        underTestCustomerRef: underTestCustomerRef.value
-      }),
-      businessUserId,
-      businessUserName,
-      entrustDate: dayjs(entrustDate).valueOf(),
-      entrustAuditDate: dayjs(entrustAuditDate).valueOf(),
-      planSamplingDate: dayjs(planSamplingDate).valueOf(),
-      planSamplingCompleteDate: dayjs(planSamplingCompleteDate).valueOf(),
-      laboratoryPlanCompleteDate: dayjs(laboratoryPlanCompleteDate).valueOf(),
-      planCompleteDate: dayjs(planCompleteDate).valueOf(),
-    };
-    
-    const useApiFunc = props.action === 'edit' ? apis.updateEntrust({
-      id: props.entrustRecord.id,
-      ...formData.value,
-      ...payload
-    }) : apis.createEntrust({
-      ...formData.value,
-      ...payload
-    });
+    if (!businessUserRef.value) {
+      message.warning('请选择受理人');
+      reject('');
+      return;
+    }
 
-    useApiFunc.then(res => {
-      if (res) {
-        message.success('保存成功');
-        if (props.action === 'add') {
-          emit('complete', res);
-        } else {
-          emit('complete');
-        }
+    formRef.value?.validate((valid) => {
+      if (!valid) {
+        return;
       }
-    }).finally(() => {
-      formProps.value.loading = false;
+
+      const { businessUserId, businessUserName } = businessUserRef.value
+
+      const { entrustDate, entrustAuditDate, planSamplingDate, planSamplingCompleteDate,
+        laboratoryPlanCompleteDate, planCompleteDate
+      } = formData.value;
+      const payload = {
+        ...formatRequestData({
+          contractRef: contractRef.value,
+          underTestCustomerRef: underTestCustomerRef.value
+        }),
+        businessUserId,
+        businessUserName,
+        entrustDate: dayjs(entrustDate).valueOf(),
+        entrustAuditDate: dayjs(entrustAuditDate).valueOf(),
+        planSamplingDate: dayjs(planSamplingDate).valueOf(),
+        planSamplingCompleteDate: dayjs(planSamplingCompleteDate).valueOf(),
+        laboratoryPlanCompleteDate: dayjs(laboratoryPlanCompleteDate).valueOf(),
+        planCompleteDate: dayjs(planCompleteDate).valueOf(),
+      };
+
+      const finalResult = {
+        ...formData.value,
+        ...payload
+      }
+
+      resolve(finalResult);
     });
   })
 }
 
 /**
  * @function
+ * @desc 保存草稿
+ */
+const saveDraft = (payload) => {
+  return new Promise((resolve) => {
+    loading.value = true;
+
+    const useApi = props.action === 'edit' ? apis.updateEntrust({
+      id: props.entrustRecord.id,
+      ...payload
+    }) : apis.createEntrust({
+      ...payload
+    });
+
+    useApi.then(res => {
+      if (res) {
+        resolve(res)
+      }
+    }).finally(() => {
+      loading.value = false;
+    });
+  });
+}
+
+/**
+ * @function
+ * @desc 保存并发起审批
+ */
+const saveAudit = async (payload) => {
+  const newId = await saveDraft(payload);
+  loading.value = true;
+  apis.submitEntrust({ id: newId }).then(res => {
+    if (res) {
+      message.success('保存并发起审批成功');
+      cancel();
+    }
+  }).finally(() => {
+      loading.value = false;
+  });
+}
+
+/**
+ * @function
+ * @desc 保存
+ */
+const handleSave = async (action?: string) => {
+  const formData = await onGetFormData();
+  if (action === 'audit') {
+    saveAudit(formData);
+  } else if (action === 'draft') {
+    saveDraft(formData).then((res) => {
+      message.success('保存成功');
+      emit('complete', res);
+    });
+  }
+}
+
+/**
+ * @function
  * @desc 加载详情
  */
-const updateFormData = async (res: any) => {
+const onInitFormData = async (res: any) => {
   const { contractRefValue, underTestCustomerRefValue, formDataValue, businessUserRefValue } = await formatResponseData(res);
   contractRef.value = contractRefValue;
   underTestCustomerRef.value = underTestCustomerRefValue;
@@ -720,7 +767,7 @@ const updateFormData = async (res: any) => {
 
 watch(() => props.entrustRecord, (entrustRecord) => {
     if (entrustRecord) {
-      updateFormData(entrustRecord);
+      onInitFormData(entrustRecord);
     }
 }, { immediate: true })
 

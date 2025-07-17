@@ -60,7 +60,8 @@
       <!-- <el-table-column align="left" min-width="100" label="种类" prop="typeFormat" /> -->
       <el-table-column align="left" fixed min-width="150" label="检测因子" show-overflow-tooltip prop="detectionName" />
       <el-table-column align="left" fixed min-width="400" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
-      <el-table-column align="left" fixed min-width="100" label="是否分包" show-overflow-tooltip prop="typeFormat">
+      <el-table-column align="left" min-width="150" label="分类" show-overflow-tooltip prop="sampleTypeName" />
+      <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="typeFormat">
         <template #default="scope">
           <template v-if="scope.row.typeFormat">
             <el-tag class="elTag" type="primary">{{ scope.row.typeFormat }}</el-tag>
@@ -120,6 +121,7 @@
         :action="mallFormProps.action"
         :instrumentTypeOptions="instrumentTypeOptions"
         :mediumOptions="mediumOptions"
+        :categoryOptions="sampleTypeOptions"
         @close="handleCancelMallForm"
         @complete="handleCompleteMallForm"
       />
