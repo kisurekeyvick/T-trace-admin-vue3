@@ -25,7 +25,7 @@
         />
       </el-form-item>
 
-      <el-form-item label="开票时间" prop="time">
+      <el-form-item label="开票时间" prop="createTime">
         <el-date-picker
           v-model="queryParams.time"
           value-format="YYYY-MM-DD HH:mm:ss"

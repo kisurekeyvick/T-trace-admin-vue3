@@ -27,3 +27,8 @@ export const getInvoiceDetail = (id: any) => {
 export const deleteInvoice = (id: number) => {
   return request.delete({ url: 'trace/contract/invoice/delete?id=' + id})
 }
+
+/** 【账目管理】【开票管理】财务部更新合同开票信息 */
+export const updateInvoiceByFinance = (data: any) => {
+  return request.put({ url: 'trace/contract/invoice/updateInvoiceByFinance', data })
+}

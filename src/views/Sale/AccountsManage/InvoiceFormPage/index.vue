@@ -10,6 +10,16 @@
     />
 
     <!-- 【财务部】【开票登记】 -->
+    <template v-if="refundFormProps.show">
+      <el-divider content-position="left">财务开票登记</el-divider>
+      <div class="RefundFormBox">
+        <RefundForm 
+          :action="refundFormProps.action"
+          @complete="handleRefundFormSubmit"
+          ref="refundFormRef"
+        />
+      </div>
+    </template>
 
     <!-- 非bpmn流程下，才能展示 -->
     <div class="footer" v-if="!businessKey">
@@ -24,16 +34,18 @@
 </template>
 <script lang="ts" setup>
 /** 流程相关信息 */
-import { BpmnProcessDefinitionKeyEnum, BpmnSealApplicationStepEnum,
+import { BpmnProcessDefinitionKeyEnum, BpmnFinanceInvoiceStepEnum,
   BpmnProcessList
 } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
 import * as ProcessInstanceApi from '@/api/bpm/processInstance';
 import { NodeType, CandidateStrategy } from '@/components/SimpleProcessDesignerV2/src/consts';
 /** 业务信息 */
 import InvoiceApplyForm from './components/InvoiceApplyForm/index.vue';
+import RefundForm from './components/RefundForm/index.vue';
 import * as apis from '@/api/sale/invoice/index';
 import { cloneDeep } from 'lodash-es';
 import { buildTitle } from './config';
+import { pick } from 'min-dash';
 
 const message = useMessage();
 const router = useRouter();
@@ -63,6 +75,26 @@ const cacheFormData = ref();
 
 /** 流程信息 */
 const processFinish = ref<boolean>(true);
+
+/** 
+ * @desc 财务审批参数配置信息
+ */
+const refundFormRef = ref();
+const refundFormProps = ref<{
+  /**
+   * @desc 
+   * 页面处于bpm/process-instance/detail 才会展示
+   */
+  show: boolean
+  /** @desc 
+   * 处于流程中，并且是财务审核，才能进行编辑
+   * 如果流程结束了，action会被设置为view
+   */
+  action: 'edit' | 'view' | ''
+}>({
+  show: false,
+  action: ''
+});
 
 /**
  * @function
@@ -122,6 +154,24 @@ const handleCancel = () => {
 
 /**
  * @function
+ * @desc 财务部开票
+ */
+const handleRefundFormSubmit = (formData: any) => {
+  loading.value = true;
+  apis.updateInvoiceByFinance({
+    ...formData,
+    id: Number(formIdRef.value)
+  }).then((res) => {
+    if (res) {
+      message.success('保存成功');
+    }
+  }).finally(() => {
+    loading.value = false;
+  });
+}
+
+/**
+ * @function
  * @desc 合同详情/编辑的参数获取
  */
  const updateQueryParamsByRouter = () => {
@@ -134,6 +184,20 @@ const handleCancel = () => {
 
 /**
  * @function
+ * @desc 获取财务填写的开票信息
+ */
+const loadInvoiceByFinance = () => {
+  if (refundFormProps.value.show) {
+    apis.getInvoiceDetail(formIdRef.value).then((res) => {
+      if (res) {
+        refundFormRef.value.onInitFormData(res);
+      }
+    });
+  }
+}
+
+/**
+ * @function
  * @desc 应用于bpmn流程合同单预览
  */
 const updateQueryParmasByProps = () => {
@@ -141,7 +205,33 @@ const updateQueryParmasByProps = () => {
   actionRef.value = 'view';
   disable.value = true;
   formIdRef.value = businessKey || '';
+
+  const todoTask = props?.processDetail?.todoTask;
+  if (todoTask) {
+    const { taskDefinitionKey } = todoTask;
+    const inProcessStep = taskDefinitionKey === BpmnFinanceInvoiceStepEnum.InvoiceProcessing;
+    if (inProcessStep) {
+      /** 财务审核，展示且能够编辑 */
+      refundFormProps.value = { show: true, action: 'edit' };
+    } else {
+      /** 非财务审核，则不展示 */
+      refundFormProps.value = { show: false, action: '' };
+    }
+  } else {
+    /** 流程已经走完 */
+    refundFormProps.value = { show: true, action: 'view' };
+  }
+
+  nextTick(() => {
+    loadInvoiceByFinance();
+  });
 }
+
+watch(() => props.processDetail, (processDetail: any) => {
+  if (processDetail) {
+    updateQueryParmasByProps();
+  }
+});
 
 const updateQueryParams = () => {
   if (props.businessKey) {

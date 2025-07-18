@@ -12,7 +12,9 @@ export const enum BpmnProcessGroupEnum {
   /** 【购销组】 */
   purchase = 'purchase',
   /** 【分包组】 */
-  epiboly = 'epiboly'
+  epiboly = 'epiboly',
+  /** 【账目管理组】 */
+  financial = 'financial'
 }
 
 /**
@@ -37,6 +39,10 @@ export const enum BpmnProcessDefinitionKeyEnum {
   pricingReview = 'pricingReview',
   /** 【采购组】【采购合同审批】 */
   purchaseDrafting = 'purchaseDrafting',
+  /** 【账目管理组】【开票申请】 */
+  financeInvoice = 'finance_invoice',
+  /** 【账目管理组】【退款申请】 */
+  financeRefund = 'finance_refund'
 }
 
 /**【合同组】【合同起草】审批步骤 */
@@ -107,12 +113,28 @@ export const enum BpmnPricingReviewStepEnum {
   PricingReview = 'Pricing_review_9tk'
 }
 
-/**【采购组】【购销合同审批】批步骤 */
+/**【采购组】【购销合同审批】审批步骤 */
 export const enum BpmnPurchaseDraftingtepEnum {
   /** 【步骤1】采购审批 */
   PurchaseApproval = 'PurchaseApproval',
   /** 【步骤2】合同用印 */
   ContractSeal = 'ContractSeal'
+}
+
+/** 【账目管理组】【开票申请】审批步骤 */
+export const enum BpmnFinanceInvoiceStepEnum {
+  /** 【步骤1】开票审核 */
+  FinanceInvoiceApproval = 'Activity_07abwo3',
+  /** 【步骤2】财务开票处理 */
+  InvoiceProcessing = 'invoiceProcessing'
+}
+
+/** 【账目管理组】【退款申请】审批步骤 */
+export const enum BpmnFinanceRefundStepEnum {
+  /** 【步骤1】退款审批 */
+  FinanceRefundApproval = 'Activity_0wnid0p',
+  /** 【步骤2】财务退款 */
+  RefundProcessing = 'refundProcessing'
 }
 
 /**
