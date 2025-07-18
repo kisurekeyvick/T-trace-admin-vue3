@@ -243,6 +243,8 @@ export enum DICT_TYPE {
   IOT_RW_TYPE = 'iot_rw_type', // IOT 读写类型
 
   // ===================== 私有业务层 ===================
+  /** BPMN简单的审批流程 */
+  Custom_Bpmn_Audit_Status = 'custom_bpmn_audit_status',
   /** 通用审批状态 */
   Audit_Status = 'audit_status',
   /** 用印类型 */

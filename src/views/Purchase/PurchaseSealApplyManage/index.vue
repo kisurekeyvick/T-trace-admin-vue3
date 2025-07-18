@@ -239,8 +239,8 @@
 </template>
 <script setup lang="ts">
 import { Download } from '@element-plus/icons-vue';
-import { getStrDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
+import { dateFormatter } from '@/utils/formatTime';
 import download from '@/utils/download'
 import * as apis from '@/api/contract/sealApply/index';
 import { config } from '@/config/axios/config';

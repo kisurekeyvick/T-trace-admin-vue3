@@ -7,19 +7,21 @@
       :readable="disable"
       :inBpmnView="businessKey ? true : false"
       ref="formRef"
-    />
-
-    <!-- 【财务部】【开票登记】 -->
-    <template v-if="refundFormProps.show">
-      <el-divider content-position="left">财务开票登记</el-divider>
-      <div class="RefundFormBox">
-        <RefundForm 
-          :action="refundFormProps.action"
-          @complete="handleRefundFormSubmit"
-          ref="refundFormRef"
-        />
-      </div>
-    </template>
+    >
+      <template #RefundForm>
+        <!-- 【财务部】【开票登记】 -->
+        <template v-if="refundFormProps.show">
+          <el-divider content-position="left">财务开票登记</el-divider>
+          <div class="RefundFormBox">
+            <RefundForm 
+              :action="refundFormProps.action"
+              @complete="handleRefundFormSubmit"
+              ref="refundFormRef"
+            />
+          </div>
+        </template>
+      </template>
+    </InvoiceApplyForm>
 
     <!-- 非bpmn流程下，才能展示 -->
     <div class="footer" v-if="!businessKey">
@@ -140,7 +142,6 @@ const handleCancel = () => {
         if (res) {
           cacheFormData.value = cloneDeep(res);
           formRef.value.onInitFormData(res);
-
           resolve('')
         }
       }).finally(() => {
@@ -180,19 +181,9 @@ const handleRefundFormSubmit = (formData: any) => {
   formIdRef.value = formId || '';
   actionRef.value = action || 'add';
   disable.value = ['view'].includes(actionRef.value);
-}
 
-/**
- * @function
- * @desc 获取财务填写的开票信息
- */
-const loadInvoiceByFinance = () => {
-  if (refundFormProps.value.show) {
-    apis.getInvoiceDetail(formIdRef.value).then((res) => {
-      if (res) {
-        refundFormRef.value.onInitFormData(res);
-      }
-    });
+  if (action === 'view') {
+    refundFormProps.value = { show: true, action: 'view' };
   }
 }
 
@@ -221,10 +212,6 @@ const updateQueryParmasByProps = () => {
     /** 流程已经走完 */
     refundFormProps.value = { show: true, action: 'view' };
   }
-
-  nextTick(() => {
-    loadInvoiceByFinance();
-  });
 }
 
 watch(() => props.processDetail, (processDetail: any) => {
@@ -244,7 +231,11 @@ const updateQueryParams = () => {
 
 onMounted(() => {
   updateQueryParams();
-  laodFormData();
+  laodFormData().then(() => {
+    if (refundFormProps.value.show) {
+      refundFormRef.value.onInitFormData(cacheFormData.value);
+    }
+  })
 })
 </script>
 <script lang="ts">

@@ -25,9 +25,25 @@
         />
       </el-form-item>
 
+      <el-form-item label="状态" prop="status">
+        <el-select
+          v-model="queryParams.status"
+          placeholder="请选择状态"
+          clearable
+          class="!w-240px"
+        >
+          <el-option
+            v-for="dict in getStrDictOptions(DICT_TYPE.Custom_Bpmn_Audit_Status)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+
       <el-form-item label="开票时间" prop="createTime">
         <el-date-picker
-          v-model="queryParams.time"
+          v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
           start-placeholder="开始时间"
@@ -67,9 +83,15 @@
       <el-table-column align="left" fixed min-width="250" label="项目名称" show-overflow-tooltip prop="contractName" />
       <el-table-column align="left" min-width="250" label="项目编号" show-overflow-tooltip prop="contractNo" />
       <el-table-column align="left" min-width="250" label="客户名称" show-overflow-tooltip prop="customerName" />
+      <el-table-column align="left" min-width="120" label="状态" prop="status">
+        <template #default="scope">
+          <dict-tag :type="DICT_TYPE.Custom_Bpmn_Audit_Status" :value="scope.row.status" />
+        </template>
+      </el-table-column>
       <el-table-column align="left" width="180" label="开票时间" prop="dateFormat" />
       <el-table-column align="left" min-width="150" label="开票金额(元)" prop="amount" />
       <el-table-column align="left" min-width="300" label="备注" prop="remark" />
+      <el-table-column align="left" min-width="180" label="创建时间" :formatter="dateFormatter" prop="createTime" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -81,9 +103,11 @@
           <el-button link type="info" size="small" @click="handleInvoiceAction('view', scope.row)">
             查看
           </el-button>
-          <el-button link type="primary" size="small" @click="handleInvoiceAction('edit', scope.row)">
-            编辑
-          </el-button>
+          <template v-if="canEdit(scope.row)">
+            <el-button link type="primary" size="small" @click="handleInvoiceAction('edit', scope.row)">
+              编辑
+            </el-button>
+          </template>
           <el-button link type="danger" size="small" 
             @click="handleInvoiceAction('delete', scope.row)"
             v-hasRole="['super_admin']"
@@ -115,10 +139,13 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/sale/invoice/index';
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
+import { dateFormatter } from '@/utils/formatTime';
 import { cloneDeep } from 'lodash-es';
 import dayjs from 'dayjs';
 import InvoiceFormDialog from './components/InvoiceFormDialog/index.vue';
 import type { IListItem } from './config';
+import { canEdit } from './config';
 import { omit } from 'lodash-es';
 
 const message = useMessage();
@@ -130,9 +157,10 @@ const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
+  status: '',
   contractName: '',
   customerName: '',
-  time: [],
+  createTime: [],
 });
 const queryFormRef = ref() // 搜索的表单
 
