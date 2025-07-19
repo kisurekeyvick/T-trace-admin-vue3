@@ -21,16 +21,16 @@
         >
           <!-- 扫码枪关联 -->
           <template v-if="!readable">
-            <el-form-item label="扫码查询合同:" prop="scanContractStr">
+            <el-form-item label="快速查询合同:" prop="scanContractStr">
               <el-input 
                 v-model="formData.scanContractStr"
-                placeholder="请使用扫码枪进行关联合同"
+                placeholder="请扫码合同条码或输入合同编号"
                 clearable
                 class="!w-350px"
-                @change="handleScanContractChange"
+                @keyup.enter="handleScanContractSearch"
               >
                 <template #append>
-                  <el-button :icon="Search" />
+                     <el-button :icon="Search" @click="handleScanContractSearch" />
                 </template>
               </el-input>
             </el-form-item>
@@ -59,12 +59,25 @@
           </el-form-item>
 
           <template v-if="contractRef">
-            <el-form-item label="关联客户:">
+            <el-form-item label="合同编号:">
+              <span>{{ contractRef.no }}</span>
+            </el-form-item>
+          </template>
+
+          <template v-if="contractRef">
+            <el-form-item label="客户名称:">
               <span>{{ contractRef.customerName }}</span>
             </el-form-item>
           </template>
 
-          <el-form-item label="开票金额(元):" prop="amount">
+
+          <template v-if="contractRef">
+            <el-form-item label="合同金额(元):">
+              <span>{{ contractRef.totalPrice }}</span>
+            </el-form-item>
+          </template>
+
+          <el-form-item label="申请开票金额:" prop="amount">
             <el-input-number
               class="formItemInputNumber"
               v-model="formData.amount"
@@ -119,6 +132,10 @@ import type { FormInstance, FormRules } from 'element-plus';
 import { cloneDeep, omit, pick, debounce } from 'lodash-es';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
+import { setupScannerListener } from '@/utils/barcode-listener';
+
+//扫码枪扫码监听取消函数
+let removeBarCodeListener: (() => void) | undefined;
 
 const message = useMessage();
 
@@ -164,26 +181,28 @@ const formProps = ref<{
  * @function
  * @desc 加载关联合同信息
  */
-const loadContractDetail = (event: string) => {
+ const loadContractDetail = (event: string) => {
   formProps.value.loading = true;
-  ContractApis.getContractDetail({
+  ContractApis.getContractDetailByNo({
     no: event
   }).then(res => {
     if (res) {
       contractRef.value = res;
+    }else{
+      message.warning('找不到合同信息');
     }
   }).catch((err) => {
-    message.warning(err?.message || '获取不到合同信息');
+    message.warning(err?.message || '找不到合同信息');
   }).finally(() => {
     formProps.value.loading = false;
   });
-};
+}
 
-const handleScanContractChange = debounce((event: any) => {
-  if (event) {
-    loadContractDetail(event);
+const handleScanContractSearch = () => {
+  if (formData.value.scanContractStr) {
+    loadContractDetail(formData.value.scanContractStr);
   }
-}, 500);
+};
 
 /**
  * @function
@@ -277,6 +296,27 @@ defineExpose({
   'onGetFormData': onGetFormData,
   'onInitFormData': onInitFormData
 })
+
+
+
+onActivated(() => {
+  removeBarCodeListener = setupScannerListener((code) => {
+    if (code) {
+      console.log("扫码结果",code);
+      loadContractDetail(code);
+    }
+  });
+});
+
+onDeactivated(() => {
+  removeBarCodeListener?.();
+});
+
+onBeforeUnmount(() => {
+  removeBarCodeListener?.();
+});
+
+
 </script>
 <script lang="ts">
 export default { name: 'InvoiceApplyForm' };
