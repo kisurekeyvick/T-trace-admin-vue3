@@ -274,7 +274,10 @@ const loadBpmnTasks = (id: string) => {
  * @desc 初始化表单数据
  */
  const onInitFormData = async (resData: any) => {
-  const { contractId, contractName, customerId, customerName } = resData;
+  const { contractId, contractName, customerId, customerName,
+    contractNo, contractTotalPrice
+  } = resData;
+  
   formData.value = {
     ...pick(resData, ['amount', 'date', 'remark'])
   };
@@ -283,7 +286,9 @@ const loadBpmnTasks = (id: string) => {
     id: contractId,
     name: contractName,
     customerId,
-    customerName
+    customerName,
+    no: contractNo,
+    totalPrice: contractTotalPrice
   };
 
   nextTick(() => {

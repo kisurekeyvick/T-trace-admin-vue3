@@ -19,8 +19,8 @@ export const getReturnPaymentList = (params: any) => {
 }
 
 /** 【账目管理】【回款管理】分页 */
-export const getReturnPaymentDetail = (params: any) => {
-  return request.get({ url: 'trace/contract/payment/get', params })
+export const getReturnPaymentDetail = (id: string) => {
+  return request.get({ url: 'trace/contract/payment/get?id=' + id })
 }
 
 /** 【账目管理】【回款管理】删除 */

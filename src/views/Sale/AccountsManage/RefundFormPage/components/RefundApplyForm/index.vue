@@ -76,7 +76,7 @@
 
 
           <template v-if="contractRef">
-            <el-form-item label="合同金额:">
+            <el-form-item label="合同金额(元):">
               <span>{{ contractRef.totalPrice }}</span>
             </el-form-item>
           </template>
@@ -288,16 +288,22 @@ const loadBpmnTasks = (id: string) => {
  * @desc 初始化表单数据
  */
 const onInitFormData = async (resData: any) => {
-  const { contractId, contractName, customerId, customerName } = resData;
+  const { contractId, contractName, customerId, customerName,
+    contractNo, contractTotalPrice
+  } = resData;
+
   formData.value = {
     ...pick(resData, ['amount', 'date', 'remark'])
   };
+
   /** 更新选择的合同 */
   contractRef.value = {
     id: contractId,
     name: contractName,
     customerId,
-    customerName
+    customerName,
+    no: contractNo,
+    totalPrice: contractTotalPrice
   };
 
   nextTick(() => {
