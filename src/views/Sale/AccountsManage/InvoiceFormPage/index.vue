@@ -15,6 +15,7 @@
           <div class="RefundFormBox">
             <FinanceInvoiceForm 
               :action="refundFormProps.action"
+              :applyAmount="cacheFormData?.amount"
               @complete="handleRefundFormSubmit"
               ref="refundFormRef"
             />

@@ -291,7 +291,7 @@ const onInitFormData = async (resData: any) => {
   const { contractId, contractName, customerId, customerName,
     contractNo, contractBrief
   } = resData;
-debugger
+
   formData.value = {
     ...pick(resData, ['amount', 'date', 'remark'])
   };
