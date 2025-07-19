@@ -332,7 +332,7 @@ onBeforeUnmount(() => {
 
 </script>
 <script lang="ts">
-export default { name: 'RefundForm' };
+export default { name: 'RefundApplyForm' };
 </script>
 <style lang="scss" scoped>
 @import url('./index.scss');

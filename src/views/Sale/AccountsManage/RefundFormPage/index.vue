@@ -1,7 +1,7 @@
 <template>
   <div class="RefundFormPage" v-loading="loading">
     <!-- 退款表单 -->
-    <RefundForm 
+    <RefundApplyForm 
       :title="title"
       :action="actionRef"
       :readable="disable"
@@ -13,7 +13,7 @@
         <template v-if="financeFormProps.show">
           <el-divider content-position="left">财务退款登记</el-divider>
           <div class="RefundFormBox">
-            <FinanceForm 
+            <FinanceRefundForm 
               :action="financeFormProps.action"
               @complete="handleFinanceFormSubmit"
               ref="financeFormRef"
@@ -21,7 +21,7 @@
           </div>
         </template>
       </template>
-    </RefundForm>
+    </RefundApplyForm>
 
     <!-- 非bpmn流程下，才能展示 -->
     <div class="footer" v-if="!businessKey">
@@ -42,8 +42,8 @@ import { BpmnProcessDefinitionKeyEnum, BpmnSealApplicationStepEnum,
 import * as ProcessInstanceApi from '@/api/bpm/processInstance';
 import { NodeType, CandidateStrategy } from '@/components/SimpleProcessDesignerV2/src/consts';
 /** 业务信息 */
-import RefundForm from './components/RefundForm/index.vue';
-import FinanceForm from './components/FinanceForm/index.vue';
+import RefundApplyForm from './components/RefundApplyForm/index.vue';
+import FinanceRefundForm from './components/FinanceRefundForm/index.vue';
 import * as apis from '@/api/sale/refund/index';
 import { buildTitle } from './config';
 import { cloneDeep } from 'lodash-es';

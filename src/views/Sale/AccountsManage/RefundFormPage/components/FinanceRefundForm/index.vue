@@ -65,7 +65,6 @@ const onGetFormData = () => {
     formRef?.value?.validate().then(() => {
       const { date } = formData.value;
       const payload = {
-        ...omit(formData.value, ['date']),
         date: dayjs(date).valueOf()
       }
 
@@ -94,7 +93,7 @@ defineExpose({
 })
 </script>
 <script lang="ts">
-export default { name: 'FinanceForm' };
+export default { name: 'FinanceRefundForm' };
 </script>
 <style lang="scss" scoped>
 @import url('./index.scss');

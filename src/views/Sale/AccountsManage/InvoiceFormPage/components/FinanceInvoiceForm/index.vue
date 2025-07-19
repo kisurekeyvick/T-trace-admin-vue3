@@ -64,9 +64,9 @@ const formRule = reactive<FormRules<any>>({
 const onGetFormData = () => {
   return new Promise((resolve, reject) => {
     formRef?.value?.validate().then(() => {
-      const { date } = formData.value;
+      const { date, invoiceNo } = formData.value;
       const payload = {
-        ...omit(formData.value, ['date']),
+        invoiceNo,
         date: dayjs(date).valueOf()
       }
 
@@ -95,7 +95,7 @@ defineExpose({
 })
 </script>
 <script lang="ts">
-export default { name: 'RefundForm' };
+export default { name: 'FinanceInvoiceForm' };
 </script>
 <style lang="scss" scoped>
 @import url('./index.scss');

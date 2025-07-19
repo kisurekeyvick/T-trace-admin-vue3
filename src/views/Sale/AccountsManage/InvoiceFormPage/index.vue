@@ -13,7 +13,7 @@
         <template v-if="refundFormProps.show">
           <el-divider content-position="left">财务开票登记</el-divider>
           <div class="RefundFormBox">
-            <RefundForm 
+            <FinanceInvoiceForm 
               :action="refundFormProps.action"
               @complete="handleRefundFormSubmit"
               ref="refundFormRef"
@@ -43,7 +43,7 @@ import * as ProcessInstanceApi from '@/api/bpm/processInstance';
 import { NodeType, CandidateStrategy } from '@/components/SimpleProcessDesignerV2/src/consts';
 /** 业务信息 */
 import InvoiceApplyForm from './components/InvoiceApplyForm/index.vue';
-import RefundForm from './components/RefundForm/index.vue';
+import FinanceInvoiceForm from './components/FinanceInvoiceForm/index.vue';
 import * as apis from '@/api/sale/invoice/index';
 import { cloneDeep } from 'lodash-es';
 import { buildTitle } from './config';
