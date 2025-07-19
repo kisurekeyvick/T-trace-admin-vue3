@@ -60,13 +60,6 @@
           :processFinish="processFinish"
         />
       </template>
-
-      <!-- 委托单审核 -->
-      <!-- <template v-if="">
-        <EntrustReview 
-          :processDetail="processDetail"
-        />
-      </template> -->
     </div>
 
     <div class="bpmnAuthDetailBox-right">
