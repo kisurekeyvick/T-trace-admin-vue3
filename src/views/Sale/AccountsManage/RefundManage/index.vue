@@ -25,6 +25,22 @@
         />
       </el-form-item>
 
+      <el-form-item label="状态" prop="status">
+        <el-select
+          v-model="queryParams.status"
+          placeholder="请选择状态"
+          clearable
+          class="!w-240px"
+        >
+          <el-option
+            v-for="dict in getStrDictOptions(DICT_TYPE.Custom_Bpmn_Audit_Status)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+
       <el-form-item label="退款时间" prop="time">
         <el-date-picker
           v-model="queryParams.time"
@@ -66,6 +82,11 @@
     >
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="contractName" />
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目编号" prop="contractNo" />
+      <el-table-column align="left" min-width="120" label="状态" prop="status">
+        <template #default="scope">
+          <dict-tag :type="DICT_TYPE.Custom_Bpmn_Audit_Status" :value="scope.row.status" />
+        </template>
+      </el-table-column>
       <el-table-column align="left" min-width="250" label="客户名称" prop="customerName" />
       <el-table-column align="left" width="180" label="退款时间" prop="dateFormat" />
       <el-table-column align="left" min-width="150" label="退款金额(元)" prop="amount" />
@@ -81,9 +102,11 @@
           <el-button link type="info" size="small" @click="handleRefundAction('view', scope.row)">
             查看
           </el-button>
-          <el-button link type="primary" size="small" @click="handleRefundAction('edit', scope.row)">
-            编辑
-          </el-button>
+          <template v-if="canEdit(scope.row)">
+            <el-button link type="primary" size="small" @click="handleRefundAction('edit', scope.row)">
+              编辑
+            </el-button>
+          </template>
           <el-button
             link
             type="danger"
@@ -118,10 +141,12 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/sale/refund/index';
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import { cloneDeep } from 'lodash-es';
 import dayjs from 'dayjs';
 import RefundFormDialog from './components/RefundFormDialog/index.vue';
 import type { IListItem } from './config';
+import { canEdit } from './config';
 import { omit } from 'lodash-es';
 
 const message = useMessage();
