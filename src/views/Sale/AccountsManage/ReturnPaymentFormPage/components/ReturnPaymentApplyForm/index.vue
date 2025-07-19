@@ -275,7 +275,7 @@ const loadBpmnTasks = (id: string) => {
  */
 const onInitFormData = async (resData: any) => {
   const { contractId, contractName, customerId, customerName,
-    contractNo, contractTotalPrice
+    contractNo, contractBrief
   } = resData;
 
   formData.value = {
@@ -289,7 +289,7 @@ const onInitFormData = async (resData: any) => {
     customerId,
     customerName,
     no: contractNo,
-    totalPrice: contractTotalPrice
+    totalPrice: contractBrief?.totalPrice
   };
 
   nextTick(() => {
