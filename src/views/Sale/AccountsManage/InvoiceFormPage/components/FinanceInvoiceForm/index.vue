@@ -52,7 +52,8 @@
     />
 
     <div class="dialog-footer" v-if="!disable">
-      <el-button type="primary" @click="submit()">保存登记</el-button>
+      <el-button type="primary" @click="submit()">保存登记</el-button>  
+      <el-button @click="resetForm">重置</el-button>
     </div>
   </div>
 </template>
@@ -87,19 +88,19 @@ const formRule = reactive<FormRules<any>>({
 /**
  * @desc 获取表单数据
  */
-const onGetFormData = () => {
+const onGetFormData = (): Promise<{ invoiceNo: string; date: number; amount: number| undefined }> => {
   return new Promise((resolve, reject) => {
     formRef?.value?.validate().then(() => {
       const { date, invoiceNo, amount } = formData.value;
-      const payload = {
+      resolve({
         invoiceNo,
         date: dayjs(date).valueOf(),
         amount
-      };
-      resolve(payload);
+      });
     });
   });
 };
+
 
 /**
  * @desc 初始化表单数据
@@ -111,10 +112,31 @@ const onInitFormData = (resData: any) => {
   };
 };
 
+const resetForm = () => {
+  formData.value = {
+    invoiceNo: '',
+    date: undefined,
+    amount: props.applyAmount
+  };
+  //同步清除校验提示
+  formRef.value?.clearValidate();
+};
+
+
 const submit = async () => {
   const formDataValue = await onGetFormData();
+
+  const formAmount = Number(parseFloat(String(formDataValue.amount)).toFixed(2));
+  const applyAmount = Number(parseFloat(String(props.applyAmount || 0)).toFixed(2));
+
+  if (props.applyAmount !== undefined && formAmount !== applyAmount) {
+    ElMessage.warning(`当前发票金额（${formAmount}）与申请金额（${applyAmount}）不一致，无法提交，请核对后重试。`);
+    return; // 直接阻止提交
+  }
+
   emit('complete', formDataValue);
 };
+
 
 defineExpose({
   onGetFormData,
@@ -144,25 +166,17 @@ onMounted(() => {
       if (dateFormatted.isValid()) {
         formData.value.invoiceNo = invoiceNo;
         formData.value.date = dateFormatted.toDate();
-        // formData.value.amount = amount;
+        formData.value.amount = amount;
       }
 
       // 金额校验与强提示
       if (props.applyAmount !== undefined && amount !== applyAmount) {
   
-           ElMessageBox.confirm(
-            `发票金额（${amount}）与申请金额（${applyAmount}）不一致,请检查！`,
-            '金额不一致',
-            {
-              type: 'warning',
-              confirmButtonText: '确认',
-              cancelButtonText: '取消'
-            }
-          );
+            ElMessage.warning(`发票金额（${amount}）与申请金额（${applyAmount}）不一致，请确认！`);
        
       }
     } else {
-      console.warn("二维码格式不符合预期");
+      ElMessage.warning(`解析失败,请扫描正确的数电发票二维码`);
     }
   });
 });
