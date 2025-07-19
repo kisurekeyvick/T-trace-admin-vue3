@@ -48,6 +48,8 @@ import * as apis from '@/api/sale/invoice/index';
 import { cloneDeep } from 'lodash-es';
 import { buildTitle } from './config';
 import { pick } from 'min-dash';
+import { setupScannerListener } from '@/utils/barcode-listener';
+
 
 const message = useMessage();
 const router = useRouter();
@@ -77,6 +79,9 @@ const cacheFormData = ref();
 
 /** 流程信息 */
 const processFinish = ref<boolean>(true);
+
+//扫码枪扫码监听取消函数
+let removeBarCodeListener: (() => void) | undefined;
 
 /** 
  * @desc 财务审批参数配置信息
@@ -235,8 +240,25 @@ onMounted(() => {
     if (refundFormProps.value.show) {
       refundFormRef.value.onInitFormData(cacheFormData.value);
     }
-  })
+  });
 })
+
+
+onActivated(() => {
+  removeBarCodeListener = setupScannerListener((code) => {
+    console.log('扫码结果：', code);
+  });
+});
+
+onDeactivated(() => {
+  removeBarCodeListener?.();
+});
+
+onBeforeUnmount(() => {
+  removeBarCodeListener?.();
+});
+
+
 </script>
 <script lang="ts">
 export default { name: 'InvoiceFormPage' };

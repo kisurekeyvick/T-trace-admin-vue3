@@ -13,6 +13,11 @@ export const getContractDetail = (params: any) => {
   return request.get({ url: 'trace/contract/get', params,  })
 }
 
+/** 【合同管理】根据合同编号获得合同详情 */
+export const getContractDetailByNo = (params: any) => {
+  return request.get({ url: 'trace/contract/getByNo', params,  })
+}
+
 /** 【合同管理】新增合同 */
 export const createContract = (data: any) => {
   return request.post({ url: 'trace/contract/create', data,  })
