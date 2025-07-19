@@ -83,7 +83,7 @@
           </el-form-item>
         </el-form>
 
-        <slot name="RefundForm"></slot>
+        <slot name="FinanceForm"></slot>
       </el-tab-pane>
       <template v-if="action === 'view' && !inBpmnView">
         <el-tab-pane label="审批记录" name="bpmnRecord">

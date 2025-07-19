@@ -8,7 +8,7 @@
       :inBpmnView="businessKey ? true : false"
       ref="formRef"
     >
-      <template #RefundForm>
+      <template #FinanceForm>
         <!-- 【财务部】【开票登记】 -->
         <template v-if="refundFormProps.show">
           <el-divider content-position="left">财务开票登记</el-divider>

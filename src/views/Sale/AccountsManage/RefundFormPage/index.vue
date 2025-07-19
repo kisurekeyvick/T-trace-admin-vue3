@@ -7,7 +7,21 @@
       :readable="disable"
       :inBpmnView="businessKey ? true : false"
       ref="formRef"
-    />
+    >
+      <template #FinanceForm>
+        <!-- 【财务部】【退款登记】 -->
+        <template v-if="financeFormProps.show">
+          <el-divider content-position="left">财务退款登记</el-divider>
+          <div class="RefundFormBox">
+            <FinanceForm 
+              :action="financeFormProps.action"
+              @complete="handleFinanceFormSubmit"
+              ref="financeFormRef"
+            />
+          </div>
+        </template>
+      </template>
+    </RefundForm>
 
     <!-- 非bpmn流程下，才能展示 -->
     <div class="footer" v-if="!businessKey">
@@ -23,12 +37,13 @@
 <script lang="ts" setup>
 /** 流程相关信息 */
 import { BpmnProcessDefinitionKeyEnum, BpmnSealApplicationStepEnum,
-  BpmnProcessList
+  BpmnProcessList, BpmnFinanceRefundStepEnum
 } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/index';
 import * as ProcessInstanceApi from '@/api/bpm/processInstance';
 import { NodeType, CandidateStrategy } from '@/components/SimpleProcessDesignerV2/src/consts';
 /** 业务信息 */
 import RefundForm from './components/RefundForm/index.vue';
+import FinanceForm from './components/FinanceForm/index.vue';
 import * as apis from '@/api/sale/refund/index';
 import { buildTitle } from './config';
 import { cloneDeep } from 'lodash-es';
@@ -61,6 +76,26 @@ const cacheFormData = ref();
 
 /** 流程信息 */
 const processFinish = ref<boolean>(true);
+
+/** 
+ * @desc 财务审批参数配置信息
+ */
+const financeFormRef = ref();
+const financeFormProps = ref<{
+  /**
+   * @desc 
+   * 页面处于bpm/process-instance/detail 才会展示
+   */
+  show: boolean
+  /** @desc 
+   * 处于流程中，并且是财务审核，才能进行编辑
+   * 如果流程结束了，action会被设置为view
+   */
+  action: 'edit' | 'view' | ''
+}>({
+  show: false,
+  action: ''
+});
 
 /**
  * @function
@@ -120,6 +155,24 @@ const handleSaveForm = async (status?: string) => {
 
 /**
  * @function
+ * @desc 财务部提交退款
+ */
+ const handleFinanceFormSubmit = (formData: any) => {
+  loading.value = true;
+  apis.updateRefundByFinance({
+    ...formData,
+    id: Number(formIdRef.value)
+  }).then((res) => {
+    if (res) {
+      message.success('保存成功');
+    }
+  }).finally(() => {
+    loading.value = false;
+  });
+}
+
+/**
+ * @function
  * @desc 合同详情/编辑的参数获取
  */
  const updateQueryParamsByRouter = () => {
@@ -128,6 +181,10 @@ const handleSaveForm = async (status?: string) => {
   formIdRef.value = formId || '';
   actionRef.value = action || 'add';
   disable.value = ['view'].includes(actionRef.value);
+
+  if (action === 'view') {
+    financeFormProps.value = { show: true, action: 'view' };
+  }
 }
 
 /**
@@ -139,6 +196,22 @@ const updateQueryParmasByProps = () => {
   actionRef.value = 'view';
   disable.value = true;
   formIdRef.value = businessKey || '';
+
+  const todoTask = props?.processDetail?.todoTask;
+  if (todoTask) {
+    const { taskDefinitionKey } = todoTask;
+    const inProcessStep = taskDefinitionKey === BpmnFinanceRefundStepEnum.RefundProcessing;
+    if (inProcessStep) {
+      /** 财务审核，展示且能够编辑 */
+      financeFormProps.value = { show: true, action: 'edit' };
+    } else {
+      /** 非财务审核，则不展示 */
+      financeFormProps.value = { show: false, action: '' };
+    }
+  } else {
+    /** 流程已经走完 */
+    financeFormProps.value = { show: true, action: 'view' };
+  }
 }
 
 const updateQueryParams = () => {
@@ -152,7 +225,11 @@ const updateQueryParams = () => {
 
 onMounted(() => {
   updateQueryParams();
-  laodFormData();
+  laodFormData().then(() => {
+    if (financeFormProps.value.show) {
+      financeFormRef.value.onInitFormData(cacheFormData.value);
+    }
+  })
 })
 </script>
 <script lang="ts">

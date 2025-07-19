@@ -27,3 +27,8 @@ export const getRefundDetail = (id: any) => {
 export const deleteRefund = (id: number) => {
   return request.delete({ url: 'trace/contract/refund/delete?id=' + id})
 }
+
+/** 【账目管理】【退款管理】财务部更新退款开票信息 */
+export const updateRefundByFinance = (data: any) => {
+  return request.put({ url: 'trace/contract/refund/updateByFinance', data })
+}
