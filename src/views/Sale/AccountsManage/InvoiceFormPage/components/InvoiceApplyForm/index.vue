@@ -77,6 +77,14 @@
             </el-form-item>
           </template>
 
+
+          <template v-if="contractRef">
+            <el-form-item label="已开票金额(元):">
+              <span>{{ contractRef.invoicedAmount }}</span>
+            </el-form-item>
+          </template>
+          
+
           <el-form-item label="申请开票金额:" prop="amount">
             <el-input-number
               class="formItemInputNumber"
