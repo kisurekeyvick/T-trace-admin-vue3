@@ -120,7 +120,7 @@
       </el-table-column>
     </el-table>
 
-    <template v-if="formProps.show">
+    <!-- <template v-if="formProps.show">
       <RefundFormDialog 
         :record="formProps.record"
         :title="formProps.title"
@@ -128,7 +128,7 @@
         @close="handleCloseFormDialog"
         @complete="handleCompleteFormDialog"
       />
-    </template>
+    </template> -->
 
     <!-- 分页 -->
     <Pagination

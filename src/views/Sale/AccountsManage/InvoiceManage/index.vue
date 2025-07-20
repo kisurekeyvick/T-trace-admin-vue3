@@ -120,7 +120,7 @@ link type="danger" size="small"
       </el-table-column>
     </el-table>
 
-    <template v-if="formProps.show">
+    <!-- <template v-if="formProps.show">
       <InvoiceFormDialog 
         :record="formProps.record"
         :title="formProps.title"
@@ -128,7 +128,7 @@ link type="danger" size="small"
         @close="handleCloseFormDialog"
         @complete="handleCompleteFormDialog"
       />
-    </template>
+    </template> -->
 
     <!-- 分页 -->
     <Pagination
