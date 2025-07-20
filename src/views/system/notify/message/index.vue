@@ -113,7 +113,7 @@
         </template>
       </el-table-column>
       <el-table-column
-        label="阅读时间"
+        label="查阅时间"
         align="center"
         prop="readTime"
         width="180"

@@ -57,12 +57,12 @@
       @selection-change="handleSelectionChange"
     >
       <el-table-column type="selection" :selectable="selectable" :reserve-selection="true" />
-      <el-table-column label="发送人" align="center" prop="templateNickname" width="180" />
+      <el-table-column label="发送人" align="center" prop="templateNickname" width="150" />
       <el-table-column
         label="发送时间"
         align="center"
         prop="createTime"
-        width="200"
+        width="180"
         :formatter="dateFormatter"
       />
       <el-table-column label="类型" align="center" prop="templateType" width="180">
@@ -71,31 +71,31 @@
         </template>
       </el-table-column>
       <el-table-column
-        label="消息内容"
+        label="简要内容"
         align="center"
         prop="templateContent"
         show-overflow-tooltip
       />
-      <el-table-column label="是否已读" align="center" prop="readStatus" width="160">
+      <el-table-column label="是否已读" align="center" prop="readStatus" width="100">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.readStatus" />
         </template>
       </el-table-column>
       <el-table-column
-        label="阅读时间"
+        label="查阅时间"
         align="center"
         prop="readTime"
-        width="200"
+        width="180"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center" width="160">
+      <el-table-column label="操作" align="center" width="100">
         <template #default="scope">
           <el-button
             link
             :type="scope.row.readStatus ? 'primary' : 'warning'"
             @click="openDetail(scope.row)"
           >
-            {{ scope.row.readStatus ? '详情' : '阅读' }}
+            {{ scope.row.readStatus ? '详情' : '查阅' }}
           </el-button>
         </template>
       </el-table-column>

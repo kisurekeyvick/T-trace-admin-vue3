@@ -13,11 +13,20 @@
       <el-descriptions-item label="是否已读">
         <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detailData.readStatus" />
       </el-descriptions-item>
-      <el-descriptions-item v-if="detailData.readStatus" label="阅读时间">
+      <el-descriptions-item v-if="detailData.readStatus" label="查阅时间">
         {{ formatDate(detailData.readTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="内容">
         {{ detailData.templateContent }}
+      </el-descriptions-item>
+      <el-descriptions-item label="查看链接">
+        <div>
+          <span class="message-link">
+            <el-link :icon="Link" :href="detailData.templateParams.detailUrl">
+              点击前往{{ detailData.templateParams.processInstanceName }}
+            </el-link>
+          </span>
+        </div>
       </el-descriptions-item>
     </el-descriptions>
   </Dialog>
@@ -26,6 +35,7 @@
 import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import * as NotifyMessageApi from '@/api/system/notify/message'
+import { Link } from '@element-plus/icons-vue';
 
 defineOptions({ name: 'MyNotifyMessageDetailDetail' })
 
@@ -40,6 +50,12 @@ const open = async (data: NotifyMessageApi.NotifyMessageVO) => {
   detailLoading.value = true
   try {
     detailData.value = data
+
+    const rawUrl = detailData.value.templateParams?.detailUrl;
+
+    if (rawUrl) {
+      detailData.value.templateParams.detailUrl = window.location.origin + rawUrl;
+    }
   } finally {
     detailLoading.value = false
   }

@@ -10,7 +10,7 @@ export interface NotifyMessageVO {
   templateNickname: string
   templateContent: string
   templateType: number
-  templateParams: string
+  templateParams: any
   readStatus: boolean
   readTime: Date
   createTime: Date
