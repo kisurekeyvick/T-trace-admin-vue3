@@ -27,6 +27,14 @@
           class="!w-300px"
         />
       </el-form-item>
+      <el-form-item label="开票人:" prop="invoiceIssuer">
+        <el-input
+          v-model="formData.invoiceIssuer"
+          placeholder="请输入开票人"
+          clearable
+          class="!w-300px"
+        />
+      </el-form-item>
       <el-form-item label="实际开票金额:" prop="amount">
         <el-input
           v-model="formData.amount"
@@ -64,6 +72,7 @@ import dayjs from 'dayjs';
 import type { FormInstance, FormRules } from 'element-plus';
 import { ElMessageBox } from 'element-plus';
 import { setupScannerListener } from '@/utils/barcode-listener';
+import { useUserStoreWithOut } from '@/store/modules/user';
 
 const props = defineProps<{
   action: 'edit' | 'view';
@@ -71,32 +80,50 @@ const props = defineProps<{
 }>();
 
 const disable = props.action === 'view';
+const userStore = useUserStoreWithOut();
 const emit = defineEmits(['complete']);
 
 const formRef = ref<FormInstance>();
-const formData = ref<{ invoiceNo: string; date: any; amount: number | undefined }>({
+const formData = ref<{
+  invoiceNo: string;
+  date: any;
+  amount: number | undefined;
+  invoiceIssuerId: number | undefined;
+  invoiceIssuer: string;
+}>({
   invoiceNo: '',
   date: undefined,
-  amount: props.applyAmount
+  amount: props.applyAmount,
+  invoiceIssuerId: userStore.getUser.id,
+  invoiceIssuer: userStore.getUser.nickname
 });
 
 const formRule = reactive<FormRules<any>>({
   invoiceNo: [{ required: true, message: '请输入发票编号', trigger: 'blur' }],
   date: [{ required: true, message: '请选择时间', trigger: 'blur' }],
+  invoiceIssuer: [{ required: true, message: '请输入开票人', trigger: 'blur' }],
   amount: [{ required: true, message: '请输入实际开票金额', trigger: 'blur' }],
 });
 
 /**
  * @desc 获取表单数据
  */
-const onGetFormData = (): Promise<{ invoiceNo: string; date: number; amount: number| undefined }> => {
+const onGetFormData = (): Promise<{
+  invoiceNo: string;
+  date: number;
+  amount: number | undefined;
+  invoiceIssuerId: number | undefined;
+  invoiceIssuer: string;
+}> => {
   return new Promise((resolve, reject) => {
     formRef?.value?.validate().then(() => {
-      const { date, invoiceNo, amount } = formData.value;
+      const { date, invoiceNo, amount, invoiceIssuerId, invoiceIssuer } = formData.value;
       resolve({
         invoiceNo,
         date: dayjs(date).valueOf(),
-        amount
+        amount,
+        invoiceIssuerId,
+        invoiceIssuer
       });
     });
   });
@@ -124,7 +151,9 @@ const resetForm = () => {
   formData.value = {
     invoiceNo: '',
     date: undefined,
-    amount: props.applyAmount
+    amount: props.applyAmount,
+    invoiceIssuerId: userStore.getUser.id,
+    invoiceIssuer: userStore.getUser.nickname
   };
   //同步清除校验提示
   formRef.value?.clearValidate();
