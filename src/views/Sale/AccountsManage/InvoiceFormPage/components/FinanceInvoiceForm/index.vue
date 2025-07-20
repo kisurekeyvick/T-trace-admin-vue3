@@ -32,6 +32,7 @@
           v-model="formData.invoiceIssuer"
           placeholder="请输入开票人"
           clearable
+          disabled
           class="!w-300px"
         />
       </el-form-item>
@@ -144,7 +145,9 @@ const disableFutureDate = (time: Date) => {
 const onInitFormData = (resData: any) => {
   formData.value = {
     ...formData.value,
-    ...resData
+    ...resData,
+    invoiceIssuerId: userStore.getUser.id,
+    invoiceIssuer: userStore.getUser.nickname
   };
 };
 

@@ -24,7 +24,7 @@
             <el-form-item label="快速查询合同:" prop="scanContractStr">
               <el-input 
                 v-model="formData.scanContractStr"
-                placeholder="请扫码合同条码或输入合同编号"
+                placeholder="请扫描合同条码或输入合同编号"
                 clearable
                 class="!w-350px"
                 @keyup.enter="handleScanContractSearch"
