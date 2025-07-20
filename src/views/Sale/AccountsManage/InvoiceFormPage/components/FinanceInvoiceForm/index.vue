@@ -16,13 +16,14 @@
           class="!w-300px"
         />
       </el-form-item>
-      <el-form-item label="开票时间:" prop="date">
+      <el-form-item label="开票日期:" prop="date">
         <el-date-picker
           v-model="formData.date"
           type="date"
           placeholder="请选择开票日期"
           format="YYYY-MM-DD"
           date-format="YYYY/MM/DD ddd"
+          :disabled-date="disableFutureDate"
           class="!w-300px"
         />
       </el-form-item>
@@ -99,6 +100,13 @@ const onGetFormData = (): Promise<{ invoiceNo: string; date: number; amount: num
       });
     });
   });
+};
+
+// 禁用晚于今天的日期
+const disableFutureDate = (time: Date) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0); // 去掉时间部分，只保留日期
+  return time.getTime() > today.getTime();
 };
 
 

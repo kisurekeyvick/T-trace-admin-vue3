@@ -112,7 +112,7 @@
           <el-form-item label="审批意见" prop="reason">
             <el-input
               v-model="rejectReasonForm.reason"
-              placeholder="请输入审批意见"
+              placeholder="您可以输入审批意见"
               type="textarea"
               :rows="4"
             />
@@ -226,7 +226,7 @@
             <el-input
               v-model="transferForm.reason"
               clearable
-              placeholder="请输入审批意见"
+              placeholder="您可以输入审批意见"
               type="textarea"
               :rows="3"
             />
@@ -278,7 +278,7 @@
             <el-input
               v-model="delegateForm.reason"
               clearable
-              placeholder="请输入审批意见"
+              placeholder="您可以输入审批意见"
               type="textarea"
               :rows="3"
             />
@@ -330,7 +330,7 @@
             <el-input
               v-model="addSignForm.reason"
               clearable
-              placeholder="请输入审批意见"
+              placeholder="您可以输入审批意见"
               type="textarea"
               :rows="3"
             />
@@ -384,7 +384,7 @@
             <el-input
               v-model="deleteSignForm.reason"
               clearable
-              placeholder="请输入审批意见"
+              placeholder="您可以输入审批意见"
               type="textarea"
               :rows="3"
             />

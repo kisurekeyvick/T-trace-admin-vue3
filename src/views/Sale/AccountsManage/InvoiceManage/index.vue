@@ -80,15 +80,16 @@
       :width="1400"
       stripe
     >
-      <el-table-column align="left" fixed min-width="250" label="项目名称" show-overflow-tooltip prop="contractName" />
-      <el-table-column align="left" min-width="250" label="项目编号" show-overflow-tooltip prop="contractNo" />
-      <el-table-column align="left" min-width="250" label="客户名称" show-overflow-tooltip prop="customerName" />
-      <el-table-column align="left" min-width="120" label="状态" prop="status">
+      <el-table-column align="left" fixed min-width="200" label="项目名称" show-overflow-tooltip prop="contractName" />
+      <el-table-column align="left" min-width="200" label="合同编号" show-overflow-tooltip prop="contractNo" />
+      <el-table-column align="left" min-width="200" label="客户名称" show-overflow-tooltip prop="customerName" />
+      <el-table-column align="left" min-width="100" label="状态" prop="status">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.Custom_Bpmn_Audit_Status" :value="scope.row.status" />
         </template>
       </el-table-column>
-      <el-table-column align="left" width="180" label="开票时间" prop="dateFormat" />
+      <el-table-column align="left" width="100" label="开票日期" prop="dateFormat" />
+      <el-table-column align="left" width="100" label="开票人" prop="invoiceIssuer" />
       <el-table-column align="left" min-width="150" label="开票金额(元)" prop="amount" />
       <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column align="left" min-width="180" label="创建时间" :formatter="dateFormatter" prop="createTime" />
@@ -108,7 +109,8 @@
               编辑
             </el-button>
           </template>
-          <el-button link type="danger" size="small" 
+          <el-button
+link type="danger" size="small" 
             @click="handleInvoiceAction('delete', scope.row)"
             v-hasRole="['super_admin']"
           >
@@ -190,7 +192,7 @@ const getList = async () => {
       const { date } = item;
       return {
         ...item,
-        dateFormat: date ? dayjs(date).format('YYYY-MM-DD HH:mm:ss') : date
+        dateFormat: date ? dayjs(date).format('YYYY-MM-DD') : date
       };
     });
     total.value = totalValue;
