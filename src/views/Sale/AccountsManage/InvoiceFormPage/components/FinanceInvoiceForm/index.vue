@@ -55,6 +55,7 @@
     <el-alert
       title="提示：可以使用扫码枪扫描数电发票二维码，系统将自动识别发票信息并填写表单。"
       type="warning"
+      v-show="!disable"
       show-icon
       :closable="false"
       class="mt-20 !w-700px"
