@@ -94,7 +94,7 @@
           </el-table-column>
           <el-table-column
             align="center"
-            label="审批建议"
+            label="审批意见"
             prop="reason"
             min-width="120"
             v-if="selectActivityType === 'bpmn:UserTask'"

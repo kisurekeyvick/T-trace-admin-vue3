@@ -25,7 +25,7 @@
         <dict-tag :type="DICT_TYPE.BPM_TASK_STATUS" :value="scope.row.status" />
       </template>
     </el-table-column>
-    <el-table-column align="center" label="审批建议" prop="reason" min-width="200">
+    <el-table-column align="center" label="审批意见" prop="reason" min-width="200">
       <template #default="scope">
         {{ scope.row.reason }}
         <el-button
