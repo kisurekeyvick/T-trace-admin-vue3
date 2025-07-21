@@ -1,6 +1,6 @@
 <template>
   <div class="ReturnPaymentFormPage" v-loading="loading">
-    <!-- 【市场部】【回款申请】 -->
+    <!-- 【市场部】【收款登记】 -->
     <ReturnPaymentApplyForm 
       :title="title"
       :action="actionRef"

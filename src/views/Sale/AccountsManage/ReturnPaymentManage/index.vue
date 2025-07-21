@@ -67,7 +67,7 @@
           plain
           @click="handleReturnPaymentAction('add')">
           <Icon class="mr-5px" icon="ep:plus" />
-          回款申请
+          收款登记
         </el-button>
       </el-form-item>
     </el-form>
@@ -196,7 +196,7 @@ const getList = async () => {
       const { date } = item;
       return {
         ...item,
-        dateFormat: date ? dayjs(date).format('YYYY-MM-DD HH:mm:ss') : date
+        dateFormat: date ? dayjs(date).format('YYYY-MM-DD') : date
       };
     });
     total.value = totalValue;
