@@ -109,6 +109,8 @@
 <script lang="ts" setup>
 import * as apis from '@/api/sale/invoice/index';
 import * as ContractApis from '@/api/contract/contractList/index';
+import * as InvoiceApis from '@/api/sale/invoice/index';
+
 import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
 import { Plus, EditPen, Search } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
@@ -161,20 +163,28 @@ const emit = defineEmits(['close', 'complete']);
  * @function
  * @desc 加载关联合同信息
  */
-const loadContractDetail = (event: string) => {
+const loadContractDetail = async (event: string) => {
   formProps.value.loading = true;
-  ContractApis.getContractDetail({
-    no: event
-  }).then(res => {
-    if (res) {
-      contractRef.value = res;
+
+  try {
+    // 并发请求合同详情和已开票金额
+    const [contractRes, amountRes] = await Promise.all([
+      ContractApis.getContractDetailByNo({ no: event }),
+      InvoiceApis.getContractInvoicedAmount({ no: event })
+    ]);
+
+    if (contractRes) {
+      contractRef.value = contractRes;
+      contractRef.value.invoicedAmount = amountRes?.data ?? 0;
+    } else {
+      message.warning('找不到合同信息');
     }
-  }).catch((err) => {
-    message.warning(err?.message || '获取不到合同信息');
-  }).finally(() => {
+  } catch (err: any) {
+    message.warning(err?.message || '获取合同信息失败');
+  } finally {
     formProps.value.loading = false;
-  });
-}
+  }
+};
 
 const handleScanContractChange = debounce((event: any) => {
   if (event) {

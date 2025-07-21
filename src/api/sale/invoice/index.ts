@@ -32,3 +32,10 @@ export const deleteInvoice = (id: number) => {
 export const updateInvoiceByFinance = (data: any) => {
   return request.put({ url: 'trace/contract/invoice/updateInvoiceByFinance', data })
 }
+
+
+
+/** 【合同管理】 获得合同已开票的金额 */
+export const getContractInvoicedAmount = (params: any) => {
+  return request.get({ url: 'trace/contract/invoice/getInvoicedAmount', params,  })
+}

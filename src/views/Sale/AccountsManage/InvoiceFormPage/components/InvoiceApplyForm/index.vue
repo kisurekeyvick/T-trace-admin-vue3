@@ -133,6 +133,7 @@ import { BussinessUploadFile } from '@/components/UploadFile';
 import ProcessInstanceTaskList from '@/views/bpm/processInstance/detail/ProcessInstanceTaskList.vue';
 /** 业务层 */
 import * as ContractApis from '@/api/contract/contractList/index';
+import * as InvoiceApis from '@/api/sale/invoice/index';
 import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
 import { Plus, EditPen, Search } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
@@ -189,22 +190,29 @@ const formProps = ref<{
  * @function
  * @desc 加载关联合同信息
  */
- const loadContractDetail = (event: string) => {
+const loadContractDetail = async (event: string) => {
   formProps.value.loading = true;
-  ContractApis.getContractDetailByNo({
-    no: event
-  }).then(res => {
-    if (res) {
-      contractRef.value = res;
-    }else{
+
+  try {
+    // 并发请求合同详情和已开票金额
+    const [contractRes, amountRes] = await Promise.all([
+      ContractApis.getContractDetailByNo({ no: event }),
+      InvoiceApis.getContractInvoicedAmount({ no: event })
+    ]);
+
+    if (contractRes) {
+      contractRef.value = contractRes;
+      contractRef.value.invoicedAmount = amountRes?? 0;
+    } else {
       message.warning('找不到合同信息');
     }
-  }).catch((err) => {
-    message.warning(err?.message || '找不到合同信息');
-  }).finally(() => {
+  } catch (err: any) {
+    message.warning(err?.message || '获取合同信息失败');
+  } finally {
     formProps.value.loading = false;
-  });
-}
+  }
+};
+
 
 const handleScanContractSearch = () => {
   if (formData.value.scanContractStr) {
@@ -241,7 +249,7 @@ const handleCompleteChooseContract = async(contractInfo) => {
   handleContractAction('close');
   if (contractInfo) {
     console.log('contractInfo', contractInfo)
-    contractRef.value = cloneDeep(contractInfo);
+    loadContractDetail(contractInfo.no);
   }
 }
 
@@ -283,7 +291,7 @@ const loadBpmnTasks = (id: string) => {
  */
  const onInitFormData = async (resData: any) => {
   const { contractId, contractName, customerId, customerName,
-    contractNo, contractBrief
+    contractNo, contractBrief,invoicedAmount 
   } = resData;
   
   formData.value = {
@@ -296,6 +304,7 @@ const loadBpmnTasks = (id: string) => {
     customerId,
     customerName,
     no: contractNo,
+    invoicedAmount:invoicedAmount,
     totalPrice: contractBrief?.totalPrice
   };
 

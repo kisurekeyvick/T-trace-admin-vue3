@@ -131,6 +131,8 @@ import { Plus, EditPen, Search } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import { cloneDeep, omit, pick, debounce } from 'lodash-es';
 import * as ContractApis from '@/api/contract/contractList/index';
+import * as InvoiceApis from '@/api/sale/invoice/index';
+
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
 import { setupScannerListener } from '@/utils/barcode-listener';
@@ -181,22 +183,28 @@ const processInstanceTaskListRef = ref<any>(null);
  * @function
  * @desc 加载关联合同信息
  */
- const loadContractDetail = (event: string) => {
+const loadContractDetail = async (event: string) => {
   formProps.value.loading = true;
-  ContractApis.getContractDetailByNo({
-    no: event
-  }).then(res => {
-    if (res) {
-      contractRef.value = res;
-    }else{
+
+  try {
+    // 并发请求合同详情和已开票金额
+    const [contractRes, amountRes] = await Promise.all([
+      ContractApis.getContractDetailByNo({ no: event }),
+      InvoiceApis.getContractInvoicedAmount({ no: event })
+    ]);
+
+    if (contractRes) {
+      contractRef.value = contractRes;
+      contractRef.value.invoicedAmount = amountRes?.data ?? 0;
+    } else {
       message.warning('找不到合同信息');
     }
-  }).catch((err) => {
-    message.warning(err?.message || '找不到合同信息');
-  }).finally(() => {
+  } catch (err: any) {
+    message.warning(err?.message || '获取合同信息失败');
+  } finally {
     formProps.value.loading = false;
-  });
-}
+  }
+};
 
 const handleScanContractSearch = () => {
   if (formData.value.scanContractStr) {
