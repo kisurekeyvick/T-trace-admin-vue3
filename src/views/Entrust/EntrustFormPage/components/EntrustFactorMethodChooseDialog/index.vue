@@ -24,7 +24,7 @@
             ref="multipleTableRef"
           >
             <el-table-column align="left" type="selection" width="55" />
-            <el-table-column align="left" label="检测因子" prop="name" />
+            <el-table-column align="left" label="检测因子" prop="detectionName" />
             <el-table-column align="left" label="检测方法" prop="detectionMethodName" />
           </el-table>
         </ContentWrap>
@@ -32,69 +32,12 @@
     </template>
 
     <template v-if="activeTab === 'factorMethodByDB'">
-      <ContentWrap>
-        <!-- 搜索工作栏 -->
-        <el-form
-          ref="queryFormRef"
-          :inline="true"
-          :model="queryParams"
-          class="-mb-15px"
-          label-width="100px"
-        >
-          <el-form-item label="检测因子" prop="name">
-            <el-input
-              v-model="queryParams.name"
-              class="!w-240px"
-              clearable
-              placeholder="请输入"
-            />
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="handleQuery">
-              <Icon class="mr-5px" icon="ep:search" />
-              搜索
-            </el-button>
-            <el-button @click="resetQuery">
-              <Icon class="mr-5px" icon="ep:refresh" />
-              重置
-            </el-button>
-          </el-form-item>
-        </el-form>
-      </ContentWrap>
-
-      <!-- 列表 -->
-      <ContentWrap>
-        <el-table 
-          v-loading="loading"
-          :data="list"
-          :width="1400"
-          @selection-change="handleSelectionChange"
-          ref="multipleTableRef"
-        >
-          <el-table-column align="left" type="selection" width="55" />
-          <el-table-column align="left" label="检测因子" prop="name" />
-          <el-table-column align="left" label="检测方法" prop="detectionMethodName" />
-          <el-table-column align="left" width="100" label="是否化合物" prop="compoundFormat" />
-          <el-table-column align="left" width="300" label="关联化合物" prop="compoundDetectionFactors">
-            <template #default="scope">
-              <template v-for="(item, index) in scope.row.compoundDetectionFactors" :key="index">
-                <el-tag class="elTag" type="primary">{{ item.name }}</el-tag>
-              </template>
-              <template v-if="columnDataIsEmpty(scope.row.compoundDetectionFactors)">
-                <span>无</span>
-              </template>
-            </template>
-          </el-table-column>
-        </el-table>
-
-        <!-- 分页 -->
-        <Pagination
-          v-model:limit="queryParams.pageSize"
-          v-model:page="queryParams.pageNo"
-          :total="total"
-          @pagination="getList"
-        />
-      </ContentWrap>
+      <ChooseFactorMethodList 
+        :choosedFactor="[]"
+        :multiple="true"
+        :range="{ min: 1, max: 1000 }"
+        ref="ChooseFactorMethodListRef"
+      />
     </template>
 
     <template #footer>
@@ -107,6 +50,7 @@
 </template>
 <script lang="ts" setup>
 import * as QuotedPriceMallapis from '@/api/quotedPrice/mallList/index';
+import ChooseFactorMethodList from '@/views/DataManage/FactorMethodListManage/components/ChooseFactorMethodList/index.vue';
 import { IListItem, formatFactorMethodList } from '@/views/DataManage/FactorMethodListManage/config';
 import { ElTable } from 'element-plus';
 import { cloneDeep } from 'lodash-es';
@@ -171,6 +115,11 @@ const handleSelectionChange = (val: any[]) => {
   multipleSelection.value = val;
 }
 
+/**
+ * @desc 从DB库中选择
+ */
+const ChooseFactorMethodListRef = ref<any>(null);
+
 /** 从合同中获取的方法因子 */
 const factorMethodListByContract = ref<IListItem[]>([]);
 
@@ -189,7 +138,7 @@ const handleQuery = () => {
 
 /** 重置按钮操作 */
 const resetQuery = () => {
-  queryFormRef.value.resetFields()
+  queryFormRef?.value?.resetFields()
   handleQuery()
 }
 
@@ -269,9 +218,18 @@ const handleTabChange = (name: string) => {
 
 /**
  * @function
- * @desc 多选提交
+ * @desc 从DB库中选择因子方法
  */
-const submitByMultiple = () => {
+const getFactorMethodByDB = () => {
+  const data = ChooseFactorMethodListRef.value.onSubmit();
+  emit('complete', cloneDeep(data));
+}
+
+/**
+ * @function
+ * @desc 从合同中选择因子方法
+ */
+const getFactorMethodByContract = () => {
   if (multipleSelection.value.length === 0) {
     message.warning(`请选择至少一个`);
     return;
@@ -291,6 +249,18 @@ const submitByMultiple = () => {
   }
 
   emit('complete', cloneDeep(multipleSelection.value));
+}
+
+/**
+ * @function
+ * @desc 多选提交
+ */
+const submitByMultiple = () => {
+  if (activeTab.value === 'methodFactorByContract') {
+    getFactorMethodByContract();
+  } else if (activeTab.value === 'factorMethodByDB') {
+    getFactorMethodByDB();
+  }
 }
 
 /**

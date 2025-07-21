@@ -132,7 +132,7 @@
             />
           </el-form-item>
         </el-col>
-        <el-col :span="12">
+        <!-- <el-col :span="12">
           <el-form-item label="关联介质:" prop="mediums">
             <el-select 
               v-model="formData.mediums" 
@@ -177,7 +177,7 @@
                 class="!w-240px" 
               />
           </el-form-item>
-        </el-col>
+        </el-col> -->
         <el-col :span="24">
           <el-form-item label="备注:" prop="description">
             <el-input 
@@ -306,8 +306,9 @@ const loadDetail = () => {
       formData.value = {
         ...pick(res, [
           'name', 'description', 'detectionFactors',
-          'price', 'type', 'duration', 'instrumentMiddleCategories',
-          'mediums', 'isSubContractFactor', 'sampleTypeId'
+          'price', 'type', 
+          // 'duration', 'instrumentMiddleCategories', 'mediums', 
+          'isSubContractFactor', 'sampleTypeId'
         ]),
       }
 
@@ -438,7 +439,8 @@ const submit = () => {
     const payload = {
       ...pick(formData.value, [
         'type', 'sampleTypeId', 'isSubContractFactor','price', 
-        'mediums', 'instrumentMiddleCategories', 'duration', 'description', 
+        'description', 
+        // 'mediums', 'instrumentMiddleCategories', 'duration', 
       ]),
       name: detectionFactorRef.value.name,
       detectionFactors: [detectionFactorRef.value].map(item => {

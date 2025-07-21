@@ -127,9 +127,9 @@
             width="200"
           >
             <template #default="scope">
-              <el-button link type="primary" size="small" @click="handleCustomerAction('edit', scope.row)">
+              <!-- <el-button link type="primary" size="small" @click="handleCustomerAction('edit', scope.row)">
                 修改
-              </el-button>
+              </el-button> -->
               <template v-if="scope.row.pointLocation">
                 <el-button link type="success" size="small" @click="togglePointLocation(true, scope.row)">
                   查看采样点位
@@ -174,9 +174,9 @@
             width="200"
           >
             <template #default="scope">
-              <el-button link type="primary" size="small" @click="handleCustomerAction('edit', scope.row)">
+              <!-- <el-button link type="primary" size="small" @click="handleCustomerAction('edit', scope.row)">
                 修改
-              </el-button>
+              </el-button> -->
               <template v-if="scope.row.pointLocation">
                 <el-button link type="success" size="small" @click="togglePointLocation(true, scope.row)">
                   查看采样点位
