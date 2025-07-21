@@ -182,8 +182,13 @@ const formProps = ref<{
 const getList = async () => {
   loading.value = true
   try {
+    const { time } = queryParams;
     const payload = {
-      ...queryParams
+      ...omit(queryParams, ['time']),
+      ...Array.isArray(time) && time.length > 0 && {
+        startTime: time[0],
+        endTime: time[1]
+      }
     };
     
     const { list: dataList, total: totalValue } = await apis.getReturnPaymentList(payload);

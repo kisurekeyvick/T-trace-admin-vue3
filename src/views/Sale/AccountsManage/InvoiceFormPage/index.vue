@@ -15,7 +15,6 @@
           <div class="RefundFormBox">
             <FinanceInvoiceForm 
               :action="refundFormProps.action"
-              :applyAmount="cacheFormData?.amount"
               @complete="handleRefundFormSubmit"
               ref="refundFormRef"
             />
@@ -116,7 +115,7 @@ const handleCancel = () => {
  * @function
  * @desc 保存
  */
- const handleSaveForm = async (status?: string) => {
+const handleSaveForm = async (status?: string) => {
   const formData = await formRef?.value.onGetFormData();
   loading.value = true;
   const useApi = actionRef.value === 'add' ? 
