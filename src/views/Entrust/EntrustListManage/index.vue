@@ -50,9 +50,14 @@
       </el-form-item>
 
       <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" clearable class="!w-240px" placeholder="请选择">
+        <el-select
+          v-model="queryParams.status"
+          placeholder="请选择状态"
+          clearable
+          class="!w-240px"
+        >
           <el-option
-            v-for="dict in statusOptions"
+            v-for="dict in getStrDictOptions(DICT_TYPE.Custom_Bpmn_Audit_Status)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -129,11 +134,9 @@
       <el-table-column align="left" min-width="150" label="委托时间" prop="entrustDateFormat" />
       <el-table-column align="left" min-width="150" label="计划完成时间" prop="planCompleteDateFormat" />
       <el-table-column align="left" min-width="150" label="项目性质" prop="typeFormat" />
-      <el-table-column align="left" width="100" label="状态" prop="statusFormat">
+      <el-table-column align="left" min-width="100" label="状态" prop="status">
         <template #default="scope">
-          <el-tag :type="scope.row.statusTag">
-            {{ scope.row.statusFormat }}
-          </el-tag>
+          <dict-tag :type="DICT_TYPE.Custom_Bpmn_Audit_Status" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column align="left" width="150" label="业务员" prop="businessUserName" />
@@ -312,7 +315,7 @@ const getList = async () => {
         ...item,
         entrustDateFormat: entrustDate ? dayjs(entrustDate).format('YYYY-MM-DD') : '-',
         planCompleteDateFormat: planCompleteDate ? dayjs(planCompleteDate).format('YYYY-MM-DD') : '-',
-        statusFormat: statusTarget ? statusTarget.label : status,
+        // statusFormat: statusTarget ? statusTarget.label : status,
         typeFormat: typeTarget ? typeTarget.label : type,
         statusTag: statusTarget ? statusTarget.tagType : 'info',
         createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD HH:mm:ss') : '-',

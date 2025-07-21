@@ -69,8 +69,8 @@
         </template>
       </el-table-column>
       <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
-      <el-table-column align="left" min-width="200" label="关联介质" show-overflow-tooltip prop="mediumsFormat" />
-      <el-table-column align="left" min-width="200" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
+      <!-- <el-table-column align="left" min-width="200" label="关联介质" show-overflow-tooltip prop="mediumsFormat" /> -->
+      <!-- <el-table-column align="left" min-width="200" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
         <template #default="scope">
           <template v-for="(item, index) in scope.row.instrumentMiddleCategoriesList" :key="index">
             <el-tag class="elTag" type="primary">{{ item.label }}</el-tag>
@@ -79,8 +79,8 @@
             <span>无</span>
           </template>
         </template>
-      </el-table-column>
-      <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" />
+      </el-table-column> -->
+      <!-- <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" /> -->
       <el-table-column align="left" min-width="300" label="备注" prop="description" />
       <el-table-column
         label="创建时间"

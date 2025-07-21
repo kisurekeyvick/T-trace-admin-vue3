@@ -381,6 +381,7 @@
       <ChooseCustomerDialog 
         :title="chooseCustomerProps.title"
         :choosedCustomer="chooseCustomerProps.choosedCustomer"
+        :canAddCustomer="true"
         @close="handleUnderTestCustomerAction('close')"
         @complete="handleCompleteChooseCustomer"
       />

@@ -100,7 +100,7 @@
               </template>
             </template>
           </el-table-column>
-          <el-table-column align="left" min-width="50" label="价格(元)" prop="price" />
+          <el-table-column align="left" min-width="130" label="价格(元)" prop="price" />
           <!-- <el-table-column align="left" min-width="200" label="关联介质" show-overflow-tooltip prop="mediumsFormat" />
           <el-table-column align="left" min-width="200" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
             <template #default="scope">
@@ -113,7 +113,7 @@
             </template>
           </el-table-column>
           <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" /> -->
-          <el-table-column align="left" min-width="100" label="备注" prop="description" />
+          <el-table-column align="left" min-width="300" label="备注" show-overflow-tooltip prop="description" />
         </el-table>
       </template>
       <template v-else>
@@ -144,7 +144,7 @@
               </template>
             </template>
           </el-table-column>
-          <el-table-column align="left" min-width="100" label="价格(元)" prop="price" />
+          <el-table-column align="left" min-width="130" label="价格(元)" prop="price" />
           <!-- <el-table-column align="left" min-width="200" label="关联介质" show-overflow-tooltip prop="mediumsFormat" />
           <el-table-column align="left" min-width="200" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
             <template #default="scope">
@@ -157,7 +157,7 @@
             </template>
           </el-table-column>
           <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" /> -->
-          <el-table-column align="left" min-width="100" label="备注" prop="description" />
+          <el-table-column align="left" min-width="300" label="备注" show-overflow-tooltip prop="description" />
         </el-table>
       </template>
 
@@ -331,7 +331,7 @@ const getList = async () => {
 
   if (props.multiple) {
     nextTick(() => {
-      const choosedIdList = props.choosedFactor.map(i => i.id);
+      const choosedIdList = (props?.choosedFactor || []).map(i => i.id);
       list.value.forEach((item: any) => {
         if (choosedIdList.includes(item.id)) {
           multipleTableRef.value?.toggleRowSelection(item, true);
