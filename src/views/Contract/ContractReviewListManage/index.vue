@@ -123,7 +123,7 @@
         <template #default="scope">
           <!-- <el-button link type="success" @click="contractPreviewFormAction('view', scope.row)">查看</el-button> -->
 
-          <el-button link type="success" @click="contractPreviewFormAction('download', scope.row)">下载</el-button>
+          <el-button link type="success" @click="contractPreviewFormAction('download', scope.row)">下载评审表</el-button>
 
           <template v-if="canShowEdit(scope.row)">
             <el-button link type="primary" size="small" @click="contractPreviewFormAction('edit', scope.row)">
