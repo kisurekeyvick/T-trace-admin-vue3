@@ -262,11 +262,19 @@ const loadDictData = () => {
   });
 }
 
-onMounted(() => {
+const onLoadList = () => {
   updateFormInfoByEntrustRecord();
   loadDictData().then(() => {
     getList();
   });
+}
+
+defineExpose({
+  onLoadList: onLoadList
+})
+
+onMounted(() => {
+  onLoadList();
 })
 </script>
 <script lang="ts">
