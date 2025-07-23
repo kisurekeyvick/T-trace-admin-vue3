@@ -17,9 +17,14 @@ export const getEntrustList = (params: any) => {
   return request.get({ url: 'trace/entrust-contract/page', params })
 }
 
-/** 【委托单管理】【委托单】分页 */
+/** 【委托单管理】【委托单】详情V1 */
 export const getEntrustDetail = (params: any) => {
   return request.get({ url: 'trace/entrust-contract/get', params })
+}
+
+/** 【委托单管理】【委托单】详情V2 */
+export const getEntrustDetailV2 = (params: any) => {
+  return request.get({ url: 'trace/entrust-contract/detail', params })
 }
 
 /** 【委托单管理】【委托单】删除客户 */

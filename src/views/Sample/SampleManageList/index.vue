@@ -146,7 +146,6 @@ import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import { omit } from 'lodash-es';
-import { getTestMainBody } from '@/views/Entrust/EntrustFormPage/config';
 import { getQualityDemandOptions } from '@/views/Entrust/EntrustFormPage/components/EntrustInfoForm/config';
 import type { IListItem, IOptions } from './config';
 import router from '@/router';
@@ -174,7 +173,7 @@ const flatSampleTypeOptions = ref<IOptions>([]);
 /** 项目性质 */
 const projectCharacterOptions = ref<IOptions>([]);
 /** 受测主体 */
-const testMainBodyOptions = ref<IOptions>(getTestMainBody())
+const testMainBodyOptions = ref<IOptions>(getStrDictOptions(DICT_TYPE.Entrust_Test_Main_Body))
 /** 质控要求 */
 const qualityDemandOptions = ref<IOptions>(getQualityDemandOptions());
 

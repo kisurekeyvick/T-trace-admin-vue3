@@ -272,5 +272,7 @@ export enum DICT_TYPE {
   /** 质控管理样品类型 */
   Auality_Control_Sample_Type = 'auality_control_sample_type',
   /** 【采购管理-物资类型】 */
-  Purchase_Material_Type = 'purchase_material_type'
+  Purchase_Material_Type = 'purchase_material_type',
+  /** 【委托单 - 受测主体】*/
+  Entrust_Test_Main_Body = 'entrust_test_main_body'
 }

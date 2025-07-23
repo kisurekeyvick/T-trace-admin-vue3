@@ -110,7 +110,7 @@
             </el-button>
           </template>
           <el-button
-link type="danger" size="small" 
+            link type="danger" size="small" 
             @click="handleInvoiceAction('delete', scope.row)"
             v-hasRole="['super_admin']"
           >

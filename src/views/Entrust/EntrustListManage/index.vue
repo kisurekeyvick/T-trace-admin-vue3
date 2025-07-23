@@ -131,9 +131,13 @@
       <el-table-column align="left" fixed min-width="200" show-overflow-tooltip label="委托单号" prop="code" />
       <el-table-column align="left" fixed min-width="200" show-overflow-tooltip label="项目名称" prop="projectName" />
       <el-table-column align="left" min-width="150" label="委托单位" prop="entrustOrganization" />
-      <el-table-column align="left" min-width="150" label="委托时间" prop="entrustDateFormat" />
-      <el-table-column align="left" min-width="150" label="计划完成时间" prop="planCompleteDateFormat" />
-      <el-table-column align="left" min-width="150" label="项目性质" prop="typeFormat" />
+      <el-table-column align="left" min-width="180" label="委托时间" prop="entrustDate" :formatter="dateFormatter" />
+      <el-table-column align="left" min-width="180" label="计划完成时间" prop="planCompleteDate" :formatter="dateFormatter" />
+      <el-table-column align="left" min-width="150" label="项目性质" prop="type">
+        <template #default="scope">
+          <dict-tag :type="DICT_TYPE.Project_Character" :value="scope.row.type" />
+        </template>
+      </el-table-column>
       <el-table-column align="left" min-width="100" label="状态" prop="status">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.Custom_Bpmn_Audit_Status" :value="scope.row.status" />
@@ -141,7 +145,7 @@
       </el-table-column>
       <el-table-column align="left" width="150" label="业务员" prop="businessUserName" />
       <el-table-column align="left" min-width="350" label="备注" prop="remark" />
-      <el-table-column align="left" min-width="180" label="创建时间" prop="createTimeFormat" /> 
+      <el-table-column align="left" min-width="180" label="创建时间" prop="createTime" :formatter="dateFormatter" /> 
       <el-table-column align="left" width="150" label="审核员" prop="auditUserName" />
       <template v-if="pageType === 'QualityControl'">
         <!-- 质控操作 -->
@@ -156,7 +160,7 @@
             <template v-if="true">
               <!-- 审核通过才能配置【质控】  v-if="[3].includes(scope.row.status)" -->
               <el-button link type="primary" size="small" @click="handleQualityControl(scope.row)">
-                办理
+                办理质控
               </el-button>
             </template>
           </template>
@@ -169,38 +173,36 @@
           label="操作" 
           align="center" 
           prop="type"
-          width="150"
+          width="200"
         >
           <template #default="scope">
             <el-button link type="info" size="small" @click="handleView(scope.row)">
               查看
             </el-button>
-            <template v-if="[1, 3].includes(scope.row.status)">
+            <template v-if="canEdit(scope.row)">
               <el-button link type="primary" size="small" @click="editEntrustForm(scope.row)">
                 编辑
               </el-button>
             </template>
-            <!-- <template v-if="[1].includes(scope.row.status)">
-              <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
-                删除
+            <el-button 
+              link 
+              type="danger" 
+              size="small" 
+              @click="handleDelete(scope.row)"
+              v-hasRole="['super_admin']"
+            >
+              删除
+            </el-button>
+            <template v-if="canLaunchAudit(scope.row)">
+              <el-button link type="primary" size="small" @click="launchAudit(scope.row)">
+                发起审核
               </el-button>
-            </template> -->
-            <el-dropdown>
-              <span class="el-dropdown-link">
-                更多
-                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-              </span>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item @click="launchAudit(scope.row)">
-                    发起审核
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="launchPlanAction('show', scope.row)">
-                    采样方案
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
+            </template>
+            <template v-if="canEditPlan(scope.row)">
+              <el-button link type="success" size="small" @click="launchPlanAction('show', scope.row)">
+                采样方案
+              </el-button>
+            </template>
           </template>
         </el-table-column>
       </template>
@@ -232,10 +234,11 @@ import * as DetectionFactorApis from '@/api/data/detectionFactor/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import dayjs from 'dayjs';
+import { dateFormatter, dateFormatter2 } from '@/utils/formatTime';
 import { useRouter } from 'vue-router'
 import { cloneDeep, omit } from 'lodash-es';
 import EntrustSamplePlanDialog from '@/views/Entrust/EntrustListManage/components/EntrustSamplePlanDialog/index.vue';
-import { getTestMainBody, recordStatusMapList, getRecordStatusList } from './config';
+import { canLaunchAudit, canEdit, canEditPlan } from './config';
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
 
@@ -259,14 +262,11 @@ const router = useRouter();
 const queryFormRef = ref(); // 搜索的表单
 
 /** 状态选项 */
-const statusOptions = ref<IOptions>(getRecordStatusList());
 const instrumentTypeOptions = ref<IOptions>([]);
 const sampleTypeOptions = ref<IOptions>([]);
 const detectionFactorptions = ref<IOptions>([]);
 /** 项目性质 */
 const projectCharacterOptions = ref<IOptions>([]);
-/** 受测主体 */
-const testMainBodyOptions = ref<IOptions>(getTestMainBody())
 
 /** 采样方案生成 */
 const samplePlanProps = ref<{
@@ -307,18 +307,8 @@ const getList = async () => {
     };
     const { list: dataList, total: totalValue } = await apis.getEntrustList(payload);
     list.value = dataList.map(item => {
-      const { entrustDate, planCompleteDate, status, createTime, type } = item;
-      const statusTarget = recordStatusMapList[status];
-      const typeTarget = projectCharacterOptions.value.find(i => Number(i.value) === Number(type));
-
       return {
         ...item,
-        entrustDateFormat: entrustDate ? dayjs(entrustDate).format('YYYY-MM-DD') : '-',
-        planCompleteDateFormat: planCompleteDate ? dayjs(planCompleteDate).format('YYYY-MM-DD') : '-',
-        // statusFormat: statusTarget ? statusTarget.label : status,
-        typeFormat: typeTarget ? typeTarget.label : type,
-        statusTag: statusTarget ? statusTarget.tagType : 'info',
-        createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD HH:mm:ss') : '-',
       }
     });
     total.value = totalValue;

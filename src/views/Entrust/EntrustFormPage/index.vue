@@ -52,21 +52,6 @@
           @complete="handleCompleteEntrustInfo"
         />
       </template>
-      <!-- <template v-else-if="tabInfo.activeTab === 'factorMethod'">
-        <EntrustFactorMethod 
-          :action="tabInfo.action"
-          :entrustRecord="entrustRecord"
-          :factorMethodList="factorMethodList"
-        />
-      </template>
-      <template v-else-if="tabInfo.activeTab === 'measurePoints'">
-        <MeasurePoints
-          :action="tabInfo.action"
-          :entrustRecord="entrustRecord"
-          :customerRecord="customerRecord"
-          :factorMethodList="factorMethodList"
-        />
-      </template> -->
     </div>
   </div>
 </template>
@@ -88,7 +73,7 @@ import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/co
 import EntrustInfoForm from './components/EntrustInfoForm/index.vue';
 import EntrustFactorMethod from './components/EntrustFactorMethod/index.vue';
 import MeasurePoints from './components/MeasurePoints/index.vue';
-import { getTestMainBody, loadEntrustDetail } from './config';
+import { loadEntrustDetail, loadEntrustDetailV2 } from './config';
 import type { IActiveTab, IOptions } from './config';
 
 const router = useRouter();
@@ -127,7 +112,7 @@ const detectionFactorptions = ref<IOptions>([]);
 /** 项目性质 */
 const projectCharacterOptions = ref<IOptions>([]);
 /** 受测主体 */
-const testMainBodyOptions = ref<IOptions>(getTestMainBody())
+const testMainBodyOptions = ref<IOptions>([]);
 
 /** 加载 */
 const loading = ref<boolean>(false);
@@ -171,8 +156,9 @@ const handleTabChange = (tabName: string) => {
  * @desc 加载基础词典相关信息数据
  */
 const loadDictData = () => {
-  instrumentTypeOptions.value = getStrDictOptions(DICT_TYPE.Detection_Instrument_Type)
-  projectCharacterOptions.value = getStrDictOptions(DICT_TYPE.Project_Character)
+  instrumentTypeOptions.value = getStrDictOptions(DICT_TYPE.Detection_Instrument_Type);
+  projectCharacterOptions.value = getStrDictOptions(DICT_TYPE.Project_Character);
+  testMainBodyOptions.value = getStrDictOptions(DICT_TYPE.Entrust_Test_Main_Body);
 
   return new Promise((resolve, reject) => {
     Promise.all([
@@ -220,13 +206,13 @@ const getEntrustDetail = () => {
 
   const entrustId = tabInfo.value.id;
     loading.value = true;
-    loadEntrustDetail(entrustId).then((res) => {
+    loadEntrustDetailV2(entrustId).then((res) => {
       const { entrustDetail, customerDetail, contractDetail, quotePriceDetail } = res;
       entrustRecord.value = entrustDetail;
       customerRecord.value = customerDetail;
       contractRecord.value = contractDetail;
       quotePriceRecord.value = quotePriceDetail;
-      
+      debugger
       /** 加载方法因子 */
       loadEntrustFactorMethods(quotePriceDetail.id);
 
