@@ -94,8 +94,9 @@
     :close-on-click-modal="true"
     :destroy-on-close="true"
     @close="closePdfPreview"
+    :style="{ height: '90vh' }"
   >
-    <div ref="pdfWrap"></div>
+    <div ref="pdfWrap" style="height: 100%; overflow: auto"></div>
   </el-dialog>
 </template>
 
