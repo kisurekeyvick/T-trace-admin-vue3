@@ -16,18 +16,26 @@
 
     <template v-if="activeTab === 'methodFactorByContract'">
       <ContentWrap>
-        <ContentWrap>
-          <el-table 
-            :data="factorMethodListByContract"
-            :width="1400"
-            @selection-change="handleSelectionChange"
-            ref="multipleTableRef"
-          >
-            <el-table-column align="left" type="selection" width="55" />
-            <el-table-column align="left" label="检测因子" prop="detectionName" />
-            <el-table-column align="left" label="检测方法" prop="detectionMethodName" />
-          </el-table>
-        </ContentWrap>
+        <el-table 
+          :data="factorMethodListByContract"
+          :width="1400"
+          @selection-change="handleSelectionChange"
+          ref="multipleTableRef"
+        >
+          <el-table-column align="left" type="selection" width="55" />
+          <el-table-column align="left" min-width="150" label="检测因子" show-overflow-tooltip prop="detectionName" />
+          <el-table-column align="left" min-width="400" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
+          <el-table-column align="left" min-width="150" label="分类" show-overflow-tooltip prop="sampleTypeName" />
+          <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="isSubContractFactorFormat">
+            <template #default="scope">
+              <template v-if="scope.row.isSubContractFactorFormat">
+                <el-tag class="elTag" type="primary">{{ scope.row.isSubContractFactorFormat }}</el-tag>
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
+          <el-table-column align="left" min-width="300" label="备注" prop="description" />
+        </el-table>
       </ContentWrap>
     </template>
 
@@ -68,8 +76,6 @@ const props = defineProps<{
     min: number
   }
 }>();
-
-console.log('props.contractMethodList', props.contractMethodList)
 
 /** tab值 */
 const activeTab = ref<'methodFactorByContract' | 'factorMethodByDB'>('methodFactorByContract');
@@ -290,6 +296,7 @@ const submit = () => {
 
 onMounted(() => {
   if (Array.isArray(props.contractMethodList) && props.contractMethodList.length > 0) {
+    debugger
     factorMethodListByContract.value = formatFactorMethodList(props.contractMethodList);
   }
 })

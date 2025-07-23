@@ -61,10 +61,10 @@
       <el-table-column align="left" fixed min-width="150" label="检测因子" show-overflow-tooltip prop="detectionName" />
       <el-table-column align="left" fixed min-width="400" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
       <el-table-column align="left" min-width="150" label="分类" show-overflow-tooltip prop="sampleTypeName" />
-      <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="typeFormat">
+      <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="isSubContractFactorFormat">
         <template #default="scope">
-          <template v-if="scope.row.typeFormat">
-            <el-tag class="elTag" type="primary">{{ scope.row.typeFormat }}</el-tag>
+          <template v-if="scope.row.isSubContractFactorFormat">
+            <el-tag class="elTag" type="primary">{{ scope.row.isSubContractFactorFormat }}</el-tag>
           </template>
         </template>
       </el-table-column>
@@ -137,6 +137,7 @@ import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/Sam
 import MallFormDialog from './components/MallFormDialog/index.vue';
 import { goodsType } from './components/MallFormDialog/config';
 import { cloneDeep } from 'lodash-es';
+import { getSubContractFactorFormat } from './config';
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
 
@@ -184,21 +185,6 @@ const resetQuery = () => {
   handleQuery()
 }
 
-/**
- * @function
- * @desc format 是否分包
- * @param bool 
- */
-const getTypeFormat = (bool: any) => {
-  if (bool === true) {
-    return '分包'
-  } else if (bool === false) {
-    return '自营'
-  } else {
-    return ''
-  }
-}
-
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
@@ -228,7 +214,7 @@ const getList = async () => {
       detectionName,
       instrumentMiddleCategoriesList,
       mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums,
-      typeFormat: getTypeFormat(isSubContractFactor),
+      isSubContractFactorFormat: getSubContractFactorFormat(isSubContractFactor),
     }
   });
   total.value = totalValue;

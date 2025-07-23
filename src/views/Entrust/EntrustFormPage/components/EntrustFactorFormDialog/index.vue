@@ -6,11 +6,13 @@
     @close="cancel()"
   >
     <template v-if="action === 'add'">
-      <el-button 
-        type="primary" 
-        :icon="Plus"  
-        @click="handleFactorMethodAction('choose')"
-      >选择方法因子</el-button>
+      <div class="factorMethodOperation">
+        <el-button 
+          type="primary" 
+          :icon="Plus"  
+          @click="handleFactorMethodAction('choose')"
+        >选择方法因子</el-button>
+      </div>
     </template>
 
     <el-form
@@ -21,7 +23,77 @@
       v-loading="formProps.loading"
     >
       <div class="factorMethodList">
-        <template v-for="(factorMethod, index) in formData.factorMethodList" :key="index">
+        <el-table 
+          :data="formData.factorMethodList"
+          stripe
+          max-height="650"
+        >
+          <el-table-column align="left" fixed width="200" show-overflow-tooltip label="检测因子" prop="detectionFactorName" />
+          <el-table-column align="left" min-width="300" show-overflow-tooltip label="监测方法与依据" prop="detectionMethodName" />
+          <el-table-column align="left" width="210" label="样品类别" prop="sampleTypeId">
+            <template #default="scope">
+              <el-tree-select
+                v-model="scope.row.sampleTypeId"
+                :data="sampleTypeOptions"
+                check-strictly
+                filterable
+                :render-after-expand="false"
+                style="width: 180px"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column align="left" width="100" label="分包状态" prop="subcontractingStatus">
+            <template #default="scope">
+              <el-switch
+                inline-prompt
+                v-model="scope.row.subcontractingStatus"
+                active-text="有"
+                inactive-text="无"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column align="left" width="150" label="分包类型" prop="subcontractingType">
+            <template #default="scope">
+              <template v-if="scope.row.subcontractingStatus">
+                <el-select
+                  v-model="scope.row.subcontractingType"
+                  clearable placeholder="请选择"
+                >
+                  <el-option
+                    v-for="dict in subcontractingTypeOptions"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
+                </el-select>
+              </template>
+              <template v-else>
+                <span>-</span>
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column 
+            fixed="right" 
+            label="操作" 
+            align="center" 
+            prop="type"
+            width="100"
+          >
+            <template #default="scope">
+              <el-button 
+                link 
+                type="danger" 
+                size="small" 
+                @click="handleDelete(scope.$index)"
+              >
+                删除
+              </el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+
+        
+        <!-- <template v-for="(factorMethod, index) in formData.factorMethodList" :key="index">
           <el-card shadow="hover" class="factorMethodListItem">
             <template #header>
               <p>
@@ -92,7 +164,7 @@
               </template>
             </el-row>
           </el-card>
-        </template>
+        </template> -->
       </div>
     </el-form>
 
@@ -283,16 +355,17 @@ const submit = () => {
  */
 const initFormData = () => {
   if (props.action === 'edit') {
-    const { monitoringMethodBasis, monitoringMethodBasisName } = props.record;
+    const { monitoringMethodBasis, monitoringMethodBasisName, detectionFactorName } = props.record;
     const item: any = {
       ...pick(props.record, [
         'detectionFactor', 'sampleTypeId', 'subcontractingType'
       ]),
-      detectionFactorName: '',
+      detectionFactorName: detectionFactorName,
       detectionMethodId: monitoringMethodBasis,
       detectionMethodName: monitoringMethodBasisName,
       subcontractingStatus: Number(props.record.subcontractingStatus) === 1,
     };
+    
     formData.factorMethodList = [item];
   }
 }

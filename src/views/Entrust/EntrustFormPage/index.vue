@@ -8,33 +8,33 @@
         @tab-change="handleTabChange"
       >
         <el-tab-pane label="委托信息" name="entrustInfo" />
-          <template v-if="tabInfo.action !== 'add'">
-            <el-tab-pane label="方法因子" name="factorMethod">
-              <EntrustFactorMethod 
-                :action="tabInfo.action"
-                :entrustRecord="entrustRecord"
-                :factorMethodList="factorMethodList"
+        <template v-if="tabInfo.action !== 'add'">
+          <el-tab-pane label="方法因子" name="factorMethod">
+            <EntrustFactorMethod 
+              :action="tabInfo.action"
+              :entrustRecord="entrustRecord"
+              :factorMethodList="factorMethodList"
+            />
+          </el-tab-pane>
+          <el-tab-pane label="测点配置" name="measurePoints">
+            <MeasurePoints
+              :action="tabInfo.action"
+              :entrustRecord="entrustRecord"
+              :customerRecord="customerRecord"
+              :factorMethodList="factorMethodList"
+            />
+          </el-tab-pane>
+        </template>
+        <template v-if="tabInfo.action === 'view' && !businessKey">
+          <el-tab-pane label="审批记录" name="bpmnRecord">
+            <el-scrollbar>
+              <ProcessInstanceTaskList
+                ref="processInstanceTaskListRef"
               />
-            </el-tab-pane>
-            <el-tab-pane label="测点配置" name="measurePoints">
-              <MeasurePoints
-                :action="tabInfo.action"
-                :entrustRecord="entrustRecord"
-                :customerRecord="customerRecord"
-                :factorMethodList="factorMethodList"
-              />
-            </el-tab-pane>
-          </template>
-          <template v-if="tabInfo.action === 'view' && !businessKey">
-            <el-tab-pane label="审批记录" name="bpmnRecord">
-              <el-scrollbar>
-                <ProcessInstanceTaskList
-                  ref="processInstanceTaskListRef"
-                />
-              </el-scrollbar>
-            </el-tab-pane>
-          </template>
-        </el-tabs>
+            </el-scrollbar>
+          </el-tab-pane>
+        </template>
+      </el-tabs>
     </ContentWrap>
 
     <div class="content" v-loading="loading">
@@ -68,12 +68,12 @@ import * as apis from '@/api/entrust/entrustList/index';
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import * as DetectionFactorApis from '@/api/data/detectionFactor/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
-import * as QuotedPriceMallApis from '@/api/quotedPrice/mallList/index';
+// import * as QuotedPriceMallApis from '@/api/quotedPrice/mallList/index';
 import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import EntrustInfoForm from './components/EntrustInfoForm/index.vue';
 import EntrustFactorMethod from './components/EntrustFactorMethod/index.vue';
 import MeasurePoints from './components/MeasurePoints/index.vue';
-import { loadEntrustDetail, loadEntrustDetailV2 } from './config';
+import { loadEntrustDetailV2 } from './config';
 import type { IActiveTab, IOptions } from './config';
 
 const router = useRouter();
@@ -125,8 +125,6 @@ const customerRecord = ref<any>(null);
 const contractRecord = ref<any>(null);
 /** 报价单信息 */
 const quotePriceRecord = ref<any>(null);
-
-
 /** 已使用的方法因子列表 */
 const factorMethodList = ref<any>([]);
 
@@ -185,18 +183,6 @@ const loadBpmnTasks = (id: string) => {
 
 /**
  * @function
- * @desc 加载
- */
-const loadEntrustFactorMethods = (businessId: string) => {
-  QuotedPriceMallApis.getFactorMethodByBussinessId({ businessId }).then(res => {
-    if (Array.isArray(res)) {
-      factorMethodList.value = res;
-    }
-  });
-}
-
-/**
- * @function
  * @desc 加载委托单信息
  */
 const getEntrustDetail = () => {
@@ -207,14 +193,14 @@ const getEntrustDetail = () => {
   const entrustId = tabInfo.value.id;
     loading.value = true;
     loadEntrustDetailV2(entrustId).then((res) => {
-      const { entrustDetail, customerDetail, contractDetail, quotePriceDetail } = res;
+      const { entrustDetail, customerDetail, contractDetail, quotePriceDetail,
+        factorMethod
+      } = res;
       entrustRecord.value = entrustDetail;
       customerRecord.value = customerDetail;
       contractRecord.value = contractDetail;
       quotePriceRecord.value = quotePriceDetail;
-      debugger
-      /** 加载方法因子 */
-      loadEntrustFactorMethods(quotePriceDetail.id);
+      factorMethodList.value = factorMethod;
 
       /** 加载流程审批任务 */
       nextTick(() => {

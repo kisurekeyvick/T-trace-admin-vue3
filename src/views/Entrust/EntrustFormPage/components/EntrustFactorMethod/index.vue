@@ -19,24 +19,24 @@
         :data="list"
         :width="1400"
       >
-        <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
+        <el-table-column align="left" fixed width="150" show-overflow-tooltip label="检测因子" prop="detectionFactorName" />
+        <el-table-column align="left" fixed min-width="150" label="样品类别" prop="sampleTypeFormat">
           <template #default="scope">
             <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column align="left" min-width="150" label="检测因子" prop="detectionFactor" />
-        <el-table-column align="left" min-width="250" label="检测方法与依据" prop="monitoringMethodBasis" />
-        <el-table-column align="left" min-width="250" label="是否分析" prop="analysisFormat" />
-        <el-table-column align="left" min-width="250" label="分包状态" prop="subcontractingStatusFormat" />
-        <el-table-column align="left" min-width="250" label="分包类型" prop="subcontractingTypeFormat" />
-        <el-table-column align="left" min-width="250" label="化合物" prop="chemicalCompound" />
+        <el-table-column align="left" min-width="300" show-overflow-tooltip label="检测方法与依据" prop="monitoringMethodBasisName" />
+        <el-table-column align="left" width="90" label="是否分析" prop="analysisFormat" />
+        <el-table-column align="left" width="90" label="分包状态" prop="subcontractingStatusFormat" />
+        <el-table-column align="left" width="130" label="分包类型" prop="subcontractingTypeFormat" />
+        <el-table-column align="left" min-width="100" label="化合物" prop="chemicalCompound" />
         <el-table-column 
           v-if="action === 'edit'"
           fixed="right" 
           label="操作" 
           align="center" 
           prop="type"
-          width="200"
+          width="150"
         >
           <template #default="scope">
             <el-button link type="primary" size="small" @click="handleFormAction('edit', scope.row)">

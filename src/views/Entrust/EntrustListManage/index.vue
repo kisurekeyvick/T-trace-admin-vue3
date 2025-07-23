@@ -143,7 +143,7 @@
           <dict-tag :type="DICT_TYPE.Custom_Bpmn_Audit_Status" :value="scope.row.status" />
         </template>
       </el-table-column>
-      <el-table-column align="left" width="150" label="业务员" prop="businessUserName" />
+      <el-table-column align="left" width="150" label="受理人" prop="businessUserName" />
       <el-table-column align="left" min-width="350" label="备注" prop="remark" />
       <el-table-column align="left" min-width="180" label="创建时间" prop="createTime" :formatter="dateFormatter" /> 
       <el-table-column align="left" width="150" label="审核员" prop="auditUserName" />

@@ -199,7 +199,7 @@ import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/Sam
 // import MeasurePointFormDialog from '@/views/Entrust/EntrustFormPage/components/MeasurePointFormDialog/index.vue';
 import QualityFormDialog from '@/views/Sample/QualityControlDetailList/components/QualityFormDialog/index.vue';
 import { useRouter } from 'vue-router';
-import { loadEntrustDetail } from '@/views/Entrust/EntrustFormPage/config';
+import { loadEntrustDetailV2 } from '@/views/Entrust/EntrustFormPage/config';
 import { getPointLocation, getDetectionFactor } from './config';
 import type { IOptions, IListItem } from './config';
 const message = useMessage();
@@ -288,7 +288,7 @@ const getEntrustDetail = async () => {
     customerDetail: customerDetailValue,
     contractDetail: contractDetailValue,
     quotePriceDetail: quotePriceDetailValue
-  } = await loadEntrustDetail(queryParams.entrustContractId);
+  } = await loadEntrustDetailV2(queryParams.entrustContractId);
 
   entrustDetail.value = entrustDetailValue;
   customerDetail.value = customerDetailValue;

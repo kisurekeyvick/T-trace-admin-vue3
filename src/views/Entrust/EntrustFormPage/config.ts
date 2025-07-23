@@ -1,5 +1,7 @@
 import * as EntrustListApis from '@/api/entrust/entrustList/index';
 import * as CustomApis from '@/api/custom/customList/index';
+import * as QuotedPriceMallApis from '@/api/quotedPrice/mallList/index';
+import { formatFactorMethodList } from '@/views/DataManage/FactorMethodListManage/config';
 // import * as ContractApis from '@/api/contract/contractList/index';
 // import * as QuotedPriceApis from '@/api/quotedPrice/record/index';
 
@@ -18,6 +20,7 @@ export const loadEntrustDetailV2 = (entrustId: string): Promise<any> => {
     let customerDetail = {};
     let contractDetail = {};
     let quotePriceDetail = {};
+    let factorMethod: any[] = [];
 
     EntrustListApis.getEntrustDetailV2({
       id: entrustId
@@ -28,15 +31,20 @@ export const loadEntrustDetailV2 = (entrustId: string): Promise<any> => {
         quotePriceDetail = business;
         contractDetail = saleContract;
 
-        const { testedOrganizationCustomerId } = entrustContract;
-        /** 加载客户信息 */
-        customerDetail = await CustomApis.getCustomerDetail({ id: testedOrganizationCustomerId }),
+        const [customerDetailRes, factorMethodRes] = await Promise.all([
+          CustomApis.getCustomerDetail({ id: entrustContract.testedOrganizationCustomerId }),
+          QuotedPriceMallApis.getFactorMethodByBussinessId({ businessId: business.id })
+        ]);
+        
+        customerDetail = customerDetailRes;
+        factorMethod = formatFactorMethodList(factorMethodRes || []);
 
         resolve({
           entrustDetail,
           customerDetail,
           contractDetail,
-          quotePriceDetail
+          quotePriceDetail,
+          factorMethod
         });
       }
     });

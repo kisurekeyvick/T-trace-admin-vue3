@@ -93,10 +93,11 @@
           <el-table-column align="left" fixed type="selection" :selectable="selecMultipleTable" width="55" />
           <el-table-column align="left" fixed min-width="150" label="检测因子" show-overflow-tooltip prop="detectionName" />
           <el-table-column align="left" fixed min-width="400" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
-          <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="typeFormat">
+          <el-table-column align="left" min-width="150" label="分类" show-overflow-tooltip prop="sampleTypeName" />
+          <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="isSubContractFactorFormat">
             <template #default="scope">
-              <template v-if="scope.row.typeFormat">
-                <el-tag class="elTag" type="primary">{{ scope.row.typeFormat }}</el-tag>
+              <template v-if="scope.row.isSubContractFactorFormat">
+                <el-tag class="elTag" type="primary">{{ scope.row.isSubContractFactorFormat }}</el-tag>
               </template>
             </template>
           </el-table-column>
@@ -179,6 +180,7 @@ import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/Sam
 import { goodsType } from '../MallFormDialog/config';
 import { cloneDeep } from 'lodash-es';
 import { ElTable } from 'element-plus';
+import { getSubContractFactorFormat } from '../../config';
 import type { IListItem, IOptions } from '../../config';
 
 const message = useMessage();
@@ -260,34 +262,6 @@ const handleClearFactor = (index: number) => {
   }
 }
 
-/**
- * @function
- * @desc column数据是否为空
- * @param data 
- */
-const columnDataIsEmpty = (data: any) => {
-  if (!data || Array.isArray(data) && data.length === 0) {
-    return true
-  } else {
-    return false;
-  }
-}
-
-/**
- * @function
- * @desc format 是否分包
- * @param bool 
- */
- const getTypeFormat = (bool: any) => {
-  if (bool === true) {
-    return '分包'
-  } else if (bool === false) {
-    return '自营'
-  } else {
-    return ''
-  }
-}
-
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
@@ -323,7 +297,7 @@ const getList = async () => {
       detectionName,
       instrumentMiddleCategoriesList,
       mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums,
-      typeFormat: getTypeFormat(isSubContractFactor),
+      isSubContractFactorFormat: getSubContractFactorFormat(isSubContractFactor),
     }
   });
 
