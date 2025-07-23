@@ -31,7 +31,7 @@
             </el-col>
 
             <el-col :span="8">
-              <el-form-item label="法人:" prop="legalRepresentative">
+              <el-form-item label="法人代表:" prop="legalRepresentative">
                 <el-input 
                   v-model="formData.legalRepresentative"
                   clearable

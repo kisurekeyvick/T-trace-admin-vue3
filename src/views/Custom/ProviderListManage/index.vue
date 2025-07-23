@@ -16,7 +16,7 @@
           placeholder="请输入"
         />
       </el-form-item>
-      <el-form-item label="法人" prop="legalPerson">
+      <el-form-item label="法人代表" prop="legalPerson">
         <el-input
           v-model="queryParams.legalPerson"
           class="!w-240px"

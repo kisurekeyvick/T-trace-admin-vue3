@@ -21,15 +21,15 @@
           v-model="queryParams.supplierName"
           class="!w-240px"
           clearable
-          placeholder="请输入业务员姓名"
+          placeholder="请输入供应商名称"
         />
       </el-form-item>
-      <el-form-item label="业务员" prop="ownerUserName">
+      <el-form-item label="采购员" prop="ownerUserName">
         <el-input
           v-model="queryParams.ownerUserName"
           class="!w-240px"
           clearable
-          placeholder="请输入业务员姓名"
+          placeholder="请输入采购员姓名"
         />
       </el-form-item>
       <el-form-item label="签订时间" prop="orderDate">
@@ -100,7 +100,7 @@
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="name" />
       <el-table-column align="left" fixed width="150" show-overflow-tooltip label="供应商" prop="supplierName" />
       <el-table-column align="left" fixed width="150" label="联系人" prop="contact" />
-      <el-table-column align="left" fixed width="150" label="业务员" prop="ownerUserName" />
+      <el-table-column align="left" fixed width="150" label="采购员" prop="ownerUserName" />
       <el-table-column align="left" width="150" label="签订时间" prop="orderDateFormat" />
       <el-table-column align="left" width="150" label="合同有效期" prop="expireTimeFormat" />
       <el-table-column align="left" width="150" show-overflow-tooltip label="签订地点" prop="location" />

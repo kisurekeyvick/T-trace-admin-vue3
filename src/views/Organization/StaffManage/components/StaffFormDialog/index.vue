@@ -273,7 +273,7 @@ const formRule = reactive<FormRules<any>>({
   username: [{  required: true, message: '请输入账号', trigger: 'blur' }],
   password: [{  required: true, message: '请输入密码', trigger: 'blur' }],
   roleId: [{  required: true, message: '请选择员工角色', trigger: 'blur' }],
-  phone: [{  required: true, message: '请输入正确的手机号', trigger: 'blur', validator: validatePhone }],
+  phone: [{  required: true, message: '请输入正确的联系电话', trigger: 'blur'}],
   email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur', }],
   status: [{  required: true, message: '请选择员工状态', trigger: 'blur' }],
   certification: [{  required: true, message: '请选择资质', trigger: 'blur' }],
