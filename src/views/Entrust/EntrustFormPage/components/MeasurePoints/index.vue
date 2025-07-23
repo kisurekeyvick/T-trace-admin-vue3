@@ -70,7 +70,7 @@
           :entrust="sampleDetailFormProps.entrust"
           :record="sampleDetailFormProps.record"
           :action="sampleDetailFormProps.action"
-          :sampleTypeOptions="sampleTypeOptions"
+          :sampleTypeOptions="factorMethodInfo.sampleTypeList"
           :pointLocationOptions="pointLocationOptions"
           :detectionFactorOptions="detectionFactorOptions"
           @close="handleSampleDetailFormAction('close')"
@@ -100,7 +100,10 @@ const props = defineProps<{
   entrustRecord: any
   customerRecord: any
   action: 'add' | 'edit' | 'view'
-  factorMethodList: any[]
+  factorMethodInfo: {
+    sampleTypeList: IOptions
+    factorMethodList: any[]
+  }
 }>();
 
 /** 采样信息 */
@@ -140,7 +143,8 @@ const sampleDetailFormProps = ref<{
  * @desc 更新表单所需要的信息
  */
 const updateFormInfoByEntrustRecord = () => {
-  const { factorMethodList, customerRecord } = props;
+  const { factorMethodInfo: { factorMethodList }, customerRecord } = props;
+  
   detectionFactorOptions.value = getDetectionFactorByfactorMethod(factorMethodList);
   pointLocationOptions.value = getPointLocation(cloneDeep(customerRecord));
 }
@@ -156,6 +160,7 @@ const getList = async () => {
     };
     
     const { list: dataList, total: totalValue } = await apis.getEntrustSampleDetailList(payload);
+
     list.value = dataList.map(item => {
       const { frequency, cycle, sampleTypeId, detectionFactors } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
@@ -264,9 +269,10 @@ const loadDictData = () => {
 
 const onLoadList = () => {
   updateFormInfoByEntrustRecord();
-  loadDictData().then(() => {
-    getList();
-  });
+  // loadDictData().then(() => {
+  //   getList();
+  // });
+  getList();
 }
 
 defineExpose({

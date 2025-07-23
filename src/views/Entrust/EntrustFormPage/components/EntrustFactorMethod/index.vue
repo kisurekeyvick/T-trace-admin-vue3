@@ -20,9 +20,9 @@
         :width="1400"
       >
         <el-table-column align="left" fixed width="150" show-overflow-tooltip label="检测因子" prop="detectionFactorName" />
-        <el-table-column align="left" fixed min-width="150" label="样品类别" prop="sampleTypeFormat">
+        <el-table-column align="left" fixed min-width="150" label="样品类别" prop="sampleTypeName">
           <template #default="scope">
-            <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
+            <el-tag>{{ scope.row.sampleTypeName }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column align="left" min-width="300" show-overflow-tooltip label="检测方法与依据" prop="monitoringMethodBasisName" />
@@ -104,6 +104,9 @@ const queryParams = reactive<any>({
 const sampleTypeOptions = ref<IOptions>([]);
 const flatSampleTypeOptions = ref<IOptions>([]);
 
+/** 当前已经配置的样品种类 */
+const configSampleTypeList = ref<IOptions>([]);
+
 /** 方法因子弹窗 */
 const factorMethodFormProps = ref<{
   record: any;
@@ -160,12 +163,27 @@ const getList = async () => {
 
       return {
         ...item,
-        sampleTypeFormat: target?.label || sampleTypeId,
+        sampleTypeName: target?.label || sampleTypeId,
         analysisFormat: Number(analysis) === 1 ? '是' : '否',
         subcontractingStatusFormat: Number(subcontractingStatus) === 1 ? '有' : '无',
         subcontractingTypeFormat: getSubcontractingTypeList[Number(subcontractingType)],
       }
     });
+
+    const configSampleTypeListValue: Array<{ label: string; value: string }> = [];
+    list.value.forEach(item => {
+      const { sampleTypeId, sampleTypeName } = item;
+      const obj = {
+        label: sampleTypeName,
+        value: sampleTypeId
+      };
+
+      if (configSampleTypeListValue.findIndex(i => i.value === sampleTypeId) === -1) {
+        configSampleTypeListValue.push(obj);
+      }
+    });
+
+    configSampleTypeList.value = configSampleTypeListValue;
 
     total.value = totalValue;
   } finally {
@@ -230,9 +248,14 @@ const loadDictData = () => {
   });
 }
 
-const onLoadList = () => {
+const onLoadList = (callback?: (e: any) => void) => {
   loadDictData().then(() => {
-    getList();
+    getList().then(() => {
+      callback && callback({
+        sampleTypeList: configSampleTypeList.value,
+        list: list.value
+      });
+    })
   });
 }
 

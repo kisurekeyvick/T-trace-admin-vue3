@@ -32,6 +32,22 @@
                 />
             </el-form-item>
           </el-col>
+          
+          <el-col :sm="12">
+            <el-form-item 
+              label="样品种类:"
+              prop="sampleTypeId"
+            >
+              <el-tree-select
+                v-model="formData.sampleTypeId"
+                :data="sampleTypeOptions"
+                check-strictly
+                filterable
+                :render-after-expand="false"
+                style="width: 240px"
+              />
+            </el-form-item>
+          </el-col>
         </template>
 
         <el-col :sm="12">
@@ -43,7 +59,7 @@
             <el-select  
               v-model="formData.detectionId" 
               clearable placeholder="请选择"
-              :style="{ width: '350px' }" 
+              class="!w-240px"
             >
               <el-option
                 v-for="dict in pointLocationOptions"
@@ -234,9 +250,10 @@ const cancel = () => {
  * @desc 生成样品清单
  */
 const handleBuild = () => {
-  const { cycle, frequency } = formData;
+  const { cycle, frequency, sampleTypeId } = formData;
   formData.tasks = initSampleListItem({
-    cycle, frequency
+    cycle, frequency, sampleTypeId,
+    sampleTypeOptions: props.sampleTypeOptions
   });
 }
 

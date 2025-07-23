@@ -11,15 +11,17 @@ export interface ISampleListItem {
 }
 
 export const initSampleListItem = ({
-  cycle, frequency
+  cycle, frequency, sampleTypeId, sampleTypeOptions
 }: {
   cycle: number
   frequency: number
+  sampleTypeId: string
+  sampleTypeOptions: IOptions
 }): ISampleListItem[] => {
   const getItem = () => ({
     key: generateUUID(),
     remark: '',
-    sampleTypeId: '',
+    sampleTypeId,
   });
 
   const result: Array<ISampleListItem> = [];
@@ -43,6 +45,7 @@ export interface IFormData {
   tasks: Array<ISampleListItem>
   cycle: number
   frequency: number
+  sampleTypeId: any
   [key:string]: any
 }
 
@@ -50,6 +53,7 @@ export const getInitFormData = (): IFormData => {
   return {
     cycle: 1,
     frequency: 1,
+    sampleTypeId: '',
     detectionName: '',
     detectionId: '',
     tasks: initSampleListItem({

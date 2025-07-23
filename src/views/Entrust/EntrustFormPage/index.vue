@@ -22,7 +22,7 @@
               :action="tabInfo.action"
               :entrustRecord="entrustRecord"
               :customerRecord="customerRecord"
-              :factorMethodList="factorMethodList"
+              :factorMethodInfo="factorMethodInfo"
               ref="measurePointsRef"
             />
           </el-tab-pane>
@@ -77,6 +77,7 @@ import EntrustFactorMethod from './components/EntrustFactorMethod/index.vue';
 import MeasurePoints from './components/MeasurePoints/index.vue';
 import { loadEntrustDetailV2 } from './config';
 import type { IActiveTab, IOptions } from './config';
+import { cloneDeep } from 'lodash-es';
 
 const router = useRouter();
 
@@ -133,6 +134,14 @@ const contractRecord = ref<any>(null);
 const quotePriceRecord = ref<any>(null);
 /** 已使用的方法因子列表 */
 const factorMethodList = ref<any>([]);
+/** 当前已经配置的方法因子信息 */
+const factorMethodInfo = ref<{
+  sampleTypeList: IOptions
+  factorMethodList: any[]
+}>({
+  sampleTypeList: [],
+  factorMethodList: []
+});
 
 /**
  * @function
@@ -150,9 +159,14 @@ const handleCompleteEntrustInfo = (id: string) => {
  * @function
  * @desc tab发生切换
  */
-const handleTabChange = (tabName: string) => {
+const handleTabChange = (tabName: 'factorMethod' | 'measurePoints') => {
   if (tabName === 'factorMethod') {
-    entrustFactorMethodRef?.value?.onLoadList();
+    entrustFactorMethodRef?.value?.onLoadList(({ sampleTypeList, list }) => {
+      factorMethodInfo.value = {
+        sampleTypeList: cloneDeep(sampleTypeList || []),
+        factorMethodList: cloneDeep(list || [])
+      };
+    });
   } else if (tabName === 'measurePoints') {
     measurePointsRef?.value?.onLoadList();
   }
@@ -210,6 +224,9 @@ const getEntrustDetail = () => {
       contractRecord.value = contractDetail;
       quotePriceRecord.value = quotePriceDetail;
       factorMethodList.value = factorMethod;
+      
+      /** 默认加载方法因子 */
+      handleTabChange('factorMethod');
 
       /** 加载流程审批任务 */
       nextTick(() => {
