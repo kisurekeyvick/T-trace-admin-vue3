@@ -230,10 +230,18 @@ const loadDictData = () => {
   });
 }
 
-onMounted(() => {
+const onLoadList = () => {
   loadDictData().then(() => {
     getList();
   });
+}
+
+defineExpose({
+  onLoadList: onLoadList
+})
+
+onMounted(() => {
+  onLoadList();
 })
 </script>
 <script lang="ts">

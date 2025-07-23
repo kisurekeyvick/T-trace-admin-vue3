@@ -14,6 +14,7 @@
               :action="tabInfo.action"
               :entrustRecord="entrustRecord"
               :factorMethodList="factorMethodList"
+              ref="entrustFactorMethodRef"
             />
           </el-tab-pane>
           <el-tab-pane label="测点配置" name="measurePoints">
@@ -22,6 +23,7 @@
               :entrustRecord="entrustRecord"
               :customerRecord="customerRecord"
               :factorMethodList="factorMethodList"
+              ref="measurePointsRef"
             />
           </el-tab-pane>
         </template>
@@ -104,6 +106,10 @@ const tabInfo = ref<{
 
 /** 流程审批实例 */
 const processInstanceTaskListRef = ref<any>(null);
+/** 方法因子 */
+const entrustFactorMethodRef = ref<any>(null);
+/** 测点配置 */
+const measurePointsRef = ref<any>(null);
 
 /** 状态选项 */
 const instrumentTypeOptions = ref<IOptions>([]);
@@ -145,8 +151,11 @@ const handleCompleteEntrustInfo = (id: string) => {
  * @desc tab发生切换
  */
 const handleTabChange = (tabName: string) => {
-  // const { id, action } = tabInfo.value;
-  // router.push(`/entrust/placeOrder/entrustForm?id=${id}&action=${action}&activeTab=${tabName}`);
+  if (tabName === 'factorMethod') {
+    entrustFactorMethodRef?.value?.onLoadList();
+  } else if (tabName === 'measurePoints') {
+    measurePointsRef?.value?.onLoadList();
+  }
 }
 
 /**

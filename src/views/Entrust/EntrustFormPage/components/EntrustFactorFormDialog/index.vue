@@ -19,7 +19,7 @@
       ref="formRef"
       :model="formData"
       :rules="formRule"
-      label-width="120px"
+      label-width="0px"
       v-loading="formProps.loading"
     >
       <div class="factorMethodList">
@@ -182,7 +182,10 @@
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="cancel()">取消</el-button>
-        <el-button :loading="formProps.loading" type="primary" @click="submit()">提交</el-button>
+        <el-button 
+          :loading="formProps.loading" 
+          :disabled="formData.factorMethodList.length === 0"
+          type="primary" @click="submit()">提交</el-button>
       </div>
     </template>
   </Dialog>
@@ -196,6 +199,7 @@ import type { IFormData, IOptions } from './config';
 import { getInitFormData, getSubcontractingTypeOptions } from './config';
 import { cloneDeep } from 'lodash-es';
 import { pick } from 'min-dash';
+import { ElMessage } from 'element-plus';
 
 const message = useMessage();
 
@@ -217,8 +221,8 @@ const dialogVisible = ref<boolean>(true);
 const formRef = ref<FormInstance>();
 const formData = reactive<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  sampleTypeId: [{  required: true, message: '请选择样品类别', trigger: 'blur' }],
-  subcontractingType: [{  required: true, message: '请选择分包类型', trigger: 'blur' }],
+  // sampleTypeId: [{  required: true, message: '请选择样品类别', trigger: 'blur' }],
+  // subcontractingType: [{  required: true, message: '请选择分包类型', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
@@ -263,8 +267,17 @@ const handleFactorMethodAction = (action: 'clear' | 'choose' | 'close') => {
 const handleCompleteFactorMethod = (choosedFactorMethod) => {
   handleFactorMethodAction('close');
   if (choosedFactorMethod) {
-    formData.factorMethodList = choosedFactorMethod.map(item => {
+    const repeatList: string[] = [];
+    const oldIdList = formData.factorMethodList.map(i => i.id);
+    const newList = choosedFactorMethod.map(item => {
       const detection = item['detectionFactors'][0];
+      const { sampleTypeId, isSubContractFactor } = item;
+
+      if (oldIdList.includes(item.id)) {
+        repeatList.unshift(detection['detectionName']);
+        return null;
+      }
+
       return {
         id: item.id,
         name: item.name,
@@ -272,15 +285,23 @@ const handleCompleteFactorMethod = (choosedFactorMethod) => {
         detectionFactorName: detection['detectionName'],
         detectionMethodId: detection['detectionMethodId'],
         detectionMethodName: detection['detectionMethodName'],
+        sampleTypeId,
+        subcontractingStatus: isSubContractFactor,
+
         /** TODO: 需要调整 */
         analysis: 1,
-        sampleTypeId: undefined,
-        subcontractingStatus: undefined,
+        /** 分包类型 */
         subcontractingType: undefined,
         /** 化合物 */
         chemicalCompound: undefined
       }
-    });
+    }).filter(i => i);
+
+    if (repeatList.length > 0) {
+      message.warning(`存在因子重复添加：${repeatList.join('、')}`);
+    }
+
+    formData.factorMethodList.unshift(...newList);
   }
 }
 
@@ -302,9 +323,55 @@ const cancel = () => {
 
 /**
  * @function
+ * @desc 校验表单是否有效
+ */
+const formIsValid = () => {
+  return new Promise((resolve, reject) => {
+    let result: boolean = true;
+    const messageKey: string[] = [];
+
+    formData.factorMethodList.forEach(item => {
+      const { sampleTypeId, subcontractingStatus, subcontractingType } = item;
+      if (!sampleTypeId) {
+        result = false;
+        messageKey.push('sampleTypeId')
+      }
+
+      if (subcontractingStatus && !subcontractingType) {
+        result = false;
+        messageKey.push('subcontractingType');
+      }
+    });
+
+    const msgObj = {
+      'sampleTypeId': '存在 "样品类别" 未选择',
+      'subcontractingType': '分包状态为 "有" 的情况下，必须选择 "分类类型" ',
+    };
+
+    const msgStr = [...new Set(messageKey)].map(i => {
+      return msgObj[i]
+    }).join('; ');
+
+    msgStr && ElMessage({
+      message: msgStr,
+      duration: 1000 * 10,
+      type: 'warning'
+    });
+
+    resolve(result);
+  });
+}
+
+/**
+ * @function
  * @desc 提交
  */
-const submit = () => {
+const submit = async () => {
+  const isValid = await formIsValid();
+  if (!isValid) {
+    return;
+  }
+
   formRef.value?.validate((valid) => {
     if (!valid) {
       return;
@@ -333,7 +400,9 @@ const submit = () => {
         monitoringMethodBasisName: detectionMethodName,
         ...payload,
         ...props.action === 'edit' && {
-          id: props.record.id
+          id: props.record.id,
+          /** 是否分析 todo，临时解决方案，默认为1 */
+          analysis: 1
         }
       });
     });

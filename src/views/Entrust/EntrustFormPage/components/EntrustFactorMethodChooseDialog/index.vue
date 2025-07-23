@@ -296,7 +296,6 @@ const submit = () => {
 
 onMounted(() => {
   if (Array.isArray(props.contractMethodList) && props.contractMethodList.length > 0) {
-    debugger
     factorMethodListByContract.value = formatFactorMethodList(props.contractMethodList);
   }
 })
