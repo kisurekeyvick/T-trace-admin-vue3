@@ -18,7 +18,7 @@
       >
         <el-row :gutter="24">
           <el-col :span="8">
-            <el-form-item label="项目名称:" prop="name">
+            <el-form-item label="合同标题:" prop="name">
               <el-input 
                 v-model="formData.name" 
                 placeholder="请输入"

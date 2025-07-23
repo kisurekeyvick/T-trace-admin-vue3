@@ -25,7 +25,7 @@ export interface IFormData {
  */
 export const getInitFormData = () => {
   return {
-    name: '',
+    name: '购销合同',
     orderDate: undefined,
     expireTime: undefined,
     location: '',
