@@ -57,6 +57,9 @@
             >下载</el-link>
           </div>
           <div class="ml-10px">
+            <el-button link type="primary" @click="previewFile(file)">预览</el-button>
+          </div>
+          <div class="ml-10px">
             <el-button link type="primary" @click="editFileName(file)" v-if="!file.editing">重命名</el-button>
             <el-button link type="danger" @click="handleRemove(file)">删除</el-button>
           </div>
@@ -77,8 +80,22 @@
           type="primary"
         >下载</el-link>
       </div>
+      <div class="ml-10px">
+        <el-button link type="primary" @click="previewFile(file)">预览</el-button>
+      </div>
     </div>
   </div>
+  <el-dialog
+    v-model="pdfPreviewVisible"
+    width="80%"
+    top="5vh"
+    title="文件预览"
+    :close-on-click-modal="true"
+    :destroy-on-close="true"
+    @close="closePdfPreview"
+  >
+    <div ref="pdfWrap"></div>
+  </el-dialog>
 </template>
 
 <script lang="ts" setup>
@@ -114,6 +131,11 @@ interface EditableFile extends UploadUserFile {
 const fileList = ref<EditableFile[]>([])
 const uploadNumber = ref(0)
 const { uploadUrl, httpRequest } = useUpload()
+
+/** pdf preview */
+const pdfPreviewVisible = ref(false)
+const pdfWrap = ref<HTMLDivElement>()
+let pdfInstance: any = null
 
 // Block default remove
 const beforeRemove: UploadProps['beforeRemove'] = () => false
@@ -169,7 +191,33 @@ const handleRemove = (file: UploadFile) => {
     emitUpdateModelValue()
   }
 }
-const handlePreview: UploadProps['onPreview'] = uploadFile => console.log(uploadFile)
+
+const previewFile = (file: EditableFile) => {
+  const url = host + file.url
+  const ext = file.name?.split('.').pop()?.toLowerCase()
+  if (ext === 'pdf') {
+    pdfPreviewVisible.value = true
+    nextTick(() => {
+      const Pdfh5 = (window as any).Pdfh5
+      pdfInstance = new Pdfh5(pdfWrap.value, { pdfurl: url })
+    })
+  } else {
+    window.open(url, '_blank')
+  }
+}
+
+const closePdfPreview = () => {
+  if (pdfInstance && pdfInstance.destroy) {
+    pdfInstance.destroy()
+    pdfInstance = null
+  }
+  pdfPreviewVisible.value = false
+}
+
+const handlePreview: UploadProps['onPreview'] = uploadFile => {
+  const idx = fileList.value.findIndex(f => f.uid === uploadFile.uid)
+  if (idx !== -1) previewFile(fileList.value[idx])
+}
 
 const editFileName = (file: EditableFile) => {
   file.editing = true
@@ -221,6 +269,8 @@ const emitUpdateModelValue = () => {
     ? out.join(';') : out
   )
 }
+
+onUnmounted(closePdfPreview)
 </script>
 
 <script lang="ts">
