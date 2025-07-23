@@ -314,8 +314,10 @@ const formData = reactive<IFormData>(getInitFormData());
 const formRules = reactive({
   materialType: [{ required: true, message: '请选择物资类型', trigger: 'blur' }],
   expectedDeliveryTime: [{ required: true, message: '请选择期望交付时间', trigger: 'blur' }],
+  applyReason: [{ required: true, message: '请输入申请事由', trigger: 'blur' }],
   // fileInfo: [{ required: true, message: '请上传附件', trigger: 'blur' }],
 });
+
 
 /** 流程审批实例 */
 const processInstanceTaskListRef = ref<any>(null);
