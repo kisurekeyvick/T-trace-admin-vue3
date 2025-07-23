@@ -50,12 +50,14 @@ export const buildCertificationItem = () => {
 }
 
 export const validatePhone = (rule, value, callback) => {
-  const reg = /^1[3-9]\d{9}$/;
-  if (value === '') {
-    callback(new Error('手机号不能为空'));
-  } else if (!reg.test(value)) {
-    callback(new Error('请输入正确的手机号'));
+  const mobileReg = /^1[3-9]\d{9}$/;
+  const landlineReg = /^(?:\d{3,4}-)?\d{7,8}(?:-\d+)?$/;
+
+  if (!value) {
+    callback(new Error('电话号码不能为空'));
+  } else if (!mobileReg.test(value) && !landlineReg.test(value)) {
+    callback(new Error('请输入正确的手机号或座机号'));
   } else {
     callback();
   }
-}
+};

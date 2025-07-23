@@ -55,7 +55,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="业务员:" required>
+            <el-form-item label="采购员:" required>
               <template v-if="readable">
                 <!-- 查看状态 -->
                 <span class="formBorderBottom">{{ salesmanRef?.nickname }}</span>
@@ -325,6 +325,7 @@
         <ChooseSupplierDialog 
           :title="chooseSupplierProps.title"
           :choosedCustomer="chooseSupplierProps.chooseSupplier"
+          :canAdd="true"
           @close="handleSupplierAction('close')"
           @complete="handleCompleteChooseSupplier"
         />
@@ -428,9 +429,9 @@ const handleCompleteChooseSupplier = (chooseSupplierValue) => {
   };
 }
 
-/** 当前选择的业务员 */
+/** 当前选择的采购员 */
 const salesmanRef = ref<any>(null);
-/** 选择采样员弹窗 */
+/** 选择采购员弹窗 */
 const chooseSalesmanProps = ref<{
   show: boolean
   title: string
@@ -580,7 +581,7 @@ const onGetFormData = () => {
         orderDate: dayjs(orderDate).valueOf(),
         expireTime: dayjs(expireTime).valueOf(),
         productInfo,
-        /** 业务员 */
+        /**  */
         ownerUserId: salesmanRef.value.id,
         ownerUserName: salesmanRef.value.nickname,
         /** 供应商 */
@@ -604,6 +605,7 @@ const onInitFormData = async (resData: any) => {
   Object.assign(formData, {
     ...nextFormData
   });
+
   tableData.value.formList = productInfo;
   supplierRef.value = nextSupplierInfo;
   salesmanRef.value = nextSalesmanInfo;

@@ -22,7 +22,7 @@
             placeholder="请输入"
           />
         </el-form-item>
-        <el-form-item label="法人" prop="legalPerson">
+        <el-form-item label="法人代表" prop="legalPerson">
           <el-input
             v-model="queryParams.legalPerson"
             class="!w-240px"
@@ -75,7 +75,7 @@
     <!-- 列表 -->
     <ContentWrap>
       <div class="table-head">
-        <span>当前选择客户：</span>
+        <span>当前选择：</span>
 
         <template v-if="multiple">
           <!-- 多选 -->

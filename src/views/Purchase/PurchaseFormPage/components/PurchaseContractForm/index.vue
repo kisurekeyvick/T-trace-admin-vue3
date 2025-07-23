@@ -226,6 +226,7 @@
       <ChooseSupplierDialog 
         :title="chooseSupplierProps.title"
         :choosedCustomer="chooseSupplierProps.chooseSupplier"
+        :canAdd="false"
         @close="handleSupplierAction('close')"
         @complete="handleCompleteChooseSupplier"
       />

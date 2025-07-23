@@ -12,7 +12,7 @@
         border
       >
         <el-descriptions-item label="企业名称" label-align="center">{{ record.name || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="法人" label-align="center">{{ record.legalRepresentative || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="法人代表" label-align="center">{{ record.legalRepresentative || '-' }}</el-descriptions-item>
         <el-descriptions-item label="联系人" label-align="center">{{ record.contacts || '-' }}</el-descriptions-item>
         <el-descriptions-item label="传真" label-align="center">{{ record.facsimile || '-' }}</el-descriptions-item>
         <el-descriptions-item label="联系电话" label-align="center">{{ record.phone || '-' }}</el-descriptions-item>

@@ -12,7 +12,7 @@
         border
       >
         <el-descriptions-item label="分包商名称" label-align="center">{{ record.name || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="法人" label-align="center">{{ record.legalPerson || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="法人代表" label-align="center">{{ record.legalPerson || '-' }}</el-descriptions-item>
         <el-descriptions-item label="代理人" label-align="center">{{ record.agentPerson || '-' }}</el-descriptions-item>
         <el-descriptions-item label="联系电话" label-align="center">{{ record.phone || '-' }}</el-descriptions-item>
         <el-descriptions-item label="邮箱" label-align="center">{{ record.email || '-' }}</el-descriptions-item>

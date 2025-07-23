@@ -33,7 +33,7 @@ export const getInitFormData = () => {
 
     paymentMethod: '',
     arrivalTime: '',
-    deliveryPlace: '',
+    deliveryPlace: '杭州市萧山区北干街道兴议村天蓝环保院科技楼2楼',
     contact: '',
     remark: '',
   }
