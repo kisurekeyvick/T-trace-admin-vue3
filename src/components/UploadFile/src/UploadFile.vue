@@ -57,7 +57,7 @@
             >下载</el-link>
           </div>
           <div class="ml-10px">
-            <el-button link type="primary" @click="previewFile(file)">预览</el-button>
+            <el-link link type="primary" @click="previewFile(file)">预览</el-link>
           </div>
           <div class="ml-10px">
             <el-button link type="primary" @click="editFileName(file)" v-if="!file.editing">重命名</el-button>
