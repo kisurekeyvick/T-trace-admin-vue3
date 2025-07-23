@@ -85,19 +85,17 @@
       </div>
     </div>
   </div>
-  <el-dialog
-    v-model="pdfPreviewVisible"
-    width="80%"
-    height="10vh"
-    top="5vh"
-    title="文件预览"
-    :close-on-click-modal="true"
-    :destroy-on-close="true"
-    @close="closePdfPreview"
-    :style="{ height: '90vh' }"
-  >
-    <div ref="pdfWrap" style="height: 100%; overflow: auto"></div>
-  </el-dialog>
+
+  <!--  PDF 预览弹层 -->
+  <div v-if="pdfPreviewVisible" class="pdf-mask" @click.self="closePdfPreview">
+    <div class="pdf-modal">
+      <div class="pdf-header">
+        <span>文件预览</span>
+        <span class="pdf-close" @click="closePdfPreview">&times;</span>
+      </div>
+      <div ref="pdfWrap" class="pdf-content"></div>
+    </div>
+  </div>
 </template>
 
 <script lang="ts" setup>
@@ -106,6 +104,7 @@ import type { UploadInstance, UploadProps, UploadRawFile, UploadUserFile } from 
 import { isString } from '@/utils/is'
 import { useUpload } from '@/components/UploadFile/src/useUpload'
 import { UploadFile } from 'element-plus/es/components/upload/src/upload'
+import { ref, nextTick, watch, onUnmounted } from 'vue'
 
 const message = useMessage()
 const host = window.location.origin + import.meta.env.VITE_FILE_BUCKET
@@ -134,12 +133,11 @@ const fileList = ref<EditableFile[]>([])
 const uploadNumber = ref(0)
 const { uploadUrl, httpRequest } = useUpload()
 
-/** pdf preview */
+// PDF 预览弹窗相关
 const pdfPreviewVisible = ref(false)
-const pdfWrap = ref<HTMLDivElement>()
+const pdfWrap = ref<HTMLDivElement | null>(null)
 let pdfInstance: any = null
 
-// Block default remove
 const beforeRemove: UploadProps['beforeRemove'] = () => false
 
 const beforeUpload: UploadProps['beforeUpload'] = file => {
@@ -198,10 +196,22 @@ const previewFile = (file: EditableFile) => {
   const url = host + file.url
   const ext = file.name?.split('.').pop()?.toLowerCase()
   if (ext === 'pdf') {
-    pdfPreviewVisible.value = true
+    pdfPreviewVisible.value = false // 保证重新渲染
     nextTick(() => {
-      const Pdfh5 = (window as any).Pdfh5
-      pdfInstance = new Pdfh5(pdfWrap.value, { pdfurl: url })
+      pdfPreviewVisible.value = true
+      nextTick(() => {
+        if (pdfInstance && pdfInstance.destroy) {
+          pdfInstance.destroy()
+          pdfInstance = null
+        }
+        const Pdfh5 = (window as any).Pdfh5
+        if (pdfWrap.value) {
+          pdfInstance = new Pdfh5(pdfWrap.value, {
+            pdfurl: url,
+            zoomEnable: true,
+          })
+        }
+      })
     })
   } else {
     window.open(url, '_blank')
@@ -209,12 +219,13 @@ const previewFile = (file: EditableFile) => {
 }
 
 const closePdfPreview = () => {
-  if (pdfInstance && pdfInstance.destroy) {
-    pdfInstance.destroy()
-    pdfInstance = null
+  pdfInstance = null
+  if (pdfWrap.value) {
+    pdfWrap.value.innerHTML = ''
   }
   pdfPreviewVisible.value = false
 }
+
 
 const handlePreview: UploadProps['onPreview'] = uploadFile => {
   const idx = fileList.value.findIndex(f => f.uid === uploadFile.uid)
@@ -275,10 +286,6 @@ const emitUpdateModelValue = () => {
 onUnmounted(closePdfPreview)
 </script>
 
-<script lang="ts">
-export default { name: 'BusinessUploadFile' }
-</script>
-
 <style lang="scss" scoped>
 .upload-file-uploader { margin-bottom: 5px; }
 /* no animation */
@@ -291,5 +298,26 @@ export default { name: 'BusinessUploadFile' }
 :deep(.upload-file-list .el-upload-list__item) { border:1px solid #e4e7ed; margin-bottom:10px; line-height:2; }
 .file-list-item { padding:0 12px; border:1px dashed var(--el-border-color-darker); border-radius:8px;
   > span { display:inline-block; max-width:400px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+}
+
+.pdf-mask {
+  position: fixed; z-index: 9999; left: 0; top: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex; align-items: center; justify-content: center;
+}
+.pdf-modal {
+  background: #fff; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  min-width: 480px; width: 80vw; height: 90vh; display: flex; flex-direction: column;
+}
+.pdf-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 24px; border-bottom: 1px solid #f0f0f0; font-size: 16px; font-weight: 500;
+}
+.pdf-close {
+  cursor: pointer; font-size: 24px; font-weight: bold;
+}
+.pdf-content {
+  flex: 1; overflow: auto; padding: 16px;
+  height: calc(90vh - 56px);
 }
 </style>

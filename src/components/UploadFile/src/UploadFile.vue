@@ -85,18 +85,17 @@
       </div>
     </div>
   </div>
-  <el-dialog
-    v-model="pdfPreviewVisible"
-    width="80%"
-    top="5vh"
-    title="文件预览"
-    :close-on-click-modal="true"
-    :destroy-on-close="true"
-    @close="closePdfPreview"
-    :style="{ height: '90vh' }"
-  >
-    <div ref="pdfWrap" style="height: 100%; overflow: auto"></div>
-  </el-dialog>
+
+  <!-- 自定义 PDF 预览弹层 -->
+  <div v-if="pdfPreviewVisible" class="pdf-mask" @click.self="closePdfPreview">
+    <div class="pdf-modal">
+      <div class="pdf-header">
+        <span>文件预览</span>
+        <span class="pdf-close" @click="closePdfPreview">&times;</span>
+      </div>
+      <div ref="pdfWrap" class="pdf-content"></div>
+    </div>
+  </div>
 </template>
 
 <script lang="ts" setup>
@@ -105,12 +104,13 @@ import type { UploadInstance, UploadProps, UploadRawFile, UploadUserFile } from 
 import { isString } from '@/utils/is'
 import { useUpload } from '@/components/UploadFile/src/useUpload'
 import { UploadFile } from 'element-plus/es/components/upload/src/upload'
+import { ref, nextTick, watch, onUnmounted } from 'vue'
 
 const message = useMessage()
 const host = window.location.origin + import.meta.env.VITE_FILE_BUCKET
 const emit = defineEmits(['update:modelValue'])
 
-defineOptions({ name: 'UploadFile' })
+defineOptions({ name: 'BusinessUploadFile' })
 
 const props = defineProps({
   modelValue: propTypes.oneOfType<string | string[]>([String, Array<String>]).isRequired,
@@ -200,10 +200,28 @@ const previewFile = (file: EditableFile) => {
   const url = host + file.url
   const ext = file.name.split('.').pop()?.toLowerCase()
   if (ext === 'pdf') {
-    pdfPreviewVisible.value = true
+    pdfPreviewVisible.value = false
     nextTick(() => {
-      const Pdfh5 = (window as any).Pdfh5
-      pdfInstance = new Pdfh5(pdfWrap.value, { pdfurl: url })
+      pdfPreviewVisible.value = true
+      nextTick(() => {
+        if (pdfWrap.value) {
+          if (pdfInstance && pdfInstance.destroy) {
+            pdfInstance.destroy()
+            pdfInstance = null
+          }
+          // 关键参数：工具栏/缩放/下载/打印/旋转/全屏
+          const Pdfh5 = (window as any).Pdfh5
+          pdfInstance = new Pdfh5(pdfWrap.value, {
+            pdfurl: url,
+            toolbar: true,
+            download: true,
+            print: true,
+            rotate: true,
+            fullscreen: true,
+            zoomEnable: true,
+          })
+        }
+      })
     })
   } else {
     window.open(url, '_blank')
@@ -211,10 +229,10 @@ const previewFile = (file: EditableFile) => {
 }
 
 const closePdfPreview = () => {
-  if (pdfInstance && pdfInstance.destroy) {
-    pdfInstance.destroy()
-    pdfInstance = null
+  if (pdfWrap.value) {
+    pdfWrap.value.innerHTML = ''  // 保证彻底清除内容
   }
+  pdfInstance = null
   pdfPreviewVisible.value = false
 }
 
@@ -273,13 +291,8 @@ const emitUpdateModelValue = () => {
 onUnmounted(closePdfPreview)
 </script>
 
-<script lang="ts">
-export default { name: 'BusinessUploadFile' }
-</script>
-
 <style lang="scss" scoped>
 .upload-file-uploader { margin-bottom: 5px; }
-/* no animation */
 :deep(.el-upload-list__item),
 :deep(.el-upload-list__item-enter-active),
 :deep(.el-upload-list__item-leave-active) {
@@ -303,5 +316,25 @@ export default { name: 'BusinessUploadFile' }
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
+.pdf-mask {
+  position: fixed; z-index: 9999; left: 0; top: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex; align-items: center; justify-content: center;
+}
+.pdf-modal {
+  background: #fff; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  min-width: 480px; width: 80vw; height: 90vh; display: flex; flex-direction: column;
+}
+.pdf-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 24px; border-bottom: 1px solid #f0f0f0; font-size: 16px; font-weight: 500;
+}
+.pdf-close {
+  cursor: pointer; font-size: 24px; font-weight: bold;
+}
+.pdf-content {
+  flex: 1; overflow: auto; padding: 16px;
+  height: calc(90vh - 56px);
 }
 </style>
