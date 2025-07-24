@@ -23,6 +23,7 @@
               :entrustRecord="entrustRecord"
               :customerRecord="customerRecord"
               :factorMethodInfo="factorMethodInfo"
+              @onLoad="handleMeasurePointsLoad"
               ref="measurePointsRef"
             />
           </el-tab-pane>
@@ -161,11 +162,18 @@ const handleCompleteEntrustInfo = (id: string) => {
  */
 const handleEntrustFactorMethodLoad = (resData: any) => {
   const { sampleTypeList, list } = resData;
-  console.log('方法因子加载完成', list)
   factorMethodInfo.value = {
     sampleTypeList: cloneDeep(sampleTypeList || []),
     factorMethodList: cloneDeep(list || [])
   };
+}
+
+/**
+ * @function
+ * @desc 测点配置加载完成，更新数据
+ */
+const handleMeasurePointsLoad = (resData: any) => {
+
 }
 
 /**

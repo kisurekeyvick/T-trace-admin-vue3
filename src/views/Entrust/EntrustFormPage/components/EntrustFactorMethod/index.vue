@@ -90,6 +90,10 @@ const props = defineProps<{
   action: 'add' | 'edit' | 'view'
   factorMethodList: any[]
 }>();
+
+/** emit事件 */
+const emit = defineEmits(['onLoad']);
+
 // http://47.101.199.218:9298/masapi/admin-api/trace/business/get?id=32143
 // http://47.101.199.218:9298/masapi/admin-api/trace/business/get?id=32143
 
@@ -123,9 +127,6 @@ const factorMethodFormProps = ref<{
   title: '',
   action: 'add'
 });
-
-/** emit事件 */
-const emit = defineEmits(['onLoad']);
 
 /**
  * @function
@@ -208,10 +209,13 @@ const getList = async () => {
   }
 }
 
+/**
+ * @function
+ * @desc 本地分页
+ */
 const localPageChange = (pageInfo: { page: number; limit: number }) => {
-  const { page } = pageInfo;
-  const { pageSize } = queryParams;
-  list.value = storeList.value.slice((page - 1) * pageSize, page * pageSize);
+  const { page, limit } = pageInfo;
+  list.value = storeList.value.slice((page - 1) * limit, page * limit);
 }
 
 /** 重置按钮操作 */

@@ -42,7 +42,7 @@
       >
         <el-table-column align="left" fixed min-width="180" label="样品编号" prop="detectionSampleCode" />
         <el-table-column align="left" min-width="200" label="测点名称" prop="detectionName" />
-        <el-table-column align="left" min-width="120" label="采样频次" prop="frequencyFormat" />
+        <el-table-column align="left" min-width="120" label="频次" prop="frequencyFormat" />
         <!-- <el-table-column align="left" min-width="150" label="属性" prop="attribute" /> -->
         <el-table-column align="left" min-width="120" label="周期" prop="cycleFormat" />
         <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
@@ -57,7 +57,7 @@
             </template>
           </template>
         </el-table-column>
-        <el-table-column align="left" min-width="180" label="周期" prop="createTime" :formatter="dateFormatter" />
+        <el-table-column align="left" min-width="180" label="创建时间" prop="createTime" :formatter="dateFormatter" />
         <el-table-column 
           v-if="action === 'edit'"
           fixed="right" 
@@ -82,7 +82,7 @@
         v-model:limit="queryParams.pageSize"
         v-model:page="queryParams.pageNo"
         :total="total"
-        @pagination="getList"
+        @pagination="localPageChange"
       />
 
       <template v-if="sampleDetailFormProps.show">
@@ -128,6 +128,9 @@ const props = defineProps<{
   }
 }>();
 
+/** emit事件 */
+const emit = defineEmits(['onLoad']);
+
 const canEdit = computed(() => {
   const { sampleTypeList, factorMethodList } = props.factorMethodInfo;
   return props.action === 'edit' && sampleTypeList.length > 0 && factorMethodList.length > 0;
@@ -141,6 +144,8 @@ const canShowAlert = computed(() => {
 /** 采样信息 */
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
+/** 全量数据 */
+const storeList = ref<IListItem[]>([])
 const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
@@ -190,13 +195,14 @@ const getList = async () => {
 
   try {
     const payload = {
-      ...queryParams,
+      pageNo: 1,
+      pageSize: -1,
       entrustContractId: props.entrustRecord.id
     };
     
     const { list: dataList, total: totalValue } = await apis.getEntrustSampleDetailList(payload);
 
-    list.value = dataList.map(item => {
+    storeList.value = dataList.map(item => {
       const { frequency, cycle, sampleTypeId, detectionFactors } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
       const detectionFactorList = (detectionFactors || []).map(i => i.name);
@@ -210,18 +216,35 @@ const getList = async () => {
       }
     });
 
+    /** 展示当前页面 */
+    list.value = storeList.value.slice(0, queryParams.pageSize);
+
     total.value = totalValue;
+
+    /** 获取完成，向外部推送数据 */
+    emit('onLoad', {
+      list: cloneDeep(storeList.value)
+    });
   } finally {
     loading.value = false;
   }
 }
 
+/**
+ * @function
+ * @desc 本地分页
+ */
+const localPageChange = (pageInfo: { page: number; limit: number }) => {
+  const { page, limit } = pageInfo;
+  list.value = storeList.value.slice((page - 1) * limit, page * limit);
+}
+
 /** 重置按钮操作 */
 const resetQuery = () => {
-  Object.assign(queryParams, {
-    pageNo: 1,
-    pageSize: 10,
-  });
+  // Object.assign(queryParams, {
+  //   pageNo: 1,
+  //   pageSize: 10,
+  // });
   getList();
 }
 
