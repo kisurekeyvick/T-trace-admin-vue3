@@ -9,10 +9,11 @@ export const buildTrData = () => {
     name: '',
     specification: '',
     number: '',
+    units: '',
     remark: '',
     submitUser: null,
     applyTime: '',
-    vendor: ''
+    vendor: '',
   }
 }
 
@@ -56,7 +57,7 @@ export const buildFormDataByResponse = (resData: any) => {
     return {
       key: generateUUID(),
       ...pick(item, [
-        'name', 'specification', 'number', 'remark', 'vendor'
+        'name', 'specification', 'number', 'units', 'remark', 'vendor'
       ])
     }
   });

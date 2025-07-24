@@ -45,6 +45,19 @@
   }
 }
 
+@mixin inutSelectStyle {
+  ::v-deep {
+    .el-select__wrapper {
+      box-shadow: none;
+      background-color: transparent;
+      border-radius: 0;
+      margin: -12px;
+      padding: 0 12px;
+      text-align: center;
+    }
+  }
+}
+
 .ApplyForm {
   background-color: #fff;
   padding: 24px;
@@ -97,7 +110,7 @@
       border: 1px solid #f0f0f0;
       display: grid;
       // grid-template-columns: 1fr 150px 120px 1fr 200px 150px 1fr;
-      grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
 
       span {
         padding: 10px;
@@ -114,7 +127,7 @@
       &-item {
         display: grid;
         // grid-template-columns: 1fr 150px 120px 1fr 200px 150px 1fr;
-        grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+        grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
         border-right: 1px solid #f0f0f0;
         cursor: pointer;
         position: relative;
@@ -175,6 +188,13 @@
           width: 100%;
           overflow: hidden;
           @include inutTxtStyle;
+        }
+
+        .formItemInputSelect {
+          height: 100%;
+          width: 100%;
+          overflow: hidden;
+          @include inutSelectStyle;
         }
 
         .tableBody-operation {

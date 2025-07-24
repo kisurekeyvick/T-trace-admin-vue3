@@ -130,6 +130,27 @@
                         :readonly="readable"
                       />
                     </span>
+                    <!-- 单位 -->
+                    <span class="formItemInputSelect">
+                      <!-- tableFormItem.units -->
+                      <el-select 
+                        v-model="tableFormItem.units" 
+                        placeholder="请选择单位"
+                        clearable
+                        filterable
+                        allow-create
+                        default-first-option
+                        :reserve-keyword="false"
+                        :readonly="readable"
+                      >
+                        <el-option
+                          v-for="dict in getStrDictOptions(DICT_TYPE.Purchase_Units)"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        />
+                      </el-select>
+                    </span>
                     <!-- 备注 -->
                     <span class="formItemInputTxtBox">
                       <el-input
@@ -331,7 +352,7 @@ const tableData = ref<{
   formList: any[]
 }>({
   // tableHead: ['名称', '型号/规格/浓度', '数量', '备注', '提交人', '申请日期', '供货方'],
-  tableHead: ['名称', '型号/规格/浓度', '数量', '备注', '供货方'],
+  tableHead: ['名称', '型号/规格/浓度', '数量', '单位','备注', '供货方'],
   formList: buildInitFormListData()
 });
 

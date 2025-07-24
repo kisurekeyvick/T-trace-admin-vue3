@@ -78,6 +78,24 @@ export const validatePhone = (rule, value, callback) => {
 
 /**
  * @function
+ * @desc 校验手机号、支持座机号
+ * @param rule 
+ * @param value 
+ * @param callback 
+ */
+export const validatePhoneAndLandline = (rule, value, callback) => {
+  const reg = /^(?:(?:\+|00)86)?1[3-9]\d{9}$|^(?:(?:\d{3}-)?\d{8}|(?:\d{4}-)?\d{7,8})(?:-\d+)?$/;
+  if (value === '') {
+    callback(new Error('手机号不能为空'));
+  } else if (!reg.test(value)) {
+    callback(new Error('请输入正确的手机号'));
+  } else {
+    callback();
+  }
+}
+
+/**
+ * @function
  * @desc 校验邮箱
  * @param rule 
  * @param value 

@@ -45,6 +45,19 @@
   }
 }
 
+@mixin inutSelectStyle {
+  ::v-deep {
+    .el-select__wrapper {
+      box-shadow: none;
+      background-color: transparent;
+      border-radius: 0;
+      margin: -12px;
+      padding: 0 12px;
+      text-align: center;
+    }
+  }
+}
+
 .PurchaseContractForm {
   background-color: #fff;
   padding: 24px;
@@ -91,7 +104,7 @@
     .tableHead {
       border: 1px solid #f0f0f0;
       display: grid;
-      grid-template-columns: 50px 1fr 1fr 1fr 100px 100px 100px 1fr;
+      grid-template-columns: 50px 1fr 1fr 1fr 100px 150px 100px 100px 1fr;
 
       span {
         padding: 10px;
@@ -107,7 +120,7 @@
     .tableBody {
       &-item {
         display: grid;
-        grid-template-columns: 50px 1fr 1fr 1fr 100px 100px 100px 1fr;
+        grid-template-columns: 50px 1fr 1fr 1fr 100px 150px 100px 100px 1fr;
         border-right: 1px solid #f0f0f0;
         cursor: pointer;
         position: relative;
@@ -160,6 +173,13 @@
           width: 100%;
           overflow: hidden;
           @include inutTxtStyle;
+        }
+
+        .formItemInputSelect {
+          height: 100%;
+          width: 100%;
+          overflow: hidden;
+          @include inutSelectStyle;
         }
 
         .tableBody-operation {

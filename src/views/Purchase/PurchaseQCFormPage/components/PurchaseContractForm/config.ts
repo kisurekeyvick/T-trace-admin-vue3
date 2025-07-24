@@ -77,6 +77,7 @@ export const buildTrData = () => {
     brand: undefined,
     model: undefined,
     count: undefined,
+    units: '',
     price: undefined,
     totalPrice: undefined,
     remark: undefined

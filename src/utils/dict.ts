@@ -274,5 +274,7 @@ export enum DICT_TYPE {
   /** 【采购管理-物资类型】 */
   Purchase_Material_Type = 'purchase_material_type',
   /** 【委托单 - 受测主体】*/
-  Entrust_Test_Main_Body = 'entrust_test_main_body'
+  Entrust_Test_Main_Body = 'entrust_test_main_body',
+  /** 【采购管理-申请/起草表单-数量对应的单位】 */
+  Purchase_Units = 'purchase_units'
 }

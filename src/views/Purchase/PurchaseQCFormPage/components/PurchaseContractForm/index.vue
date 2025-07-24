@@ -174,6 +174,27 @@
                         @change="formItemPriceChange"
                       />
                     </span>
+                    <!-- 单位 -->
+                    <span class="formItemInputSelect">
+                      <!-- tableFormItem.units -->
+                      <el-select 
+                        v-model="tableFormItem.units" 
+                        placeholder="请选择单位"
+                        clearable
+                        filterable
+                        allow-create
+                        default-first-option
+                        :reserve-keyword="false"
+                        :readonly="readable"
+                      >
+                        <el-option
+                          v-for="dict in getStrDictOptions(DICT_TYPE.Purchase_Units)"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        />
+                      </el-select>
+                    </span>
                     <!-- 单价(元) -->
                     <span class="formItemInputNumberBox">
                       <el-input-number
@@ -335,6 +356,7 @@
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs';
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import { type FormInstance, type FormRules } from 'element-plus';
 import { cloneDeep, omit, pick, debounce } from 'lodash-es';
 import { UploadFile } from '@/components/UploadFile'
@@ -389,7 +411,7 @@ const tableData = ref<{
   tableHead: string[]
   formList: any[]
 }>({
-  tableHead: ['序号', '名称', '品牌', '型号', '数量', '单价(元)','总价(元)', '备注'],
+  tableHead: ['序号', '名称', '品牌', '型号', '数量', '单位', '单价(元)','总价(元)', '备注'],
   formList: buildInitFormListData()
 });
 

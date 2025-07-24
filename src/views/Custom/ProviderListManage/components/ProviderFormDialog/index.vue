@@ -194,7 +194,7 @@ import {
 import type { FormInstance, FormRules } from 'element-plus';
 import * as apis from '@/api/custom/providerList/index';
 import { cloneDeep, omit, pick } from 'lodash-es';
-import { validatePhone, validateEmail } from '@/utils/common';
+import { validatePhone, validatePhoneAndLandline, validateEmail } from '@/utils/common';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
 
@@ -222,8 +222,8 @@ const formRule = reactive<FormRules<any>>({
   name: [{  required: true, message: '请输入企业名称', trigger: 'blur' }],
   legalPerson: [{  required: true, message: '请输入法人代表', trigger: 'blur' }],
   agentPerson: [{  required: true, message: '请输入联系人', trigger: 'blur' }],
-  phone: [{  required: true, message: '请输入正确的联系人手机号', trigger: 'blur', validator: validatePhone }],
-  email: [{  required: false, message: '请输入正确的邮箱地址', trigger: ['blur'], validator: validateEmail }],
+  phone: [{  required: true, message: '请输入正确的联系人手机号', trigger: ['blur', 'change'], validator: validatePhoneAndLandline }],
+  email: [{  required: false, message: '请输入正确的邮箱地址', trigger: ['blur', 'change'], validator: validateEmail }],
   location: [{  required: true, message: '请输入地址', trigger: 'blur' }],
 });
 const formProps = ref<{
