@@ -22,9 +22,16 @@
               :action="tabInfo.action"
               :entrustRecord="entrustRecord"
               :customerRecord="customerRecord"
-              :factorMethodInfo="factorMethodInfo"
+              :factorMethodInfo="cacheFactorMethodInfo"
               @onLoad="handleMeasurePointsLoad"
               ref="measurePointsRef"
+            />
+          </el-tab-pane>
+          <el-tab-pane label="委托单预览" name="preview">
+            <EntrustPreview 
+              :entrustRecord="entrustRecord"
+              :factorMethodList="cacheFactorMethodInfo.list"
+              :measurePointsList="cacheMeasurePointsInfo.list"
             />
           </el-tab-pane>
         </template>
@@ -76,6 +83,7 @@ import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/co
 import EntrustInfoForm from './components/EntrustInfoForm/index.vue';
 import EntrustFactorMethod from './components/EntrustFactorMethod/index.vue';
 import MeasurePoints from './components/MeasurePoints/index.vue';
+import EntrustPreview from './components/EntrustPreview/index.vue';
 import { loadEntrustDetailV2 } from './config';
 import type { IActiveTab, IOptions } from './config';
 import { cloneDeep } from 'lodash-es';
@@ -135,14 +143,18 @@ const contractRecord = ref<any>(null);
 const quotePriceRecord = ref<any>(null);
 /** 已使用的方法因子列表 */
 const factorMethodList = ref<any>([]);
-/** 当前已经配置的方法因子信息 */
-const factorMethodInfo = ref<{
+/** 【缓存数据】方法因子 */
+const cacheFactorMethodInfo = ref<{
   sampleTypeList: IOptions
-  factorMethodList: any[]
+  list: any[]
 }>({
   sampleTypeList: [],
-  factorMethodList: []
+  list: []
 });
+/** 【缓存数据】测点配置 */
+const cacheMeasurePointsInfo = ref<{
+  list: any[]
+}>({ list: [] });
 
 /**
  * @function
@@ -162,9 +174,9 @@ const handleCompleteEntrustInfo = (id: string) => {
  */
 const handleEntrustFactorMethodLoad = (resData: any) => {
   const { sampleTypeList, list } = resData;
-  factorMethodInfo.value = {
+  cacheFactorMethodInfo.value = {
     sampleTypeList: cloneDeep(sampleTypeList || []),
-    factorMethodList: cloneDeep(list || [])
+    list: cloneDeep(list || [])
   };
 }
 
@@ -173,7 +185,10 @@ const handleEntrustFactorMethodLoad = (resData: any) => {
  * @desc 测点配置加载完成，更新数据
  */
 const handleMeasurePointsLoad = (resData: any) => {
-
+  const { list } = resData;
+  cacheMeasurePointsInfo.value = {
+    list: cloneDeep(list || [])
+  };
 }
 
 /**

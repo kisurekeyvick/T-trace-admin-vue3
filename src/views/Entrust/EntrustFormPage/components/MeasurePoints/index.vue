@@ -124,7 +124,7 @@ const props = defineProps<{
   action: 'add' | 'edit' | 'view'
   factorMethodInfo: {
     sampleTypeList: IOptions
-    factorMethodList: any[]
+    list: any[]
   }
 }>();
 
@@ -132,12 +132,12 @@ const props = defineProps<{
 const emit = defineEmits(['onLoad']);
 
 const canEdit = computed(() => {
-  const { sampleTypeList, factorMethodList } = props.factorMethodInfo;
+  const { sampleTypeList, list: factorMethodList } = props.factorMethodInfo;
   return props.action === 'edit' && sampleTypeList.length > 0 && factorMethodList.length > 0;
 });
 
 const canShowAlert = computed(() => {
-  const { sampleTypeList, factorMethodList } = props.factorMethodInfo;
+  const { sampleTypeList, list: factorMethodList } = props.factorMethodInfo;
   return props.action === 'edit' && (sampleTypeList.length === 0 || factorMethodList.length === 0);
 });
 
@@ -180,7 +180,7 @@ const sampleDetailFormProps = ref<{
  * @desc 更新表单所需要的信息
  */
 const updateFormInfoByEntrustRecord = () => {
-  const { factorMethodInfo: { factorMethodList }, customerRecord } = props;
+  const { factorMethodInfo: { list: factorMethodList }, customerRecord } = props;
   detectionFactorOptions.value = getDetectionFactorByfactorMethod(factorMethodList);
   pointLocationOptions.value = getPointLocation(cloneDeep(customerRecord));
 }
