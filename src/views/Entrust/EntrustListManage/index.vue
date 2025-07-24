@@ -173,7 +173,7 @@
           label="操作" 
           align="center" 
           prop="type"
-          width="200"
+          :width="operationWidthRef"
         >
           <template #default="scope">
             <el-button link type="info" size="small" @click="handleView(scope.row)">
@@ -238,7 +238,7 @@ import { dateFormatter, dateFormatter2 } from '@/utils/formatTime';
 import { useRouter } from 'vue-router'
 import { cloneDeep, omit } from 'lodash-es';
 import EntrustSamplePlanDialog from '@/views/Entrust/EntrustListManage/components/EntrustSamplePlanDialog/index.vue';
-import { canLaunchAudit, canEdit, canEditPlan } from './config';
+import { canLaunchAudit, canEdit, canEditPlan, getFixdOperationWidth } from './config';
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
 
@@ -267,6 +267,8 @@ const sampleTypeOptions = ref<IOptions>([]);
 const detectionFactorptions = ref<IOptions>([]);
 /** 项目性质 */
 const projectCharacterOptions = ref<IOptions>([]);
+
+const operationWidthRef = ref<number>(180);
 
 /** 采样方案生成 */
 const samplePlanProps = ref<{
@@ -311,6 +313,9 @@ const getList = async () => {
         ...item,
       }
     });
+
+    operationWidthRef.value = getFixdOperationWidth(list.value);
+
     total.value = totalValue;
   } finally {
     loading.value = false;

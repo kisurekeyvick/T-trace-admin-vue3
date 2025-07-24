@@ -18,3 +18,17 @@ export const canEditPlan = (record: any) => {
   const { status } = record;
   return [2].includes(status);
 }
+
+export const getFixdOperationWidth = (list: any[]) => {
+  const exitDraft = list.some(i => {
+    const numStatus = Number(i.status);
+    return [-1].includes(numStatus);
+  });
+  
+  if (exitDraft) {
+    /** 存在草稿 */
+    return 220;
+  } else {
+    return 180;
+  }
+} 

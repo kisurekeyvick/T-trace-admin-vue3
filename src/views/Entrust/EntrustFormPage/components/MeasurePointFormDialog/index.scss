@@ -16,13 +16,16 @@
 
 .formBox {
   margin-bottom: 24px;
+
+  &-operation {
+    text-align: right;
+  }
 }
 
 .formSampleList {
   max-height: 850px;
   overflow-y: auto;
-  padding-right: 24px;
-
+  
   ::v-deep {
     .el-card__header {
       padding-top: 6px;

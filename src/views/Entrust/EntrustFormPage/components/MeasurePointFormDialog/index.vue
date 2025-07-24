@@ -8,7 +8,7 @@
     <el-form
       ref="formRef"
       :model="formData"
-      label-width="90px"
+      label-width="100px"
       v-loading="formProps.loading"
     >
       <div class="formBox" v-if="action === 'add'">
@@ -74,12 +74,14 @@
             </el-form-item>
           </el-col>
 
-          <el-col :sm="12">
-            <el-button 
-              type="primary" 
-              :icon="Plus" 
-              plain 
-              @click="handleBuild">生成样品清单</el-button>
+          <el-col :sm="24">
+            <div class="formBox-operation">
+              <el-button 
+                type="primary" 
+                :icon="Plus" 
+                plain 
+                @click="handleBuild">生成样品清单</el-button>
+            </div>
           </el-col>
         </el-row>
       </div>
