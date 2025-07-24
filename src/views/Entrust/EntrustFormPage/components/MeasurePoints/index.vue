@@ -180,6 +180,10 @@ const updateFormInfoByEntrustRecord = () => {
   pointLocationOptions.value = getPointLocation(cloneDeep(customerRecord));
 }
 
+watch(() => props.factorMethodInfo, () => {
+  updateFormInfoByEntrustRecord();
+});
+
 /** 查询列表 */
 const getList = async () => {
   loading.value = true;
@@ -302,7 +306,6 @@ const loadDictData = () => {
 }
 
 const onLoadList = () => {
-  updateFormInfoByEntrustRecord();
   loadDictData().then(() => {
     getList();
   });

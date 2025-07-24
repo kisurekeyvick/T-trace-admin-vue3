@@ -80,6 +80,7 @@ import EntrustFactorFormDialog from '../EntrustFactorFormDialog/index.vue';
 import { getSubcontractingTypeList } from '../EntrustFactorFormDialog/config';
 import type { IListItem, IOptions } from './config';
 import { store } from '@/store';
+import { cloneDeep } from 'lodash-es';
 
 const message = useMessage();
 
@@ -200,7 +201,7 @@ const getList = async () => {
     /** 获取完成，向外部推送数据 */
     emit('onLoad', {
       sampleTypeList: configSampleTypeList.value,
-      list: list.value
+      list: cloneDeep(storeList.value)
     });
   } finally {
     loading.value = false;

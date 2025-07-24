@@ -5,7 +5,6 @@
         v-model="tabInfo.activeTab" 
         class="entrustForm-tabs"
         type="card"
-        @tab-change="handleTabChange"
       >
         <el-tab-pane label="委托信息" name="entrustInfo" />
         <template v-if="tabInfo.action !== 'add' && entrustRecord">
@@ -162,6 +161,7 @@ const handleCompleteEntrustInfo = (id: string) => {
  */
 const handleEntrustFactorMethodLoad = (resData: any) => {
   const { sampleTypeList, list } = resData;
+  console.log('方法因子加载完成', list)
   factorMethodInfo.value = {
     sampleTypeList: cloneDeep(sampleTypeList || []),
     factorMethodList: cloneDeep(list || [])
@@ -222,9 +222,6 @@ const getEntrustDetail = () => {
       factorMethodList.value = factorMethod;
 
       nextTick(() => {
-        /** 默认加载方法因子 */
-        handleTabChange('factorMethod');
-
         /** 加载流程审批任务 */
         const { processInstanceId } = res;
         loadBpmnTasks(processInstanceId);
