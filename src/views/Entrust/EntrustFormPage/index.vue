@@ -8,7 +8,7 @@
         @tab-change="handleTabChange"
       >
         <el-tab-pane label="委托信息" name="entrustInfo" />
-        <template v-if="tabInfo.action !== 'add'">
+        <template v-if="tabInfo.action !== 'add' && entrustRecord">
           <el-tab-pane label="方法因子" name="factorMethod">
             <EntrustFactorMethod 
               :action="tabInfo.action"
@@ -161,7 +161,8 @@ const handleCompleteEntrustInfo = (id: string) => {
  */
 const handleTabChange = (tabName: 'factorMethod' | 'measurePoints') => {
   if (tabName === 'factorMethod') {
-    entrustFactorMethodRef?.value?.onLoadList(({ sampleTypeList, list }) => {
+    entrustFactorMethodRef?.value?.onLoadList().then((resData) => {
+      const { sampleTypeList, list } = resData;
       factorMethodInfo.value = {
         sampleTypeList: cloneDeep(sampleTypeList || []),
         factorMethodList: cloneDeep(list || [])
@@ -224,12 +225,12 @@ const getEntrustDetail = () => {
       contractRecord.value = contractDetail;
       quotePriceRecord.value = quotePriceDetail;
       factorMethodList.value = factorMethod;
-      
-      /** 默认加载方法因子 */
-      handleTabChange('factorMethod');
 
-      /** 加载流程审批任务 */
       nextTick(() => {
+        /** 默认加载方法因子 */
+        handleTabChange('factorMethod');
+
+        /** 加载流程审批任务 */
         const { processInstanceId } = res;
         loadBpmnTasks(processInstanceId);
       });
@@ -242,7 +243,7 @@ const getEntrustDetail = () => {
  * @function
  * @desc 委托单详情/编辑的参数获取
  */
- const updateQueryParamsByRouter = () => {
+const updateQueryParamsByRouter = () => {
   const { query } = router.currentRoute.value;
   const { id, action, activeTab } = query as any;
   tabInfo.value = {

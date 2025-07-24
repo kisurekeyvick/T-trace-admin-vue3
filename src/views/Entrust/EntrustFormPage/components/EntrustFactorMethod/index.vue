@@ -248,14 +248,16 @@ const loadDictData = () => {
   });
 }
 
-const onLoadList = (callback?: (e: any) => void) => {
-  loadDictData().then(() => {
-    getList().then(() => {
-      callback && callback({
-        sampleTypeList: configSampleTypeList.value,
-        list: list.value
+const onLoadList = () => {
+  return new Promise((resolve) => {
+    loadDictData().then(() => {
+      getList().then(() => {
+        resolve({
+          sampleTypeList: configSampleTypeList.value,
+          list: list.value
+        });
       });
-    })
+    });
   });
 }
 

@@ -56,9 +56,6 @@ export const getInitFormData = (): IFormData => {
     sampleTypeId: '',
     detectionName: '',
     detectionId: '',
-    tasks: initSampleListItem({
-      cycle: 1,
-      frequency: 1
-    })
+    tasks: []
   }
 }

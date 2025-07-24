@@ -157,25 +157,24 @@ export const getDetectionFactor = (quotePriceDetail: any): any[] => {
  * @returns 
  */
 export const getDetectionFactorByfactorMethod = (list: any[]): Array<{
-  label: string
-  value: string
+  label: any
+  value: any
 }> => {
   const idList: any[] = [];
-
   const formatList = list.map(item => {
-    const { detectionFactors } = item;
-    const detectionFactor = detectionFactors[0];
-    const { detectionId, detectionName } = detectionFactor;
+    const { detectionFactorId, detectionFactorName } = item;
 
-    if (idList.includes(detectionId)) {
+    if (idList.includes(detectionFactorId)) {
       return null;
+    } else {
+      idList.push(detectionFactorId);
     }
 
     return {
-      label: detectionName,
-      value: detectionId,
+      label: detectionFactorName,
+      value: detectionFactorId,
     }
-  }).filter(i => i);
+  }).filter(i => i) as any[];
 
   return formatList;
 }
