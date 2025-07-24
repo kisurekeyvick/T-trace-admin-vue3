@@ -54,7 +54,7 @@
         v-model:limit="queryParams.pageSize"
         v-model:page="queryParams.pageNo"
         :total="total"
-        @pagination="getList"
+        @pagination="localPageChange"
       />
 
       <template v-if="factorMethodFormProps.show">
@@ -79,6 +79,7 @@ import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/Sam
 import EntrustFactorFormDialog from '../EntrustFactorFormDialog/index.vue';
 import { getSubcontractingTypeList } from '../EntrustFactorFormDialog/config';
 import type { IListItem, IOptions } from './config';
+import { store } from '@/store';
 
 const message = useMessage();
 
@@ -94,6 +95,8 @@ const props = defineProps<{
 /** 方法因子 */
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
+/** 全量数据 */
+const storeList = ref<IListItem[]>([])
 const list = ref<IListItem[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
@@ -119,6 +122,9 @@ const factorMethodFormProps = ref<{
   title: '',
   action: 'add'
 });
+
+/** emit事件 */
+const emit = defineEmits(['onLoad']);
 
 /**
  * @function
@@ -152,12 +158,13 @@ const getList = async () => {
 
   try {
     const payload = {
-      ...queryParams,
+      pageNo: 1,
+      pageSize: -1,
       entrustContractId: props.entrustRecord.id
     };
     
     const { list: dataList, total: totalValue } = await apis.getEntrustFactorList(payload);
-    list.value = dataList.map(item => {
+    storeList.value = dataList.map(item => {
       const { sampleTypeId, analysis, subcontractingStatus, subcontractingType } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
 
@@ -171,7 +178,7 @@ const getList = async () => {
     });
 
     const configSampleTypeListValue: Array<{ label: string; value: string }> = [];
-    list.value.forEach(item => {
+    storeList.value.forEach(item => {
       const { sampleTypeId, sampleTypeName } = item;
       const obj = {
         label: sampleTypeName,
@@ -183,20 +190,35 @@ const getList = async () => {
       }
     });
 
+    /** 展示当前页面 */
+    list.value = storeList.value.slice(0, queryParams.pageSize);
+
     configSampleTypeList.value = configSampleTypeListValue;
 
     total.value = totalValue;
+
+    /** 获取完成，向外部推送数据 */
+    emit('onLoad', {
+      sampleTypeList: configSampleTypeList.value,
+      list: list.value
+    });
   } finally {
     loading.value = false;
   }
 }
 
+const localPageChange = (pageInfo: { page: number; limit: number }) => {
+  const { page } = pageInfo;
+  const { pageSize } = queryParams;
+  list.value = storeList.value.slice((page - 1) * pageSize, page * pageSize);
+}
+
 /** 重置按钮操作 */
 const resetQuery = () => {
-  Object.assign(queryParams, {
-    pageNo: 1,
-    pageSize: 10,
-  });
+  // Object.assign(queryParams, {
+  //   pageNo: 1,
+  //   pageSize: 10,
+  // });
   getList();
 }
 
@@ -213,7 +235,7 @@ const handleCompleteForm = () => {
  * @function
  * @desc 删除
  */
- const handleDelete = async (record) => {
+const handleDelete = async (record) => {
   try {
     // 删除的二次确认
     await message.confirm(`是否确认删除?`, '提示');
@@ -249,24 +271,13 @@ const loadDictData = () => {
 }
 
 const onLoadList = () => {
-  return new Promise((resolve) => {
-    loadDictData().then(() => {
-      getList().then(() => {
-        resolve({
-          sampleTypeList: configSampleTypeList.value,
-          list: list.value
-        });
-      });
-    });
+  loadDictData().then(() => {
+    getList();
   });
 }
 
-defineExpose({
-  onLoadList: onLoadList
-})
-
 onMounted(() => {
-  // onLoadList();
+  onLoadList();
 })
 </script>
 <script lang="ts">

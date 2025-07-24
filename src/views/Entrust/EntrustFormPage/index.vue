@@ -14,6 +14,7 @@
               :action="tabInfo.action"
               :entrustRecord="entrustRecord"
               :factorMethodList="factorMethodList"
+              @onLoad="handleEntrustFactorMethodLoad"
               ref="entrustFactorMethodRef"
             />
           </el-tab-pane>
@@ -157,20 +158,14 @@ const handleCompleteEntrustInfo = (id: string) => {
 
 /**
  * @function
- * @desc tab发生切换
+ * @desc 方法因子加载完成，更新数据
  */
-const handleTabChange = (tabName: 'factorMethod' | 'measurePoints') => {
-  if (tabName === 'factorMethod') {
-    entrustFactorMethodRef?.value?.onLoadList().then((resData) => {
-      const { sampleTypeList, list } = resData;
-      factorMethodInfo.value = {
-        sampleTypeList: cloneDeep(sampleTypeList || []),
-        factorMethodList: cloneDeep(list || [])
-      };
-    });
-  } else if (tabName === 'measurePoints') {
-    measurePointsRef?.value?.onLoadList();
-  }
+const handleEntrustFactorMethodLoad = (resData: any) => {
+  const { sampleTypeList, list } = resData;
+  factorMethodInfo.value = {
+    sampleTypeList: cloneDeep(sampleTypeList || []),
+    factorMethodList: cloneDeep(list || [])
+  };
 }
 
 /**

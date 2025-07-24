@@ -1,3 +1,17 @@
+.MeasurePoints {
+  &-alert {
+    margin-bottom: 24px;
+
+    .alertContent {
+      .alert-weight {
+        font-weight: 600;
+        color: #333;
+        margin: 0 8px;
+      }
+    }
+  }
+}
+
 .operation-list {
   margin-bottom: 12px;
 }

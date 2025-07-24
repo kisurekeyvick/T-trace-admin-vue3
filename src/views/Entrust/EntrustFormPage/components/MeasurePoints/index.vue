@@ -2,12 +2,32 @@
   <div class="MeasurePoints">
     <!-- 列表 -->
     <ContentWrap>
+      <template v-if="canShowAlert">
+        <div class="MeasurePoints-alert">
+          <el-alert 
+            title="提示：" 
+            type="warning" 
+            :closable="false"
+          >
+            <div class="alertContent">
+              <span>请优先完善</span>
+              <span class="alert-weight">方法因子</span>
+              <span>(</span>
+              <span class="alert-weight">请确保每一项都有检测因子、样品类别</span>
+              <span>)，再进行</span>
+              <span class="alert-weight">测点配置</span>
+              <span>。</span>
+            </div>
+          </el-alert>
+        </div>
+      </template>
+
       <div class="operation-list">
         <el-button @click="resetQuery()">
           <Icon class="mr-5px" icon="ep:refresh" />
           刷新
         </el-button>
-        <template v-if="action === 'edit'">
+        <template v-if="canEdit">
           <el-button type="primary" @click="handleSampleDetailFormAction('add')">
             <Icon class="mr-5px" icon="ep:plus" />
             新增
@@ -107,6 +127,16 @@ const props = defineProps<{
     factorMethodList: any[]
   }
 }>();
+
+const canEdit = computed(() => {
+  const { sampleTypeList, factorMethodList } = props.factorMethodInfo;
+  return props.action === 'edit' && sampleTypeList.length > 0 && factorMethodList.length > 0;
+});
+
+const canShowAlert = computed(() => {
+  const { sampleTypeList, factorMethodList } = props.factorMethodInfo;
+  return props.action === 'edit' && (sampleTypeList.length === 0 || factorMethodList.length === 0);
+});
 
 /** 采样信息 */
 const loading = ref(true) // 列表的加载中
@@ -278,12 +308,8 @@ const onLoadList = () => {
   });
 }
 
-defineExpose({
-  onLoadList: onLoadList
-})
-
 onMounted(() => {
-  // onLoadList();
+  onLoadList();
 })
 </script>
 <script lang="ts">
