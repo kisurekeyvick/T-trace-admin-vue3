@@ -5,6 +5,7 @@ import { Backtop } from '@/components/Backtop'
 import { Setting } from '@/layout/components/Setting'
 import { useRenderLayout } from './components/useRenderLayout'
 import { useDesign } from '@/hooks/web/useDesign'
+import { GlobalAIChart } from '@/components/AIChart';
 
 const { getPrefixCls } = useDesign()
 
@@ -56,6 +57,8 @@ export default defineComponent({
         ) : undefined}
 
         {renderLayout()}
+
+        <GlobalAIChart />
 
         <Backtop></Backtop>
 

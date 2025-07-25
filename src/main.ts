@@ -45,6 +45,9 @@ import VueDOMPurifyHTML from 'vue-dompurify-html' // 解决v-html 的安全隐�
 
 import '@amap/amap-jsapi-types';
 
+/** iconfont矢量图 */
+import '@/assets/iconfont/iconfont.css';
+
 // 创建实例
 const setupAll = async () => {
   const app = createApp(App)

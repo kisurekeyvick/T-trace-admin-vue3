@@ -1,0 +1,17 @@
+@font-face {
+  font-family: "iconfont"; /* Project id 4984359 */
+  src: url('./iconfont.ttf?t=1753436686020') format('truetype');
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-AIduihua:before {
+  content: "\e67c";
+}
+
