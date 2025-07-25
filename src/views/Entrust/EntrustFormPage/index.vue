@@ -27,13 +27,6 @@
               ref="measurePointsRef"
             />
           </el-tab-pane>
-          <el-tab-pane label="委托单预览" name="preview">
-            <EntrustPreview 
-              :entrustRecord="entrustRecord"
-              :factorMethodList="cacheFactorMethodInfo.list"
-              :measurePointsList="cacheMeasurePointsInfo.list"
-            />
-          </el-tab-pane>
         </template>
         <template v-if="tabInfo.action === 'view' && !businessKey">
           <el-tab-pane label="审批记录" name="bpmnRecord">

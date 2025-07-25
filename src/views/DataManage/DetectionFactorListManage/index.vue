@@ -79,7 +79,7 @@
         </template>
       </el-table-column> -->
       <el-table-column align="left" width="100" label="是否化合物" prop="compoundFormat" />
-      <el-table-column align="left" width="220" label="关联化合物" prop="compoundDetectionFactors">
+      <!-- <el-table-column align="left" width="220" label="关联化合物" prop="compoundDetectionFactors">
         <template #default="scope">
           <template v-for="(item, index) in scope.row.compoundDetectionFactors" :key="index">
             <el-tag class="elTag" type="primary">{{ item.name }}</el-tag>
@@ -88,7 +88,7 @@
             <span>无</span>
           </template>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <!-- <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" /> -->
       <el-table-column align="left" min-width="300" show-overflow-tooltip label="备注" prop="remark" />
       <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
