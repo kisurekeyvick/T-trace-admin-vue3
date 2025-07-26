@@ -532,7 +532,7 @@
             <el-col :span="24">
               <el-form-item label="报告时间:" prop="reportTimeType">
                 <el-radio-group v-model="formData.reportTimeType" :disabled="readable">
-                  <el-radio-button :value="0" label="采样完成" />
+                  <el-radio-button :value="0" label="采样完成后" />
                   <el-radio-button :value="100" label="送样确认后" />
                   <el-radio-button :value="200" label="固定周期（月度、季度、年度）" />
                   <el-radio-button :value="300" label="其他" />
