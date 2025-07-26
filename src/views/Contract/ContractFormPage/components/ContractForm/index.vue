@@ -541,16 +541,29 @@
             </el-col>
 
             <el-col :span="24">
-              <el-form-item label="报告具体时间:" prop="reportTime">
-                <el-input 
-                  v-model="formData.reportTime" 
-                  placeholder="请输入"
-                  clearable
-                  class="!w-550px"
-                  :disabled="readable"
-                />
+              <el-form-item label="报告具体时间:" prop="reportTime" class="inlineElFormItem">
+                <template v-if="[0, 100].includes(formData.reportTimeType)">
+                  <el-input 
+                    v-model="formData.reportTime" 
+                    placeholder="请输入"
+                    clearable
+                    class="!w-120px marginInput"
+                    :disabled="readable"
+                  />
+                  <span style="margin-left: 8px;">个工作日</span>
+                </template>
+                <template v-else>
+                  <el-input 
+                    v-model="formData.reportTime" 
+                    placeholder="请输入"
+                    clearable
+                    class="!w-550px"
+                    :disabled="readable"
+                  />
+                </template>
               </el-form-item>
             </el-col>
+
           </el-row>
 
           <el-divider content-position="left">
