@@ -100,8 +100,8 @@ export default defineComponent({
           {{
             default: () => {
               const { renderMenuItem } = useRenderMenuItem(unref(menuMode))
-              const ddd = renderMenuItem(unref(routers))
-              console.log('ddd', ddd)
+              // const ddd = renderMenuItem(unref(routers))
+              // console.log('ddd', ddd)
               return renderMenuItem(unref(routers))
             }
           }}

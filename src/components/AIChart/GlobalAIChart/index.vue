@@ -1,7 +1,9 @@
 <template>
   <div class="GlobalAIChart">
-    <DraggableBubble :size="bubbleSize" @bubble-click="handleAIChartAction('show')">
-      <i class="iconfont icon-AIduihua aiBtn" :style="{ fontSize: `${bubbleSize * 0.8}px` }"></i>
+    <DraggableBubble :size="75" @bubble-click="handleAIChartAction('show')">
+      <div class="aiBtn-bg">
+        <i class="iconfont icon-AIduihua" :style="{ fontSize: `70px` }"></i>
+      </div>
     </DraggableBubble>
 
     <template v-if="dialogProps.show">
@@ -13,7 +15,6 @@
 import AIChartDialog from '../AIChartDialog/index.vue'
 import DraggableBubble from '@/components/DraggableBubble/index.vue'
 
-const bubbleSize = 75
 
 const dialogProps = ref<{
   show: boolean
@@ -36,6 +37,6 @@ const handleAIChartAction = (action: 'close' | 'show') => {
 <script lang="ts">
 export default { name: 'GlobalAIChart' }
 </script>
-<style lang="scss" scoped>
+<style lang="scss">
 @import url('./index.scss');
 </style>
