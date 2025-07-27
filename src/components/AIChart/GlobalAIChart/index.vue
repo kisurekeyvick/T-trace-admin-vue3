@@ -3,8 +3,8 @@
     <DragBox
       :initialX="windowWidth - right"
       :initialY="windowHeight - bottom"
-      @dragMove="handleDragAction('isMoving')"
-      @dragComplete="handleDragAction('isComplete')"
+      @drag-move="handleDragAction('isMoving')"
+      @drag-complete="handleDragAction('isComplete')"
     >
       <span 
         class="aiBtn"
@@ -17,6 +17,7 @@
 
     <template v-if="dialogProps.show">
       <AIChartDialog 
+        title="AI问答"
         @close="handleAIChartAction('close')"
       />
     </template>
