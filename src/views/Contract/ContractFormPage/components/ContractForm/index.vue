@@ -353,7 +353,7 @@
                   clearable
                   filterable
                   :render-after-expand="false"
-                  style="width: 240px"
+                  style="width: 350px"
                 />
                 <!-- <el-select
                   v-model="formData.sampleCategory"
