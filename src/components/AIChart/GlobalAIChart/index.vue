@@ -1,7 +1,7 @@
 <template>
   <div class="GlobalAIChart">
     <DraggableBubble :size="bubbleSize" @bubble-click="handleAIChartAction('show')">
-      <i class="iconfont icon-AIduihua aiBtn" :style="{ fontSize: `${bubbleSize * 0.8}px` }" />
+      <i class="iconfont icon-AIduihua aiBtn" :style="{ fontSize: `${bubbleSize * 0.8}px` }"></i>
     </DraggableBubble>
 
     <template v-if="dialogProps.show">
