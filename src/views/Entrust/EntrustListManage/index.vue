@@ -49,21 +49,23 @@
         </el-select>
       </el-form-item>
 
-      <el-form-item label="状态" prop="status">
-        <el-select
-          v-model="queryParams.status"
-          placeholder="请选择状态"
-          clearable
-          class="!w-240px"
-        >
-          <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.Custom_Bpmn_Audit_Status)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
+      <template v-if="pageType !== 'QualityControl'">
+        <el-form-item label="状态" prop="status">
+          <el-select
+            v-model="queryParams.status"
+            placeholder="请选择状态"
+            clearable
+            class="!w-240px"
+          >
+            <el-option
+              v-for="dict in getStrDictOptions(DICT_TYPE.Custom_Bpmn_Audit_Status)"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </el-form-item>
+      </template>
       
       <el-form-item label="委托时间" prop="entrustDate">
         <el-date-picker
@@ -110,7 +112,7 @@
           <el-button 
             type="primary"
             plain
-            @click="addEntrustForm"
+            @click="handleEntrustAction('add')"
           >
             <Icon class="mr-5px" icon="ep:plus" />
             新增委托
@@ -176,11 +178,16 @@
           :width="operationWidthRef"
         >
           <template #default="scope">
-            <el-button link type="info" size="small" @click="handleView(scope.row)">
+            <el-button link type="info" size="small" @click="handleEntrustAction('view', scope.row)">
               查看
             </el-button>
+            <template v-if="canCancel(scope.row)">
+              <el-button link type="info" size="small" @click="handleEntrustAction('cancel', scope.row)">
+                取消
+              </el-button>
+            </template>
             <template v-if="canEdit(scope.row)">
-              <el-button link type="primary" size="small" @click="editEntrustForm(scope.row)">
+              <el-button link type="primary" size="small" @click="handleEntrustAction('edit', scope.row)">
                 编辑
               </el-button>
             </template>
@@ -194,8 +201,13 @@
               删除
             </el-button>
             <template v-if="canLaunchAudit(scope.row)">
-              <el-button link type="primary" size="small" @click="launchAudit(scope.row)">
+              <el-button link type="primary" size="small" @click="handleEntrustAction('audit', scope.row)">
                 发起审核
+              </el-button>
+            </template>
+            <template v-if="canReLaunchAudit(scope.row)">
+              <el-button link type="primary" size="small" @click="handleEntrustAction('audit', scope.row)">
+                重新发起审核
               </el-button>
             </template>
             <template v-if="canEditPlan(scope.row)">
@@ -229,16 +241,18 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/entrust/entrustList/index';
+import * as ProcessInstanceApi from '@/api/bpm/processInstance';
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import * as DetectionFactorApis from '@/api/data/detectionFactor/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { formatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import dayjs from 'dayjs';
+import { ElMessageBox } from 'element-plus';
 import { dateFormatter, dateFormatter2 } from '@/utils/formatTime';
 import { useRouter } from 'vue-router'
 import { cloneDeep, omit } from 'lodash-es';
 import EntrustSamplePlanDialog from '@/views/Entrust/EntrustListManage/components/EntrustSamplePlanDialog/index.vue';
-import { canLaunchAudit, canEdit, canEditPlan, getFixdOperationWidth } from './config';
+import { canLaunchAudit, canEdit, canEditPlan, getFixdOperationWidth, canCancel, canReLaunchAudit } from './config';
 import type { IListItem, IOptions } from './config';
 const message = useMessage();
 
@@ -306,6 +320,9 @@ const getList = async () => {
       createTime: getTimeQueryStr(createTime),
       entrustDate: getTimeQueryStr(entrustDate),
       planCompleteDate: getTimeQueryStr(planCompleteDate),
+      ...props.pageType === 'QualityControl' && {
+        status: 2
+      }
     };
     const { list: dataList, total: totalValue } = await apis.getEntrustList(payload);
     list.value = dataList.map(item => {
@@ -333,39 +350,63 @@ const resetQuery = () => {
   handleQuery();
 }
 
+
 /**
  * @function
- * @desc 配置任务
+ * @desc 删除
  */
-const addEntrustForm = () => {
-  router.push(`/entrust/placeOrder/entrustForm?action=add&activeTab=entrustInfo`);
+const handleDelete = async (record) => {
+  try {
+    // 删除的二次确认
+    await message.confirm(`是否确认删除委托单?`, '提示');
+    
+    apis.deletEntrust(record.id).then(() => {
+      message.success('删除成功');
+      getList();
+    });
+  } catch {}
 }
 
 /**
  * @function
- * @desc 编辑任务
+ * @desc 委托操作
+ * @param action 
+ * @param record 
  */
-const editEntrustForm = (record) => {
-  router.push(`/entrust/placeOrder/entrustForm?id=${record.id}&action=edit&activeTab=entrustInfo`);
-}
-
-/**
- * @function
- * @desc 委托单预览
- */
-const handleView = (record: any) => {
-  router.push(`/entrust/placeOrder/entrustForm?id=${record.id}&action=view&activeTab=entrustInfo`);
-}
-
-/**
- * @function
- * @desc 发起审核
- */
-const launchAudit = (record: any) => {
-  apis.submitEntrust({ id: record.id }).then(() => {
-    message.success('发起审核成功');
-    handleQuery();
-  })
+const handleEntrustAction = async (action: 'view' | 'add' | 'edit' | 'delete' | 'audit' | 'cancel', record?: any) => {
+  if (action === 'view') {
+    /** 预览 */
+    router.push(`/entrust/placeOrder/entrustForm?id=${record.id}&action=view&activeTab=entrustInfo`);
+  } else if (action === 'add') {
+    /** 新增 */
+    router.push(`/entrust/placeOrder/entrustForm?action=add&activeTab=entrustInfo`);
+  } else if (action === 'edit') {
+    /** 编辑 */
+    router.push(`/entrust/placeOrder/entrustForm?id=${record.id}&action=edit&activeTab=entrustInfo`);
+  } else if (action === 'delete') {
+    handleDelete(record);
+  } else if (action === 'audit') {
+    /** 发起审核 */
+    apis.submitEntrust({ id: record.id }).then(() => {
+      message.success('发起审核成功');
+      handleQuery();
+    })
+  } else if (action === 'cancel') {
+    /** 取消审核 */
+    // 二次确认
+    const { value } = await ElMessageBox.prompt('请输入取消原因', '取消流程', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      inputPattern: /^[\s\S]*.*\S[\s\S]*$/, // 判断非空，且非空格
+      inputErrorMessage: '取消原因不能为空'
+    })
+    // 发起取消
+    const { processInstanceId } = record;
+    await ProcessInstanceApi.cancelProcessInstanceByStartUser(processInstanceId, value);
+    message.success('取消成功');
+    // 刷新列表
+    await getList()
+  }
 }
 
 /**
@@ -409,21 +450,6 @@ const handleQualityControl = (record: any) => {
   router.push(`/sample/plan/qualityControl/detailList?id=${record.id}&action=${action}`);
 }
 
-/**
- * @function
- * @desc 删除
- */
- const handleDelete = async (record) => {
-  try {
-    // 删除的二次确认
-    await message.confirm(`是否确认删除委托单?`, '提示');
-    
-    apis.deletEntrust(record.id).then(() => {
-      message.success('删除成功');
-      getList();
-    });
-  } catch {}
-}
 
 /**
  * @function

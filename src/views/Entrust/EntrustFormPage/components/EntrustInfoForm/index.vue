@@ -219,6 +219,7 @@
               <el-form-item label="委托日期:" prop="entrustDate">
                 <el-date-picker
                   v-model="formData.entrustDate"
+                  @change="handleEntrustDateChange"
                   type="datetime"
                   class="!w-350px"
                   placeholder="请选择时间"
@@ -502,6 +503,26 @@ const emit = defineEmits(['close', 'complete']);
  */
 const cancel = () => {
   router.push('/entrust/placeOrder/entrustListManage');
+}
+
+/**
+ * @function
+ * @desc 委托日期发生改变
+ * @param event 
+ */
+const handleEntrustDateChange = (event: any) => {
+  Object.assign(formData.value, {
+    /** 委托审核日期 */
+    entrustAuditDate: event,
+    /** 计划采样日期 */
+    planSamplingDate: event,
+    /** 计划采样完成日期 */
+    planSamplingCompleteDate: event,
+    /** 实验室计划完成日期 */
+    laboratoryPlanCompleteDate: dayjs(event).add(11, 'day'),
+    /** 计划完成日期 */
+    planCompleteDate: event
+  });
 }
 
 /**

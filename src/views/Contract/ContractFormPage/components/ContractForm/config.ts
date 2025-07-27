@@ -68,33 +68,33 @@ export const getInitFormData = () => {
     /** 样品类别（其他） */
     sampleCategoryOther: '',
     /** 交付方式 */
-    deliveryMethod: undefined,
+    deliveryMethod: 0,
     /** 交付方式（其他） */
     deliveryMethodOther: '',
     /** 余样处理 */
-    sampleRetention: undefined,
+    sampleRetention: 0,
     /** 余样处理（其他） */
     sampleRetentionOther: '',
     /** 样品性质 */
-    sampleNature: undefined,
+    sampleNature: 0,
     /** 样品性质（其他） */
     sampleNatureOther: '',
     /** 检测方法 */
-    testMethod: undefined,
+    testMethod: 0,
     /** 报告类型 */
-    reportType: undefined,
+    reportType: 0,
     /** 报告类型（其他） */
     reportTypeOther: '',
     /** 报告形式 */
-    reportStyle: undefined,
+    reportStyle: 1,
     /** 报告形式(数量) */
-    reportCopies: '',
+    reportCopies: '2',
     /** 报告格式 */
-    reportFormat: undefined,
+    reportFormat: 0,
     /** 报告时间 */
-    reportTimeType: undefined,
+    reportTimeType: 300,
     /** 报告具体时间 */
-    reportTime: '',
+    reportTime: '采样完成后一个月',
     /** 是否接受检测项目分包 */
     acceptSubcontract: undefined,
     /** 分包指标 */

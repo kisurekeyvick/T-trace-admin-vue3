@@ -346,7 +346,16 @@
             
             <el-col :span="24">
               <el-form-item label="样品类别:" prop="sampleCategory">
-                <el-select
+                <el-tree-select
+                  v-model="formData.sampleCategory"
+                  :data="sampleCategoryOptions"
+                  check-strictly
+                  clearable
+                  filterable
+                  :render-after-expand="false"
+                  style="width: 240px"
+                />
+                <!-- <el-select
                   v-model="formData.sampleCategory"
                   placeholder="请选择"
                   filterable
@@ -361,7 +370,7 @@
                     :label="item.label"
                     :value="item.value"
                   />
-                </el-select>
+                </el-select> -->
               </el-form-item>
             </el-col>
             <el-col :span="24" v-if="formData.sampleCategory === '其他'">
@@ -713,6 +722,7 @@
         <ChooseCustomerDialog 
           :title="chooseInspectedProps.title"
           :choosedCustomer="chooseInspectedProps.choosedInspected"
+          :canAddCustomer="true"
           @close="handleInspectedAction('close')"
           @complete="handleCompleteChooseInspected"
         />
@@ -730,7 +740,7 @@ import { priceToChineseCurrency } from '@/utils/common';
 import ChoosePriceQuoteDialog from '@/views/PriceQuote/PriceRecordList/components/ChoosePriceQuoteDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import { getInitFormData, formatResponeData, getCustomerInfo,
-  getTestCategoryOptions, getSampleCategoryOptions, getFormRule,
+  getTestCategoryOptions, getFormRule,
   formatRequestData, disableFormItemByAlteration
 } from './config';
 import { IFormData } from './config';
@@ -739,8 +749,9 @@ import { IFormData } from './config';
 const props = defineProps<{
   readable: boolean
   title: string
-  action: 'contractAlteration' | 'add' | 'edit' | 'view'
+  action: 'add' | 'edit' | 'view' | 'alterationView' | 'contractAlteration'
   inBpmnView: boolean
+  sampleCategoryOptions: any[]
 }>();
 
 const router = useRouter();
@@ -758,8 +769,6 @@ const customerInfo = ref<any>(null);
 
 /** 检测类别 */
 const testCategoryOptions = ref<any[]>(getTestCategoryOptions())
-/** 样品类别 */
-const sampleCategoryOptions = ref<any[]>(getSampleCategoryOptions())
 
 /** 选择订单弹窗 */
 const chooseBusinessProps  = ref<{

@@ -5,6 +5,7 @@
       :action="actionRef"
       :readable="disable"
       :inBpmnView="businessKey ? true : false"
+      :sampleCategoryOptions="sampleCategoryOptions"
       ref="formRef"
     />
 
@@ -29,6 +30,8 @@ import dayjs from 'dayjs';
 import { useRouter } from 'vue-router';
 import * as apis from '@/api/contract/contractList/index';
 import * as ContractAlterationApis from '@/api/contract/contractAlteration/index';
+import * as SampleTypeApis from '@/api/data/sampleType/index';
+import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import ContractForm from '@/views/Contract/ContractFormPage/components/ContractForm/index.vue';
 import { buildTitle } from './config';
 import { cloneDeep, omit } from 'lodash-es';
@@ -50,6 +53,8 @@ const copyFormIdRef = ref<string>('');
 const historyIdRef = ref<string>('');
 const title = ref<string>('');
 const disable = ref<boolean>(true);
+/** 样品类别 */
+const sampleCategoryOptions = ref<any>([])
 
 /** 缓存当前的合同详情数据 */
 const cahceHistoryContract = ref<any>(null);
@@ -77,6 +82,10 @@ const handleCancel = () => {
  * @desc 加载详情数据
  */
 const laodDetail = () => {
+  SampleTypeApis.getSampleTypeList({ pageNo: 1, pageSize: -1 }).then((res) => {
+    sampleCategoryOptions.value = formatSampleTypeTree(res.list);
+  });
+
   if (formIdRef.value) {
     loading.value = true;
     apis.getContractDetail({ id: formIdRef.value }).then(res => {
