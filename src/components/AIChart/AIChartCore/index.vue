@@ -45,7 +45,7 @@
 <script lang="ts" setup>
 import { useUserStore } from '@/store/modules/user';
 import { formatAvatarUrl } from '@/utils/common';
-import { MockSSEResponse } from './config';
+import { startConversation, chatStream } from '@/api/ai/chart';
 import { ArrowDownIcon, CheckCircleIcon } from 'tdesign-icons-vue-next';
 import dayjs from 'dayjs';
 
@@ -104,6 +104,16 @@ const chatList = ref([
   },
 ]);
 
+const conversationId = ref<string>('');
+
+onMounted(async () => {
+  try {
+    conversationId.value = await startConversation();
+  } catch (e) {
+    console.error('start conversation fail', e);
+  }
+});
+
 const onStop = function () {
   if (fetchCancel.value) {
     fetchCancel.value?.controller.close();
@@ -115,7 +125,6 @@ const onStop = function () {
 const fetchSSE = async (fetchFn, options) => {
   const response = await fetchFn();
   const { success, fail, complete } = options;
-  // 如果不 ok 说明有请求错误
   if (!response.ok) {
     complete?.(false, response.statusText);
     fail?.();
@@ -124,50 +133,49 @@ const fetchSSE = async (fetchFn, options) => {
   const reader = response?.body?.getReader();
   const decoder = new TextDecoder();
   if (!reader) return;
+  let buffer = '';
 
   reader.read().then(function processText({ done, value }) {
     if (done) {
-      // 正常的返回
       complete?.(true);
       return;
     }
 
-    const chunk = decoder.decode(value, { stream: true });
-    const buffers = chunk.toString().split(/\r?\n/);
-    const jsonData = JSON.parse(buffers);
-    success(jsonData);
+    buffer += decoder.decode(value, { stream: true });
+    const parts = buffer.split(/\n\n/);
+    buffer = parts.pop() || '';
+    parts.forEach((part) => {
+      const line = part.trim().replace(/^data:\s*/, '');
+      if (!line) return;
+      try {
+        const jsonData = JSON.parse(line);
+        success(jsonData);
+      } catch (e) {
+        console.error('sse parse error', e);
+      }
+    });
     reader.read().then(processText);
   });
 };
 
-const handleData = async () => {
+const handleData = async (content: string) => {
   loading.value = true;
   isStreamLoad.value = true;
   const lastItem = chatList.value[0];
-  const mockedData = {
-    reasoning: `嗯，用户问牛顿第一定律是不是适用于所有参考系。首先，我得先回忆一下牛顿第一定律的内容。牛顿第一定律，也就是惯性定律，说物体在没有外力作用时会保持静止或匀速直线运动。也就是说，保持原来的运动状态。
-
-那问题来了，这个定律是否适用于所有参考系呢？记得以前学过的参考系分惯性系和非惯性系。惯性系里，牛顿定律成立；非惯性系里，可能需要引入惯性力之类的修正。所以牛顿第一定律应该只在惯性参考系中成立，而在非惯性系中不适用，比如加速的电梯或者旋转的参考系，这时候物体会有看似无外力下的加速度，所以必须引入假想的力来解释。`,
-    content: `牛顿第一定律（惯性定律）**并不适用于所有参考系**，它只在**惯性参考系**中成立。以下是关键点：
-
----
-
-### **1. 牛顿第一定律的核心**
-- **内容**：物体在不受外力（或合力为零）时，将保持静止或匀速直线运动状态。
-- **本质**：定义了惯性系的存在——即存在一类参考系，在其中惯性定律成立。`,
-  };
-  const mockResponse = new MockSSEResponse(mockedData);
-  fetchCancel.value = mockResponse;
+  const controller = new AbortController();
+  fetchCancel.value = { controller };
   await fetchSSE(
-    () => {
-      return mockResponse.getResponse();
-    },
+    () => chatStream({ conversationId: conversationId.value, content }, controller),
     {
       success(result) {
-        console.log('success', result);
         loading.value = false;
-        lastItem.reasoning += result.delta.reasoning_content;
-        lastItem.content += result.delta.content;
+        const delta = result.choices?.[0]?.delta || {};
+        if (delta.reasoning_content) {
+          lastItem.reasoning += delta.reasoning_content;
+        }
+        if (delta.content) {
+          lastItem.content += delta.content;
+        }
       },
       complete(isOk, msg) {
         if (!isOk) {
@@ -175,9 +183,7 @@ const handleData = async () => {
           lastItem.content = msg;
           lastItem.reasoning = msg;
         }
-        // 显示用时xx秒，业务侧需要自行处理
-        lastItem.duration = 20;
-        // 控制终止按钮
+        lastItem.duration = 0;
         isStreamLoad.value = false;
         loading.value = false;
       },
