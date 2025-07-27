@@ -1,6 +1,6 @@
 <template>
   <div class="GlobalAIChart">
-    <DraggableBubble :size="75" @bubbleClick="handleAIChartAction('show')">
+    <DraggableBubble :size="75" @bubble-click="handleAIChartAction('show')">
       <span class="aiBtn">
         <i class="iconfont icon-AIduihua"></i>
         AI问答

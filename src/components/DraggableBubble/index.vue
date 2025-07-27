@@ -13,7 +13,7 @@ const props = withDefaults(defineProps<Props>(), {
   size: 64
 })
 
-const emits = defineEmits(['bubbleClick'])
+const emits = defineEmits(['bubble-click'])
 
 const indicatorSize = 12
 const bubbleId = `bubbleId${Math.random().toString(36).substring(2, 9)}`
@@ -25,7 +25,7 @@ const dragBubble = DragBubble(`#${bubbleId}`, {
 function handleClick() {
   // 当非拖动状态时，点击触发 bubbleClick 事件
   if (dragBubble.getClickStatus()) {
-    emits('bubbleClick')
+    emits('bubble-click')
   }
 }
 </script>
