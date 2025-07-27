@@ -122,41 +122,85 @@ const onStop = function () {
   }
 };
 
-const fetchSSE = async (fetchFn, options) => {
-  const response = await fetchFn();
-  const { success, fail, complete } = options;
-  if (!response.ok) {
-    complete?.(false, response.statusText);
-    fail?.();
-    return;
-  }
-  const reader = response?.body?.getReader();
-  const decoder = new TextDecoder();
-  if (!reader) return;
-  let buffer = '';
 
-  reader.read().then(function processText({ done, value }) {
-    if (done) {
-      complete?.(true);
-      return;
-    }
+interface FetchSSEOptions {
+  success: (data: any) => void
+  fail?: () => void
+  complete?: (isOk: boolean, msg?: string) => void
+}
 
-    buffer += decoder.decode(value, { stream: true });
-    const parts = buffer.split(/\n\n/);
-    buffer = parts.pop() || '';
-    parts.forEach((part) => {
-      const line = part.trim().replace(/^data:\s*/, '');
-      if (!line) return;
-      try {
-        const jsonData = JSON.parse(line);
-        success(jsonData);
-      } catch (e) {
-        console.error('sse parse error', e);
+const fetchSSE = async (
+  fetchFn: () => Promise<Response>,
+  options: FetchSSEOptions = {} as FetchSSEOptions
+) => {
+  const { success, fail, complete } = options
+
+  const responsePromise = fetchFn().catch((e) => {
+    const msg = e.toString() || '流式接口异常'
+    complete?.(false, msg)
+    return Promise.reject(e)
+  })
+
+  responsePromise
+    .then((response) => {
+      if (!response?.ok) {
+        complete?.(false, response.statusText)
+        fail?.()
+        throw new Error('Request failed')
       }
-    });
-    reader.read().then(processText);
-  });
-};
+      const reader = response.body?.getReader()
+      const decoder = new TextDecoder()
+      if (!reader) throw new Error('No reader available')
+
+      const bufferArr: string[] = []
+      let dataText = ''
+      const event: { type: string | null; data: any } = { type: null, data: null }
+
+      async function processText({ done, value }: ReadableStreamReadResult<Uint8Array>): Promise<void> {
+        if (done) {
+          complete?.(true)
+          return Promise.resolve()
+        }
+        const chunk = decoder.decode(value)
+        const buffers = chunk.toString().split(/\r?\n/)
+        bufferArr.push(...buffers)
+        let i = 0
+        while (i < bufferArr.length) {
+          const line = bufferArr[i]
+          if (line) {
+            dataText += line
+            const response = line.slice(6)
+            if (response === '[DONE]') {
+              event.type = 'finish'
+              dataText = ''
+            } else {
+              const choices = JSON.parse(response.trim())?.choices?.[0]
+              if (choices?.finish_reason === 'stop') {
+                event.type = 'finish'
+                dataText = ''
+              } else {
+                event.type = 'delta'
+                event.data = choices
+              }
+            }
+          }
+          if (event.type) {
+            const jsonData = JSON.parse(JSON.stringify(event))
+            success(jsonData)
+            event.type = null
+            event.data = null
+          }
+          bufferArr.splice(i, 1)
+        }
+        return reader.read().then(processText)
+      }
+
+      return reader.read().then(processText)
+    })
+    .catch(() => {
+      fail?.()
+    })
+}
 
 const handleData = async (content: string) => {
   loading.value = true;
@@ -168,13 +212,17 @@ const handleData = async (content: string) => {
     () => chatStream({ conversationId: conversationId.value, content }, controller),
     {
       success(result) {
-        loading.value = false;
-        const delta = result.choices?.[0]?.delta || {};
-        if (delta.reasoning_content) {
-          lastItem.reasoning += delta.reasoning_content;
-        }
-        if (delta.content) {
-          lastItem.content += delta.content;
+
+        loading.value = false
+        if (result.type === 'delta' && result.data) {
+          const delta = result.data
+          if (delta.reasoning_content) {
+            lastItem.reasoning += delta.reasoning_content
+          }
+          if (delta.content) {
+            lastItem.content += delta.content
+          }
+
         }
       },
       complete(isOk, msg) {
