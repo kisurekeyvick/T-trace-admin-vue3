@@ -1,8 +1,8 @@
 <template>
   <div class="GlobalAIChart">
-    <DraggableBubble :size="75" @bubble-click="handleAIChartAction('show')">
+    <DraggableBubble :size="60" @bubble-click="handleAIChartAction('show')">
       <div class="aiBtn-bg">
-        <i class="iconfont icon-AIduihua" :style="{ fontSize: `70px` }"></i>
+        <i class="iconfont icon-AIduihua" :style="{ fontSize: `55px` }"></i>
       </div>
     </DraggableBubble>
 
