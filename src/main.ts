@@ -31,6 +31,10 @@ import router, { setupRouter } from '@/router'
 // 权限
 import { setupAuth } from '@/directives'
 
+// TDesign AI
+import TDesign from 'tdesign-vue-next';
+import TDesignChat from '@tdesign-vue-next/chat';
+
 import { createApp } from 'vue'
 
 import App from './App.vue'
@@ -73,6 +77,8 @@ const setupAll = async () => {
   await router.isReady()
 
   app.use(VueDOMPurifyHTML)
+
+  app.use(TDesign).use(TDesignChat)
 
   app.mount('#app')
 }
