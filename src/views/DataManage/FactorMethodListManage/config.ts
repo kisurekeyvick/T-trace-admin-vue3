@@ -26,13 +26,16 @@ export const formatFactorMethodList = (dataList: any[]): any[] => {
     const { detectionFactors, isSubContractFactor } = item;
     let detectionMethodName = '';
     let detectionName = '';
+    let detectionFactorId = null;
     if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
       detectionMethodName = detectionFactors[0]['detectionMethodName'];
       detectionName = detectionFactors[0]['detectionName'];
+      detectionFactorId = detectionFactors[0]['detectionId']
     }
     
     return {
       ...item,
+      detectionFactorId,
       detectionName,
       detectionMethodName,
       isSubContractFactorFormat: getSubContractFactorFormat(isSubContractFactor),

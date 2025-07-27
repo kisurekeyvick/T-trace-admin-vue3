@@ -174,6 +174,7 @@
         :contractMethodList="factorMethodList"
         :choosedMethod="factorMethodProps.choosedMethod"
         :multiple="true"
+        :disableFactorIdList="disableFactorIdList"
         @close="handleFactorMethodAction('close')"
         @complete="handleCompleteFactorMethod"
       />
@@ -211,6 +212,7 @@ const props = defineProps<{
   sampleTypeOptions: IOptions
   entrustContractId: string
   factorMethodList: any[]
+  choosedFactorIdList: Array<number>
 }>();
 
 /** 分包类型 */
@@ -259,6 +261,13 @@ const handleFactorMethodAction = (action: 'clear' | 'choose' | 'close') => {
     factorMethodProps.value.show = false;
   }
 }
+
+const disableFactorIdList = computed(() => {
+  const curIdList = formData.factorMethodList.map(item => item.detectionFactorId);
+  const oldIdLost = [...props.choosedFactorIdList];
+  const finalIdList = curIdList.concat(oldIdLost);
+  return finalIdList;
+})
 
 /**
  * @function

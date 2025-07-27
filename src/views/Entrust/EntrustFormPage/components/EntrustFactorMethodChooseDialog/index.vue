@@ -22,6 +22,7 @@
           @selection-change="handleSelectionChange"
           ref="multipleTableRef"
         >
+          <!-- :selectable="selectable" -->
           <el-table-column align="left" type="selection" width="55" />
           <el-table-column align="left" min-width="150" label="检测因子" show-overflow-tooltip prop="detectionName" />
           <el-table-column align="left" min-width="400" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
@@ -75,6 +76,7 @@ const props = defineProps<{
     max: number
     min: number
   }
+  disableFactorIdList: number[]
 }>();
 
 /** tab值 */
@@ -128,6 +130,8 @@ const ChooseFactorMethodListRef = ref<any>(null);
 
 /** 从合同中获取的方法因子 */
 const factorMethodListByContract = ref<IListItem[]>([]);
+
+// const selectable = (row: any) => !props.disableFactorIdList.includes(row.detectionFactorId)
 
 /**
  * @function
@@ -297,6 +301,9 @@ const submit = () => {
 onMounted(() => {
   if (Array.isArray(props.contractMethodList) && props.contractMethodList.length > 0) {
     factorMethodListByContract.value = formatFactorMethodList(props.contractMethodList);
+
+    console.log('props.disableFactorIdList',props.disableFactorIdList)
+    console.log('factorMethodListByContract.value', factorMethodListByContract.value)
   }
 })
 </script>

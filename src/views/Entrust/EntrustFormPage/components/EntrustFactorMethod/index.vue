@@ -65,6 +65,7 @@
           :entrustContractId="entrustRecord.id"
           :sampleTypeOptions="sampleTypeOptions"
           :factorMethodList="factorMethodList"
+          :choosedFactorIdList="choosedFactorIdList"
           @close="handleFormAction('close')"
           @complete="handleCompleteForm"
         />
@@ -114,6 +115,9 @@ const flatSampleTypeOptions = ref<IOptions>([]);
 
 /** 当前已经配置的样品种类 */
 const configSampleTypeList = ref<IOptions>([]);
+
+/** 选择过的方法因子id集合 */
+const choosedFactorIdList = ref<Array<number>>([]);
 
 /** 方法因子弹窗 */
 const factorMethodFormProps = ref<{
@@ -191,6 +195,9 @@ const getList = async () => {
         configSampleTypeListValue.push(obj);
       }
     });
+
+    /** 选择过的方法因子 */
+    choosedFactorIdList.value = storeList.value.map(i => i.detectionFactorId);
 
     /** 展示当前页面 */
     list.value = storeList.value.slice(0, queryParams.pageSize);
