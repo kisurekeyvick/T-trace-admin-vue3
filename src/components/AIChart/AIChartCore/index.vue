@@ -112,33 +112,6 @@ const onStop = function () {
   }
 };
 
-const inputEnter = function (inputValue: any) {
-  if (isStreamLoad.value) {
-    return;
-  }
-  debugger
-  if (!inputValue) return;
-  const params = {
-    avatar: 'https://tdesign.gtimg.com/site/avatar.jpg',
-    name: '自己',
-    datetime: new Date().toDateString(),
-    content: inputValue,
-    role: 'user',
-  };
-  chatList.value.unshift(params);
-  // 空消息占位
-  const params2 = {
-    avatar: 'https://tdesign.gtimg.com/site/chat-avatar.png',
-    name: 'TDesignAI',
-    datetime: new Date().toDateString(),
-    content: '',
-    reasoning: '',
-    role: 'assistant',
-  };
-  chatList.value.unshift(params2);
-  handleData(inputValue);
-};
-
 const fetchSSE = async (fetchFn, options) => {
   const response = await fetchFn();
   const { success, fail, complete } = options;
@@ -158,6 +131,7 @@ const fetchSSE = async (fetchFn, options) => {
       complete?.(true);
       return;
     }
+
     const chunk = decoder.decode(value, { stream: true });
     const buffers = chunk.toString().split(/\r?\n/);
     const jsonData = JSON.parse(buffers);
@@ -165,6 +139,7 @@ const fetchSSE = async (fetchFn, options) => {
     reader.read().then(processText);
   });
 };
+
 const handleData = async () => {
   loading.value = true;
   isStreamLoad.value = true;
@@ -206,9 +181,36 @@ const handleData = async () => {
         isStreamLoad.value = false;
         loading.value = false;
       },
-    },
+    }
   );
 };
+
+const inputEnter = function (inputValue: any) {
+  if (isStreamLoad.value) {
+    return;
+  }
+  if (!inputValue) return;
+  const params = {
+    avatar: 'https://tdesign.gtimg.com/site/avatar.jpg',
+    name: '自己',
+    datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
+    content: inputValue,
+    role: 'user',
+  };
+  chatList.value.unshift(params);
+  // 空消息占位
+  const params2 = {
+    avatar: 'https://tdesign.gtimg.com/site/chat-avatar.png',
+    name: 'AI助手',
+    datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
+    content: '',
+    reasoning: '',
+    role: 'assistant',
+  };
+  chatList.value.unshift(params2);
+  handleData(inputValue);
+};
+
 </script>
 <script lang="ts">
 export default { name: 'AIChartCore' };
