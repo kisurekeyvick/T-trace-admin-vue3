@@ -94,14 +94,14 @@ const chatList = ref([
     role: 'assistant',
     duration: 10,
   },
-  {
-    avatar: userAvatar,
-    name: '自己',
-    datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
-    content: '你好',
-    role: 'user',
-    reasoning: '',
-  },
+  // {
+  //   avatar: userAvatar,
+  //   name: '自己',
+  //   datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
+  //   content: '你好',
+  //   role: 'user',
+  //   reasoning: '',
+  // },
 ]);
 
 const conversationId = ref<string>('');
