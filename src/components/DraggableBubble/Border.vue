@@ -6,7 +6,7 @@
             box-border
             border-[8px] border-indigo-600 border-solid
         "
-    />
+    ></div>
 </template>
 
 <style scoped>
