@@ -15,7 +15,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emits = defineEmits(['bubble-click'])
 
-const indicatorSize = 12
+const indicatorSize = 8
 const bubbleId = `bubbleId${Math.random().toString(36).substring(2, 9)}`
 
 const dragBubble = DragBubble(`#${bubbleId}`, {
@@ -41,22 +41,22 @@ function handleClick() {
       <div
         v-if="dragBubble.shadowDirection.value === 'top'"
         :style="{ width: `${indicatorSize}px`, height: `${indicatorSize}px` }"
-        class="bubble-top bg-orange-400 rounded-[4px] absolute -top-[12px] left-1/2 transform -translate-x-1/2"
+        class="bubble-top bg-gray-300 rounded-[2px] absolute -top-[12px] left-1/2 transform -translate-x-1/2"
       ></div>
       <div
         v-if="dragBubble.shadowDirection.value === 'left'"
         :style="{ width: `${indicatorSize}px`, height: `${indicatorSize}px` }"
-        class="bubble-left bg-orange-400 rounded-[4px] absolute -left-[12px] top-1/2 transform -translate-y-1/2"
+        class="bubble-left bg-gray-300 rounded-[2px] absolute -left-[12px] top-1/2 transform -translate-y-1/2"
       ></div>
       <div
         v-if="dragBubble.shadowDirection.value === 'right'"
         :style="{ width: `${indicatorSize}px`, height: `${indicatorSize}px` }"
-        class="bubble-right bg-orange-400 rounded-[4px] absolute -right-[12px] top-1/2 transform -translate-y-1/2"
+        class="bubble-right bg-gray-300 rounded-[2px] absolute -right-[12px] top-1/2 transform -translate-y-1/2"
       ></div>
       <div
         v-if="dragBubble.shadowDirection.value === 'bottom'"
         :style="{ width: `${indicatorSize}px`, height: `${indicatorSize}px` }"
-        class="bubble-bottom w-[12px] h-[12px] bg-orange-400 rounded-[4px] absolute -bottom-[12px] left-1/2 transform -translate-x-1/2"
+        class="bubble-bottom w-[12px] h-[12px] bg-gray-300 rounded-[2px] absolute -bottom-[12px] left-1/2 transform -translate-x-1/2"
       ></div>
       <slot></slot>
     </div>

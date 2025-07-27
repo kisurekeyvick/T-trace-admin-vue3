@@ -444,9 +444,9 @@ const handleCompletelaunchPlan = () => {
 const handleQualityControl = (record: any) => {
   const { status } = record;
   let action = 'edit';
-  if ([2, 4].includes(status)) {
-    action = 'view';
-  }
+  // if ([2, 4].includes(status)) {
+  //   action = 'view';
+  // }
   router.push(`/sample/plan/qualityControl/detailList?id=${record.id}&action=${action}`);
 }
 

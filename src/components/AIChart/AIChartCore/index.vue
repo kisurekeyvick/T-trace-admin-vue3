@@ -94,14 +94,14 @@ const chatList = ref([
     role: 'assistant',
     duration: 10,
   },
-  {
-    avatar: userAvatar,
-    name: '自己',
-    datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
-    content: '你好',
-    role: 'user',
-    reasoning: '',
-  },
+  // {
+  //   avatar: userAvatar,
+  //   name: '自己',
+  //   datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
+  //   content: '你好',
+  //   role: 'user',
+  //   reasoning: '',
+  // },
 ]);
 
 const conversationId = ref<string>('');
@@ -121,6 +121,7 @@ const onStop = function () {
     isStreamLoad.value = false;
   }
 };
+
 
 interface FetchSSEOptions {
   success: (data: any) => void
@@ -211,6 +212,7 @@ const handleData = async (content: string) => {
     () => chatStream({ conversationId: conversationId.value, content }, controller),
     {
       success(result) {
+
         loading.value = false
         if (result.type === 'delta' && result.data) {
           const delta = result.data
@@ -220,6 +222,7 @@ const handleData = async (content: string) => {
           if (delta.content) {
             lastItem.content += delta.content
           }
+
         }
       },
       complete(isOk, msg) {

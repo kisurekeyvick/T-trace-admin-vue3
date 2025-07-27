@@ -403,8 +403,8 @@
       <div class="footer">
         <el-button class="big-btn" @click="cancel">返回</el-button>
         <template v-if="action !== 'view'">
-          <el-button class="big-btn" type="primary" @click="handleSave('draft')">保存</el-button>
-          <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button>
+          <el-button class="big-btn" type="primary" @click="handleSave('draft')">保存并下一步</el-button>
+          <!-- <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button> -->
         </template>
       </div>
     </template>
@@ -774,6 +774,10 @@ const handleSave = async (action?: string) => {
     });
   }
 }
+
+defineExpose({
+  'onSave': handleSave,
+})
 
 /**
  * @function
