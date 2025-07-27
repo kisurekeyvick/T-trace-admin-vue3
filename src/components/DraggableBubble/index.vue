@@ -34,7 +34,7 @@ function handleClick() {
   <Teleport to="body">
     <div
       :id="bubbleId"
-      class="shadow-lg fixed z-[2147483647] right-0 top-[80%] border rounded-full flex items-center justify-center"
+      class="bubble-container shadow-lg fixed z-[2147483647] right-0 top-[80%] border rounded-full flex items-center justify-center"
       :style="{ width: `${props.size}px`, height: `${props.size}px` }"
       @click="handleClick"
     >
@@ -62,3 +62,13 @@ function handleClick() {
     </div>
   </Teleport>
 </template>
+
+<style scoped>
+.bubble-container > ::v-deep(*) {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+</style>
