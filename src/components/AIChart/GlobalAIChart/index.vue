@@ -1,19 +1,21 @@
 <template>
   <div class="GlobalAIChart">
-    <DragBox
-      :initialX="windowWidth - right"
-      :initialY="windowHeight - bottom"
-      @drag-move="handleDragAction('isMoving')"
-      @drag-complete="handleDragAction('isComplete')"
-    >
-      <span 
-        class="aiBtn"
-        @click="handleAIChartAction('show')"
+    <template v-if="!hidePageNameList.includes(curPageName)">
+      <DragBox
+        :initialX="windowWidth - right"
+        :initialY="windowHeight - bottom"
+        @drag-move="handleDragAction('isMoving')"
+        @drag-complete="handleDragAction('isComplete')"
       >
-        <i class="iconfont icon-AIduihua"></i>
-        AI问答
-      </span>
-    </DragBox>
+        <span 
+          class="aiBtn"
+          @click="handleAIChartAction('show')"
+        >
+          <i class="iconfont icon-AIduihua"></i>
+          AI问答
+        </span>
+      </DragBox>
+    </template>
 
     <template v-if="dialogProps.show">
       <AIChartDialog 
@@ -26,6 +28,22 @@
 <script lang="ts" setup>
 import AIChartDialog from '../AIChartDialog/index.vue';
 import DragBox from '@/components/DragBox/index.vue';
+import { useRoute } from 'vue-router';
+
+const route = useRoute();
+
+const curPageName = ref<any>('');
+
+/**
+ * @desc 配置不展示的页面name
+ */
+const hidePageNameList = [
+  'Index'
+];
+
+watch(() => route.name, () => {
+  curPageName.value = route.name;
+});
 
 const dialogProps = ref<{
   show: boolean

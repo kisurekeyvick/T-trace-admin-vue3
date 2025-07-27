@@ -6,9 +6,9 @@
         class="entrustForm-tabs"
         type="card"
       >
-        <el-tab-pane label="委托信息" name="entrustInfo" />
+        <el-tab-pane label="1.委托信息" name="entrustInfo" />
         <template v-if="tabInfo.action !== 'add' && entrustRecord">
-          <el-tab-pane label="方法因子" name="factorMethod">
+          <el-tab-pane label="2.方法因子" name="factorMethod">
             <EntrustFactorMethod 
               :action="tabInfo.action"
               :entrustRecord="entrustRecord"
@@ -17,7 +17,7 @@
               ref="entrustFactorMethodRef"
             />
           </el-tab-pane>
-          <el-tab-pane label="测点配置" name="measurePoints">
+          <el-tab-pane label="3.测点配置" name="measurePoints">
             <MeasurePoints
               :action="tabInfo.action"
               :entrustRecord="entrustRecord"
@@ -27,9 +27,10 @@
               ref="measurePointsRef"
             />
           </el-tab-pane>
+          <el-tab-pane label="4.委托单预览" name="entrustReview" />
         </template>
         <template v-if="tabInfo.action === 'view' && !businessKey">
-          <el-tab-pane label="审批记录" name="bpmnRecord">
+          <el-tab-pane label="5.审批记录" name="bpmnRecord">
             <el-scrollbar>
               <ProcessInstanceTaskList
                 ref="processInstanceTaskListRef"
@@ -41,7 +42,12 @@
     </ContentWrap>
 
     <div class="content" v-loading="loading">
-      <template v-if="tabInfo.activeTab === 'entrustInfo'">
+      <div 
+        class="EntrustInfoFormBox" 
+        :class="[
+          tabInfo.activeTab === 'entrustInfo' ? 'show' : 'hide'
+        ]"
+      >
         <EntrustInfoForm 
           :entrustRecord="entrustRecord"
           :action="tabInfo.action"
@@ -52,7 +58,18 @@
           :projectCharacterOptions="projectCharacterOptions"
           :testMainBodyOptions="testMainBodyOptions"
           :inBpmnView="businessKey ? true : false"
+          ref="entrustInfoFormRef"
           @complete="handleCompleteEntrustInfo"
+        />
+      </div>
+
+      <template v-if="tabInfo.activeTab === 'entrustReview'">
+        <EntrustPreview
+          :action="tabInfo.action"
+          :entrustRecord="entrustRecord"
+          :customerRecord="customerRecord"
+          :factorMethodInfo="cacheFactorMethodInfo"
+          @audit="handleAudit"
         />
       </template>
     </div>
@@ -109,6 +126,8 @@ const tabInfo = ref<{
 
 /** 流程审批实例 */
 const processInstanceTaskListRef = ref<any>(null);
+/** 基础详情 */
+const entrustInfoFormRef = ref<any>(null);
 /** 方法因子 */
 const entrustFactorMethodRef = ref<any>(null);
 /** 测点配置 */
@@ -182,6 +201,10 @@ const handleMeasurePointsLoad = (resData: any) => {
   cacheMeasurePointsInfo.value = {
     list: cloneDeep(list || [])
   };
+}
+
+const handleAudit = () => {
+  entrustInfoFormRef.value.onSave('audit');
 }
 
 /**

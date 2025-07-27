@@ -8,6 +8,7 @@
     <el-form
       ref="formRef"
       :model="formData"
+      :rules="formRule"
       label-width="90px"
       v-loading="formProps.loading"
     >
@@ -96,7 +97,8 @@
 <script lang="ts" setup>
 import * as apis from '@/api/sample/order/index';
 import { Plus, EditPen } from '@element-plus/icons-vue';
-import { dayjs, type FormInstance } from 'element-plus';
+import dayjs from 'dayjs';
+import type { FormInstance, FormRules } from 'element-plus';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 import { getInitFormData } from './config';
 import type { IOptions, IFormData } from './config';
@@ -116,6 +118,9 @@ const props = defineProps<{
 const dialogVisible = ref<boolean>(true);
 const formRef = ref<FormInstance>();
 const formData = reactive<IFormData>(getInitFormData());
+const formRule = reactive<FormRules<any>>({
+  samplingDate: [{  required: true, message: '请选择采样日期', trigger: 'blur' }],
+})
 const formProps = ref<{
   loading: boolean
 }>({

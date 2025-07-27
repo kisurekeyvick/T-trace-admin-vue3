@@ -20,6 +20,12 @@
         </el-row>
       </el-skeleton>
     </el-card>
+
+    <div class="aichart-box">
+      <ContentWrap>
+        <AIChartCore />
+      </ContentWrap>
+    </div>
   </div>
 </template>
 
@@ -29,6 +35,7 @@ import dayjs from 'dayjs'
 import { useUserStore } from '@/store/modules/user'
 import { useI18n } from 'vue-i18n'
 import { formatAvatarUrl } from '@/utils/common'
+import { AIChartCore } from '@/components/AIChart/index';
 
 defineOptions({ name: 'Home' })
 
@@ -82,3 +89,8 @@ const greetingMessage = computed(() => getPoeticGreeting(username))
 
 console.log('userStore.getUser', userStore.getUser)
 </script>
+<style lang="scss" scoped>
+.aichart-box {
+  margin-top: 20px;
+}
+</style>
