@@ -16,7 +16,9 @@
           <template #header>
             <t-chat-loading v-if="isStreamLoad && item.content.length === 0" text="思考中..." />
             <div v-else style="display: flex; align-items: center">
-              <CheckCircleIcon style="color: var(--td-success-color-5); font-size: 20px; margin-right: 8px" />
+              <CheckCircleIcon
+                style="color: var(--td-success-color-5); font-size: 20px; margin-right: 8px"
+              />
               <span>已深度思考</span>
             </div>
           </template>
@@ -33,7 +35,7 @@
       </template>
       <template #footer>
         <t-chat-input :stop-disabled="isStreamLoad" @send="inputEnter" @stop="onStop" />
-      </template>  
+      </template>
     </t-chat>
     <t-button v-show="isShowToBottom" variant="text" class="bottomBtn" @click="backBottom">
       <div class="to-bottom">
@@ -43,41 +45,49 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { useUserStore } from '@/store/modules/user';
-import { formatAvatarUrl } from '@/utils/common';
-import { startConversation, chatStream } from '@/api/ai/chart';
-import { ArrowDownIcon, CheckCircleIcon } from 'tdesign-icons-vue-next';
-import dayjs from 'dayjs';
+import { useUserStore } from '@/store/modules/user'
+import { formatAvatarUrl } from '@/utils/common'
+import { startConversation, chatStream, regenerateStream } from '@/api/ai/chart'
+import { ArrowDownIcon, CheckCircleIcon } from 'tdesign-icons-vue-next'
+import dayjs from 'dayjs'
 
-const userStore = useUserStore();
-const userAvatar = formatAvatarUrl(userStore.getUser.avatar);
-const username = userStore.getUser.nickname;
+const userStore = useUserStore()
+const userAvatar = formatAvatarUrl(userStore.getUser.avatar)
+const username = userStore.getUser.nickname
 
-const fetchCancel = ref(null);
-const loading = ref(false);
+const fetchCancel = ref(null)
+const loading = ref(false)
 // 流式数据加载中
-const isStreamLoad = ref(false);
+const isStreamLoad = ref(false)
 
-const chatRef = ref(null);
-const isShowToBottom = ref(false);
+const chatRef = ref(null)
+const isShowToBottom = ref(false)
 // 滚动到底部
 const backBottom = () => {
   chatRef.value.scrollToBottom({
-    behavior: 'smooth',
-  });
-};
+    behavior: 'smooth'
+  })
+}
 // 是否显示回到底部按钮
 const handleChatScroll = function ({ e }) {
-  const scrollTop = e.target.scrollTop;
-  isShowToBottom.value = scrollTop < 0;
-};
+  const scrollTop = e.target.scrollTop
+  isShowToBottom.value = scrollTop < 0
+}
 // 清空消息
 const clearConfirm = function () {
-  chatList.value = [];
-};
+  chatList.value = []
+}
 const handleOperation = function (type, options) {
-  console.log('handleOperation', type, options);
-};
+  if (type === 'replay') {
+    if (isStreamLoad.value) return
+    const index = options?.index
+    const item = chatList.value[index]
+    if (!item) return
+    item.content = ''
+    item.reasoning = ''
+    regenerateAnswer(options.content)
+  }
+}
 // 倒序渲染
 const chatList = ref([
   // {
@@ -92,8 +102,8 @@ const chatList = ref([
     reasoning: '',
     content: `你好${username}！😊 很高兴见到你，有什么我可以帮你的吗？`,
     role: 'assistant',
-    duration: 10,
-  },
+    duration: 10
+  }
   // {
   //   avatar: userAvatar,
   //   name: '自己',
@@ -102,26 +112,25 @@ const chatList = ref([
   //   role: 'user',
   //   reasoning: '',
   // },
-]);
+])
 
-const conversationId = ref<string>('');
+const conversationId = ref<string>('')
 
 onMounted(async () => {
   try {
-    conversationId.value = await startConversation();
+    conversationId.value = await startConversation()
   } catch (e) {
-    console.error('start conversation fail', e);
+    console.error('start conversation fail', e)
   }
-});
+})
 
 const onStop = function () {
   if (fetchCancel.value) {
-    fetchCancel.value?.controller.close();
-    loading.value = false;
-    isStreamLoad.value = false;
+    fetchCancel.value?.controller.abort()
+    loading.value = false
+    isStreamLoad.value = false
   }
-};
-
+}
 
 interface FetchSSEOptions {
   success: (data: any) => void
@@ -156,7 +165,10 @@ const fetchSSE = async (
       let dataText = ''
       const event: { type: string | null; data: any } = { type: null, data: null }
 
-      async function processText({ done, value }: ReadableStreamReadResult<Uint8Array>): Promise<void> {
+      async function processText({
+        done,
+        value
+      }: ReadableStreamReadResult<Uint8Array>): Promise<void> {
         if (done) {
           complete?.(true)
           return Promise.resolve()
@@ -203,16 +215,47 @@ const fetchSSE = async (
 }
 
 const handleData = async (content: string) => {
-  loading.value = true;
-  isStreamLoad.value = true;
-  const lastItem = chatList.value[0];
-  const controller = new AbortController();
-  fetchCancel.value = { controller };
+  loading.value = true
+  isStreamLoad.value = true
+  const lastItem = chatList.value[0]
+  const controller = new AbortController()
+  fetchCancel.value = { controller }
+  await fetchSSE(() => chatStream({ conversationId: conversationId.value, content }, controller), {
+    success(result) {
+      loading.value = false
+      if (result.type === 'delta' && result.data) {
+        const delta = result.data
+        if (delta.reasoning_content) {
+          lastItem.reasoning += delta.reasoning_content
+        }
+        if (delta.content) {
+          lastItem.content += delta.content
+        }
+      }
+    },
+    complete(isOk, msg) {
+      if (!isOk) {
+        lastItem.role = 'error'
+        lastItem.content = msg
+        lastItem.reasoning = msg
+      }
+      lastItem.duration = 0
+      isStreamLoad.value = false
+      loading.value = false
+    }
+  })
+}
+
+const regenerateAnswer = async (content?: string) => {
+  loading.value = true
+  isStreamLoad.value = true
+  const lastItem = chatList.value[0]
+  const controller = new AbortController()
+  fetchCancel.value = { controller }
   await fetchSSE(
-    () => chatStream({ conversationId: conversationId.value, content }, controller),
+    () => regenerateStream({ conversationId: conversationId.value, content }, controller),
     {
       success(result) {
-
         loading.value = false
         if (result.type === 'delta' && result.data) {
           const delta = result.data
@@ -222,36 +265,35 @@ const handleData = async (content: string) => {
           if (delta.content) {
             lastItem.content += delta.content
           }
-
         }
       },
       complete(isOk, msg) {
         if (!isOk) {
-          lastItem.role = 'error';
-          lastItem.content = msg;
-          lastItem.reasoning = msg;
+          lastItem.role = 'error'
+          lastItem.content = msg
+          lastItem.reasoning = msg
         }
-        lastItem.duration = 0;
-        isStreamLoad.value = false;
-        loading.value = false;
-      },
+        lastItem.duration = 0
+        isStreamLoad.value = false
+        loading.value = false
+      }
     }
-  );
-};
+  )
+}
 
 const inputEnter = function (inputValue: any) {
   if (isStreamLoad.value) {
-    return;
+    return
   }
-  if (!inputValue) return;
+  if (!inputValue) return
   const params = {
     avatar: 'https://tdesign.gtimg.com/site/avatar.jpg',
     name: '自己',
     datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
     content: inputValue,
-    role: 'user',
-  };
-  chatList.value.unshift(params);
+    role: 'user'
+  }
+  chatList.value.unshift(params)
   // 空消息占位
   const params2 = {
     avatar: 'https://tdesign.gtimg.com/site/chat-avatar.png',
@@ -259,15 +301,14 @@ const inputEnter = function (inputValue: any) {
     datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
     content: '',
     reasoning: '',
-    role: 'assistant',
-  };
-  chatList.value.unshift(params2);
-  handleData(inputValue);
-};
-
+    role: 'assistant'
+  }
+  chatList.value.unshift(params2)
+  handleData(inputValue)
+}
 </script>
 <script lang="ts">
-export default { name: 'AIChartCore' };
+export default { name: 'AIChartCore' }
 </script>
 <style lang="scss" scoped>
 @import url('./index.scss');
