@@ -8,6 +8,7 @@ export interface IFormData {
   expireTime: any
   location: string
   totalProductPrice: number
+  contractType: any
   // discountPercent: number
   purchaseInvoiceType: number
   purchaseTaxType: number
@@ -28,6 +29,7 @@ export const getInitFormData = (): any => {
     expireTime: undefined,
     location: '',
     totalProductPrice: undefined,
+    contractType: undefined,
     // discountPercent: 100,
     purchaseInvoiceType: undefined,
     purchaseTaxType: undefined,

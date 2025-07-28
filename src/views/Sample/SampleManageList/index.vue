@@ -131,7 +131,7 @@
       >
         <template #default="scope">
           <el-button link type="info" size="small" @click="handleSampleAction('viewEntrust', scope.row)">
-            查看委托单
+            委托单
           </el-button>
           <el-button link type="success" size="small" @click="handleSampleAction('buildSampleOrder', scope.row)">
             生成采样单

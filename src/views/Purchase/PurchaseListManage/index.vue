@@ -8,6 +8,21 @@
       class="-mb-15px"
       label-width="100px"
     >
+      <el-form-item label="合同类别:" prop="contractType">
+        <el-select
+          v-model="queryParams.contractType"
+          placeholder="请选择类别"
+          clearable
+          class="!w-240px"
+        >
+          <el-option
+            v-for="dict in getStrDictOptions(DICT_TYPE.Purchase_Content_Type)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="合同编号" prop="no">
         <el-input
           v-model="queryParams.no"
@@ -123,9 +138,14 @@
       stripe
     >
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="合同编号" prop="no" />
-      <el-table-column align="left" fixed width="250" show-overflow-tooltip label="项目名称" prop="name" />
-      <el-table-column align="left" width="150" label="签订时间" prop="orderDateFormat" />
-      <el-table-column align="left" width="150" label="合同有效期" prop="expireTimeFormat" />
+      <el-table-column align="left" fixed min-width="250" show-overflow-tooltip label="项目名称" prop="name" />
+      <el-table-column align="left" min-width="150" show-overflow-tooltip label="合同类别" prop="contractType">
+        <template #default="scope">
+          <dict-tag :type="DICT_TYPE.Purchase_Content_Type" :value="scope.row.contractType" />
+        </template>
+      </el-table-column>
+      <el-table-column align="left" width="150" label="签订时间" prop="orderDate" :formatter="dateFormatter2" />
+      <el-table-column align="left" width="150" label="合同有效期" prop="expireTime" :formatter="dateFormatter2" />
       <el-table-column align="left" width="120" label="合同类型" prop="typeFormat">
         <template #default="scope">
           <el-tag 
@@ -145,8 +165,8 @@
         </template>
       </el-table-column>
       <el-table-column align="left" width="150" label="签订地点" prop="location" />
-      <el-table-column align="left" width="150" label="供应商" prop="supplierName" />
-      <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
+      <el-table-column align="left" width="250" label="供应商" show-overflow-tooltip prop="supplierName" />
+      <el-table-column align="left" width="150" label="创建时间" prop="createTime" :formatter="dateFormatter2" />
       <el-table-column align="left" min-width="200" label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
@@ -202,6 +222,8 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
+import { dateFormatter, dateFormatter2 } from '@/utils/formatTime';
 import * as apis from '@/api/contract/purchaseList/index';
 import dayjs from 'dayjs';
 import download from '@/utils/download';
@@ -230,7 +252,8 @@ const queryParams = reactive<any>({
   ownerUserName: '',
   orderDate: [],
   expireTime: [],
-  status: undefined
+  status: undefined,
+  contractType: undefined
 });
 
 const exportLoading = ref(false) // 导出的加载中
@@ -284,13 +307,11 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { createTime, status, expireTime, orderDate, stockType } = item;
+    const { status, stockType } = item;
     return {
       ...item,
+      statusTag: contractStatusList[status]?.tagType || 'info',
       statusFormat: contractStatusList[status]?.label || status,
-      createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD') : '无',
-      expireTimeFormat: expireTime ? dayjs(expireTime).format('YYYY-MM-DD') : '无',
-      orderDateFormat: orderDate ? dayjs(orderDate).format('YYYY-MM-DD') : '无',
       typeFormat: contractTypeList[stockType]?.label || stockType,
       typeTag: contractTypeList[stockType]?.tagType || 'info',
     }

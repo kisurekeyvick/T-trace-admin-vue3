@@ -111,13 +111,13 @@
       stripe
     >
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="采样单号" prop="code" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="projectName" />
       <el-table-column align="left" min-width="150" label="样品种类" prop="sampleTypeName" />
-      <el-table-column align="left" width="200" show-overflow-tooltip label="项目名称" prop="projectName" />
       <el-table-column align="left" width="200" show-overflow-tooltip label="被测单位" prop="customerName" />
-      <el-table-column align="left" min-width="150" label="测点名称" prop="detectionName" />
+      <el-table-column align="left" min-width="150" label="采样地点" prop="detectionName" />
       <el-table-column align="left" min-width="150" label="周期" prop="cycleFormat" />
       <el-table-column align="left" min-width="150" label="属性" prop="attribute" />
-      <el-table-column align="left" width="180" label="采样日期" prop="samplingDateFormat" />
+      <el-table-column align="left" width="180" label="采样日期" prop="samplingDate" :formatter="dateFormatter2" />
       <el-table-column align="left" min-width="150" label="采样状态" prop="samplingStatus">
         <template #default="scope">
           <el-tag :type="scope.row.samplingStatusTagType">{{ scope.row.samplingStatusFormat }}</el-tag>
@@ -164,6 +164,7 @@
 <script lang="ts" setup>
 import * as apis from '@/api/sample/order/index';
 import dayjs from 'dayjs';
+import { dateFormatter, dateFormatter2 } from '@/utils/formatTime';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import { pick, omit } from 'lodash-es';
@@ -213,13 +214,12 @@ const getList = async () => {
     };
     const { list: dataList, total: totalValue } = await apis.getSampleOrderList(payload);
     list.value = dataList.map(item => {
-      const { sampleTypeId, samplingDate, cycle, samplingStatus, auditStatus } = item;
+      const { sampleTypeId, cycle, samplingStatus, auditStatus } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
 
       return {
         ...item,
         sampleTypeFormat: target?.label || sampleTypeId,
-        samplingDateFormat: samplingDate ? dayjs(samplingDate).format('YYYY-MM-DD HH:mm:ss') : '',
         cycleFormat: `第${cycle}周期`,
         samplingStatusTagType: getSamplingStatusList[samplingStatus]['tagType'],
         samplingStatusFormat: getSamplingStatusList[samplingStatus]['label'],

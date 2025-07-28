@@ -280,5 +280,7 @@ export enum DICT_TYPE {
   /** 【委托单/采样管理-质控要求】 */
   Quality_Demand = 'quality_demand',
   /** 【采样方案-数据状态】 */
-  Sample_Plan_Data_Status = 'sample_plan_data_status'
+  Sample_Plan_Data_Status = 'sample_plan_data_status',
+  /** 【购销合同-合同类别】 */
+  Purchase_Content_Type = 'purchase_content_type'
 }

@@ -25,7 +25,9 @@
               <el-form-item label="项目名称:" prop="name">
                 <el-input 
                   v-model="formData.name" 
-                  placeholder="请输入"
+                  placeholder="请输入项目名称"
+                  class="!w-240px"
+                  clearable
                 />
               </el-form-item>
             </el-col>
@@ -92,6 +94,7 @@
                   v-model="formData.orderDate"
                   placeholder="选择日期"
                   type="date"
+                  clearable
                   class="!w-240px"
                 />
               </el-form-item>
@@ -102,8 +105,26 @@
                   v-model="formData.expireTime"
                   placeholder="选择日期"
                   type="date"
+                  clearable
                   class="!w-240px"
                 />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="合同类别:" prop="contractType">
+                <el-select
+                  v-model="formData.contractType"
+                  placeholder="请选择类别"
+                  clearable
+                  class="!w-240px"
+                >
+                  <el-option
+                    v-for="dict in getStrDictOptions(DICT_TYPE.Purchase_Content_Type)"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
+                </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -111,6 +132,7 @@
                 <el-input
                   type='textarea'
                   :rows="4"
+                  clearable
                   v-model="formData.location"
                 />
               </el-form-item>
@@ -194,6 +216,7 @@
                   type='textarea'
                   :rows="4"
                   v-model="formData.remark"
+                  clearable
                 />
               </el-form-item>
             </el-col>
