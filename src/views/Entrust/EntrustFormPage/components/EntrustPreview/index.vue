@@ -2,10 +2,8 @@
   <div class="EntrustPreview">
     <DevelopingResult />
 
-    <div class="footer">
-      <template v-if="action !== 'view'">
-        <el-button type="primary" class="big-btn" @click="handleAudit('audit')">发起审批</el-button>
-      </template>
+    <div class="footer" v-if="action !== 'view'">
+      <el-button type="primary" class="big-btn" @click="handleAudit('audit')">发起审批</el-button>
     </div>
   </div>
 </template>

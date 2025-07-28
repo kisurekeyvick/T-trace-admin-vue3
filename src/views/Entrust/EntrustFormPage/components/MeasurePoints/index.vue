@@ -203,9 +203,9 @@ const getList = async () => {
     const { list: dataList, total: totalValue } = await apis.getEntrustSampleDetailList(payload);
 
     storeList.value = dataList.map(item => {
-      const { frequency, cycle, sampleTypeId, detectionFactors } = item;
+      const { frequency, cycle, sampleTypeId, products } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
-      const detectionFactorList = (detectionFactors || []).map(i => i.name);
+      const detectionFactorList = (products || []).map(i => i.detectionFactors[0]['detectionName']);
 
       return {
         ...item,

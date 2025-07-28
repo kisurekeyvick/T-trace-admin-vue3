@@ -115,7 +115,7 @@
               />
             </template>
           </el-table-column>
-          <el-table-column align="left" width="270" label="检测因子" prop="sampleTypeId">
+          <el-table-column align="left" width="270" label="方法因子" prop="detectionFactorIds">
             <template #default="scope">
               <el-select  
                 v-model="scope.row.detectionFactorIds" 

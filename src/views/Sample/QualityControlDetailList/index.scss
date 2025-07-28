@@ -24,5 +24,19 @@
   margin-bottom: 16px;
 }
 
-.blockTitle {
+.elTag {
+  margin: 2px;
+}
+
+.addSampleToQualityOptions {
+  margin-bottom: 20px;
+  padding: 20px 0 4px 0;
+  background-color: #f7f6f6;
+  border-radius: 4px;
+
+  &.hide {
+    position: fixed;
+    top: 5000px;
+    right: 5000px;
+  }
 }

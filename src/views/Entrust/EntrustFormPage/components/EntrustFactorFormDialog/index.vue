@@ -29,7 +29,7 @@
           max-height="650"
         >
           <el-table-column align="left" fixed width="200" show-overflow-tooltip label="检测因子" prop="detectionFactorName" />
-          <el-table-column align="left" min-width="300" show-overflow-tooltip label="监测方法与依据" prop="detectionMethodName" />
+          <el-table-column align="left" min-width="300" show-overflow-tooltip label="检测方法" prop="detectionMethodName" />
           <el-table-column align="left" width="210" label="样品类别" prop="sampleTypeId">
             <template #default="scope">
               <el-tree-select
@@ -47,8 +47,9 @@
               <el-switch
                 inline-prompt
                 v-model="scope.row.subcontractingStatus"
-                active-text="有"
-                inactive-text="无"
+                @change="handleSubcontractingStatusChange($event, scope.$index)"
+                active-text="是"
+                inactive-text="否"
               />
             </template>
           </el-table-column>
@@ -245,6 +246,18 @@ const factorMethodProps = ref<{
   title: '',
   choosedMethod: null,
 });
+
+/**
+ * @function
+ * @desc 分包状态发生改变
+ */
+const handleSubcontractingStatusChange = (event, index) => {
+  if (event) {
+    formData.factorMethodList[index].subcontractingType = '无能力分包';
+  } else {
+    formData.factorMethodList[index].subcontractingType = undefined;
+  }
+}
 
 /**
  * @function
