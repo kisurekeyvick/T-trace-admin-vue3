@@ -130,10 +130,10 @@
         width="180"
       >
         <template #default="scope">
-          <el-button link type="info" size="small" @click="handleView(scope.row)">
+          <el-button link type="info" size="small" @click="handleSampleAction('viewEntrust', scope.row)">
             查看委托单
           </el-button>
-          <el-button link type="success" size="small" @click="handleBuild(scope.row)">
+          <el-button link type="success" size="small" @click="handleSampleAction('buildSampleOrder', scope.row)">
             生成采样单
           </el-button>
         </template>
@@ -255,19 +255,16 @@ const resetQuery = () => {
 
 /**
  * @function
- * @desc 生成委托单
- * @param record 
+ * @desc 采样管理操作
  */
-const handleBuild = (record: any) => {
-  router.push(`/sample/plan/sampleManage/detail?entrustId=${record.id}&action=edit&samplePlanId=${record.id}`);
-}
-
-/**
- * @function
- * @desc 查看委托单
- */
-const handleView = (record: any) => {
-  router.push(`/sample/plan/entrustPDFDetailPage?id=${record.id}&action=view`)
+const handleSampleAction = (action: 'viewEntrust' | 'buildSampleOrder', record?: any) => {
+  if (action === 'viewEntrust') {
+    /** 查看委托单 */
+    router.push(`/sample/plan/entrustPDFDetailPage?id=${record.id}&action=view`)
+  } else if (action === 'buildSampleOrder') {
+    /** 前往生成采样单 */
+    router.push(`/sample/plan/sampleManageOrderDetail?entrustId=${record.id}&action=edit&samplePlanId=${record.id}`);
+  }
 }
 
 /**

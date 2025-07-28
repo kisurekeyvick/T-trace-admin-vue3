@@ -95,6 +95,7 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import { useUserStore } from '@/store/modules/user';
 import * as apis from '@/api/sample/order/index';
 import { Plus, EditPen } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
@@ -104,6 +105,7 @@ import { getInitFormData } from './config';
 import type { IOptions, IFormData } from './config';
 import { pick } from 'min-dash';
 
+const userStore = useUserStore();
 const message = useMessage();
 
 /** 传递的参数 */
@@ -298,7 +300,10 @@ const submit = () => {
 const handleInitFormData = () => {
   if (props.action === 'add') {
     /** 新增采样方案 */
-    
+    const { id, nickname } = userStore.getUser;
+    const userInfo = { id, nickname };
+    auditUserRef.value = { ...userInfo };
+    sampleUserRef.value = { ...userInfo };
   }
 }
 

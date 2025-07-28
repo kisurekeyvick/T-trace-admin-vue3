@@ -304,19 +304,19 @@ const updateTabInfoByRouteQuery = () => {
  * @function
  * @desc 加载采样计划详情
  */
-const getSamplePlanDetail = () => {
-  SamplePlanApis.getSamplePlan({
-    id: samplePlanId.value
-  }).then(res => {
-    if (res) {
-      samplePlanDetail.value = res;
-    }
-  });
-}
+// const getSamplePlanDetail = () => {
+//   SamplePlanApis.getSamplePlan({
+//     id: samplePlanId.value
+//   }).then(res => {
+//     if (res) {
+//       samplePlanDetail.value = res;
+//     }
+//   });
+// }
 
 onMounted(() => {
   updateTabInfoByRouteQuery();
-  getSamplePlanDetail();
+  // getSamplePlanDetail();
   loadDictData().then(() => {
     getList();
   });

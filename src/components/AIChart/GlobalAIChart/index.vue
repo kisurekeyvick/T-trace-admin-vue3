@@ -1,10 +1,12 @@
 <template>
   <div class="GlobalAIChart">
-    <DraggableBubble :size="60" @bubble-click="handleAIChartAction('show')">
-      <div class="aiBtn-bg">
-        <i class="iconfont icon-AIduihua" :style="{ fontSize: `55px` }"></i>
-      </div>
-    </DraggableBubble>
+    <template v-if="!hidePageNameList.includes(curPageName)">
+      <DraggableBubble :size="60" @bubble-click="handleAIChartAction('show')">
+        <div class="aiBtn-bg">
+          <i class="iconfont icon-AIduihua" :style="{ fontSize: `55px` }"></i>
+        </div>
+      </DraggableBubble>
+    </template>
 
     <template v-if="dialogProps.show">
       <AIChartDialog title="AI问答" @close="handleAIChartAction('close')" />
@@ -14,7 +16,22 @@
 <script lang="ts" setup>
 import AIChartDialog from '../AIChartDialog/index.vue'
 import DraggableBubble from '@/components/DraggableBubble/index.vue'
+import { useRoute } from 'vue-router';
 
+const route = useRoute();
+
+const curPageName = ref<any>('');
+
+/**
+ * @desc 配置不展示的页面name
+ */
+const hidePageNameList = [
+  'Index'
+];
+
+watch(() => route.name, () => {
+  curPageName.value = route.name;
+}, { immediate: true });
 
 const dialogProps = ref<{
   show: boolean
