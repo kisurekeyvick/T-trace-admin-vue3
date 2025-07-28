@@ -21,6 +21,7 @@ const props = defineProps<{
   factorMethodList: any[]
   measurePointsList: any[]
   action: 'add' | 'edit' | 'view'
+  entrustID: string
 }>();
 
 const handleAudit = () => {

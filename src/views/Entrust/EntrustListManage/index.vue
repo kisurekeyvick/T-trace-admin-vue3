@@ -140,11 +140,13 @@
           <dict-tag :type="DICT_TYPE.Project_Character" :value="scope.row.type" />
         </template>
       </el-table-column>
-      <el-table-column align="left" min-width="100" label="状态" prop="status">
-        <template #default="scope">
-          <dict-tag :type="DICT_TYPE.Custom_Bpmn_Audit_Status" :value="scope.row.status" />
-        </template>
-      </el-table-column>
+      <template v-if="pageType !== 'QualityControl'">
+        <el-table-column align="left" min-width="100" label="状态" prop="status">
+          <template #default="scope">
+            <dict-tag :type="DICT_TYPE.Custom_Bpmn_Audit_Status" :value="scope.row.status" />
+          </template>
+        </el-table-column>
+      </template>
       <el-table-column align="left" width="150" label="受理人" prop="businessUserName" />
       <el-table-column align="left" min-width="350" label="备注" prop="remark" />
       <el-table-column align="left" min-width="180" label="创建时间" prop="createTime" :formatter="dateFormatter" /> 

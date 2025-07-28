@@ -356,9 +356,9 @@
             />
           </el-form-item>
 
-          <el-form-item label="委托单详情:" prop="entrustDetail">
+          <el-form-item label="备注:" prop="remark">
             <el-input 
-              v-model="formData.entrustDetail"
+              v-model="formData.remark"
               :rows="5"
               type="textarea"
               clearable

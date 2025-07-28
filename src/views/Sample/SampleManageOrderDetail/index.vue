@@ -39,9 +39,11 @@
           <el-select 
             v-model="queryParams.dataStatus" 
             filterable
-            clearable class="!w-240px" placeholder="请选择">
+            clearable class="!w-240px" 
+            placeholder="请选择"
+          >
             <el-option
-              v-for="dict in []"
+              v-for="dict in getStrDictOptions(DICT_TYPE.Sample_Plan_Data_Status)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
@@ -70,17 +72,23 @@
         :width="1400"
         stripe
       >
+        <el-table-column align="left" type="selection" width="55" />
         <el-table-column align="left" fixed width="200" show-overflow-tooltip label="样品编号" prop="detectionSampleCode" />
         <el-table-column align="left" min-width="150" label="测点名称" prop="detectionName" />
         <el-table-column align="left" min-width="150" label="采样频次" prop="frequencyFormat" />
         <!-- <el-table-column align="left" min-width="150" label="属性" prop="attribute" /> -->
         <el-table-column align="left" min-width="150" label="周期" prop="cycleFormat" />
+        <el-table-column align="left" min-width="150" label="数据状态" prop="dataStatus">
+          <template #default="scope">
+            <dict-tag :type="DICT_TYPE.Sample_Plan_Data_Status" :value="scope.row.dataStatus" />
+          </template>
+        </el-table-column>
         <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
           <template #default="scope">
             <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column align="left" min-width="150" label="检测因子" prop="detectionFactorList">
+        <el-table-column align="left" min-width="350" label="检测因子" prop="detectionFactorList">
           <template #default="scope">
             <template v-for="(detectionFactor, index) in scope.row.detectionFactorList" :key="index">
               <el-tag class="elTag">{{ detectionFactor }}</el-tag>
@@ -155,7 +163,7 @@ const queryParams = reactive<any>({
   /** 数据状态 */
   dataStatus: '',
   /** 周期 */
-  cycle: '',
+  cycle: undefined,
   /** 委托单ID */
   entrustContractId: ''
 });
@@ -212,9 +220,9 @@ const getList = async () => {
     
     const { list: dataList, total: totalValue } = await apis.getEntrustSampleDetailList(payload);
     list.value = dataList.map(item => {
-      const { frequency, cycle, sampleTypeId, detectionFactors } = item;
+      const { frequency, cycle, sampleTypeId, products } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
-      const detectionFactorList = (detectionFactors || []).map(i => i.name);
+      const detectionFactorList = (products || []).map(i => i.detectionFactors[0]['detectionName']);
 
       return {
         ...item,

@@ -43,11 +43,11 @@
       <el-form-item label="委托时间" prop="entrustDate">
         <el-date-picker
           v-model="queryParams.entrustDate"
-          type="datetimerange"
-          class="!w-350px"
+          type="daterange"
+          class="!w-240px"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
-          format="YYYY-MM-DD HH:mm:ss"
+          format="YYYY-MM-DD"
         />
       </el-form-item>
 
@@ -100,16 +100,26 @@
       stripe
     >
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="projectName" />
-      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="受测主体" prop="subjectName" />
+      <el-table-column align="left" min-width="150" show-overflow-tooltip label="受测主体" prop="subject">
+        <template #default="scope">
+          <dict-tag :type="DICT_TYPE.Entrust_Test_Main_Body" :value="scope.row.type" />
+        </template>
+      </el-table-column>
       <el-table-column align="left" min-width="150" label="委托单位" prop="entrustOrganization" />
-      <el-table-column align="left" min-width="150" label="委托时间" prop="entrustDateFormat" />
-      <el-table-column align="left" min-width="150" label="项目性质" prop="typeFormat" />
-      <!-- <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
-          <template #default="scope">
-            <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
-          </template>
-        </el-table-column> -->
-      <el-table-column align="left" min-width="200" label="质控要求" prop="qualityControlRequirementsFormat" />
+      <el-table-column align="left" min-width="180" label="委托时间" prop="entrustDate" :formatter="dateFormatter2" />
+      <el-table-column align="left" min-width="150" label="项目性质" prop="type">
+        <template #default="scope">
+          <dict-tag :type="DICT_TYPE.Project_Character" :value="scope.row.type" />
+        </template>
+      </el-table-column>
+      <!-- <el-table-column align="left" min-width="150" label="样品种类" prop="type">
+
+      </el-table-column> -->
+      <el-table-column align="left" min-width="200" label="质控要求" prop="qualityControlRequirements">
+        <template #default="scope">
+          <dict-tag :type="DICT_TYPE.Quality_Demand" :value="scope.row.qualityControlRequirements" />
+        </template>
+      </el-table-column>
       <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       <el-table-column align="left" min-width="300" label="释放备注" prop="releaseRemark" />
       <el-table-column 
@@ -123,7 +133,7 @@
           <el-button link type="info" size="small" @click="handleView(scope.row)">
             查看委托单
           </el-button>
-          <el-button link type="primary" size="small" @click="handleBuild(scope.row)">
+          <el-button link type="success" size="small" @click="handleBuild(scope.row)">
             生成采样单
           </el-button>
         </template>
@@ -140,8 +150,9 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as apis from '@/api/sample/plan/index';
+import * as apis from '@/api/entrust/entrustList/index';
 import dayjs from 'dayjs';
+import { dateFormatter, dateFormatter2 } from '@/utils/formatTime';
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
@@ -175,7 +186,7 @@ const projectCharacterOptions = ref<IOptions>([]);
 /** 受测主体 */
 const testMainBodyOptions = ref<IOptions>(getStrDictOptions(DICT_TYPE.Entrust_Test_Main_Body))
 /** 质控要求 */
-const qualityDemandOptions = ref<IOptions>(getQualityDemandOptions());
+const qualityDemandOptions = ref<IOptions>(getStrDictOptions(DICT_TYPE.Quality_Demand));
 
 /**
  * @function
@@ -193,43 +204,36 @@ const qualityDemandOptions = ref<IOptions>(getQualityDemandOptions());
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
+
   try {
     const { entrustDate } = queryParams;
     const payload = {
       ...omit(queryParams, ['entrustDate']),
       entrustDate: getTimeQueryStr(entrustDate),
+      status: 2
     };
-    const { list: dataList, total: totalValue } = await apis.getSamplePlanList(payload);
+    const { list: dataList, total: totalValue } = await apis.getEntrustList(payload);
     list.value = dataList.map(item => {
-      const { sampleTypeId, entrustContract, instruments } = item;
-      const { 
-        /** 质控要求 */
-        qualityControlRequirements,
-        /** 项目名称 */
-        projectName,
-        /** 受测主体 */
-        subject,
-        /** 委托单位 */
-        entrustOrganization,
-        /** 委托时间 */
-        entrustDate,
-        /** 项目性质 */
-        type,
-      } = entrustContract;
+      const { sampleTypeId } = item;
+      // const {
+      //   /** 项目名称 */
+      //   projectName,
+      //   /** 受测主体 */
+      //   subject,
+      //   /** 委托单位 */
+      //   entrustOrganization,
+      //   /** 委托时间 */
+      //   entrustDate,
+      // } = entrustContract;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
-      const subjectTarget = testMainBodyOptions.value.find(i => i.value === subject);
-      const typeTarget = projectCharacterOptions.value.find(i => Number(i.value) === Number(type));
-      const qualityControlTarget = qualityDemandOptions.value.find(i => Number(i.value) === Number(qualityControlRequirements))
+      // const subjectTarget = testMainBodyOptions.value.find(i => i.value === subject);
 
       return {
         ...item,
-        typeFormat: typeTarget ? typeTarget.label : type,
-        qualityControlRequirementsFormat: qualityControlTarget ? qualityControlTarget.label : qualityControlRequirements,
-        projectName,
-        entrustOrganization,
+        // projectName,
+        // entrustOrganization,
         entrustDateFormat: entrustDate ? dayjs(entrustDate).format('YYYY-MM-DD') : '',
         sampleTypeFormat: target?.label || sampleTypeId,
-        subjectName: subjectTarget?.label || subject,
       };
     });
     total.value = totalValue;
@@ -255,7 +259,7 @@ const resetQuery = () => {
  * @param record 
  */
 const handleBuild = (record: any) => {
-  router.push(`/sample/plan/sampleManage/detail?entrustId=${record.entrustContractId}&action=edit&samplePlanId=${record.id}`);
+  router.push(`/sample/plan/sampleManage/detail?entrustId=${record.id}&action=edit&samplePlanId=${record.id}`);
 }
 
 /**
@@ -263,7 +267,7 @@ const handleBuild = (record: any) => {
  * @desc 查看委托单
  */
 const handleView = (record: any) => {
-  router.push(`/entrust/entrustForm?id=${record.entrustContractId}&action=view&activeTab=entrustInfo`)
+  router.push(`/sample/plan/entrustPDFDetailPage?id=${record.id}&action=view`)
 }
 
 /**

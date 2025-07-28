@@ -276,5 +276,9 @@ export enum DICT_TYPE {
   /** 【委托单 - 受测主体】*/
   Entrust_Test_Main_Body = 'entrust_test_main_body',
   /** 【采购管理-申请/起草表单-数量对应的单位】 */
-  Purchase_Units = 'purchase_units'
+  Purchase_Units = 'purchase_units',
+  /** 【委托单/采样管理-质控要求】 */
+  Quality_Demand = 'quality_demand',
+  /** 【采样方案-数据状态】 */
+  Sample_Plan_Data_Status = 'sample_plan_data_status'
 }

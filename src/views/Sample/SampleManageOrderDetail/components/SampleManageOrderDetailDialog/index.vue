@@ -290,6 +290,21 @@ const submit = () => {
     });
   });
 }
+
+/**
+ * @function
+ * @desc 初始换表单数据
+ */
+const handleInitFormData = () => {
+  if (props.action === 'add') {
+    /** 新增采样方案 */
+    
+  }
+}
+
+onMounted(() => {
+  handleInitFormData();
+})
 </script>
 <script lang="ts">
 export default { name: 'SampleManageOrderDetailDialog' };

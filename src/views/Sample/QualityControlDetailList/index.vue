@@ -603,7 +603,7 @@ const handleQuerySample = () => {
  * @desc 采样重置按钮操作
  */
 const resetQuerySample = () => {
-  queryFormSampleRef.value.resetFields();
+  queryFormSampleRef?.value?.resetFields();
   handleQuerySample();
 }
 

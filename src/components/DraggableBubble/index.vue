@@ -62,7 +62,9 @@ function handleClick() {
     </div>
   </Teleport>
 </template>
-
+<script lang="ts">
+export default { name: 'DraggableBubble' }
+</script>
 <style scoped>
 .bubble-container > ::v-deep(*) {
   width: 100%;
