@@ -1,14 +1,69 @@
 <template>
   <div class="MeasurePoints">
+    <ContentWrap>
+      <el-form
+        ref="queryFormRef"
+        :inline="true"
+        :model="queryParams"
+        label-width="100px"
+      >
+        <el-form-item label="样品种类" prop="sampleTypeId">
+          <el-tree-select
+            v-model="queryParams.sampleTypeId"
+            :data="sampleTypeOptions"
+            check-strictly
+            filterable
+            clearable
+            :render-after-expand="false"
+            style="width: 240px"
+          />
+        </el-form-item>
+        <el-form-item label="测点名称" prop="detectionName">
+          <el-input
+            v-model="queryParams.detectionName"
+            class="!w-240px"
+            clearable
+            placeholder="请输入测点名称"
+          />
+        </el-form-item>
+        <el-form-item label="周期" prop="cycle">
+          <el-input-number 
+            v-model="queryParams.cycle" 
+            controls-position="right" 
+            class="!w-240px"
+            clearable
+            placeholder="请输入周期"
+          />
+        </el-form-item>
+        <el-form-item label="数据状态" prop="dataStatus">
+          <el-select 
+            v-model="queryParams.dataStatus" 
+            filterable
+            clearable class="!w-240px" placeholder="请选择">
+            <el-option
+              v-for="dict in []"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="handleQuery">
+            <Icon class="mr-5px" icon="ep:search" />
+            搜索
+          </el-button>
+          <el-button @click="resetQuery">
+            <Icon class="mr-5px" icon="ep:refresh" />
+            重置
+          </el-button>
+        </el-form-item>
+      </el-form>
+    </ContentWrap>
+    
+
     <!-- 列表 -->
     <ContentWrap>
-      <div class="operation-list">
-        <el-button @click="resetQuery()">
-          <Icon class="mr-5px" icon="ep:refresh" />
-          刷新
-        </el-button>
-      </div>
-
       <el-table 
         v-loading="loading"
         :data="list"
@@ -75,6 +130,7 @@ import * as apis from '@/api/entrust/entrustSample/index';
 import * as SamplePlanApis from '@/api/sample/plan/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
+import type { FormInstance } from 'element-plus';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import SampleManageOrderDetailDialog from './components/SampleManageOrderDetailDialog/index.vue';
 import { useRouter } from 'vue-router';
@@ -88,9 +144,19 @@ const router = useRouter();
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const list = ref<IListItem[]>([]) // 列表的数据
+const queryFormRef = ref<FormInstance>();
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
+  /** 测点名称 */
+  detectionName: '',
+  /** 样品种类 */
+  sampleTypeId: '',
+  /** 数据状态 */
+  dataStatus: '',
+  /** 周期 */
+  cycle: '',
+  /** 委托单ID */
   entrustContractId: ''
 });
 const actionRef = ref<string>('');
@@ -121,6 +187,20 @@ const orderModalProps = ref<{
   record: null
 });
 
+/**
+ * @function
+ * @desc 查询
+ */
+const handleQuery = () => {
+  getList();
+}
+
+/** 重置按钮操作 */
+const resetQuery = () => {
+  queryFormRef?.value?.resetFields();
+  getList();
+}
+
 /** 查询列表 */
 const getList = async () => {
   loading.value = true;
@@ -149,15 +229,6 @@ const getList = async () => {
   } finally {
     loading.value = false;
   }
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  Object.assign(queryParams, {
-    pageNo: 1,
-    pageSize: 10,
-  });
-  getList();
 }
 
 /**

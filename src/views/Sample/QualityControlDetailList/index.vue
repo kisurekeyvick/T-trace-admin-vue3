@@ -119,7 +119,7 @@
       max-height="350"
     >
       <el-table-column align="left" type="selection" width="55" />
-      <el-table-column align="left" min-width="180" show-overflow-tooltip label="样品编号" prop="detectionSampleCode" />
+      <el-table-column align="left" fixed min-width="180" show-overflow-tooltip label="样品编号" prop="detectionSampleCode" />
       <el-table-column align="left" min-width="200" show-overflow-tooltip label="测点名称" prop="detectionName" />
       <el-table-column align="left" min-width="150" label="采样频次" prop="frequencyFormat" />
       <!-- <el-table-column align="left" min-width="150" label="属性" prop="attribute" /> -->
@@ -232,19 +232,26 @@
       ref="multipleQualityTableRef"
     >
       <el-table-column align="left" type="selection" width="55" />
-      <el-table-column align="left" min-width="150" label="样品编号" prop="detectionSampleCode" />
+      <el-table-column align="left" fixed min-width="180" label="质控样编号" prop="qualityControlDetectionSampleCode" />
+      <el-table-column align="left" fixed min-width="180" label="样品编号" prop="detectionSampleCode" />
       <el-table-column align="left" min-width="150" label="测点名称" prop="detectionName" />
       <el-table-column align="left" min-width="150" label="频次" prop="frequencyFormat" />
       <el-table-column align="left" min-width="150" label="周期" prop="cycleFormat" />
-      <el-table-column align="left" min-width="150" label="质控样编号" prop="qualityControlDetectionSampleCode" />
-      <el-table-column align="left" min-width="150" label="质控样类型" prop="qualityControlSampleTypeFormat">
+      <el-table-column align="left" min-width="150" label="质控样类型" prop="qualityControlSampleTypeId">
         <template #default="scope">
-          <el-tag>{{ scope.row.qualityControlSampleTypeFormat }}</el-tag>
+          <dict-tag :type="DICT_TYPE.Auality_Control_Sample_Type" :value="scope.row.qualityControlSampleTypeId" />
         </template>
       </el-table-column>
       <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
         <template #default="scope">
           <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column align="left" min-width="350" label="检测因子" prop="detectionFactorList">
+        <template #default="scope">
+          <template v-for="(detectionFactor, index) in scope.row.detectionFactorList" :key="index">
+            <el-tag class="elTag">{{ detectionFactor }}</el-tag>
+          </template>
         </template>
       </el-table-column>
       <el-table-column 
@@ -462,14 +469,12 @@ const loadQualityList = async () => {
 
     const { list: dataList, total: totalValue } = await QualityListApis.getQualityControlList(payload);
     qualityList.value = dataList.map(item => {
-      const { frequency, cycle, sampleTypeId, qualityControlSampleTypeId } = item;
+      const { frequency, cycle, sampleTypeId } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
-      const qualityTarget = aualityTypeOptions.value.find(quality => Number(quality.value) === Number(qualityControlSampleTypeId));
 
       return {
         ...item,
         sampleTypeFormat: target?.label || sampleTypeId,
-        qualityControlSampleTypeFormat: qualityTarget?.label || qualityControlSampleTypeId,
         cycleFormat: `第${cycle}周期`,
         frequencyFormat: `第${frequency}频次`
       };
