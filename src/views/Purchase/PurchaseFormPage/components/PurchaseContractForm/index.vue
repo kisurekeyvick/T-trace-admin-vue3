@@ -299,6 +299,7 @@ const formRule = reactive<FormRules<any>>({
   expireTime: [{  required: true, message: '请选择合同有效期', trigger: 'blur' }],
   signAddress: [{  required: true, message: '请输入签阅地点', trigger: 'blur' }],
   totalProductPrice: [{  required: true, message: '请输入合计金额', trigger: 'blur' }],
+  contractType: [{  required: true, message: '请选择合同类别', trigger: 'blur' }],
 });
 
 /** 流程审批实例 */
