@@ -91,7 +91,7 @@
               controls-position="right"
             />
           </el-form-item>
-          <!-- <el-form-item label="退款时间:" prop="date">
+          <!-- <el-form-item label="付款时间:" prop="date">
             <el-date-picker
               v-model="formData.date"
               type="datetime"
@@ -101,11 +101,11 @@
               time-format="A hh:mm:ss"
             />
           </el-form-item> -->
-          <el-form-item label="退款理由:" props="remark">
+          <el-form-item label="付款理由:" props="remark">
             <el-input
                 type='textarea'
                 :rows="4"
-                placeholder="请输入退款理由"
+                placeholder="请输入付款理由"
                 v-model="formData.remark"
               />
           </el-form-item>
@@ -182,8 +182,8 @@ const chooseContractProps = ref<{
 
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  amount: [{  required: true, message: '请输入退款金额', trigger: 'blur' }], 
-  remark: [{  required: true, message: '请输入退款理由', trigger: 'blur' }],
+  amount: [{  required: true, message: '请输入付款金额', trigger: 'blur' }], 
+  remark: [{  required: true, message: '请输入付款理由', trigger: 'blur' }],
   // date: [{  required: true, message: '请选择时间', trigger: 'blur' }], 
 });
 const formProps = ref<{ loading: boolean}>({ loading: false });
