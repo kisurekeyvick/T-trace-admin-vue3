@@ -41,7 +41,7 @@
         </el-select>
       </el-form-item>
 
-      <el-form-item label="回款时间" prop="time">
+      <el-form-item label="收款时间" prop="time">
         <el-date-picker
           v-model="queryParams.time"
           value-format="YYYY-MM-DD HH:mm:ss"
@@ -89,9 +89,9 @@
         </template>
       </el-table-column>
       <el-table-column align="left" min-width="250" label="客户名称" show-overflow-tooltip prop="customerName" />
-      <el-table-column align="left" width="180" label="回款时间" prop="dateFormat" />
-      <el-table-column align="left" min-width="150" label="回款金额(元)" prop="amount" />
-      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
+      <el-table-column align="left" width="180" label="收款时间" prop="dateFormat" />
+      <el-table-column align="left" min-width="150" label="收款金额(元)" prop="amount" />
+      <el-table-column align="left" min-width="300" show-overflow-tooltip label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -165,7 +165,7 @@ const queryParams = reactive<any>({
 });
 const queryFormRef = ref() // 搜索的表单
 
-/** 回款表单弹窗 */
+/** 收款表单弹窗 */
 const formProps = ref<{
   show: boolean
   record: any
@@ -225,7 +225,7 @@ const resetQuery = () => {
 //     show: true,
 //     record: null,
 //     action: 'add',
-//     title: '新增回款'
+//     title: '新增收款'
 //   };
 // }
 
@@ -238,7 +238,7 @@ const resetQuery = () => {
 //     show: true,
 //     record: cloneDeep(record),
 //     action: 'view',
-//     title: '查看回款'
+//     title: '查看收款'
 //   };
 // }
 
@@ -251,7 +251,7 @@ const resetQuery = () => {
 //     show: true,
 //     record: cloneDeep(record),
 //     action: 'edit',
-//     title: '修改回款'
+//     title: '修改收款'
 //   };
 // }
 
@@ -290,7 +290,7 @@ const handleDelete = async (record) => {
 
 /**
  * @function
- * @desc 回款操作
+ * @desc 收款操作
  */
 const handleReturnPaymentAction = (action: 'view' | 'add' | 'edit' | 'delete', record: any) => {
   if (action === 'add') {

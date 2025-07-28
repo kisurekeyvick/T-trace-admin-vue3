@@ -325,6 +325,11 @@ const getApprovalDetail = async () => {
 
     if (data.processDefinition.formCustomViewPath) {
       BusinessFormComponent.value = registerComponent(data.processDefinition.formCustomViewPath);
+
+      console.log('BusinessFormComponent.value', BusinessFormComponent.value)
+      console.log('data.processDefinition', data.processDefinition)
+
+
       canShowBusinessFormComponent.value = true;
     } else {
       canShowBusinessFormComponent.value = false;
