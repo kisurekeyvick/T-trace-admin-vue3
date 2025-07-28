@@ -42,7 +42,9 @@ export const enum BpmnProcessDefinitionKeyEnum {
   /** 【账目管理组】【开票申请】 */
   financeInvoice = 'finance_invoice',
   /** 【账目管理组】【退款申请】 */
-  financeRefund = 'finance_refund'
+  financeRefund = 'finance_refund',
+  /** 【账目管理组】【付款申请】 */
+  financePayment = 'finance_payment',
 }
 
 /**【合同组】【合同起草】审批步骤 */
@@ -126,7 +128,7 @@ export const enum BpmnFinanceInvoiceStepEnum {
   /** 【步骤1】开票审核 */
   FinanceInvoiceApproval = 'Activity_07abwo3',
   /** 【步骤2】财务开票处理 */
-  InvoiceProcessing = 'invoiceProcessing'
+  InvoiceActivity_1k0y2fjProcessing = 'invoiceProcessing'
 }
 
 /** 【账目管理组】【退款申请】审批步骤 */
@@ -135,6 +137,14 @@ export const enum BpmnFinanceRefundStepEnum {
   FinanceRefundApproval = 'Activity_0wnid0p',
   /** 【步骤2】财务退款 */
   RefundProcessing = 'refundProcessing'
+}
+
+/** 【账目管理组】【付款申请】审批步骤 */
+export const enum BpmnFinancePaymentStepEnum {
+  /** 【步骤1】付款申请 */
+  FinancePaymentApproval = 'Activity_0t53vur',
+  /** 【步骤2】财务处理 */
+  PaymentProcessing = 'Activity_1k0y2fj'
 }
 
 /**
