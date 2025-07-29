@@ -119,24 +119,24 @@ export const fetchSSE = async (
     })
 }
 
+export const enum RoleEnum {
+  user = 'user',
+  assistant =  'assistant'
+}
+
 export interface IChartItem {
   avatar: string
   name: string
   datetime: string
   content?: string
   reasoning?: string
-  role: roleEnum
+  role: RoleEnum
   [key: string]: any
 }
 
-export const enum roleEnum {
-  user = 'user',
-  assistant =  'assistant'
-}
-
 const aiNameList = {
-  [roleEnum.user]: '自己',
-  [roleEnum.assistant]: 'AI助手'
+  [RoleEnum.user]: '自己',
+  [RoleEnum.assistant]: 'AI助手'
 }
 
 /** AI机器人头像 */
@@ -150,13 +150,44 @@ const assistantAvatar = 'https://tdesign.gtimg.com/site/chat-avatar.png';
  */
 export const getDefaultAssistantChart = (username: string): IChartItem => ({
   avatar: assistantAvatar,
-  name: aiNameList[roleEnum.assistant],
+  name: aiNameList[RoleEnum.assistant],
   datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
   reasoning: '',
   content: `你好${username}！😊 很高兴见到你，有什么我可以帮你的吗？`,
-  role: roleEnum.assistant,
+  role: RoleEnum.assistant,
   duration: 10
-})
+});
+
+/**
+ * @function
+ * @desc 按下enter键，默认创建2条记录
+ * @param inputValue 
+ * @param options 
+ * @returns 
+ */
+export const buildChartWhenInputEnter = (inputValue: string, options: {
+  userAvatar: string
+}): IChartItem[] => {
+  return [
+    /** 空消息占位 */
+    {
+      avatar: assistantAvatar,
+      name: aiNameList[RoleEnum.assistant],
+      datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
+      content: '',
+      reasoning: '',
+      role: RoleEnum.assistant
+    },
+    /** 自己发送的内容消息 */
+    {
+      avatar: options.userAvatar || assistantAvatar,
+      name: '自己',
+      datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
+      content: inputValue,
+      role: RoleEnum.user
+    }
+  ]
+}
 
 /**
  * @function
@@ -168,15 +199,15 @@ export const getDefaultAssistantChart = (username: string): IChartItem => ({
 export const formatHistoryConversation = (historyList: Array<{
   content?: string
   reasoning?: string
-  role: roleEnum
+  role: RoleEnum
   timestamp: number
 }>, options: {
   userAvatar: string
   username: string
 }): IChartItem[] => {
   const avatarList = {
-    [roleEnum.user]: options.userAvatar,
-    [roleEnum.assistant]: assistantAvatar
+    [RoleEnum.user]: options.userAvatar || assistantAvatar,
+    [RoleEnum.assistant]: assistantAvatar
   }
 
   console.log('historyList', historyList)

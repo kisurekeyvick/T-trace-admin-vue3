@@ -55,8 +55,10 @@ import { startConversation, chatStream, regenerateStream,
 } from '@/api/ai/chart'
 import { ArrowDownIcon, CheckCircleIcon } from 'tdesign-icons-vue-next';
 import dayjs from 'dayjs';
-import { fetchSSE, formatHistoryConversation, getDefaultAssistantChart } from './config';
-import type { FetchSSEOptions, IChartItem,  } from './config';
+import { fetchSSE, formatHistoryConversation, getDefaultAssistantChart,
+  buildChartWhenInputEnter
+} from './config';
+import type { IChartItem,  } from './config';
 
 /** 人员信息 */
 const userStore = useUserStore()
@@ -228,25 +230,10 @@ const inputEnter = function (inputValue: any) {
   }
   if (!inputValue) return
 
-  const msgList: any[] = [
-    /** 空消息占位 */
-    {
-      avatar: 'https://tdesign.gtimg.com/site/chat-avatar.png',
-      name: 'AI助手',
-      datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
-      content: '',
-      reasoning: '',
-      role: 'assistant'
-    },
-    /** 自己发送的内容消息 */
-    {
-      avatar: 'https://tdesign.gtimg.com/site/avatar.jpg',
-      name: '自己',
-      datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
-      content: inputValue,
-      role: 'user'
-    }
-  ];
+  const msgList: any[] = buildChartWhenInputEnter(inputValue, {
+    userAvatar
+  });
+
   chatList.value.unshift(...msgList);
   getSSEData(inputValue);
 }
@@ -255,23 +242,18 @@ const inputEnter = function (inputValue: any) {
  * @function
  * @desc 获取回话ID
  */
-const getConversationID = async () => {
-  try {
-    initInfo.value.initConversation = true;
-    conversationId.value = await startConversation().finally(() => {
-      initInfo.value.initConversation = false;
-    })
-  } catch (e) {
-    console.error('start conversation fail', e)
+const buildConversationID = async () => {
+  initInfo.value.initConversation = true;
+  conversationId.value = await startConversation().finally(() => {
     initInfo.value.initConversation = false;
-  }
+  });
 }
 
 /**
  * @function
  * @desc 获取历史会话记录
  */
-const getHistoryChart = () => {
+const loadHistoryChart = () => {
   initInfo.value.initConversation = true;
 
   const id = '4220574a1ca44798863526a4cdad312e';
@@ -282,19 +264,19 @@ const getHistoryChart = () => {
     } else {
       /** 无数据，则默认创建一个会话id */
       chatList.value = [getDefaultAssistantChart(username)];
-      getConversationID();
+      buildConversationID();
     }
   }).catch(() => {
     /** 报错，则默认创建一个会话id */
     chatList.value = [getDefaultAssistantChart(username)];
-    getConversationID();
+    buildConversationID();
   }).finally(() => {
     initInfo.value.initConversation = false;
   });
 }
 
 onMounted(() => {
-  getHistoryChart();
+  loadHistoryChart();
 })
 </script>
 <script lang="ts">
