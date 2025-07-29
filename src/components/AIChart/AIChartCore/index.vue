@@ -50,11 +50,13 @@
 <script lang="ts" setup>
 import { useUserStore } from '@/store/modules/user'
 import { formatAvatarUrl } from '@/utils/common'
-import { startConversation, chatStream, regenerateStream } from '@/api/ai/chart'
+import { startConversation, chatStream, regenerateStream,
+  getHistoryConversation
+} from '@/api/ai/chart'
 import { ArrowDownIcon, CheckCircleIcon } from 'tdesign-icons-vue-next';
 import dayjs from 'dayjs';
-import { fetchSSE } from './config';
-import type { FetchSSEOptions } from './config';
+import { fetchSSE, formatHistoryConversation, getDefaultAssistantChart } from './config';
+import type { FetchSSEOptions, IChartItem,  } from './config';
 
 /** 人员信息 */
 const userStore = useUserStore()
@@ -100,17 +102,7 @@ const handleChatScroll = function ({ e }) {
 /**
  * @desc 历史回话内容
  */
-const chatList = ref([
-  {
-    avatar: 'https://tdesign.gtimg.com/site/chat-avatar.png',
-    name: 'AI助手',
-    datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
-    reasoning: '',
-    content: `你好${username}！😊 很高兴见到你，有什么我可以帮你的吗？`,
-    role: 'assistant',
-    duration: 10
-  }
-]);
+const chatList = ref<IChartItem[]>([getDefaultAssistantChart(username)]);
 
 const conversationId = ref<string>('')
 
@@ -275,8 +267,34 @@ const getConversationID = async () => {
   }
 }
 
+/**
+ * @function
+ * @desc 获取历史会话记录
+ */
+const getHistoryChart = () => {
+  initInfo.value.initConversation = true;
+
+  const id = '4220574a1ca44798863526a4cdad312e';
+  getHistoryConversation(id).then((res) => {
+    if (Array.isArray(res) && res.length > 0) {
+      conversationId.value = id;
+      chatList.value = formatHistoryConversation(res, { userAvatar, username });
+    } else {
+      /** 无数据，则默认创建一个会话id */
+      chatList.value = [getDefaultAssistantChart(username)];
+      getConversationID();
+    }
+  }).catch(() => {
+    /** 报错，则默认创建一个会话id */
+    chatList.value = [getDefaultAssistantChart(username)];
+    getConversationID();
+  }).finally(() => {
+    initInfo.value.initConversation = false;
+  });
+}
+
 onMounted(() => {
-  getConversationID();
+  getHistoryChart();
 })
 </script>
 <script lang="ts">

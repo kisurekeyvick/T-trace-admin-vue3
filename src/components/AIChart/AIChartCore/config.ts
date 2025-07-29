@@ -1,4 +1,4 @@
-import { cloneDeep } from "lodash-es"
+import dayjs from 'dayjs';
 
 export interface FetchSSEOptions {
   success: (data: any) => void
@@ -117,4 +117,80 @@ export const fetchSSE = async (
       console.log('解析错误', err)
       fail?.()
     })
+}
+
+export interface IChartItem {
+  avatar: string
+  name: string
+  datetime: string
+  content?: string
+  reasoning?: string
+  role: roleEnum
+  [key: string]: any
+}
+
+export const enum roleEnum {
+  user = 'user',
+  assistant =  'assistant'
+}
+
+const aiNameList = {
+  [roleEnum.user]: '自己',
+  [roleEnum.assistant]: 'AI助手'
+}
+
+/** AI机器人头像 */
+const assistantAvatar = 'https://tdesign.gtimg.com/site/chat-avatar.png';
+
+/**
+ * @function
+ * @desc 获取默认助手问候语
+ * @param username 
+ * @returns 
+ */
+export const getDefaultAssistantChart = (username: string): IChartItem => ({
+  avatar: assistantAvatar,
+  name: aiNameList[roleEnum.assistant],
+  datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
+  reasoning: '',
+  content: `你好${username}！😊 很高兴见到你，有什么我可以帮你的吗？`,
+  role: roleEnum.assistant,
+  duration: 10
+})
+
+/**
+ * @function
+ * @desc format历史对话记录
+ * @param historyList 
+ * @param options 
+ * @returns 
+ */
+export const formatHistoryConversation = (historyList: Array<{
+  content?: string
+  reasoning?: string
+  role: roleEnum
+  timestamp: number
+}>, options: {
+  userAvatar: string
+  username: string
+}): IChartItem[] => {
+  const avatarList = {
+    [roleEnum.user]: options.userAvatar,
+    [roleEnum.assistant]: assistantAvatar
+  }
+
+  console.log('historyList', historyList)
+
+  return historyList.sort((x, y) => y.timestamp - x.timestamp).map(item => {
+    const { content, role, timestamp, reasoning } = item;
+    return {
+      avatar: avatarList[role],
+      name: aiNameList[role],
+      datetime: `${dayjs(new Date(timestamp)).format('YYYY/MM/DD HH:mm:ss')}}`,
+      ...reasoning && { reasoning },
+      ...content && { content },
+      role,
+      duration: 10
+    }
+  });
 }

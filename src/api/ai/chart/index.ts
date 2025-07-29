@@ -47,3 +47,8 @@ export const regenerateStream = (
     signal: controller.signal
   })
 }
+
+/** 【AI对话】【获取历史会话】 */
+export const getHistoryConversation = (id: string) => {
+  return request.get({ url: `/aichat/conversation/${id}`})
+}
