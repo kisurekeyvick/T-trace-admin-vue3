@@ -51,7 +51,7 @@
 import { useUserStore } from '@/store/modules/user'
 import { formatAvatarUrl } from '@/utils/common'
 import { startConversation, chatStream, regenerateStream,
-  getHistoryConversation
+  getHistoryConversation, getMyConversationIDList
 } from '@/api/ai/chart'
 import { ArrowDownIcon, CheckCircleIcon } from 'tdesign-icons-vue-next';
 import dayjs from 'dayjs';
@@ -251,32 +251,45 @@ const buildConversationID = async () => {
 
 /**
  * @function
+ * @desc 初始默认会话
+ */
+const initDefaultConversation = () => {
+  chatList.value = [getDefaultAssistantChart(username)];
+  buildConversationID();
+}
+
+/**
+ * @function
  * @desc 获取历史会话记录
  */
-const loadHistoryChart = () => {
+const loadHistoryChart = (id: string) => {
   initInfo.value.initConversation = true;
-
-  const id = '4220574a1ca44798863526a4cdad312e';
   getHistoryConversation(id).then((res) => {
     if (Array.isArray(res) && res.length > 0) {
       conversationId.value = id;
       chatList.value = formatHistoryConversation(res, { userAvatar, username });
     } else {
       /** 无数据，则默认创建一个会话id */
-      chatList.value = [getDefaultAssistantChart(username)];
-      buildConversationID();
+      initDefaultConversation();
     }
   }).catch(() => {
     /** 报错，则默认创建一个会话id */
-    chatList.value = [getDefaultAssistantChart(username)];
-    buildConversationID();
+    initDefaultConversation();
   }).finally(() => {
     initInfo.value.initConversation = false;
   });
 }
 
 onMounted(() => {
-  loadHistoryChart();
+  getMyConversationIDList().then((res) => {
+    if (Array.isArray(res) && res.length > 0) {
+      loadHistoryChart(res[0]);
+    } else {
+      initDefaultConversation();
+    }
+  }).catch(() => {
+    initDefaultConversation();
+  });
 })
 </script>
 <script lang="ts">

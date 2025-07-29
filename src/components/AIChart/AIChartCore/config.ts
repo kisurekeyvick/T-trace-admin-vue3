@@ -84,7 +84,7 @@ export const fetchSSE = async (
           const line = bufferArr[i]
           if (line) {
             dataText += line
-            const response = line.slice(11);
+            const response = line.slice(5);
             console.log('response', response)
             if (response === '[DONE]') {
               event.type = 'finish'

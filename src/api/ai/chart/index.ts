@@ -52,3 +52,8 @@ export const regenerateStream = (
 export const getHistoryConversation = (id: string) => {
   return request.get({ url: `/aichat/conversation/${id}`})
 }
+
+/** 【AI对话】【获取全量会话ID】 */
+export const getMyConversationIDList = () => {
+  return request.get({ url: `/aichat/conversation/my`})
+}
