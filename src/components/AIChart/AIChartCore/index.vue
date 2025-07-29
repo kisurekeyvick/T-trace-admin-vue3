@@ -166,6 +166,7 @@ const getSSEData = async (content: string) => {
   await fetchSSE(() => chatStream({ conversationId: conversationId.value, content }, controller), {
     success(result) {
       loading.value = false
+      console.log('获取成功， 数据内容为：', result.data.delta)
       if (result.type === 'delta' && result.data) {
         const { delta } = result.data;
         if (delta.reasoning_content) {
@@ -185,7 +186,8 @@ const getSSEData = async (content: string) => {
       lastItem.duration = 0
       isStreamLoad.value = false
       loading.value = false
-    }
+    },
+    delay: 1000
   })
 }
 
@@ -221,7 +223,8 @@ const regenerateAnswer = async (content?: string) => {
       lastItem.duration = 0
       isStreamLoad.value = false
       loading.value = false
-    }
+    },
+    delay: 100
   })
 }
 

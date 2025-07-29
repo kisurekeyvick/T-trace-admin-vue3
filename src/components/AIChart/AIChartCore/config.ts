@@ -1,20 +1,55 @@
+import { cloneDeep } from "lodash-es"
+
 export interface FetchSSEOptions {
   success: (data: any) => void
   fail?: () => void
   complete?: (isOk: boolean, msg?: string) => void
+  delay: number
 }
 
 export const fetchSSE = async (
   fetchFn: () => Promise<Response>,
   options: FetchSSEOptions = {} as FetchSSEOptions
 ) => {
-  const { success, fail, complete } = options
+  const { success, fail, complete, delay } = options
 
   const responsePromise = fetchFn().catch((e) => {
     const msg = e.toString() || '流式接口异常';
     complete?.(false, msg)
     return Promise.reject(e)
   })
+
+  let isRun = false;
+  const strList: any[] = [];
+  const emitSuccess = (event?: any) => {
+    if (strList.length > 0) {
+      const strItem = strList.shift();
+      success(strItem);
+      requestAnimationFrame(emitSuccess);
+    } else if (strList.length === 0) {
+      isRun = false;
+    }
+  };
+  const timeQueue = (jsonData) => {
+    const { data: { delta: { role, content, reasoning_content } }, type } = jsonData;
+    const list = (content || reasoning_content).split('').map(item => {
+      return {
+        type,
+        data: {
+          delta: {
+            role,
+            ...content && { content: item },
+            ...reasoning_content && { reasoning_content: item }
+          }
+        }
+      };
+    });
+    strList.push(...list);
+    if (!isRun) {
+      isRun = true;
+      requestAnimationFrame(emitSuccess);
+    }
+  };
 
   responsePromise
     .then((response) => {
@@ -42,12 +77,16 @@ export const fetchSSE = async (
         const chunk = decoder.decode(value)
         const buffers = chunk.toString().split(/\r?\n/)
         bufferArr.push(...buffers)
+
+        console.log('bufferArr', bufferArr)
+
         const i = 0
         while (i < bufferArr.length) {
           const line = bufferArr[i]
           if (line) {
             dataText += line
             const response = line.slice(11);
+            console.log('response', response)
             if (response === '[DONE]') {
               event.type = 'finish'
               dataText = ''
@@ -64,7 +103,8 @@ export const fetchSSE = async (
           }
           if (event.type) {
             const jsonData = JSON.parse(JSON.stringify(event))
-            success(jsonData)
+            timeQueue(jsonData);
+            // success(jsonData);
             event.type = null
             event.data = null
           }
@@ -75,6 +115,7 @@ export const fetchSSE = async (
 
       return reader.read().then(processText)
     }).catch((err) => {
+      console.log('解析错误', err)
       fail?.()
     })
 }
