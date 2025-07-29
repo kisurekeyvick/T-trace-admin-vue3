@@ -56,7 +56,7 @@ import { startConversation, chatStream, regenerateStream,
 import { ArrowDownIcon, CheckCircleIcon } from 'tdesign-icons-vue-next';
 import dayjs from 'dayjs';
 import { fetchSSE, formatHistoryConversation, getDefaultAssistantChart,
-  buildChartWhenInputEnter
+  buildChartWhenInputEnter, RoleEnum
 } from './config';
 import type { IChartItem,  } from './config';
 
@@ -173,7 +173,7 @@ const getSSEData = async (content: string) => {
     },
     complete(isOk, msg) {
       if (!isOk) {
-        lastItem.role = 'error'
+        lastItem.role = RoleEnum.error
         lastItem.content = msg
         lastItem.reasoning = msg
       }
@@ -209,7 +209,7 @@ const regenerateAnswer = async (content?: string) => {
     },
     complete(isOk, msg) {
       if (!isOk) {
-        lastItem.role = 'error'
+        lastItem.role = RoleEnum.error
         lastItem.content = msg
         lastItem.reasoning = msg
       }

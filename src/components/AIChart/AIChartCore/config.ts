@@ -121,7 +121,8 @@ export const fetchSSE = async (
 
 export const enum RoleEnum {
   user = 'user',
-  assistant =  'assistant'
+  assistant = 'assistant',
+  error = 'error'
 }
 
 export interface IChartItem {
