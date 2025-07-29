@@ -4,20 +4,13 @@ export interface FetchSSEOptions {
   success: (data: any) => void
   fail?: () => void
   complete?: (isOk: boolean, msg?: string) => void
-  delay: number
 }
 
 export const fetchSSE = async (
   fetchFn: () => Promise<Response>,
   options: FetchSSEOptions = {} as FetchSSEOptions
 ) => {
-  const { success, fail, complete, delay } = options
-
-  const responsePromise = fetchFn().catch((e) => {
-    const msg = e.toString() || '流式接口异常';
-    complete?.(false, msg)
-    return Promise.reject(e)
-  })
+  const { success, fail, complete } = options
 
   let isRun = false;
   const strList: any[] = [];
@@ -50,6 +43,12 @@ export const fetchSSE = async (
       requestAnimationFrame(emitSuccess);
     }
   };
+
+  const responsePromise = fetchFn().catch((e) => {
+    const msg = e.toString() || '流式接口异常';
+    complete?.(false, msg)
+    return Promise.reject(e)
+  })
 
   responsePromise
     .then((response) => {

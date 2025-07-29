@@ -186,8 +186,7 @@ const getSSEData = async (content: string) => {
       lastItem.duration = 0
       isStreamLoad.value = false
       loading.value = false
-    },
-    delay: 1000
+    }
   })
 }
 
@@ -223,8 +222,7 @@ const regenerateAnswer = async (content?: string) => {
       lastItem.duration = 0
       isStreamLoad.value = false
       loading.value = false
-    },
-    delay: 100
+    }
   })
 }
 
