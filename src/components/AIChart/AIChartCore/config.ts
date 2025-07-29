@@ -79,7 +79,7 @@ export const fetchSSE = async (
 
         console.log('bufferArr', bufferArr)
 
-        const i = 0
+        const i = 0;
         while (i < bufferArr.length) {
           const line = bufferArr[i]
           if (line) {
@@ -100,7 +100,7 @@ export const fetchSSE = async (
               }
             }
           }
-          if (event.type) {
+          if (event.type && event.data) {
             const jsonData = JSON.parse(JSON.stringify(event))
             timeQueue(jsonData);
             // success(jsonData);
