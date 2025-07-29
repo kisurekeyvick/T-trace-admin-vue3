@@ -1,5 +1,8 @@
 <template>
-  <div class="AIChartCore chat-box">
+  <div 
+    class="AIChartCore chat-box"
+    v-loading="initInfo.initConversation"
+  >
     <t-chat
       ref="chatRef"
       :clear-history="chatList.length > 0 && !isStreamLoad"
@@ -29,8 +32,8 @@
       <template #actions="{ item, index }">
         <t-chat-action
           :content="item.content"
-          :operation-btn="['good', 'bad', 'replay', 'copy']"
-          @operation="handleOperation"
+          :operation-btn="['replay', 'copy']"
+          @operation="handleOperation($event, index)"
         />
       </template>
       <template #footer>
@@ -48,53 +51,56 @@
 import { useUserStore } from '@/store/modules/user'
 import { formatAvatarUrl } from '@/utils/common'
 import { startConversation, chatStream, regenerateStream } from '@/api/ai/chart'
-import { ArrowDownIcon, CheckCircleIcon } from 'tdesign-icons-vue-next'
-import dayjs from 'dayjs'
+import { ArrowDownIcon, CheckCircleIcon } from 'tdesign-icons-vue-next';
+import dayjs from 'dayjs';
+import { fetchSSE } from './config';
+import type { FetchSSEOptions } from './config';
 
+/** 人员信息 */
 const userStore = useUserStore()
 const userAvatar = formatAvatarUrl(userStore.getUser.avatar)
 const username = userStore.getUser.nickname
 
-const fetchCancel = ref(null)
+/** 初始化信息 */
+const initInfo = ref<{
+  initConversation: boolean
+}>({
+  initConversation: false
+});
+
+/** SSE fecth请求控制 */
+const fetchCancel = ref<{
+  controller: AbortController | null
+}>({
+  controller: null
+});
+
 const loading = ref(false)
 // 流式数据加载中
 const isStreamLoad = ref(false)
 
-const chatRef = ref(null)
-const isShowToBottom = ref(false)
-// 滚动到底部
+/**
+ * @desc 聊天组件实例
+ */
+const chatRef = ref<any>(null);
+/** 【聊天列表内容】【操作】滚动到底部 */
 const backBottom = () => {
-  chatRef.value.scrollToBottom({
-    behavior: 'smooth'
-  })
-}
-// 是否显示回到底部按钮
+  chatRef?.value?.scrollToBottom({ behavior: 'smooth' });
+};
+
+/**
+ * @desc 【聊天列表内容】【操作】是否显示回到底部按钮
+ */
+const isShowToBottom = ref(false);
 const handleChatScroll = function ({ e }) {
-  const scrollTop = e.target.scrollTop
-  isShowToBottom.value = scrollTop < 0
-}
-// 清空消息
-const clearConfirm = function () {
-  chatList.value = []
-}
-const handleOperation = function (type, options) {
-  if (type === 'replay') {
-    if (isStreamLoad.value) return
-    const index = options?.index
-    const item = chatList.value[index]
-    if (!item) return
-    item.content = ''
-    item.reasoning = ''
-    regenerateAnswer(options.content)
-  }
-}
-// 倒序渲染
+  const scrollTop = e.target.scrollTop;
+  isShowToBottom.value = scrollTop < 0;
+};
+
+/**
+ * @desc 历史回话内容
+ */
 const chatList = ref([
-  // {
-  //   content: `模型由<span>hunyuan</span>变为<span>GPT4</span>`,
-  //   role: 'model-change',
-  //   reasoning: '',
-  // },
   {
     avatar: 'https://tdesign.gtimg.com/site/chat-avatar.png',
     name: 'AI助手',
@@ -104,117 +110,54 @@ const chatList = ref([
     role: 'assistant',
     duration: 10
   }
-  // {
-  //   avatar: userAvatar,
-  //   name: '自己',
-  //   datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
-  //   content: '你好',
-  //   role: 'user',
-  //   reasoning: '',
-  // },
-])
+]);
 
 const conversationId = ref<string>('')
 
-onMounted(async () => {
-  try {
-    conversationId.value = await startConversation()
-  } catch (e) {
-    console.error('start conversation fail', e)
-  }
-})
+/**
+ * @function
+ * @desc 清空历史回话消息
+ */
+const clearConfirm = function () {
+  chatList.value = [];
+}
 
+/**
+ * @function
+ * @desc 停止AI回答问题
+ */
 const onStop = function () {
   if (fetchCancel.value) {
-    fetchCancel.value?.controller.abort()
-    loading.value = false
-    isStreamLoad.value = false
+    fetchCancel.value?.controller?.abort();
+    loading.value = false;
+    isStreamLoad.value = false;
   }
 }
 
-interface FetchSSEOptions {
-  success: (data: any) => void
-  fail?: () => void
-  complete?: (isOk: boolean, msg?: string) => void
+/**
+ * @function
+ * @desc 对AI的回答做操作
+ */
+const handleOperation = function (type, itemIndex: number) {
+  if (type === 'replay') {
+    /** AI重新作答 */
+    if (isStreamLoad.value) return
+    const item = chatList.value[itemIndex]
+    if (!item) return
+    item.content = '';
+    item.reasoning = '';
+
+    /** 重新回答内容 */
+    const preChat = chatList.value[itemIndex + 1];
+    regenerateAnswer(preChat.content);
+  }
 }
 
-const fetchSSE = async (
-  fetchFn: () => Promise<Response>,
-  options: FetchSSEOptions = {} as FetchSSEOptions
-) => {
-  const { success, fail, complete } = options
-
-  const responsePromise = fetchFn().catch((e) => {
-    const msg = e.toString() || '流式接口异常'
-    complete?.(false, msg)
-    return Promise.reject(e)
-  })
-
-  responsePromise
-    .then((response) => {
-      if (!response?.ok) {
-        complete?.(false, response.statusText)
-        fail?.()
-        throw new Error('Request failed')
-      }
-      const reader = response.body?.getReader()
-      const decoder = new TextDecoder()
-      if (!reader) throw new Error('No reader available')
-
-      const bufferArr: string[] = []
-      let dataText = ''
-      const event: { type: string | null; data: any } = { type: null, data: null }
-
-      async function processText({
-        done,
-        value
-      }: ReadableStreamReadResult<Uint8Array>): Promise<void> {
-        if (done) {
-          complete?.(true)
-          return Promise.resolve()
-        }
-        const chunk = decoder.decode(value)
-        const buffers = chunk.toString().split(/\r?\n/)
-        bufferArr.push(...buffers)
-        let i = 0
-        while (i < bufferArr.length) {
-          const line = bufferArr[i]
-          if (line) {
-            dataText += line
-            const response = line.slice(6)
-            if (response === '[DONE]') {
-              event.type = 'finish'
-              dataText = ''
-            } else {
-              const choices = JSON.parse(response.trim())?.choices?.[0]
-              if (choices?.finish_reason === 'stop') {
-                event.type = 'finish'
-                dataText = ''
-              } else {
-                event.type = 'delta'
-                event.data = choices
-              }
-            }
-          }
-          if (event.type) {
-            const jsonData = JSON.parse(JSON.stringify(event))
-            success(jsonData)
-            event.type = null
-            event.data = null
-          }
-          bufferArr.splice(i, 1)
-        }
-        return reader.read().then(processText)
-      }
-
-      return reader.read().then(processText)
-    })
-    .catch(() => {
-      fail?.()
-    })
-}
-
-const handleData = async (content: string) => {
+/**
+ * @function
+ * @desc 获取SSE数据
+ */
+const getSSEData = async (content: string) => {
   loading.value = true
   isStreamLoad.value = true
   const lastItem = chatList.value[0]
@@ -224,7 +167,7 @@ const handleData = async (content: string) => {
     success(result) {
       loading.value = false
       if (result.type === 'delta' && result.data) {
-        const delta = result.data
+        const { delta } = result.data;
         if (delta.reasoning_content) {
           lastItem.reasoning += delta.reasoning_content
         }
@@ -246,66 +189,94 @@ const handleData = async (content: string) => {
   })
 }
 
+/**
+ * @function
+ * @desc 重新让AI回答问题
+ */
 const regenerateAnswer = async (content?: string) => {
   loading.value = true
   isStreamLoad.value = true
   const lastItem = chatList.value[0]
   const controller = new AbortController()
   fetchCancel.value = { controller }
-  await fetchSSE(
-    () => regenerateStream({ conversationId: conversationId.value, content }, controller),
-    {
-      success(result) {
-        loading.value = false
-        if (result.type === 'delta' && result.data) {
-          const delta = result.data
-          if (delta.reasoning_content) {
-            lastItem.reasoning += delta.reasoning_content
-          }
-          if (delta.content) {
-            lastItem.content += delta.content
-          }
+  await fetchSSE(() => regenerateStream({ conversationId: conversationId.value, content }, controller),{
+    success(result) {
+      loading.value = false
+      if (result.type === 'delta' && result.data) {
+        const { delta } = result.data;
+        if (delta.reasoning_content) {
+          lastItem.reasoning += delta.reasoning_content
         }
-      },
-      complete(isOk, msg) {
-        if (!isOk) {
-          lastItem.role = 'error'
-          lastItem.content = msg
-          lastItem.reasoning = msg
+        if (delta.content) {
+          lastItem.content += delta.content
         }
-        lastItem.duration = 0
-        isStreamLoad.value = false
-        loading.value = false
       }
+    },
+    complete(isOk, msg) {
+      if (!isOk) {
+        lastItem.role = 'error'
+        lastItem.content = msg
+        lastItem.reasoning = msg
+      }
+      lastItem.duration = 0
+      isStreamLoad.value = false
+      loading.value = false
     }
-  )
+  })
 }
 
+/**
+ * @function
+ * @desc 点击enter键，发送消息
+ */
 const inputEnter = function (inputValue: any) {
   if (isStreamLoad.value) {
     return
   }
   if (!inputValue) return
-  const params = {
-    avatar: 'https://tdesign.gtimg.com/site/avatar.jpg',
-    name: '自己',
-    datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
-    content: inputValue,
-    role: 'user'
-  }
-  chatList.value.unshift(params)
-  // 空消息占位
-  const params2 = {
-    avatar: 'https://tdesign.gtimg.com/site/chat-avatar.png',
-    name: 'AI助手',
-    datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
-    content: '',
-    reasoning: '',
-    role: 'assistant'
-  }
-  chatList.value.unshift(params2)
-  handleData(inputValue)
+
+  const msgList: any[] = [
+    /** 空消息占位 */
+    {
+      avatar: 'https://tdesign.gtimg.com/site/chat-avatar.png',
+      name: 'AI助手',
+      datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
+      content: '',
+      reasoning: '',
+      role: 'assistant'
+    },
+    /** 自己发送的内容消息 */
+    {
+      avatar: 'https://tdesign.gtimg.com/site/avatar.jpg',
+      name: '自己',
+      datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
+      content: inputValue,
+      role: 'user'
+    }
+  ];
+  chatList.value.unshift(...msgList);
+  getSSEData(inputValue);
 }
+
+/**
+ * @function
+ * @desc 获取回话ID
+ */
+const getConversationID = async () => {
+  try {
+    initInfo.value.initConversation = true;
+    conversationId.value = await startConversation().finally(() => {
+      initInfo.value.initConversation = false;
+    })
+  } catch (e) {
+    console.error('start conversation fail', e)
+    initInfo.value.initConversation = false;
+  }
+}
+
+onMounted(() => {
+  getConversationID();
+})
 </script>
 <script lang="ts">
 export default { name: 'AIChartCore' }

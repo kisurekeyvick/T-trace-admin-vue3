@@ -7,12 +7,12 @@ export const aichat = (data: any) => {
   return request.post({ url: '/aichat', data })
 }
 
-// Start a new conversation and return its ID
+/** 创建新会话ID */
 export const startConversation = () => {
   return request.post<string>({ url: '/aichat/conversation/start' })
 }
 
-// Send message and get streaming response
+/** 创建SSE */
 export const chatStream = (
   data: { conversationId?: string; content: string },
   controller: AbortController
@@ -30,7 +30,7 @@ export const chatStream = (
   })
 }
 
-// Regenerate the last response
+/** 重新生成SSE */
 export const regenerateStream = (
   data: { conversationId: string; content?: string },
   controller: AbortController

@@ -1,101 +1,80 @@
-export class MockSSEResponse {
-  private controller!: ReadableStreamDefaultController<Uint8Array>;
-  private encoder = new TextEncoder();
-  private stream: ReadableStream<Uint8Array>;
-  private error: boolean;
-  private currentPhase: 'reasoning' | 'content' = 'reasoning';
+export interface FetchSSEOptions {
+  success: (data: any) => void
+  fail?: () => void
+  complete?: (isOk: boolean, msg?: string) => void
+}
 
-  constructor(
-    private data: {
-      reasoning: string; // 推理内容
-      content: string; // 正式内容
-    },
-    private delay: number = 100,
-    error = false,
-  ) {
-    this.error = error;
+export const fetchSSE = async (
+  fetchFn: () => Promise<Response>,
+  options: FetchSSEOptions = {} as FetchSSEOptions
+) => {
+  const { success, fail, complete } = options
 
-    this.stream = new ReadableStream({
-      start: (controller) => {
-        this.controller = controller;
-        if (!this.error) {
-          // 如果不是错误情况，则开始推送数据
-          setTimeout(() => this.pushData(), this.delay); // 延迟开始推送数据
-        }
-      },
-      cancel() {},
-    });
-  }
+  const responsePromise = fetchFn().catch((e) => {
+    const msg = e.toString() || '流式接口异常';
+    complete?.(false, msg)
+    return Promise.reject(e)
+  })
 
-  private pushData() {
-    try {
-      if (this.currentPhase === 'reasoning') {
-        // 推送推理内容
-        if (this.data.reasoning.length > 0) {
-          const chunk = JSON.stringify({
-            delta: {
-              reasoning_content: this.data.reasoning.slice(0, 1),
-              content: '',
-            },
-            finished: false,
-          });
-          this.controller.enqueue(this.encoder.encode(chunk));
-          this.data.reasoning = this.data.reasoning.slice(1);
-          // 设置下次推送
-          setTimeout(() => this.pushData(), this.delay);
-        } else {
-          // 推理内容推送完成，切换到正式内容
-          this.currentPhase = 'content';
-          setTimeout(() => this.pushData(), this.delay); // 立即开始推送正式内容
-          return;
-        }
+  responsePromise
+    .then((response) => {
+      if (!response?.ok) {
+        complete?.(false, response.statusText)
+        fail?.()
+        throw new Error('Request failed')
       }
+      const reader = response.body?.getReader()
+      const decoder = new TextDecoder()
+      if (!reader) throw new Error('No reader available')
 
-      if (this.currentPhase === 'content') {
-        // 推送正式内容
-        if (this.data.content.length > 0) {
-          const chunk = JSON.stringify({
-            delta: {
-              reasoning_content: '',
-              content: this.data.content.slice(0, 1),
-            },
-            finished: this.data.content.length === 1, // 最后一个字符时标记完成
-          });
-          this.controller.enqueue(this.encoder.encode(chunk));
-          this.data.content = this.data.content.slice(1);
+      const bufferArr: string[] = []
+      let dataText: string = ''
+      const event: { type: string | null; data: any } = { type: null, data: null }
 
-          // 设置下次推送
-          setTimeout(() => this.pushData(), this.delay);
-        } else {
-          // const finalPayload = JSON.stringify({
-          //   delta: {
-          //     reasoning_content: '',
-          //     content: '',
-          //   },
-          //   finished: true,
-          // });
-          // this.controller.enqueue(this.encoder.encode(`${finalPayload}`));
-          // 全部内容推送完成
-          setTimeout(() => this.controller.close(), this.delay);
-          return;
+      async function processText({
+        done,
+        value
+      }: ReadableStreamReadResult<Uint8Array>): Promise<void> {
+        if (done) {
+          complete?.(true)
+          return Promise.resolve()
         }
-      }
-    } catch {}
-  }
-
-  getResponse(): Promise<Response> {
-    return new Promise((resolve) => {
-      // 使用setTimeout来模拟网络延迟
-      setTimeout(() => {
-        if (this.error) {
-          const errorResponseOptions = { status: 500, statusText: 'Internal Server Error' };
-
-          // 返回模拟的网络错误响应，这里我们使用500状态码作为示例
-          resolve(new Response(null, errorResponseOptions));
-        } else {
-          resolve(new Response(this.stream));
+        const chunk = decoder.decode(value)
+        const buffers = chunk.toString().split(/\r?\n/)
+        bufferArr.push(...buffers)
+        const i = 0
+        while (i < bufferArr.length) {
+          const line = bufferArr[i]
+          if (line) {
+            dataText += line
+            const response = line.slice(11);
+            if (response === '[DONE]') {
+              event.type = 'finish'
+              dataText = ''
+            } else if (response.trim()) {
+              const choices = JSON.parse(response.trim())?.choices?.[0]
+              if (choices?.finish_reason === 'stop') {
+                event.type = 'finish'
+                dataText = ''
+              } else {
+                event.type = 'delta'
+                event.data = choices
+              }
+            }
+          }
+          if (event.type) {
+            const jsonData = JSON.parse(JSON.stringify(event))
+            success(jsonData)
+            event.type = null
+            event.data = null
+          }
+          bufferArr.splice(i, 1)
         }
-      }, this.delay); // 使用构造函数中设置的delay值作为延迟时间
-    });
-  }
+        return reader!.read().then(processText)
+      };
+
+      return reader.read().then(processText)
+    }).catch((err) => {
+      fail?.()
+    })
 }
