@@ -44,7 +44,7 @@
         />
       </template>
       <template #footer>
-        <t-chat-input :stop-disabled="isStreamLoad" @send="inputEnter" @stop="onStop" />
+        <t-chat-input :stop-disabled="!isStreamLoad" @send="inputEnter" @stop="onStop" />
       </template>
     </t-chat>
     <t-button
