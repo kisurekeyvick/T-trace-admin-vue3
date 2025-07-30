@@ -101,15 +101,19 @@ export const fetchSSE = async (
               }
 
               if (event.type) {
-                const jsonData = JSON.parse(
-                  JSON.stringify({ type: event.type, data: event.data })
-                )
-                timeQueue(jsonData)
-                event.type = null
-                event.data = null
-                if (jsonData.type === 'finish') {
+                if (event.data) {
+                  const jsonData = JSON.parse(
+                    JSON.stringify({ type: event.type, data: event.data })
+                  )
+                  timeQueue(jsonData)
+                  if (jsonData.type === 'finish') {
+                    complete?.(true)
+                  }
+                } else if (event.type === 'finish') {
                   complete?.(true)
                 }
+                event.type = null
+                event.data = null
               }
             }
           }
