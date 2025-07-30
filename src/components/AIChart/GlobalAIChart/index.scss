@@ -14,12 +14,13 @@
 
 .aiBtn-bg .iconfont.icon-AIduihua {
   font-size: 64px;
-  color: #0a75e0;
+  color: var(--el-color-primary);
   line-height: 1;
   width: 64px;
   height: 64px;
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
 }
 

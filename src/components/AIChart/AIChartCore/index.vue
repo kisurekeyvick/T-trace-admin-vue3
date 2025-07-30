@@ -163,7 +163,7 @@ const handleOperation = function (type, itemIndex: number) {
 
     /** 重新回答内容 */
     const preChat = chatList.value[itemIndex + 1];
-    regenerateAnswer(preChat.content);
+    regenerateAnswer(itemIndex, preChat.content);
   }
 };
 
@@ -211,10 +211,10 @@ const getSSEData = async (content: string) => {
  * @function
  * @desc 重新让AI回答问题
  */
-const regenerateAnswer = async (content?: string) => {
+const regenerateAnswer = async (chartIndex: number, content?: string) => {
   loading.value = true;
   isStreamLoad.value = true;
-  const lastItem = chatList.value[0];
+  const chartItem = chatList.value[chartIndex];
   const controller = new AbortController();
   fetchCancel.value = { controller };
   await fetchSSE(
@@ -225,20 +225,20 @@ const regenerateAnswer = async (content?: string) => {
         if (result.type === "delta" && result.data) {
           const { delta } = result.data;
           if (delta.reasoning_content) {
-            lastItem.reasoning += delta.reasoning_content;
+            chartItem.reasoning += delta.reasoning_content;
           }
           if (delta.content) {
-            lastItem.content += delta.content;
+            chartItem.content += delta.content;
           }
         }
       },
       complete(isOk, msg) {
         if (!isOk) {
-          lastItem.role = RoleEnum.error;
-          lastItem.content = msg;
-          lastItem.reasoning = msg;
+          chartItem.role = RoleEnum.error;
+          chartItem.content = msg;
+          chartItem.reasoning = msg;
         }
-        lastItem.duration = 0;
+        chartItem.duration = 0;
         isStreamLoad.value = false;
         loading.value = false;
       },
@@ -262,6 +262,11 @@ const inputEnter = function (inputValue: any) {
 
   chatList.value.unshift(...msgList);
   getSSEData(inputValue);
+
+  /** 每一次输入，都需要滑动到底部 */
+  nextTick(() => {
+    backBottom();
+  });
 };
 
 /**

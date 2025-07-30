@@ -109,6 +109,12 @@
       </el-form>
     </div>
 
+    <template v-if="multipleSampleSelection.length === 0">
+      <div class="messageAlert">
+        <el-alert title="您可以勾选列表项，进行批量添加质控" type="warning" :closable="false" />
+      </div>
+    </template>
+
     <el-table 
       v-loading="loading"
       :data="list"
@@ -222,6 +228,10 @@
         </el-button>
       </el-form-item>
     </el-form>
+
+    <div class="messageAlert">
+      <el-alert title="您可以勾选列表项，进行批量删除质控" type="warning" :closable="false" />
+    </div>
 
     <el-table 
       v-loading="qualityLoading"
