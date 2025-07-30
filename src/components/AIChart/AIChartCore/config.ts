@@ -75,7 +75,7 @@ export const fetchSSE = async (
         }
         buffer += decoder.decode(value, { stream: true })
 
-        let index = buffer.indexOf('\n\n')
+        let index = buffer.indexOf('\n')
         while (index !== -1) {
           const rawEvent = buffer.slice(0, index).trim()
           buffer = buffer.slice(index + 2)
