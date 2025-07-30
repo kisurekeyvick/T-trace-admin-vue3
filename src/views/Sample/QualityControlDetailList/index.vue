@@ -1,23 +1,21 @@
 <template>
   <ContentWrap>
-    <div v-if="entrustDetail">
-      <el-divider content-position="left">委托单基础信息</el-divider>
+    <el-divider content-position="left">委托单基础信息</el-divider>
 
-      <!-- <el-descriptions
-        title=""
-        :column="3"
-        size="small"
-        border
-      >
-        <el-descriptions-item label="项目名称" label-align="center">{{ entrustDetail.projectName }}</el-descriptions-item>
-        <el-descriptions-item label="委托单位" label-align="center">{{ entrustDetail.entrustOrganization }}</el-descriptions-item>
-        <el-descriptions-item label="被测单位" label-align="center">{{ entrustDetail.testedOrganization }}</el-descriptions-item>
-      </el-descriptions> -->
-      <EntrustPreview
-        action="view"
-        :entrustRecord="entrustDetail"
-      />
-    </div>
+    <!-- <el-descriptions
+      title=""
+      :column="3"
+      size="small"
+      border
+    >
+      <el-descriptions-item label="项目名称" label-align="center">{{ entrustDetail.projectName }}</el-descriptions-item>
+      <el-descriptions-item label="委托单位" label-align="center">{{ entrustDetail.entrustOrganization }}</el-descriptions-item>
+      <el-descriptions-item label="被测单位" label-align="center">{{ entrustDetail.testedOrganization }}</el-descriptions-item>
+    </el-descriptions> -->
+    <EntrustPreview
+      action="view"
+      :entrustID="entrustID"
+    />
   </ContentWrap>
 
   <!-- 列表 -->
@@ -325,9 +323,11 @@ import { loadEntrustDetailV2 } from '@/views/Entrust/EntrustFormPage/config';
 import { getPointLocation, getDetectionFactor } from './config';
 import type { IOptions, IListItem } from './config';
 import { pick } from 'min-dash';
-const message = useMessage();
 
-const actionRef = ref<'view' | 'edit'>('view')
+const message = useMessage();
+const router = useRouter();
+
+const actionRef = ref<'view' | 'edit'>('view');
 
 /** 采样信息 */
 const queryFormSampleRef = ref<FormInstance>();
@@ -364,8 +364,6 @@ const batchAddFormRule= reactive<FormRules<any>>({
   qualityControlSampleTypeId: [{  required: true, message: '请选择质控类型', trigger: 'blur' }],
 });
 
-const router = useRouter();
-
 /** 样品种类 */
 const sampleTypeOptions = ref<IOptions>([]);
 const flatSampleTypeOptions = ref<IOptions>([]);
@@ -377,13 +375,14 @@ const detectionFactorOptions = ref<IOptions>([]);
 const aualityTypeOptions = ref<IOptions>([]);
 
 /** 委托单信息 */
-const entrustDetail = ref<any>(null);
-/** 客户信息 */
-const customerDetail = ref<any>(null);
-/** 合同信息 */
-const contractDetail = ref<any>(null);
-/** 报价单信息 */
-const quotePriceDetail = ref<any>(null);
+const entrustID = ref<string>('');
+// const entrustDetail = ref<any>(null);
+// /** 客户信息 */
+// const customerDetail = ref<any>(null);
+// /** 合同信息 */
+// const contractDetail = ref<any>(null);
+// /** 报价单信息 */
+// const quotePriceDetail = ref<any>(null);
 
 /**
  * @function
@@ -439,16 +438,16 @@ const qualityFormProps = ref<{
  */
 const getEntrustDetail = async () => {
   const { 
-    entrustDetail: entrustDetailValue, 
+    // entrustDetail: entrustDetailValue, 
     customerDetail: customerDetailValue,
-    contractDetail: contractDetailValue,
+    // contractDetail: contractDetailValue,
     quotePriceDetail: quotePriceDetailValue
   } = await loadEntrustDetailV2(querySampleParams.entrustContractId);
 
-  entrustDetail.value = entrustDetailValue;
-  customerDetail.value = customerDetailValue;
-  contractDetail.value = contractDetailValue;
-  quotePriceDetail.value = quotePriceDetailValue;
+  // entrustDetail.value = entrustDetailValue;
+  // customerDetail.value = customerDetailValue;
+  // contractDetail.value = contractDetailValue;
+  // quotePriceDetail.value = quotePriceDetailValue;
   detectionFactorOptions.value = getDetectionFactor(quotePriceDetailValue);
   pointLocationOptions.value = getPointLocation(customerDetailValue);
 }
@@ -463,6 +462,7 @@ const updateQueryParams = () => {
   querySampleParams.entrustContractId = id;
   queryQualityParams.entrustContractId = id;
   actionRef.value = action as any;
+  entrustID.value = id as string;
 }
 
 /**
@@ -524,13 +524,10 @@ const batchAddQuality = () => {
 
       await message.confirm(`是否确认批量添加?`, '提示');
 
-      /**
-       * TODO: 等待接口联调
-       */
       const data =  multipleSampleSelection.value.map(item => {
         return {
           ...pick(item, [
-            'cycle', 'frequency', 'detectionName', 'detectionSampleCode',
+            'id', 'cycle', 'frequency', 'detectionName', 'detectionSampleCode',
             'sampleTypeId', 'detectionFactorIds',
           ]),
           ...batchAddFormData,
@@ -539,32 +536,19 @@ const batchAddQuality = () => {
         }
       });
 
-      multipleSampleSelection.value = [];
-      multipleSampleTableRef.value?.clearSelection();
-      message.success('批量添加成功');
-      batchAddFormRef.value?.resetFields();
+      QualityListApis.batchCreateQualityControl(data).then((res) => {
+        if (res) {
+          multipleSampleSelection.value = [];
+          multipleSampleTableRef.value?.clearSelection();
+          message.success('批量添加成功');
+          batchAddFormRef.value?.resetFields();
+
+          /** 加载质控 */
+          loadQualityList();
+        }
+      });
     }
   });
-}
-
-/**
- * @function
- * @desc 批量删除
- */
-const batchDeleteQuality = async () => {
-  try {
-    // 删除的二次确认
-    await message.confirm(`是否确认批量删除质控？`, '提示');
-    
-    /**
-     * TODO: 等待接口联调
-     */
-
-    // apis.deletEntrust(record.id).then(() => {
-    //   message.success('删除成功');
-    //   handleQueryQuality();
-    // });
-  } catch {}
 }
 
 /** 
@@ -675,6 +659,22 @@ const handleDeleteQuality = async (record) => {
     QualityListApis.deletQualityControl(record.id).then(() => {
       message.success('删除成功');
       loadQualityList();
+    });
+  } catch {}
+}
+
+/**
+ * @function
+ * @desc 批量删除
+ */
+const batchDeleteQuality = async () => {
+  try {
+    // 删除的二次确认
+    await message.confirm(`是否确认批量删除质控？`, '提示');
+    const idList = multipleQualitySelection.value.map(i => i.id);
+    QualityListApis.batchDeleteQualityControl(idList).then(() => {
+      message.success('删除成功');
+      handleQueryQuality();
     });
   } catch {}
 }
