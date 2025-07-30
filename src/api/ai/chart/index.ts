@@ -57,3 +57,12 @@ export const getHistoryConversation = (id: string) => {
 export const getMyConversationIDList = () => {
   return request.get({ url: `/aichat/conversation/my`})
 }
+
+
+/** 【AI对话】【删除会话】 */
+export const deleteHistoryConversation = (id: string) => {
+  return request.delete({ url: `/aichat/conversation/${id}`})
+}
+
+
+
