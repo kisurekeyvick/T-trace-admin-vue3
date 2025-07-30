@@ -12,38 +12,6 @@ export const fetchSSE = async (
 ) => {
   const { success, fail, complete } = options
 
-  let isRun = false;
-  const strList: any[] = [];
-  const emitSuccess = (event?: any) => {
-    if (strList.length > 0) {
-      const strItem = strList.shift();
-      success(strItem);
-      requestAnimationFrame(emitSuccess);
-    } else if (strList.length === 0) {
-      isRun = false;
-    }
-  };
-  const timeQueue = (jsonData) => {
-    const { data: { delta: { role, content, reasoning_content } }, type } = jsonData;
-    const list = (content || reasoning_content).split('').map(item => {
-      return {
-        type,
-        data: {
-          delta: {
-            role,
-            ...content && { content: item },
-            ...reasoning_content && { reasoning_content: item }
-          }
-        }
-      };
-    });
-    strList.push(...list);
-    if (!isRun) {
-      isRun = true;
-      requestAnimationFrame(emitSuccess);
-    }
-  };
-
   const responsePromise = fetchFn().catch((e) => {
     const msg = e.toString() || '流式接口异常';
     complete?.(false, msg)
@@ -75,10 +43,10 @@ export const fetchSSE = async (
         }
         buffer += decoder.decode(value, { stream: true })
 
-        let index = buffer.indexOf('\n')
-        while (index !== -1) {
+        let index
+        while ((index = buffer.indexOf('\n')) !== -1) {
           const rawEvent = buffer.slice(0, index).trim()
-          buffer = buffer.slice(index + 2)
+          buffer = buffer.slice(index + 1)
 
           if (rawEvent.startsWith('data:')) {
             const dataStr = rawEvent.slice(5).trim()
@@ -105,7 +73,8 @@ export const fetchSSE = async (
                   const jsonData = JSON.parse(
                     JSON.stringify({ type: event.type, data: event.data })
                   )
-                  timeQueue(jsonData)
+                  // 直接 success，一次加全部
+                  success(jsonData)
                   if (jsonData.type === 'finish') {
                     complete?.(true)
                   }
@@ -117,8 +86,6 @@ export const fetchSSE = async (
               }
             }
           }
-
-          index = buffer.indexOf('\n\n')
         }
 
         return reader.read().then(processText)
