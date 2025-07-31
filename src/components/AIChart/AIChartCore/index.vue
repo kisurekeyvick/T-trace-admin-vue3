@@ -1,12 +1,17 @@
 <template>
-  <div class="AIChartCore chat-box" v-loading="initInfo.initConversation">
+  <div 
+    class="AIChartCore chat-box" 
+    v-loading="initInfo.initConversation"
+  >
     <t-chat
       ref="chatRef"
       :clear-history="chatList.length > 0 && !isStreamLoad"
       :data="chatList"
       :text-loading="loading"
       :is-stream-load="isStreamLoad"
-      style="height: 600px"
+      :style="{
+        height: height || '600px'
+      }"
       @scroll="handleChatScroll"
       @clear="clearConfirm"
     >
@@ -80,6 +85,11 @@ import {
   RoleEnum,
 } from "./config";
 import type { IChartItem } from "./config";
+
+/** 传递的参数 */
+const props = defineProps<{
+  height?: string
+}>();
 
 /** 人员信息 */
 const userStore = useUserStore();
@@ -301,6 +311,15 @@ const initDefaultConversation = () => {
   chatList.value = [getDefaultAssistantChart(username)];
   buildConversationID();
 };
+
+const backToPageBottom = () => {
+  console.log('document.body.scrollHeight', document.body.scrollHeight)
+
+  window.scrollTo({
+    top: document.body.scrollHeight,
+    behavior: 'smooth'
+  });
+}
 
 /**
  * @function
