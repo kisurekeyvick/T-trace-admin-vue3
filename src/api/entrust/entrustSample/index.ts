@@ -14,7 +14,8 @@ export const updateEntrustSampleDetail = (data: any) => {
 
 /** 【任务管理】【委托单】采样信息分页 */
 export const getEntrustSampleDetailList = (params: any) => {
-  return request.get({ url: 'trace/entrust-contract-detection-detail/page', params })
+  const finalParams = { ...params, qualityControl: false };
+  return request.get({ url: 'trace/entrust-contract-detection-detail/page', params: finalParams })
 }
 
 /** 【任务管理】【委托单】采样信息详情 */

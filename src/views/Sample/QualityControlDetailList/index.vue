@@ -240,8 +240,8 @@
       ref="multipleQualityTableRef"
     >
       <el-table-column align="left" type="selection" width="55" />
-      <el-table-column align="left" fixed min-width="180" label="质控样编号" prop="qualityControlDetectionSampleCode" />
-      <el-table-column align="left" fixed min-width="180" label="样品编号" prop="detectionSampleCode" />
+      <el-table-column align="left" fixed min-width="180" label="质控样编号" prop="detectionSampleCode" />
+      <el-table-column align="left" fixed min-width="180" label="样品编号" prop="originSampleCode" />
       <el-table-column align="left" min-width="150" label="测点名称" prop="detectionName" />
       <el-table-column align="left" min-width="150" label="频次" prop="frequencyFormat" />
       <el-table-column align="left" min-width="150" label="周期" prop="cycleFormat" />
@@ -479,14 +479,16 @@ const loadQualityList = async () => {
 
     const { list: dataList, total: totalValue } = await QualityListApis.getQualityControlList(payload);
     qualityList.value = dataList.map(item => {
-      const { frequency, cycle, sampleTypeId } = item;
+      const { frequency, cycle, sampleTypeId, products } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
+      const detectionFactorList = (products || []).map(i => i.detectionFactors[0]['detectionName']);
 
       return {
         ...item,
         sampleTypeFormat: target?.label || sampleTypeId,
         cycleFormat: `第${cycle}周期`,
-        frequencyFormat: `第${frequency}频次`
+        frequencyFormat: `第${frequency}频次`,
+        detectionFactorList
       };
     });
 
@@ -527,7 +529,7 @@ const batchAddQuality = () => {
       const data =  multipleSampleSelection.value.map(item => {
         return {
           ...pick(item, [
-            'id', 'cycle', 'frequency', 'detectionName', 'detectionSampleCode',
+            'cycle', 'frequency', 'detectionName', 'detectionSampleCode',
             'sampleTypeId', 'detectionFactorIds',
           ]),
           ...batchAddFormData,
