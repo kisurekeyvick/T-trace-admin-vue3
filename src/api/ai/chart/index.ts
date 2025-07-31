@@ -73,3 +73,8 @@ export const clearAllConversation = () => {
   return request.delete({ url: `/aichat/admin/conversation/clear`})
 }
 
+/** 【AI对话】【会话分页】 */
+export const getConversationPage = (params: any) => {
+  return request.get({ url: '/aichat/admin/conversation/page', params })
+}
+
