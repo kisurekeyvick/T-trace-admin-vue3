@@ -98,6 +98,15 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
+        <el-button 
+          type="success"
+          plain
+          @click="handleSummaryAction('batchSubmit')"
+          :disabled="multipleSelection.length === 0"
+        >
+          <Icon class="mr-5px" icon="ep:pointer" />
+          批量交样
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -109,7 +118,10 @@
       :data="list"
       :width="1400"
       stripe
+      @selection-change="handleSelectionChange"
+      ref="multipleTableRef"
     >
+      <el-table-column align="left" fixed type="selection" width="55" />
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="采样单号" prop="code" />
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="projectName" />
       <el-table-column align="left" min-width="150" label="样品种类" prop="sampleTypeName" />
@@ -135,17 +147,17 @@
         label="操作" 
         align="center" 
         prop="type"
-        width="180"
+        width="150"
         fixed="right"
       >
         <template #default="scope">
-          <el-button link type="info" size="small" @click="handleViewSample(scope.row)">
-            采样单
-          </el-button>
-          <el-button link type="primary" size="small" @click="handleTag(scope.row)">
+          <el-button link type="primary" size="small" @click="handleSummaryAction('tag', scope.row)">
             标签
           </el-button>
-          <el-button link type="primary" size="small" @click="handleSubmitSample(scope.row)">
+          <el-button link type="primary" size="small" @click="handleSummaryAction('view', scope.row)">
+            采样单
+          </el-button>
+          <el-button link type="success" size="small" @click="handleSummaryAction('submit', scope.row)">
             交样
           </el-button>
         </template>
@@ -168,8 +180,12 @@ import { dateFormatter, dateFormatter2 } from '@/utils/formatTime';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import { pick, omit } from 'lodash-es';
+import { ElTable } from 'element-plus';
 import { getAuditStatusOptions, getAuditStatusList, getSamplingStatusOptions, getSamplingStatusList } from './config';
 import type { IListItem, IOptions } from './config';
+
+const router = useRouter();
+const message = useMessage();
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
@@ -194,6 +210,16 @@ const sampleStatusOptions = ref<IOptions>(getSamplingStatusOptions());
 /** 样品种类 */
 const sampleTypeOptions = ref<IOptions>([]);
 const flatSampleTypeOptions = ref<IOptions>([]);
+
+/**
+ * @function
+ * @desc 样品table多选选择
+ */
+const multipleSelection = ref<any[]>([]);
+const multipleTableRef = ref<InstanceType<typeof ElTable>>();
+const handleSelectionChange = (val: any[]) => {
+  multipleSelection.value = val;
+}
 
 /** 查询列表 */
 const getList = async () => {
@@ -244,23 +270,39 @@ const resetQuery = () => {
   handleQuery()
 }
 
-const handleTag = (record: any) => {
-
-}
-
-const handleViewSample = (record: any) => {
-
-}
-
-const handleSubmitSample = (record: any) => {
-
+/**
+ * @function
+ * @desc 汇总操作
+ */
+const handleSummaryAction = async (action: 'view' | 'tag' | 'submit' | 'batchSubmit', record?: any) => {
+  if (action === 'submit') {
+    /** 交样 */
+    await message.confirm(`是否确认交样?`, '提示');
+    /** TODO: 接口联调 */
+    message.success('交样成功');
+    handleQuery();
+  } else if (action === 'view') {
+    /** 采用单预览 */
+    router.push(`/sample/plan/sampleOrderSummaryFormPage?orderId=${record.id}`);
+  } else if (action === 'tag') {
+    /** 标签 */
+    router.push(`/sample/plan/sampleOrderSummaryTagPage?orderId=${record.id}`);
+  } else if (action === 'batchSubmit') {
+    /** 批量交样 */
+    /** TODO: 接口联调 */
+    await message.confirm(`是否确认批量交样?`, '提示');
+    message.success('交样成功');
+    multipleSelection.value = [];
+    multipleTableRef?.value?.clearSelection();
+    handleQuery();
+  }
 }
 
 /**
  * @function
  * @desc 加载基础词典相关信息数据
  */
- const loadDictData = () => {
+const loadDictData = () => {
   const samplePayload = {
     pageNo: 1,
     pageSize: -1

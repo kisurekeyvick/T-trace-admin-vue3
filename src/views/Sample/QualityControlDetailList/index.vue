@@ -302,10 +302,10 @@
   </ContentWrap>
 
   <div class="footer">
-      <el-button type="primary" plain class="big-btn" @click="handleBack">
-        返回
-      </el-button>
-    </div>
+    <el-button class="big-btn" @click="handleBack">
+      返回
+    </el-button>
+  </div>
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/entrust/entrustSample/index';
