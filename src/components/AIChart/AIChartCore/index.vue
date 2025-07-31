@@ -71,6 +71,7 @@ import {
   startConversation,
   chatStream,
   regenerateStream,
+  trimConversationAfter,
   getHistoryConversation,
   getMyConversationIDList,
   deleteHistoryConversation,
@@ -175,18 +176,25 @@ const onStop = function () {
  * @function
  * @desc 对AI的回答做操作
  */
-const handleOperation = function (type, itemIndex: number) {
+const handleOperation = async function (type, itemIndex: number) {
   if (type === "replay") {
     /** AI重新作答 */
     if (isStreamLoad.value) return;
-    const item = chatList.value[itemIndex];
-    if (!item) return;
-    item.content = "";
-    item.reasoning = "";
+    /** 删除本地和远程多余的会话记录 */
+    const keepCount = chatList.value.length - itemIndex - 1;
+    await trimConversationAfter(conversationId.value, keepCount);
+    if (itemIndex > 0) {
+      chatList.value.splice(0, itemIndex);
+    }
+
+    const target = chatList.value[0];
+    if (!target) return;
+    target.content = "";
+    target.reasoning = "";
 
     /** 重新回答内容 */
-    const preChat = chatList.value[itemIndex + 1];
-    regenerateAnswer(itemIndex, preChat.content);
+    const preChat = chatList.value[1];
+    regenerateAnswer(0, preChat?.content);
   }
 };
 
