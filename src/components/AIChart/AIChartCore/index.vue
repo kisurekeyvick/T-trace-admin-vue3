@@ -68,6 +68,7 @@ import {
   regenerateStream,
   getHistoryConversation,
   getMyConversationIDList,
+  deleteHistoryConversation,
 } from "@/api/ai/chart";
 import { ArrowDownIcon, CheckCircleIcon } from "tdesign-icons-vue-next";
 import dayjs from "dayjs";
@@ -133,7 +134,19 @@ const conversationId = ref<string>("");
  * @desc 清空历史回话消息
  */
 const clearConfirm = function () {
-  chatList.value = [];
+  if (conversationId.value) {
+    deleteHistoryConversation(conversationId.value)
+      .then(() => {
+        chatList.value = [];
+        initDefaultConversation();
+      })
+      .catch((error) => {
+        console.error("删除会话失败:", error);
+      });
+  } else {
+    chatList.value = [];
+    initDefaultConversation();
+  }
 };
 
 /**

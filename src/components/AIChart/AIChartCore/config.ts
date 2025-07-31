@@ -12,38 +12,6 @@ export const fetchSSE = async (
 ) => {
   const { success, fail, complete } = options
 
-  let isRun = false;
-  const strList: any[] = [];
-  const emitSuccess = (event?: any) => {
-    if (strList.length > 0) {
-      const strItem = strList.shift();
-      success(strItem);
-      requestAnimationFrame(emitSuccess);
-    } else if (strList.length === 0) {
-      isRun = false;
-    }
-  };
-  const timeQueue = (jsonData) => {
-    const { data: { delta: { role, content, reasoning_content } }, type } = jsonData;
-    const list = (content || reasoning_content).split('').map(item => {
-      return {
-        type,
-        data: {
-          delta: {
-            role,
-            ...content && { content: item },
-            ...reasoning_content && { reasoning_content: item }
-          }
-        }
-      };
-    });
-    strList.push(...list);
-    if (!isRun) {
-      isRun = true;
-      requestAnimationFrame(emitSuccess);
-    }
-  };
-
   const responsePromise = fetchFn().catch((e) => {
     const msg = e.toString() || '流式接口异常';
     complete?.(false, msg)
@@ -57,12 +25,12 @@ export const fetchSSE = async (
         fail?.()
         throw new Error('Request failed')
       }
+
       const reader = response.body?.getReader()
       const decoder = new TextDecoder()
       if (!reader) throw new Error('No reader available')
 
-      const bufferArr: string[] = []
-      let dataText: string = ''
+      let buffer = ''
       const event: { type: string | null; data: any } = { type: null, data: null }
 
       async function processText({
@@ -73,44 +41,55 @@ export const fetchSSE = async (
           complete?.(true)
           return Promise.resolve()
         }
-        const chunk = decoder.decode(value)
-        const buffers = chunk.toString().split(/\r?\n/)
-        bufferArr.push(...buffers)
+        buffer += decoder.decode(value, { stream: true })
 
-        console.log('bufferArr', bufferArr)
+        let index
+        while ((index = buffer.indexOf('\n')) !== -1) {
+          const rawEvent = buffer.slice(0, index).trim()
+          buffer = buffer.slice(index + 1)
 
-        const i = 0;
-        while (i < bufferArr.length) {
-          const line = bufferArr[i]
-          if (line) {
-            dataText += line
-            const response = line.slice(5);
-            console.log('response', response)
-            if (response === '[DONE]') {
-              event.type = 'finish'
-              dataText = ''
-            } else if (response.trim()) {
-              const choices = JSON.parse(response.trim())?.choices?.[0]
-              if (choices?.finish_reason === 'stop') {
+          if (rawEvent.startsWith('data:')) {
+            const dataStr = rawEvent.slice(5).trim()
+            if (dataStr) {
+              if (dataStr === '[DONE]') {
                 event.type = 'finish'
-                dataText = ''
               } else {
-                event.type = 'delta'
-                event.data = choices
+                try {
+                  const json = JSON.parse(dataStr)
+                  const choices = json?.choices?.[0]
+                  if (choices?.finish_reason === 'stop') {
+                    event.type = 'finish'
+                  } else {
+                    event.type = 'delta'
+                    event.data = choices
+                  }
+                } catch (err) {
+                  console.log('JSON parse error', err)
+                }
+              }
+
+              if (event.type) {
+                if (event.data) {
+                  const jsonData = JSON.parse(
+                    JSON.stringify({ type: event.type, data: event.data })
+                  )
+                  // 直接 success，一次加全部
+                  success(jsonData)
+                  if (jsonData.type === 'finish') {
+                    complete?.(true)
+                  }
+                } else if (event.type === 'finish') {
+                  complete?.(true)
+                }
+                event.type = null
+                event.data = null
               }
             }
           }
-          if (event.type && event.data) {
-            const jsonData = JSON.parse(JSON.stringify(event))
-            timeQueue(jsonData);
-            // success(jsonData);
-            event.type = null
-            event.data = null
-          }
-          bufferArr.splice(i, 1)
         }
-        return reader!.read().then(processText)
-      };
+
+        return reader.read().then(processText)
+      }
 
       return reader.read().then(processText)
     }).catch((err) => {
