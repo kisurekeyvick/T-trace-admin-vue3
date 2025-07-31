@@ -58,6 +58,12 @@
           {{ scope.row.startTime ? dayjs(scope.row.startTime).format('YYYY-MM-DD HH:mm:ss') : '-' }}
         </template>
       </el-table-column>
+      <el-table-column label="操作" align="center" width="150">
+        <template #default="scope">
+          <el-button link type="primary" size="small" @click="handleView(scope.row)">查看详情</el-button>
+          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">删除</el-button>
+        </template>
+      </el-table-column>
     </el-table>
 
     <Pagination
@@ -67,10 +73,31 @@
       @pagination="getList"
     />
   </ContentWrap>
+
+  <Dialog v-model="detailVisible" title="会话详情" width="800" scroll>
+    <el-table v-loading="detailLoading" :data="detailList">
+      <el-table-column label="角色" prop="role" width="80" />
+      <el-table-column label="时间" width="180">
+        <template #default="scope">
+          {{ scope.row.timestamp ? dayjs(scope.row.timestamp).format('YYYY-MM-DD HH:mm:ss') : '-' }}
+        </template>
+      </el-table-column>
+      <el-table-column label="内容">
+        <template #default="scope">
+          {{ scope.row.content || scope.row.reasoning }}
+        </template>
+      </el-table-column>
+    </el-table>
+  </Dialog>
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs'
-import { clearAllConversation, getConversationPage } from '@/api/ai/chart'
+import {
+  clearAllConversation,
+  getConversationPage,
+  getHistoryConversation,
+  deleteHistoryConversation
+} from '@/api/ai/chart'
 
 const message = useMessage()
 
@@ -78,6 +105,7 @@ const loading = ref<boolean>(false)
 const deleteLoading = ref<boolean>(false)
 const total = ref(0)
 const list = ref<any[]>([])
+const detailList = ref<any[]>([])
 
 const queryParams = reactive<any>({
   pageNo: 1,
@@ -87,6 +115,8 @@ const queryParams = reactive<any>({
   beginTime: [] as [Date, Date] | []
 })
 const queryFormRef = ref()
+const detailVisible = ref(false)
+const detailLoading = ref(false)
 
 /** 查询列表 */
 const getList = async () => {
@@ -137,6 +167,29 @@ const handleOneClickDeleteAll = () => {
     .finally(() => {
       deleteLoading.value = false
     })
+}
+
+/** 查看详情 */
+const handleView = async (record: any) => {
+  detailLoading.value = true
+  try {
+    const res = await getHistoryConversation(record.id)
+    detailList.value = Array.isArray(res) ? res : []
+    detailVisible.value = true
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+/** 删除会话 */
+const handleDelete = async (record: any) => {
+  try {
+    await message.confirm('是否确认删除当前会话?', '提示')
+    deleteHistoryConversation(record.id).then(() => {
+      message.success('删除成功')
+      getList()
+    })
+  } catch {}
 }
 
 onMounted(() => {
