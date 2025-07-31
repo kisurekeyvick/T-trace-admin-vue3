@@ -48,6 +48,11 @@ export const regenerateStream = (
   })
 }
 
+/** Trim conversation items after the specified count */
+export const trimConversationAfter = (id: string, count: number) => {
+  return request.delete({ url: `/aichat/conversation/${id}/after/${count}` })
+}
+
 /** 【AI对话】【获取历史会话】 */
 export const getHistoryConversation = (id: string) => {
   return request.get({ url: `/aichat/conversation/${id}`})
