@@ -29,7 +29,7 @@
         <el-date-picker
           v-model="queryParams.beginTime"
           type="datetimerange"
-          class="!w-350px"
+          class="!w-240px"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
           format="YYYY-MM-DD HH:mm:ss"
@@ -43,25 +43,47 @@
         <el-button @click="resetQuery">
           <Icon class="mr-5px" icon="ep:refresh" />重置
         </el-button>
-        <el-button type="danger" @click="handleOneClickDeleteAll" :loading="deleteLoading">一键清空全部会话记录</el-button>
+        <el-button 
+          type="danger" 
+          @click="handleOneClickDeleteAll" 
+          :loading="deleteLoading"
+          v-hasRole="['super_admin']"
+        >
+          <Icon class="mr-5px" icon="ep:delete" />
+          一键清空全部会话记录
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
 
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="会话ID" prop="id" width="160" />
-      <el-table-column label="发起人ID" prop="userId" width="100" />
-      <el-table-column label="发起人昵称" prop="nickname" />
-      <el-table-column label="开始时间" prop="startTime" width="180">
+    <el-table
+      v-loading="loading"
+      :data="list"
+      :width="1400"
+      stripe
+    >
+      <el-table-column align="left" fixed label="会话ID" show-overflow-tooltip prop="id" width="350" />
+      <!-- <el-table-column align="left" label="发起人ID" prop="userId" width="100" /> -->
+      <el-table-column align="left" fixed min-width="200" label="发起人" show-overflow-tooltip prop="nickname" />
+      <el-table-column align="left" label="开始时间" prop="startTime" width="180" :formatter="dateFormatter">
         <template #default="scope">
           {{ scope.row.startTime ? dayjs(scope.row.startTime).format('YYYY-MM-DD HH:mm:ss') : '-' }}
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" width="150">
+      <el-table-column 
+        fixed="right"
+        label="操作" 
+        align="center" 
+        width="150"
+      >
         <template #default="scope">
-          <el-button link type="primary" size="small" @click="handleView(scope.row)">查看详情</el-button>
-          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">删除</el-button>
+          <el-button link type="info" size="small" @click="handleView(scope.row)">详情</el-button>
+          <el-button 
+            link type="danger" size="small" 
+            @click="handleDelete(scope.row)"
+            v-hasRole="['super_admin']"
+          >删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -74,15 +96,19 @@
     />
   </ContentWrap>
 
-  <Dialog v-model="detailVisible" title="会话详情" width="800" scroll>
-    <el-table v-loading="detailLoading" :data="detailList">
-      <el-table-column label="角色" prop="role" width="80" />
-      <el-table-column label="时间" width="180">
-        <template #default="scope">
-          {{ scope.row.timestamp ? dayjs(scope.row.timestamp).format('YYYY-MM-DD HH:mm:ss') : '-' }}
-        </template>
-      </el-table-column>
-      <el-table-column label="内容">
+  <Dialog 
+    v-model="detailVisible" 
+    title="会话详情" 
+    width="900"
+  >
+    <el-table 
+      v-loading="detailLoading" 
+      :max-height="450"
+      :data="detailList"
+    >
+      <el-table-column label="角色" prop="roleFormat" min-width="150" />
+      <el-table-column label="时间" width="180" prop="timestamp" :formatter="dateFormatter" />
+      <el-table-column label="内容" min-width="400" show-overflow-tooltip>
         <template #default="scope">
           {{ scope.row.content || scope.row.reasoning }}
         </template>
@@ -91,13 +117,15 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import dayjs from 'dayjs'
+import { dateFormatter } from '@/utils/formatTime';
+import dayjs from 'dayjs';
 import {
   clearAllConversation,
   getConversationPage,
   getHistoryConversation,
   deleteHistoryConversation
-} from '@/api/ai/chart'
+} from '@/api/ai/chart';
+import { aiNameList } from '@/components/AIChart/AIChartCore/config';
 
 const message = useMessage()
 
@@ -155,7 +183,9 @@ const resetQuery = () => {
  * @function
  * @desc 一键清空全部会话记录
  */
-const handleOneClickDeleteAll = () => {
+const handleOneClickDeleteAll = async () => {
+  await message.confirm(`是否确认一键删除所有会话记录?`, '提示');
+
   deleteLoading.value = true
   clearAllConversation()
     .then((res) => {
@@ -174,7 +204,12 @@ const handleView = async (record: any) => {
   detailLoading.value = true
   try {
     const res = await getHistoryConversation(record.id)
-    detailList.value = Array.isArray(res) ? res : []
+    detailList.value = Array.isArray(res) ? res.map(item => {
+      return {
+        ...item,
+        roleFormat: aiNameList[item.role]
+      }
+    }) : []
     detailVisible.value = true
   } finally {
     detailLoading.value = false

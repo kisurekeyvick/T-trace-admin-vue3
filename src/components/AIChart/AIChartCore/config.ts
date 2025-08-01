@@ -114,7 +114,7 @@ export interface IChartItem {
   [key: string]: any
 }
 
-const aiNameList = {
+export const aiNameList = {
   [RoleEnum.user]: '自己',
   [RoleEnum.assistant]: 'AI助手'
 }
