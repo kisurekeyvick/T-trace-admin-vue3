@@ -4,3 +4,10 @@
   justify-content: center;
   flex-direction: column;
 }
+
+.scroll-cell {
+  max-height: 120px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}

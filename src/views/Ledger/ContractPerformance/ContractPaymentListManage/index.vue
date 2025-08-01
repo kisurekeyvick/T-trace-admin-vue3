@@ -189,7 +189,7 @@
 
   <template v-if="downFileProps.show">
     <UploadLedgerFile 
-      title="上传合同付款申请、审批管理"
+      title="上传合同付款登记申请、审批管理"
       importUrl="trace/ledger-contract-payment-approval/import"
       @download="uploadLedgerFileAction('download', $event)"
       @close="uploadLedgerFileAction('close')"
@@ -197,7 +197,7 @@
     />
   </template>
   <!-- <div>
-    合同付款申请、审批管理
+    合同付款登记申请、审批管理
     
     序号	申请时间	申请内容	申请金额	币种	交易单位	申请人	审批人	审批结果	审批日期
 								通过/不通过	
@@ -302,7 +302,7 @@ const handleExport = async () => {
     const data = await apis.exportLedgerContractPaymentApproval({
       ...queryParams, pageSize: -1
     })
-    download.excel(data, '合同付款申请、审批管理.xlsx');
+    download.excel(data, '合同付款登记申请、审批管理.xlsx');
   } catch {
   } finally {
     exportLoading.value = false
@@ -324,7 +324,7 @@ const handleExport = async () => {
   } else if (action === 'download') {
     const { download } = event;
     const data = await apis.getImportTemplate();
-    download.excel(data, '合同付款申请、审批管理模版.xlsx');
+    download.excel(data, '合同付款登记申请、审批管理模版.xlsx');
   }
 }
 

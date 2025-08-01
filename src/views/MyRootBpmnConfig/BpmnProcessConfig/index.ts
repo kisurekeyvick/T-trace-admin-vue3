@@ -43,7 +43,7 @@ export const enum BpmnProcessDefinitionKeyEnum {
   financeInvoice = 'finance_invoice',
   /** 【账目管理组】【退款申请】 */
   financeRefund = 'finance_refund',
-  /** 【账目管理组】【付款申请】 */
+  /** 【账目管理组】【付款登记申请】 */
   financePayment = 'finance_payment',
 }
 
@@ -139,9 +139,9 @@ export const enum BpmnFinanceRefundStepEnum {
   RefundProcessing = 'refundProcessing'
 }
 
-/** 【账目管理组】【付款申请】审批步骤 */
+/** 【账目管理组】【付款登记申请】审批步骤 */
 export const enum BpmnFinancePaymentStepEnum {
-  /** 【步骤1】付款申请 */
+  /** 【步骤1】付款登记申请 */
   FinancePaymentApproval = 'Activity_0t53vur',
   /** 【步骤2】财务处理 */
   PaymentProcessing = 'Activity_1k0y2fj'

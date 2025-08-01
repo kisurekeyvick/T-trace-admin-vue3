@@ -66,7 +66,7 @@
           plain
           @click="handlePaymentAction('add')">
           <Icon class="mr-5px" icon="ep:plus" />
-          付款申请
+          付款登记申请
         </el-button>
       </el-form-item>
     </el-form>

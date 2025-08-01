@@ -99,20 +99,23 @@
   <Dialog 
     v-model="detailVisible" 
     title="会话详情" 
-    width="900"
+    width="1200"
   >
     <el-table 
       v-loading="detailLoading" 
       :max-height="450"
       :data="detailList"
     >
-      <el-table-column label="角色" prop="roleFormat" min-width="150" />
-      <el-table-column label="时间" width="180" prop="timestamp" :formatter="dateFormatter" />
-      <el-table-column label="内容" min-width="400" show-overflow-tooltip>
-        <template #default="scope">
-          {{ scope.row.content || scope.row.reasoning }}
-        </template>
-      </el-table-column>
+      <el-table-column label="角色" prop="roleFormat" min-width="80" />
+      <el-table-column label="时间" width="150" prop="timestamp" :formatter="dateFormatter" />
+     <el-table-column label="内容" min-width="600">
+  <template #default="scope">
+    <div class="scroll-cell">
+      {{ scope.row.content || scope.row.reasoning }}
+    </div>
+  </template>
+</el-table-column>
+
     </el-table>
   </Dialog>
 </template>
