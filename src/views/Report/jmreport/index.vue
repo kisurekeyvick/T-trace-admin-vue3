@@ -1,8 +1,9 @@
 <template>
   <!-- <doc-alert title="报表设计器" url="https://doc.iocoder.cn/report/" /> -->
-
-  <ContentWrap :bodyStyle="{ padding: '0px' }" class="!mb-0">
+  <ContentWrap>
     <span>{{ src }}</span>
+  </ContentWrap>
+  <ContentWrap :bodyStyle="{ padding: '0px' }" class="!mb-0">
     <IFrame :src="src" />
   </ContentWrap>
 </template>
