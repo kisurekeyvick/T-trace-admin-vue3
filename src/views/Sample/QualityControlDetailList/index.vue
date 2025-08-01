@@ -562,7 +562,8 @@ const getSampleList = async () => {
 
   try {
     const payload = {
-      ...querySampleParams
+      ...querySampleParams,
+      qualityControl: false
     };
 
     const { list: dataList, total: totalValue } = await apis.getEntrustSampleDetailList(payload);
