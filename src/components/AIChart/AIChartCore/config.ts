@@ -119,9 +119,10 @@ export const aiNameList = {
   [RoleEnum.assistant]: 'AI助理'
 }
 
-/** AI机器人头像 */
-const assistantAvatar = 'src/assets/imgs/tl_logo_s.png';
 
+import tlLogoS from '@/assets/imgs/tl_logo_s.png'
+/** AI机器人头像 */
+const assistantAvatar = "https://tdesign.gtimg.com/site/chat-avatar.png";
 
 /**
  * @function
