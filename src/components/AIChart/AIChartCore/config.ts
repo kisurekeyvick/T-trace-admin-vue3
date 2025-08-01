@@ -115,12 +115,13 @@ export interface IChartItem {
 }
 
 export const aiNameList = {
-  [RoleEnum.user]: '自己',
-  [RoleEnum.assistant]: 'AI助手'
+  [RoleEnum.user]: '用户',
+  [RoleEnum.assistant]: 'AI助理'
 }
 
 /** AI机器人头像 */
-const assistantAvatar = 'https://tdesign.gtimg.com/site/chat-avatar.png';
+const assistantAvatar = 'src/assets/imgs/tl_logo_s.png';
+
 
 /**
  * @function
