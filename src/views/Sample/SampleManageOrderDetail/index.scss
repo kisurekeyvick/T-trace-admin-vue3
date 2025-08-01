@@ -5,3 +5,18 @@
 .elTag {
   margin: 4px;
 }
+
+.messageAlert {
+  margin-bottom: 20px;
+}
+
+.tableOperations {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+
+  button {
+    margin-left: 12px;
+  }
+}

@@ -63,14 +63,28 @@
       </el-form>
     </ContentWrap>
     
-
     <!-- 列表 -->
     <ContentWrap>
+      <template v-if="multipleSelection.length > 0">
+        <div class="tableOperations">
+          <el-button type="primary" @click="handleSampleAction('addBatchSampleRemark')">采样备注</el-button>
+          <el-button type="primary" @click="handleSampleAction('oneClickBuildSample')">一键生成采样单</el-button>
+          <el-button type="primary" @click="handleSampleAction('addBatchBuildSample')">生成采样单</el-button>
+        </div>
+      </template>
+      <template v-else>
+        <div class="messageAlert">
+          <el-alert title="您可以勾选列表项，进行批量操作" type="warning" :closable="false" />
+        </div>
+      </template>
+
       <el-table 
         v-loading="loading"
         :data="list"
         :width="1400"
         stripe
+        @selection-change="handleSelectionChange"
+        ref="multipleTableRef"
       >
         <el-table-column align="left" type="selection" width="55" />
         <el-table-column align="left" fixed width="200" show-overflow-tooltip label="样品编号" prop="detectionSampleCode" />
@@ -130,6 +144,14 @@
           @complete="handleCompleteSampleDetailForm"
         />
       </template>
+
+      <template v-if="sampleRemarkModalProps.show">
+        <SampleRemarkDialog 
+          title="采样备注"
+          @close="handleSampleAction('closeBatchSampleRemark')"
+          @complete="handleCompleteSampleRemark"
+        />
+      </template>
     </ContentWrap>
   </div>
 </template>
@@ -139,8 +161,10 @@ import * as SamplePlanApis from '@/api/sample/plan/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import type { FormInstance } from 'element-plus';
+import { ElTable } from 'element-plus';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import SampleManageOrderDetailDialog from './components/SampleManageOrderDetailDialog/index.vue';
+import SampleRemarkDialog from './components/SampleRemarkDialog/index.vue';
 import { useRouter } from 'vue-router';
 import { cloneDeep } from 'lodash-es';
 import type { IOptions, IListItem } from './config';
@@ -173,6 +197,15 @@ const actionRef = ref<string>('');
 const samplePlanId = ref<string>('');
 const samplePlanDetail = ref<any>({});
 
+/**
+ * @function
+ * @desc 样品table多选选择
+ */
+const multipleSelection = ref<any[]>([]);
+const multipleTableRef = ref<InstanceType<typeof ElTable>>();
+const handleSelectionChange = (val: any[]) => {
+  multipleSelection.value = val;
+}
 
 /** 样品种类 */
 const sampleTypeOptions = ref<IOptions>([]);
@@ -193,6 +226,14 @@ const orderModalProps = ref<{
   title: '',
   action: 'add',
   record: null
+});
+
+/** 采样备注 */
+const sampleRemarkModalProps = ref<{
+  show: boolean
+  data: any
+}>({
+  show: false, data: {}
 });
 
 /**
@@ -243,7 +284,13 @@ const getList = async () => {
  * @function
  * @desc 针对采样单做操作
  */
-const handleSampleAction = (action: 'add' | 'edit' | 'close', record?: any) => {
+const handleSampleAction = (
+  action: 'add' | 'edit' | 'close' | 
+          'addBatchSampleRemark' | 'closeBatchSampleRemark' |
+          'oneClickBuildSample' | 
+          'addBatchBuildSample', 
+  record?: any
+) => {
   if (action === 'add') {
     orderModalProps.value = {
       show: true,
@@ -253,7 +300,32 @@ const handleSampleAction = (action: 'add' | 'edit' | 'close', record?: any) => {
     };
   }  else if (action === 'close') {
     orderModalProps.value.show = false;
+  } else if (action === 'addBatchSampleRemark') {
+    /** 展示 采样备注 */
+    sampleRemarkModalProps.value = {
+      show: true,
+      data: multipleSelection.value.map(i => i.id)
+    };
+  } else if (action === 'closeBatchSampleRemark') {
+    /** 关闭 采样备注 */
+    sampleRemarkModalProps.value.show = false;
+  } else if (action === 'oneClickBuildSample') {
+    /** 一键生成采样单 */
+  } else if (action === 'addBatchBuildSample') {
+    /** 批量选择生成采样单 */
   }
+}
+
+/**
+ * @function
+ * @desc 完成采样备注
+ */
+const handleCompleteSampleRemark = (data: any) => {
+  handleSampleAction('closeBatchSampleRemark');
+  
+  /** TDDO: 接口联调 */
+  message.success('备注成功');
+  getList();
 }
 
 /**

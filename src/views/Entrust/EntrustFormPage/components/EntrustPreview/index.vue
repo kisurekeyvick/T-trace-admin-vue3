@@ -17,9 +17,9 @@ const emit = defineEmits(['audit']);
 
 /** 传递的参数 */
 const props = defineProps<{
-  entrustRecord: any
-  factorMethodList: any[]
-  measurePointsList: any[]
+  entrustRecord?: any
+  factorMethodList?: any[]
+  measurePointsList?: any[]
   action: 'add' | 'edit' | 'view'
   entrustID: string
 }>();

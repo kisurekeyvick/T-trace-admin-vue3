@@ -8,7 +8,7 @@
     <el-form
       ref="formRef"
       :model="formData"
-      label-width="100px"
+      label-width="110px"
       v-loading="formProps.loading"
     >
       <div class="formBox" v-if="action === 'add'">
@@ -61,7 +61,11 @@
             >
               <el-select  
                 v-model="formData.detectionId" 
-                clearable placeholder="请选择"
+                allow-create
+                clearable 
+                filterable
+                :multiple="false"
+                placeholder="请选择"
                 class="!w-240px"
               >
                 <el-option
@@ -364,8 +368,8 @@ const submit = () => {
       id: props?.record?.id,
       entrustContractId: props.entrust.id,
       ...pick(formData, ['detectionId']),
-      detectionName: detectionTarget.label,
-      detectionId: detectionTarget.value
+      detectionName: detectionTarget?.label || detectionId,
+      detectionId: detectionTarget?.value || detectionId
     };
     
     let useApiFunc: Promise<any> = Promise.resolve('');

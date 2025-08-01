@@ -76,7 +76,7 @@
             </el-form-item>
           </template>
 
-          <el-form-item label="回款金额(元):" prop="amount">
+          <el-form-item label="收款金额(元):" prop="amount">
             <el-input-number
               class="formItemInputNumber"
               v-model="formData.amount"
@@ -87,7 +87,7 @@
             />
           </el-form-item>
 
-        <el-form-item label="回款时间:" prop="date">
+        <el-form-item label="收款时间:" prop="date">
           <el-date-picker
             v-model="formData.date"
             type="date"
@@ -97,7 +97,7 @@
           />
         </el-form-item>
       
-          <el-form-item label="回款备注:" props="remark">
+          <el-form-item label="收款备注:" props="remark">
             <el-input
                 type='textarea'
                 :rows="4"

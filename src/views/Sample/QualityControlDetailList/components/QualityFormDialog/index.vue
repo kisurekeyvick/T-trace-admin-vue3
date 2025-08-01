@@ -126,10 +126,10 @@ const submit = () => {
       ])
     }
 
-    const useApiFunc = props.action === 'add' ? QualityListApis.createQualityControl({
+    const useApiFunc = props.action === 'add' ? QualityListApis.batchCreateQualityControl([{
         ...otherPayload,
         ...formData,
-      }) : QualityListApis.updateQualityControl({
+      }]) : QualityListApis.updateQualityControl({
         ...otherPayload,
         ...formData,
         id: props.record.qualityId

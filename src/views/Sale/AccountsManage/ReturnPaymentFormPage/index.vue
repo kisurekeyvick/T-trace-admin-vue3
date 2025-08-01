@@ -10,7 +10,7 @@
     >
       <!-- <template #FinanceReturnPaymentForm>
         <template v-if="financeReturnPaymentFormProps.show">
-          <el-divider content-position="left">财务确认回款登记</el-divider>
+          <el-divider content-position="left">财务确认收款登记</el-divider>
           <div class="RefundFormBox">
             <FinanceReturnPaymentForm 
               :action="financeReturnPaymentFormProps.action"

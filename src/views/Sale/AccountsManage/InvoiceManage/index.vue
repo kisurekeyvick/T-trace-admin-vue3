@@ -91,7 +91,7 @@
       <el-table-column align="left" width="180" label="开票日期" prop="date" :formatter="dateFormatter" />
       <el-table-column align="left" width="100" label="开票人" prop="invoiceIssuer" />
       <el-table-column align="left" min-width="150" label="开票金额(元)" prop="amount" />
-      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
+      <el-table-column align="left" min-width="300" show-overflow-tooltip label="备注" prop="remark" />
       <el-table-column align="left" min-width="180" label="创建时间" :formatter="dateFormatter" prop="createTime" />
       <el-table-column 
         fixed="right" 

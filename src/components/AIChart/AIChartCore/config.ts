@@ -1,101 +1,207 @@
-export class MockSSEResponse {
-  private controller!: ReadableStreamDefaultController<Uint8Array>;
-  private encoder = new TextEncoder();
-  private stream: ReadableStream<Uint8Array>;
-  private error: boolean;
-  private currentPhase: 'reasoning' | 'content' = 'reasoning';
+import dayjs from 'dayjs';
 
-  constructor(
-    private data: {
-      reasoning: string; // 推理内容
-      content: string; // 正式内容
+export interface FetchSSEOptions {
+  success: (data: any) => void
+  fail?: () => void
+  complete?: (isOk: boolean, msg?: string) => void
+}
+
+export const fetchSSE = async (
+  fetchFn: () => Promise<Response>,
+  options: FetchSSEOptions = {} as FetchSSEOptions
+) => {
+  const { success, fail, complete } = options
+
+  const responsePromise = fetchFn().catch((e) => {
+    const msg = e.toString() || '流式接口异常';
+    complete?.(false, msg)
+    return Promise.reject(e)
+  })
+
+  responsePromise
+    .then((response) => {
+      if (!response?.ok) {
+        complete?.(false, response.statusText)
+        fail?.()
+        throw new Error('Request failed')
+      }
+
+      const reader = response.body?.getReader()
+      const decoder = new TextDecoder()
+      if (!reader) throw new Error('No reader available')
+
+      let buffer = ''
+      const event: { type: string | null; data: any } = { type: null, data: null }
+
+      async function processText({
+        done,
+        value
+      }: ReadableStreamReadResult<Uint8Array>): Promise<void> {
+        if (done) {
+          complete?.(true)
+          return Promise.resolve()
+        }
+        buffer += decoder.decode(value, { stream: true })
+
+        let index
+        while ((index = buffer.indexOf('\n')) !== -1) {
+          const rawEvent = buffer.slice(0, index).trim()
+          buffer = buffer.slice(index + 1)
+
+          if (rawEvent.startsWith('data:')) {
+            const dataStr = rawEvent.slice(5).trim()
+            if (dataStr) {
+              if (dataStr === '[DONE]') {
+                event.type = 'finish'
+              } else {
+                try {
+                  const json = JSON.parse(dataStr)
+                  const choices = json?.choices?.[0]
+                  if (choices?.finish_reason === 'stop') {
+                    event.type = 'finish'
+                  } else {
+                    event.type = 'delta'
+                    event.data = choices
+                  }
+                } catch (err) {
+                  console.log('JSON parse error', err)
+                }
+              }
+
+              if (event.type) {
+                if (event.data) {
+                  const jsonData = JSON.parse(
+                    JSON.stringify({ type: event.type, data: event.data })
+                  )
+                  // 直接 success，一次加全部
+                  success(jsonData)
+                  if (jsonData.type === 'finish') {
+                    complete?.(true)
+                  }
+                } else if (event.type === 'finish') {
+                  complete?.(true)
+                }
+                event.type = null
+                event.data = null
+              }
+            }
+          }
+        }
+
+        return reader.read().then(processText)
+      }
+
+      return reader.read().then(processText)
+    }).catch((err) => {
+      console.log('解析错误', err)
+      fail?.()
+    })
+}
+
+export const enum RoleEnum {
+  user = 'user',
+  assistant = 'assistant',
+  error = 'error'
+}
+
+export interface IChartItem {
+  avatar: string
+  name: string
+  datetime: string
+  content?: string
+  reasoning?: string
+  role: RoleEnum
+  [key: string]: any
+}
+
+const aiNameList = {
+  [RoleEnum.user]: '自己',
+  [RoleEnum.assistant]: 'AI助手'
+}
+
+/** AI机器人头像 */
+const assistantAvatar = 'https://tdesign.gtimg.com/site/chat-avatar.png';
+
+/**
+ * @function
+ * @desc 获取默认助手问候语
+ * @param username 
+ * @returns 
+ */
+export const getDefaultAssistantChart = (username: string): IChartItem => ({
+  avatar: assistantAvatar,
+  name: aiNameList[RoleEnum.assistant],
+  datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
+  reasoning: '',
+  content: `你好${username}！😊 很高兴见到你，有什么我可以帮你的吗？`,
+  role: RoleEnum.assistant,
+  duration: 10
+});
+
+/**
+ * @function
+ * @desc 按下enter键，默认创建2条记录
+ * @param inputValue 
+ * @param options 
+ * @returns 
+ */
+export const buildChartWhenInputEnter = (inputValue: string, options: {
+  userAvatar: string
+}): IChartItem[] => {
+  return [
+    /** 空消息占位 */
+    {
+      avatar: assistantAvatar,
+      name: aiNameList[RoleEnum.assistant],
+      datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
+      content: '',
+      reasoning: '',
+      role: RoleEnum.assistant
     },
-    private delay: number = 100,
-    error = false,
-  ) {
-    this.error = error;
+    /** 自己发送的内容消息 */
+    {
+      avatar: options.userAvatar || assistantAvatar,
+      name: '自己',
+      datetime: `${dayjs().format('YYYY/MM/DD HH:mm:ss')}`,
+      content: inputValue,
+      role: RoleEnum.user
+    }
+  ]
+}
 
-    this.stream = new ReadableStream({
-      start: (controller) => {
-        this.controller = controller;
-        if (!this.error) {
-          // 如果不是错误情况，则开始推送数据
-          setTimeout(() => this.pushData(), this.delay); // 延迟开始推送数据
-        }
-      },
-      cancel() {},
-    });
+/**
+ * @function
+ * @desc format历史对话记录
+ * @param historyList 
+ * @param options 
+ * @returns 
+ */
+export const formatHistoryConversation = (historyList: Array<{
+  content?: string
+  reasoning?: string
+  role: RoleEnum
+  timestamp: number
+}>, options: {
+  userAvatar: string
+  username: string
+}): IChartItem[] => {
+  const avatarList = {
+    [RoleEnum.user]: options.userAvatar || assistantAvatar,
+    [RoleEnum.assistant]: assistantAvatar
   }
 
-  private pushData() {
-    try {
-      if (this.currentPhase === 'reasoning') {
-        // 推送推理内容
-        if (this.data.reasoning.length > 0) {
-          const chunk = JSON.stringify({
-            delta: {
-              reasoning_content: this.data.reasoning.slice(0, 1),
-              content: '',
-            },
-            finished: false,
-          });
-          this.controller.enqueue(this.encoder.encode(chunk));
-          this.data.reasoning = this.data.reasoning.slice(1);
-          // 设置下次推送
-          setTimeout(() => this.pushData(), this.delay);
-        } else {
-          // 推理内容推送完成，切换到正式内容
-          this.currentPhase = 'content';
-          setTimeout(() => this.pushData(), this.delay); // 立即开始推送正式内容
-          return;
-        }
-      }
+  console.log('historyList', historyList)
 
-      if (this.currentPhase === 'content') {
-        // 推送正式内容
-        if (this.data.content.length > 0) {
-          const chunk = JSON.stringify({
-            delta: {
-              reasoning_content: '',
-              content: this.data.content.slice(0, 1),
-            },
-            finished: this.data.content.length === 1, // 最后一个字符时标记完成
-          });
-          this.controller.enqueue(this.encoder.encode(chunk));
-          this.data.content = this.data.content.slice(1);
-
-          // 设置下次推送
-          setTimeout(() => this.pushData(), this.delay);
-        } else {
-          // const finalPayload = JSON.stringify({
-          //   delta: {
-          //     reasoning_content: '',
-          //     content: '',
-          //   },
-          //   finished: true,
-          // });
-          // this.controller.enqueue(this.encoder.encode(`${finalPayload}`));
-          // 全部内容推送完成
-          setTimeout(() => this.controller.close(), this.delay);
-          return;
-        }
-      }
-    } catch {}
-  }
-
-  getResponse(): Promise<Response> {
-    return new Promise((resolve) => {
-      // 使用setTimeout来模拟网络延迟
-      setTimeout(() => {
-        if (this.error) {
-          const errorResponseOptions = { status: 500, statusText: 'Internal Server Error' };
-
-          // 返回模拟的网络错误响应，这里我们使用500状态码作为示例
-          resolve(new Response(null, errorResponseOptions));
-        } else {
-          resolve(new Response(this.stream));
-        }
-      }, this.delay); // 使用构造函数中设置的delay值作为延迟时间
-    });
-  }
+  return historyList.sort((x, y) => y.timestamp - x.timestamp).map(item => {
+    const { content, role, timestamp, reasoning } = item;
+    return {
+      avatar: avatarList[role],
+      name: aiNameList[role],
+      datetime: `${dayjs(new Date(timestamp)).format('YYYY/MM/DD HH:mm:ss')}}`,
+      ...reasoning && { reasoning },
+      ...content && { content },
+      role,
+      duration: 10
+    }
+  });
 }

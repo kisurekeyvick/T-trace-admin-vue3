@@ -6,6 +6,7 @@
     @close="cancel()"
   >
     <AIChartCore 
+      height="calc(100vh - 200px)"
       ref="AIChartCoreRef"
     />
 

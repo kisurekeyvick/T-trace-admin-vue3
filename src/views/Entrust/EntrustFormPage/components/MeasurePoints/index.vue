@@ -197,7 +197,8 @@ const getList = async () => {
     const payload = {
       pageNo: 1,
       pageSize: -1,
-      entrustContractId: props.entrustRecord.id
+      entrustContractId: props.entrustRecord.id,
+      qualityControl: false
     };
     
     const { list: dataList, total: totalValue } = await apis.getEntrustSampleDetailList(payload);

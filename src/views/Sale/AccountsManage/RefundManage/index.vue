@@ -90,7 +90,7 @@
       <el-table-column align="left" min-width="250" label="客户名称" prop="customerName" />
       <el-table-column align="left" width="180" label="退款时间" prop="dateFormat" />
       <el-table-column align="left" min-width="150" label="退款金额(元)" prop="amount" />
-      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
+      <el-table-column align="left" min-width="300" show-overflow-tooltip label="备注" prop="remark" />
       <el-table-column 
         fixed="right" 
         label="操作" 

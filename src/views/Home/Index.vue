@@ -23,7 +23,9 @@
 
     <div class="aichart-box">
       <ContentWrap>
-        <AIChartCore />
+        <AIChartCore 
+          height="calc(100vh - 350px)"
+        />
       </ContentWrap>
     </div>
   </div>
