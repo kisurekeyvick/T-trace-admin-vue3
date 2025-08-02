@@ -5,7 +5,7 @@
   >
     <t-chat
       ref="chatRef"
-      :clear-history="chatList.length > 0 && !isStreamLoad"
+      :clear-history="chatList.length > 0 && !isStreamLoad && readable !== true"
       :data="chatList"
       :text-loading="loading"
       :is-stream-load="isStreamLoad"
@@ -26,9 +26,9 @@
             <div v-else style="display: flex; align-items: center">
               <CheckCircleIcon
                 style="
-                  color: var(--td-success-color-5);
-                  font-size: 20px;
                   margin-right: 8px;
+                  font-size: 20px;
+                  color: var(--td-success-color-5);
                 "
               />
               <span>已深度思考</span>
@@ -44,12 +44,14 @@
       <template #actions="{ item, index }">
         <t-chat-action
           :content="item.content"
-          :operation-btn="['replay', 'copy']"
+          :operation-btn="operationBtn"
           @operation="handleOperation($event, index)"
         />
       </template>
       <template #footer>
-        <t-chat-input :stop-disabled="isStreamLoad" @send="inputEnter" @stop="onStop" />
+        <template v-if="!readable">
+          <t-chat-input :stop-disabled="isStreamLoad" @send="inputEnter" @stop="onStop" />
+        </template>
       </template>
     </t-chat>
     <t-button
@@ -89,13 +91,26 @@ import type { IChartItem } from "./config";
 
 /** 传递的参数 */
 const props = defineProps<{
+  /** 默认高度 */
   height?: string
+  /** 默认会话ID */
+  defaultConversationId?: string
+  /** 是否只读 */
+  readable?: boolean
 }>();
 
 /** 人员信息 */
 const userStore = useUserStore();
 const userAvatar = formatAvatarUrl(userStore.getUser.avatar);
 const username = userStore.getUser.nickname;
+
+const operationBtn = computed(() => {
+  if (props.readable) {
+    return [];
+  } else {
+    return ['replay', 'copy'];
+  }
+})
 
 /** 初始化信息 */
 const initInfo = ref<{
@@ -320,15 +335,6 @@ const initDefaultConversation = () => {
   buildConversationID();
 };
 
-const backToPageBottom = () => {
-  console.log('document.body.scrollHeight', document.body.scrollHeight)
-
-  window.scrollTo({
-    top: document.body.scrollHeight,
-    behavior: 'smooth'
-  });
-}
-
 /**
  * @function
  * @desc 获取历史会话记录
@@ -354,18 +360,30 @@ const loadHistoryChart = (id: string) => {
     });
 };
 
-onMounted(() => {
-  getMyConversationIDList()
-    .then((res) => {
-      if (Array.isArray(res) && res.length > 0) {
-        loadHistoryChart(res[0]);
-      } else {
-        initDefaultConversation();
-      }
+/**
+ * @function
+ * @desc 初始化
+ */
+const initData = () => {
+  if (props.defaultConversationId) {
+    loadHistoryChart(props.defaultConversationId);
+  } else {
+    getMyConversationIDList()
+      .then((res) => {
+        if (Array.isArray(res) && res.length > 0) {
+          loadHistoryChart(res[0]);
+        } else {
+          initDefaultConversation();
+        }
     })
     .catch(() => {
       initDefaultConversation();
     });
+  }
+}
+
+onMounted(() => {
+  initData();
 });
 </script>
 <script lang="ts">
