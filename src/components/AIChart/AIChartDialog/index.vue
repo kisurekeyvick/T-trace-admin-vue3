@@ -1,32 +1,24 @@
 <template>
-  <Dialog 
-    v-model="dialogVisible" 
-    :title="title || 'AI对话'" 
-    width="1200"
+  <Dialog
+    v-model="dialogVisible"
+    :title="title || 'AI助理'"
+    width="600"
+    :showClose="false"
     @close="cancel()"
   >
-    <AIChartCore 
-      height="calc(100vh - 200px)"
-      ref="AIChartCoreRef"
-    />
-
-    <template #footer>
-      <div class="dialog-footer">
-        <el-button @click="cancel()">关闭</el-button>
-      </div>
-    </template>
+    <AIChartCore height="calc(100vh - 250px)" ref="AIChartCoreRef" layout="single" />
   </Dialog>
 </template>
 <script lang="ts" setup>
-import AIChartCore from '../AIChartCore/index.vue';
+import AIChartCore from "../AIChartCore/index.vue";
 
 /** 传递的参数 */
 const props = defineProps<{
-  title: string
+  title: string;
 }>();
 
 /** emit事件 */
-const emit = defineEmits(['close']);
+const emit = defineEmits(["close"]);
 
 const AIChartCoreRef = ref<any>(null);
 
@@ -37,12 +29,12 @@ const dialogVisible = ref(true);
  * @desc 取消
  */
 const cancel = () => {
-  emit('close');
-}
+  emit("close");
+};
 </script>
 <script lang="ts">
-export default { name: 'AIChartDialog' };
+export default { name: "AIChartDialog" };
 </script>
 <style lang="scss" scoped>
-@import url('./index.scss');
+@import url("./index.scss");
 </style>

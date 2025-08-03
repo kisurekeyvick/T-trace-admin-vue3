@@ -1,16 +1,15 @@
 <template>
-  <div 
-    class="AIChartCore chat-box" 
-    v-loading="initInfo.initConversation"
-  >
+  <div class="AIChartCore chat-box" v-loading="initInfo.initConversation">
     <t-chat
       ref="chatRef"
+      :layout="props.layout || 'both'"
       :clear-history="chatList.length > 0 && !isStreamLoad && readable !== true"
       :data="chatList"
       :text-loading="loading"
       :is-stream-load="isStreamLoad"
+      animation="skeleton"
       :style="{
-        height: height || '600px'
+        height: height || '600px',
       }"
       @scroll="handleChatScroll"
       @clear="clearConfirm"
@@ -92,11 +91,13 @@ import type { IChartItem } from "./config";
 /** 传递的参数 */
 const props = defineProps<{
   /** 默认高度 */
-  height?: string
+  height?: string;
   /** 默认会话ID */
-  defaultConversationId?: string
+  defaultConversationId?: string;
   /** 是否只读 */
-  readable?: boolean
+  readable?: boolean;
+  /** layout 形式 */
+  layout?: "single" | "both";
 }>();
 
 /** 人员信息 */
@@ -108,9 +109,9 @@ const operationBtn = computed(() => {
   if (props.readable) {
     return [];
   } else {
-    return ['replay', 'copy'];
+    return ["replay", "copy"];
   }
-})
+});
 
 /** 初始化信息 */
 const initInfo = ref<{
@@ -343,9 +344,14 @@ const loadHistoryChart = (id: string) => {
   initInfo.value.initConversation = true;
   getHistoryConversation(id)
     .then((res) => {
-      if (Array.isArray(res) && res.length > 0) {
+      if (Array.isArray(res)) {
         conversationId.value = id;
-        chatList.value = formatHistoryConversation(res, { userAvatar, username });
+        if (res.length > 0) {
+          chatList.value = formatHistoryConversation(res, { userAvatar, username });
+        } else {
+          // 如果没有数据的话就填充一个
+          chatList.value = [getDefaultAssistantChart(username)];
+        }
       } else {
         /** 无数据，则默认创建一个会话id */
         initDefaultConversation();
@@ -375,12 +381,12 @@ const initData = () => {
         } else {
           initDefaultConversation();
         }
-    })
-    .catch(() => {
-      initDefaultConversation();
-    });
+      })
+      .catch(() => {
+        initDefaultConversation();
+      });
   }
-}
+};
 
 onMounted(() => {
   initData();
