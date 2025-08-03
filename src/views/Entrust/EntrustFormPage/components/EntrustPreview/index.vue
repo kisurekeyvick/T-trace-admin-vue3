@@ -1,6 +1,12 @@
 <template>
-  <div class="EntrustPreview">
-    <div v-if="pdfUrl" ref="pdfRef" class="pdf-container"></div>
+  <div class="EntrustPreview" v-loading="isLoading">
+    <!-- pdf.js 预览，传递 bloburl 给 viewer.html -->
+    <iframe
+      v-if="pdfUrl"
+      :src="pdfjsIframeUrl"
+      style="width: 100%; height: 600px; border: none"
+    ></iframe>
+
     <el-empty v-else description="暂无预览" />
 
     <div class="footer" v-if="action !== 'view'">
@@ -11,40 +17,46 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted, nextTick, onBeforeUnmount } from 'vue';
-import * as apis from '@/api/entrust/entrustList/index';
-import download from '@/utils/download';
+import { ref, onMounted, onBeforeUnmount, computed } from "vue";
+import * as apis from "@/api/entrust/entrustList/index";
+import download from "@/utils/download";
 
-const Pdfh5 = (window as any).Pdfh5;
 const message = useMessage();
 
 /** emit事件 */
-const emit = defineEmits(['audit']);
+const emit = defineEmits(["audit"]);
 
 /** 传递的参数 */
 const props = defineProps<{
-  entrustRecord?: any
-  action: 'add' | 'edit' | 'view'
-  entrustID?: string
+  entrustRecord?: any;
+  action: "add" | "edit" | "view";
+  entrustID?: string;
 }>();
 
-const pdfRef = ref();
-const pdfUrl = ref('');
-let pdfIns: any;
+const pdfUrl = ref(""); // blob url
+const isLoading = ref(false); // 加载中状态
+
+// 动态生成 pdf.js 预览 url
+const pdfjsIframeUrl = computed(() =>
+  pdfUrl.value
+    ? `/t-trace-admin/pdfjs/web/viewer.html?file=${encodeURIComponent(pdfUrl.value)}`
+    : ""
+);
 
 const getEntrustId = () => props.entrustRecord?.id || props.entrustID;
 
+// 加载PDF并生成blob url
 const loadPDF = async () => {
   const id = getEntrustId();
   if (!id) return;
+  isLoading.value = true;
   try {
-    const res = await apis.exportEntrustPDF({ id });
-    const url = URL.createObjectURL(res.data);
-    pdfUrl.value = url;
-    await nextTick();
-    pdfIns = new Pdfh5(pdfRef.value, { pdfurl: url });
+    const res = await apis.exportEntrustPDF({ id }); // 必须是 responseType: 'blob'
+    pdfUrl.value = URL.createObjectURL(res.data);
   } catch (e) {
-    message.error('预览加载失败');
+    message.error("预览加载失败");
+  } finally {
+    isLoading.value = false;
   }
 };
 
@@ -52,11 +64,11 @@ const downloadWord = async () => {
   const id = getEntrustId();
   if (!id) return;
   const res = await apis.exportEntrust({ id });
-  download.word(res, '委托单.docx');
+  download.word(res, "委托单.docx");
 };
 
 const handleAudit = () => {
-  emit('audit');
+  emit("audit");
 };
 
 onMounted(() => {
@@ -66,20 +78,19 @@ onMounted(() => {
 onBeforeUnmount(() => {
   if (pdfUrl.value) {
     URL.revokeObjectURL(pdfUrl.value);
+    pdfUrl.value = "";
   }
-  pdfIns = null;
 });
 </script>
 
 <script lang="ts">
-export default { name: 'EntrustPreview' };
+export default { name: "EntrustPreview" };
 </script>
 
 <style lang="scss" scoped>
-@import url('./index.scss');
+@import url("./index.scss");
 
 .pdf-container {
   min-height: 600px;
 }
 </style>
-
