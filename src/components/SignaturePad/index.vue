@@ -1,6 +1,6 @@
 <template>
   <div class="SignaturePad">
-    <el-image 
+    <el-image
       ref="imageRef"
       :src="signaturePicture"
       style="width: 150px; height: 150px"
@@ -9,12 +9,7 @@
       :preview-src-list="srcList"
     >
       <template #error>
-        <div 
-          class="signBox image-slot"
-          @click="launchSign"
-        >
-          点击签名
-        </div>
+        <div class="signBox image-slot" @click="launchSign">点击签名</div>
       </template>
     </el-image>
 
@@ -49,18 +44,19 @@
   </div>
 </template>
 <script setup lang="ts">
-import { EditPen, ZoomIn, Delete } from '@element-plus/icons-vue';
+import { EditPen, ZoomIn, Delete } from "@element-plus/icons-vue";
+import { formatAvatarUrl } from "@/utils/common";
 const props = defineProps({
   modelValue: {
     type: String,
-    default: () => ''
+    default: () => "",
   },
 });
 
 /** emit事件 */
-const emit = defineEmits(['change', 'download', 'update:modelValue']);
+const emit = defineEmits(["change", "download", "update:modelValue"]);
 
-const signaturePicture = ref<string>('')
+const signaturePicture = ref<string>("");
 const srcList = ref<string[]>([]);
 
 const signRef = ref();
@@ -68,10 +64,10 @@ const imageRef = ref();
 const showPreview = ref<boolean>(false);
 
 const deleteImg = () => {
-  emit('update:modelValue', '')
-  signaturePicture.value = '';
+  emit("update:modelValue", "");
+  signaturePicture.value = "";
   signRef.value.clear();
-}
+};
 
 const launchSign = () => {
   signRef.value.open();
@@ -80,31 +76,33 @@ const launchSign = () => {
 /** 处理签名完成 */
 const handleSignFinish = (url: string) => {
   signaturePicture.value = url;
-  emit('update:modelValue', url);
-  emit('change', url);
+  emit("update:modelValue", url);
+  emit("change", url);
 };
 
 const preview = () => {
   showPreview.value = true;
-}
+};
 
-watch(() => props.modelValue, (modelValue: string) => {
-  if (modelValue) {
-    signaturePicture.value = modelValue;
-    // 判断是否为完整URL，如果不是则拼接host
-    const isFullUrl = /^http?:\/\//.test(modelValue);
-    const url = isFullUrl ? modelValue : `${window.location.origin}${modelValue}`;
-    srcList.value = [url];
-  }
-}, { immediate: true })
+watch(
+  () => props.modelValue,
+  (modelValue: string) => {
+    if (modelValue) {
+      signaturePicture.value = modelValue;
+      const url = formatAvatarUrl(modelValue);
+      srcList.value = [url];
+    }
+  },
+  { immediate: true }
+);
 
 onMounted(() => {
-  console.log('imageRef', imageRef.value)
-})
+  console.log("imageRef", imageRef.value);
+});
 </script>
 <script lang="ts">
-export default { name: 'SignaturePad' };
+export default { name: "SignaturePad" };
 </script>
 <style scoped>
-@import url('./index.scss');
+@import url("./index.scss");
 </style>
