@@ -36,3 +36,13 @@ export const deletEntrust = (id: number) => {
 export const submitEntrust = (data: any) => {
   return request.put({ url: `trace/entrust-contract/submit?id=${data.id}`, data,  })
 }
+
+/** 【委托单管理】下载委托单（Word） */
+export const exportEntrust = (params: any) => {
+  return request.download({ url: 'trace/entrust-contract/export-doc', params })
+}
+
+/** 【委托单管理】下载委托单（PDF） */
+export const exportEntrustPDF = (params: any) => {
+  return request.download({ url: 'trace/entrust-contract/export-pdf', params })
+}

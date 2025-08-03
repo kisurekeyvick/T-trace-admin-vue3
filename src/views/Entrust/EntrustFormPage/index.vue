@@ -13,7 +13,7 @@
               :action="tabInfo.action"
               :entrustRecord="entrustRecord"
               :factorMethodList="factorMethodList"
-              @onLoad="handleEntrustFactorMethodLoad"
+              @on-load="handleEntrustFactorMethodLoad"
               ref="entrustFactorMethodRef"
             />
           </el-tab-pane>
@@ -23,11 +23,18 @@
               :entrustRecord="entrustRecord"
               :customerRecord="customerRecord"
               :factorMethodInfo="cacheFactorMethodInfo"
-              @onLoad="handleMeasurePointsLoad"
+              @on-load="handleMeasurePointsLoad"
               ref="measurePointsRef"
             />
           </el-tab-pane>
-          <el-tab-pane label="4.委托单预览" name="entrustReview" />
+          <el-tab-pane label="4.委托单预览" name="entrustReview">
+            <EntrustPreview
+              v-if="tabInfo.activeTab === 'entrustReview'"
+              :action="tabInfo.action"
+              :entrustRecord="entrustRecord"
+              @audit="handleAudit"
+            />
+          </el-tab-pane>
         </template>
         <template v-if="tabInfo.action === 'view' && !businessKey">
           <el-tab-pane label="5.审批记录" name="bpmnRecord">
@@ -62,16 +69,6 @@
           @complete="handleCompleteEntrustInfo"
         />
       </div>
-
-      <template v-if="tabInfo.activeTab === 'entrustReview'">
-        <EntrustPreview
-          :action="tabInfo.action"
-          :entrustRecord="entrustRecord"
-          :customerRecord="customerRecord"
-          :factorMethodInfo="cacheFactorMethodInfo"
-          @audit="handleAudit"
-        />
-      </template>
     </div>
   </div>
 </template>
