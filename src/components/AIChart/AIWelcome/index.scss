@@ -29,6 +29,13 @@
 
 .AIWelcomeContainer {
   position: relative;
+  height: 100%;
+
+  .el-card__body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
 
   .backIconBox {
     position: absolute;
@@ -59,12 +66,19 @@
   }
 
   .AIWelcome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 72px;
+    box-sizing: border-box;
+
     &-msgList {
       display: grid;
       grid-template-columns: 1fr 1fr;
       grid-gap: 24px;
-      margin: 72px 0 24px;
-  
+      margin: 0 0 24px;
+
       .msgItem {
         padding: 20px 24px;
         border: 1px solid #ddd;
@@ -87,10 +101,14 @@
         &-content {
           white-space: nowrap;
           overflow: hidden;
-          text-overflow: ellipsis; 
+          text-overflow: ellipsis;
         }
       }
     }
+  }
+
+  t-chat-input {
+    flex-shrink: 0;
   }
 }
 
