@@ -1,6 +1,5 @@
 .EntrustPreview {
   position: relative;
-  margin-top: -50px;
 
   .footer {
     background-color: #fff;
@@ -18,5 +17,11 @@
       width: 120px;
     }
   }
+}
+
+.PDFFrame {
+  width: 100%; 
+  height: calc(100vh - 250px); 
+  border: none !important;
 }
 

@@ -1,13 +1,15 @@
 <template>
   <div class="EntrustPreview" v-loading="isLoading">
     <!-- pdf.js 预览，传递 bloburl 给 viewer.html -->
-    <iframe
-      v-if="pdfUrl"
-      :src="pdfjsIframeUrl"
-      style="width: 100%; height: 600px; border: none"
-    ></iframe>
-
-    <el-empty v-else description="暂无预览" />
+    <template v-if="pdfjsIframeUrl">
+      <iframe
+        :src="pdfjsIframeUrl"
+        class="PDFFrame"
+      ></iframe>
+    </template>
+    <template v-else-if="!pdfjsIframeUrl && !isLoading">
+      <el-empty description="暂无预览" />
+    </template>
 
     <div class="footer" v-if="action !== 'view'">
       <el-button @click="downloadWord">下载Word</el-button>
@@ -15,7 +17,6 @@
     </div>
   </div>
 </template>
-
 <script lang="ts" setup>
 import { ref, onMounted, onBeforeUnmount, computed } from "vue";
 import * as apis from "@/api/entrust/entrustList/index";
@@ -33,15 +34,9 @@ const props = defineProps<{
   entrustID?: string;
 }>();
 
-const pdfUrl = ref(""); // blob url
-const isLoading = ref(false); // 加载中状态
-
-// 动态生成 pdf.js 预览 url
-const pdfjsIframeUrl = computed(() =>
-  pdfUrl.value
-    ? `/t-trace-admin/pdfjs/web/viewer.html?file=${encodeURIComponent(pdfUrl.value)}`
-    : ""
-);
+const isLoading = ref(true); // 加载中状态
+const pdfUrl = ref('');
+const pdfjsIframeUrl = ref('');
 
 const getEntrustId = () => props.entrustRecord?.id || props.entrustID;
 
@@ -52,7 +47,13 @@ const loadPDF = async () => {
   isLoading.value = true;
   try {
     const res = await apis.exportEntrustPDF({ id }); // 必须是 responseType: 'blob'
-    pdfUrl.value = URL.createObjectURL(res.data);
+    const blobPdfUrl = URL.createObjectURL(res.data);
+    pdfUrl.value = blobPdfUrl;
+
+    if (blobPdfUrl) {
+      const finalPath = `/t-trace-admin/pdfjs/web/viewer.html?file=${encodeURIComponent(blobPdfUrl)}`;
+      pdfjsIframeUrl.value = finalPath;
+    }
   } catch (e) {
     message.error("预览加载失败");
   } finally {

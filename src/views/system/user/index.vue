@@ -100,7 +100,7 @@
             :show-overflow-tooltip="true"
           />
           <el-table-column
-            label="用户昵称"
+            label="用户姓名"
             align="center"
             prop="nickname"
             :show-overflow-tooltip="true"
