@@ -38,6 +38,8 @@ const isLoading = ref(true); // 加载中状态
 const pdfUrl = ref('');
 const pdfjsIframeUrl = ref('');
 
+//?file=${encodeURIComponent(pdfUrl.value)}
+
 const getEntrustId = () => props.entrustRecord?.id || props.entrustID;
 
 // 加载PDF并生成blob url
