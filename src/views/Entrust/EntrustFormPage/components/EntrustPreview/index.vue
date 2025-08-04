@@ -9,6 +9,13 @@
           class="download-btn">
           下载Word版
         </el-button>
+
+        <el-button 
+         type="success"
+          @click="downloadPdf"
+          class="download-btn">
+          下载PDF版
+        </el-button>
       </div>
       <VuePdfEmbed
         v-if="pdfUrl"
@@ -92,6 +99,15 @@ const downloadWord = async () => {
   const res = await apis.exportEntrust({ id });
   download.word(res, "委托单.docx");
 };
+
+
+const downloadPdf = async () => {
+  const id = getEntrustId();
+  if (!id) return;
+  const res = await apis.exportEntrustPDF({ id });
+  download.word(res, "委托单.pdf");
+};
+
 
 const handleAudit = () => {
   emit("audit");
