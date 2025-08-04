@@ -1,5 +1,7 @@
 <template>
   <div class="AIChartCore chat-box" v-loading="initInfo.initConversation">
+    <slot name='back'></slot>
+
     <t-chat
       ref="chatRef"
       :layout="props.layout || 'both'"
@@ -94,6 +96,8 @@ const props = defineProps<{
   height?: string;
   /** 默认会话ID */
   defaultConversationId?: string;
+  /** 默认搜索内容 */
+  defaultInputValue?: string
   /** 是否只读 */
   readable?: boolean;
   /** layout 形式 */
@@ -372,8 +376,14 @@ const loadHistoryChart = (id: string) => {
  */
 const initData = () => {
   if (props.defaultConversationId) {
+    /** 加载【默认指定】会话 */
     loadHistoryChart(props.defaultConversationId);
+  } else if (props.defaultInputValue) {
+    /** 加载输入内容 */
+    buildConversationID();
+    inputEnter(props.defaultInputValue);
   } else {
+    /** 加载【】最新会话 */
     getMyConversationIDList()
       .then((res) => {
         if (Array.isArray(res) && res.length > 0) {

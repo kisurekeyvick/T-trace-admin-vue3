@@ -11,6 +11,30 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+.icon-AI-question3:before {
+  content: "\e82f";
+}
+
+.icon-AI-question:before {
+  content: "\ec5f";
+}
+
+.icon-AI-question2:before {
+  content: "\e679";
+}
+
+.icon-AI:before {
+  content: "\eba6";
+}
+
+.icon-back:before {
+  content: "\e663";
+}
+
+.icon-return:before {
+  content: "\e653";
+}
+
 .icon-AIduihua:before {
   content: "\e67c";
 }

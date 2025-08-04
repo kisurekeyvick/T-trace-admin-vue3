@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-card shadow="never">
+    <!-- <el-card shadow="never">
       <el-skeleton :loading="false" animated>
         <el-row :gutter="16" justify="space-between">
           <el-col :xl="12" :lg="12" :md="12" :sm="24" :xs="24">
@@ -12,19 +12,31 @@
                 <div class="text-20px leading-6">
                   <div class="font-bold">{{ greetingMessage.title }}</div>
                   <div>{{ greetingMessage.time }}</div>
-                  <!-- <div  class="text-16px leading-6">{{ greetingMessage.week }}</div> -->
+                  <div  class="text-16px leading-6">{{ greetingMessage.week }}</div>
                 </div>
               </div>
             </div>
           </el-col>
         </el-row>
       </el-skeleton>
-    </el-card>
+    </el-card> -->
 
     <div class="aichart-box">
-      <ContentWrap>
-        <AIChartCore height="calc(100vh - 350px)" layout="both" />
-      </ContentWrap>
+      <AIWelcome>
+        <template #welcome>
+          <div class="flex items-center">
+            <el-avatar :src="avatar" :size="70" class="mr-16px">
+              <img src="@/assets/imgs/avatar.png" alt="" />
+            </el-avatar>
+            <div>
+              <div class="text-20px leading-6">
+                <div class="font-bold">{{ greetingMessage.title }}</div>
+                <div>{{ greetingMessage.time }}</div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </AIWelcome>
     </div>
   </div>
 </template>
@@ -35,7 +47,7 @@ import dayjs from "dayjs";
 import { useUserStore } from "@/store/modules/user";
 import { useI18n } from "vue-i18n";
 import { formatAvatarUrl } from "@/utils/common";
-import { AIChartCore } from "@/components/AIChart/index";
+import { AIWelcome, AIChartCore } from "@/components/AIChart/index";
 
 defineOptions({ name: "Home" });
 

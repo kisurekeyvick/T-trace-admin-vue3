@@ -357,3 +357,15 @@ export const downloadFile = ({
       }
   };
 };
+
+/**
+ * @function
+ * @desc 使用 HSL 颜色空间生成更美观的随机颜色
+ * @returns 
+ */
+export const getRandomHslColor = () => {
+  const h = Math.floor(Math.random() * 360);
+  const s = Math.floor(Math.random() * 30) + 70; // 保持较高的饱和度
+  const l = Math.floor(Math.random() * 30) + 50; // 保持中等亮度
+  return `hsl(${h}, ${s}%, ${l}%)`;
+}
