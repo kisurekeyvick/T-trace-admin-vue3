@@ -1,19 +1,25 @@
 <template>
   <div class="EntrustPreview" v-loading="isLoading">
       <!-- 使用 vue-pdf-embed 渲染 pdf 预览 -->
-    <VuePdfEmbed
-      v-if="pdfUrl"
-      :source="pdfUrl"
-      class="pdf-container"
-    />
-    <el-empty v-else description="暂无预览" />
+    <div class="preview-container">
+      <div class="preview-header">
+        <el-button 
+         type="success"
+          @click="downloadWord"
+          class="download-btn">
+          下载Word版
+        </el-button>
+      </div>
+      <VuePdfEmbed
+        v-if="pdfUrl"
+        :source="pdfUrl"
+        class="pdf-container"
+      />
+      <el-empty v-else description="暂无预览" />
+    </div>
 
     <div class="footer">
-      <el-button 
-        :disabled="pdfjsIframeUrl ? false : true" 
-        @click="downloadWord">
-        下载Word
-      </el-button>
+
       <template v-if="action !== 'view'">
         <el-button type="primary" class="big-btn" @click="handleAudit">发起审批</el-button>
       </template>
@@ -112,8 +118,5 @@ export default { name: "EntrustPreview" };
 <style lang="scss" scoped>
 @import url("./index.scss");
 
-.pdf-container {
-  min-height: 600px;
-}
 </style>
 
