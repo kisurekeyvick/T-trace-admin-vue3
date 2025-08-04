@@ -27,10 +27,15 @@
 
 .preview-header {
   position: absolute;
-  left: 80px;
-  z-index: 99;
+  right: 24px;
+  top: 0;
+  z-index: 1;
   padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px; // 按钮之间间距
 }
+
 
 .download-btn {
   margin-left: auto;

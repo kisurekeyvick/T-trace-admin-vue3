@@ -16,6 +16,11 @@
           class="download-btn">
           下载PDF版
         </el-button>
+
+            <el-button  v-if="action !== 'view'" type="primary" class="big-btn" @click="handleAudit">发起审批</el-button>
+   <el-button type="primary" @click="handlePrint">打印</el-button>
+
+
       </div>
       <VuePdfEmbed
         v-if="pdfUrl"
@@ -25,14 +30,6 @@
       <el-empty v-else description="暂无预览" />
     </div>
 
-    <div class="footer">
-
-      <template v-if="action !== 'view'">
-        <el-button type="primary" class="big-btn" @click="handleAudit">发起审批</el-button>
-      </template>
- 
-
-  </div>
     </div>
 </template>
 
@@ -93,6 +90,39 @@ watch(pdfBlob, (blob) => {
   }
 });
 
+const handlePrint = () => {
+  if (!pdfUrl.value) {
+    message.error("暂无可打印内容");
+    return;
+  }
+  // 创建隐藏iframe
+  const iframe = document.createElement('iframe');
+  iframe.style.position = 'fixed';
+  iframe.style.right = '0';
+  iframe.style.bottom = '0';
+  iframe.style.width = '0';
+  iframe.style.height = '0';
+  iframe.style.border = 'none';
+  iframe.src = pdfUrl.value;
+
+  document.body.appendChild(iframe);
+
+  iframe.onload = function () {
+    try {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+    } catch (e) {
+      message.error("打印失败，请手动下载后打印");
+    }
+    // 打印后移除iframe
+    setTimeout(() => {
+      document.body.removeChild(iframe);
+    }, 1000);
+  };
+};
+
+
+
 const downloadWord = async () => {
   const id = getEntrustId();
   if (!id) return;
@@ -105,7 +135,7 @@ const downloadPdf = async () => {
   const id = getEntrustId();
   if (!id) return;
   const res = await apis.exportEntrustPDF({ id });
-  download.word(res, "委托单.pdf");
+  download.pdf(res, "委托单.pdf");
 };
 
 
