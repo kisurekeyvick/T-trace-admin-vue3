@@ -11,9 +11,15 @@
       <el-empty description="暂无预览" />
     </template>
 
-    <div class="footer" v-if="action !== 'view'">
-      <el-button @click="downloadWord">下载Word</el-button>
-      <el-button type="primary" class="big-btn" @click="handleAudit">发起审批</el-button>
+    <div class="footer">
+      <el-button 
+        :disabled="pdfjsIframeUrl ? false : true" 
+        @click="downloadWord">
+        下载Word
+      </el-button>
+      <template v-if="action !== 'view'">
+        <el-button type="primary" class="big-btn" @click="handleAudit">发起审批</el-button>
+      </template>
     </div>
   </div>
 </template>
