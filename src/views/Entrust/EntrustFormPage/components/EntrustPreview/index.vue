@@ -1,31 +1,44 @@
 <template>
   <div class="EntrustPreview" v-loading="isLoading">
-    <!-- pdf.js 预览，传递 bloburl 给 viewer.html -->
-    <template v-if="pdfjsIframeUrl">
-      <iframe
-        :src="pdfjsIframeUrl"
-        class="PDFFrame"
-      ></iframe>
-    </template>
-    <template v-else-if="!pdfjsIframeUrl && !isLoading">
-      <el-empty description="暂无预览" />
-    </template>
+      <!-- 使用 vue-pdf-embed 渲染 pdf 预览 -->
+    <div class="preview-container">
+      <div class="preview-header">
+        <el-button 
+         type="success"
+          @click="downloadWord"
+          class="download-btn">
+          下载Word版
+        </el-button>
+
+        <el-button 
+         type="success"
+          @click="downloadPdf"
+          class="download-btn">
+          下载PDF版
+        </el-button>
+      </div>
+      <VuePdfEmbed
+        v-if="pdfUrl"
+        :source="pdfUrl"
+        class="pdf-container"
+      />
+      <el-empty v-else description="暂无预览" />
+    </div>
 
     <div class="footer">
-      <el-button 
-        :disabled="pdfjsIframeUrl ? false : true" 
-        @click="downloadWord">
-        下载Word
-      </el-button>
+
       <template v-if="action !== 'view'">
         <el-button type="primary" class="big-btn" @click="handleAudit">发起审批</el-button>
       </template>
-    </div>
+ 
+
   </div>
+    </div>
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted, onBeforeUnmount, computed } from "vue";
+import { ref, onMounted, onBeforeUnmount } from "vue";
+import VuePdfEmbed from "vue-pdf-embed";
 import * as apis from "@/api/entrust/entrustList/index";
 import download from "@/utils/download";
 
@@ -41,28 +54,22 @@ const props = defineProps<{
   entrustID?: string;
 }>();
 
-const pdfUrl = ref(""); // blob url
-const isLoading = ref(true); // 加载中状态
 
-// 动态生成 pdf.js 预览 url
-const pdfjsIframeUrl = computed(() =>
-  pdfUrl.value
-    ? `/t-trace-admin/pdfjs/web/viewer.html`
-    : ""
-);
-
-//?file=${encodeURIComponent(pdfUrl.value)}
+const pdfBlob = ref<Blob | null>(null); // PDF blob
+const pdfUrl = ref<string | null>(null); // PDF url
+const isLoading = ref(false); // 加载中状态
 
 const getEntrustId = () => props.entrustRecord?.id || props.entrustID;
 
-// 加载PDF并生成blob url
+
+// 加载PDF并生成blob
 const loadPDF = async () => {
   const id = getEntrustId();
   if (!id) return;
   isLoading.value = true;
   try {
     const res = await apis.exportEntrustPDF({ id }); // 必须是 responseType: 'blob'
-    pdfUrl.value = URL.createObjectURL(res.data);
+    pdfBlob.value = res.data;
   } catch (e) {
     message.error("预览加载失败");
   } finally {
@@ -70,12 +77,37 @@ const loadPDF = async () => {
   }
 };
 
+// 监听 pdfBlob 变化，生成 url
+import { watch } from "vue";
+let lastUrl: string | null = null;
+watch(pdfBlob, (blob) => {
+  if (lastUrl) {
+    URL.revokeObjectURL(lastUrl);
+    lastUrl = null;
+  }
+  if (blob) {
+    lastUrl = URL.createObjectURL(blob);
+    pdfUrl.value = lastUrl;
+  } else {
+    pdfUrl.value = null;
+  }
+});
+
 const downloadWord = async () => {
   const id = getEntrustId();
   if (!id) return;
   const res = await apis.exportEntrust({ id });
   download.word(res, "委托单.docx");
 };
+
+
+const downloadPdf = async () => {
+  const id = getEntrustId();
+  if (!id) return;
+  const res = await apis.exportEntrustPDF({ id });
+  download.word(res, "委托单.pdf");
+};
+
 
 const handleAudit = () => {
   emit("audit");
@@ -85,10 +117,12 @@ onMounted(() => {
   loadPDF();
 });
 
+
 onBeforeUnmount(() => {
-  if (pdfUrl.value) {
-    URL.revokeObjectURL(pdfUrl.value);
-    pdfUrl.value = "";
+  pdfBlob.value = null;
+  if (lastUrl) {
+    URL.revokeObjectURL(lastUrl);
+    lastUrl = null;
   }
 });
 </script>
@@ -100,7 +134,5 @@ export default { name: "EntrustPreview" };
 <style lang="scss" scoped>
 @import url("./index.scss");
 
-.pdf-container {
-  min-height: 600px;
-}
 </style>
+

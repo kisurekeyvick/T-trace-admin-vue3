@@ -19,9 +19,24 @@
   }
 }
 
-.PDFFrame {
-  width: 100%; 
-  height: calc(100vh - 250px); 
-  border: none !important;
+
+.preview-container {
+  position: relative;
+  width: 100%;
+}
+
+.preview-header {
+  position: absolute;
+  left: 80px;
+  z-index: 99;
+  padding: 12px;
+}
+
+.download-btn {
+  margin-left: auto;
+}
+
+.pdf-container {
+  min-height: 600px;
 }
 
