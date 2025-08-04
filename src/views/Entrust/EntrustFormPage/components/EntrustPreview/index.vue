@@ -17,10 +17,12 @@
           下载PDF版
         </el-button>
 
+        <el-button type="primary" @click="handlePrintPreview">打印预览</el-button>
+
         <el-button v-if="action !== 'view'" type="primary" class="big-btn" @click="handleAudit">
           发起审批
         </el-button>
-        <el-button type="primary" @click="handlePrintPreview">打印预览</el-button>
+        
       </div>
       <VuePdfEmbed
         v-if="pdfPreviewUrl"
