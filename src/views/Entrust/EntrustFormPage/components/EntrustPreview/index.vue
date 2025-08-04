@@ -1,15 +1,14 @@
 <template>
   <div class="EntrustPreview" v-loading="isLoading">
     <!-- pdf.js 预览，传递 bloburl 给 viewer.html -->
-    <template v-if="pdfjsIframeUrl">
-      <iframe
-        :src="pdfjsIframeUrl"
-        class="PDFFrame"
-      ></iframe>
-    </template>
-    <template v-else-if="!pdfjsIframeUrl && !isLoading">
-      <el-empty description="暂无预览" />
-    </template>
+      <!-- 使用 vue-pdf-embed 渲染 blob 预览 -->
+      <!-- 使用 vue-pdf-embed 渲染 blob 预览 -->
+    <VuePdfEmbed
+      v-if="pdfBlob"
+      :source="pdfBlob"
+      class="pdf-container"
+    />
+    <el-empty v-else description="暂无预览" />
 
     <div class="footer">
       <el-button 
@@ -20,12 +19,15 @@
       <template v-if="action !== 'view'">
         <el-button type="primary" class="big-btn" @click="handleAudit">发起审批</el-button>
       </template>
-    </div>
+ 
+
   </div>
+    </div>
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted, onBeforeUnmount, computed } from "vue";
+import { ref, onMounted, onBeforeUnmount } from "vue";
+import VuePdfEmbed from "vue-pdf-embed";
 import * as apis from "@/api/entrust/entrustList/index";
 import download from "@/utils/download";
 
@@ -41,28 +43,19 @@ const props = defineProps<{
   entrustID?: string;
 }>();
 
-const pdfUrl = ref(""); // blob url
-const isLoading = ref(true); // 加载中状态
-
-// 动态生成 pdf.js 预览 url
-const pdfjsIframeUrl = computed(() =>
-  pdfUrl.value
-    ? `/t-trace-admin/pdfjs/web/viewer.html`
-    : ""
-);
-
-//?file=${encodeURIComponent(pdfUrl.value)}
+const pdfBlob = ref<Blob | null>(null); // PDF blob
+const isLoading = ref(false); // 加载中状态
 
 const getEntrustId = () => props.entrustRecord?.id || props.entrustID;
 
-// 加载PDF并生成blob url
+// 加载PDF并生成blob
 const loadPDF = async () => {
   const id = getEntrustId();
   if (!id) return;
   isLoading.value = true;
   try {
     const res = await apis.exportEntrustPDF({ id }); // 必须是 responseType: 'blob'
-    pdfUrl.value = URL.createObjectURL(res.data);
+    pdfBlob.value = res.data;
   } catch (e) {
     message.error("预览加载失败");
   } finally {
@@ -86,10 +79,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  if (pdfUrl.value) {
-    URL.revokeObjectURL(pdfUrl.value);
-    pdfUrl.value = "";
-  }
+  pdfBlob.value = null;
 });
 </script>
 
@@ -104,3 +94,4 @@ export default { name: "EntrustPreview" };
   min-height: 600px;
 }
 </style>
+
