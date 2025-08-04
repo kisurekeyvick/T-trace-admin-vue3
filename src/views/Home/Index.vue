@@ -104,6 +104,9 @@ console.log("userStore.getUser", userStore.getUser);
 </script>
 <style lang="scss" scoped>
 .aichart-box {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 20px);
   margin-top: 20px;
 }
 </style>
