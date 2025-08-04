@@ -8,12 +8,12 @@
     <el-form
       ref="formRef"
       :model="formData"
-      label-width="110px"
+      label-width="95px"
       v-loading="formProps.loading"
     >
       <div class="formBox" v-if="action === 'add'">
-        <el-row :gutter="24">
-          <el-col :sm="12">
+        <el-row :gutter="12">
+          <el-col :sm="8">
             <el-form-item label="周期:" prop="cycle">
               <el-input-number
                 v-model="formData.cycle"
@@ -24,7 +24,7 @@
             </el-form-item>
           </el-col>
 
-          <el-col :sm="12">
+          <el-col :sm="8">
             <el-form-item label="任务频次:" prop="frequency">
               <el-input-number
                 v-model="formData.frequency"
@@ -34,8 +34,23 @@
               />
             </el-form-item>
           </el-col>
+
+          <el-col :sm="8">
+            <el-form-item label="属性:" prop="attribute">
+              <el-select  
+                v-model="formData.attribute" 
+                clearable 
+                :multiple="false"
+                placeholder="请选择"
+              >
+                <el-option label="无" value="无" />
+                <el-option label="出口" value="出口" />
+                <el-option label="进口" value="进口" />
+              </el-select>
+            </el-form-item>
+          </el-col>
           
-          <el-col :sm="12">
+          <el-col :sm="8">
             <el-form-item 
               label="样品种类:"
               prop="sampleTypeId"
@@ -46,14 +61,13 @@
                 :data="sampleTypeOptions"
                 check-strictly
                 filterable
-                clearable
                 :render-after-expand="false"
                 style="width: 240px"
               />
             </el-form-item>
           </el-col>
 
-          <el-col :sm="12">
+          <el-col :sm="8">
             <el-form-item 
               label="测点名称:" 
               prop="detectionId"
@@ -78,7 +92,7 @@
             </el-form-item>
           </el-col>
 
-          <el-col :sm="24">
+          <el-col :sm="8">
             <div class="formBox-operation">
               <el-button 
                 type="primary" 
@@ -104,6 +118,18 @@
           <el-table-column align="left" label="频次" prop="frequency">
             <template #default="scope">
               <span>第{{ scope.row.frequency }}频次</span>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" label="属性" prop="attribute">
+            <template #default="scope">
+              <el-select  
+                v-model="scope.row.attribute" 
+                placeholder="请选择"
+              >
+                <el-option label="无" value="无" />
+                <el-option label="出口" value="出口" />
+                <el-option label="进口" value="进口" />
+              </el-select>
             </template>
           </el-table-column>
           <el-table-column align="left" width="270" label="样品种类" prop="sampleTypeId">
@@ -142,7 +168,7 @@
               label="操作" 
               align="center" 
               prop="type"
-              width="100"
+              width="70"
             >
               <template #default="scope">
                 <el-button 
@@ -157,66 +183,6 @@
             </el-table-column>
           </template>
         </el-table>
-
-        <!-- <template v-for="(taskItem, index) in formData.tasks" :key="index">
-          <el-card shadow="hover" class="formSampleListItem">
-            <template #header>
-              <p>
-                <span>第{{ taskItem.cycle }}周期</span>
-                <el-divider direction="vertical" />
-                <span>第{{ taskItem.frequency }}频次</span>
-
-                <span v-if="action === 'add'" class="deleteBox" @click="handleDelete(index)">
-                  <el-button
-                    type="danger" size="small" :icon="Delete" circle
-                  />
-                </span>
-              </p>
-            </template>
-            
-            <el-row :gutter="24">
-              <el-col :sm="12">
-                <el-form-item 
-                  label="样品种类:"
-                  :prop="`tasks.${index}.sampleTypeId`"
-                  :rules="[{required: true, message: '请选择样品种类', trigger: 'blur' }]"
-                >
-                  <el-tree-select
-                    v-model="taskItem.sampleTypeId"
-                    :data="sampleTypeOptions"
-                    check-strictly
-                    filterable
-                    :render-after-expand="false"
-                    style="width: 350px"
-                    :disabled="true"
-                  />
-                </el-form-item>
-              </el-col>
-
-              <el-col :sm="12">
-                <el-form-item 
-                  label="检测因子:"
-                  :prop="`tasks.${index}.detectionFactorIds`" 
-                  :rules="[{required: true, message: '请选择检测因子', trigger: 'blur'}]"  
-                >
-                  <el-select  
-                    v-model="taskItem.detectionFactorIds" 
-                    multiple
-                    clearable placeholder="请选择"
-                    :style="{ width: '350px' }" 
-                  >
-                    <el-option
-                      v-for="dict in detectionFactorOptions"
-                      :key="dict.value"
-                      :label="dict.label"
-                      :value="dict.value"
-                    />
-                  </el-select>
-                </el-form-item>
-              </el-col>
-            </el-row>
-          </el-card>
-        </template> -->
       </div>
     </el-form> 
 
@@ -329,10 +295,11 @@ const cancel = () => {
  */
 const handleBuild = () => {
   formRef.value?.validateField().then(() => {
-    const { cycle, frequency, sampleTypeId } = formData;
+    const { cycle, frequency, sampleTypeId, attribute } = formData;
     formData.tasks = initSampleListItem({
-      cycle, frequency, sampleTypeId,
-      sampleTypeOptions: props.sampleTypeOptions
+      cycle, frequency, sampleTypeId, 
+      detectionFactorIds: props.detectionFactorOptions.map(i => i.value),
+      sampleTypeOptions: props.sampleTypeOptions, attribute
     });
   });
 }
@@ -379,7 +346,7 @@ const submit = () => {
       useApiFunc = apis.updateEntrustSampleDetail({
         ...otherPaylaod,
         ...pick(task, [
-            'cycle', 'frequency', 'sampleTypeId', 'detectionSampleCode'
+            'cycle', 'frequency', 'sampleTypeId', 'detectionSampleCode', 'attribute'
         ]),
         detectionFactorIds: detectionFactorIds.join(',')
       });
@@ -389,7 +356,7 @@ const submit = () => {
         const payload = {
           ...otherPaylaod,
           ...pick(task, [
-            'cycle', 'frequency', 'sampleTypeId'
+            'cycle', 'frequency', 'sampleTypeId', 'attribute'
           ]),
           detectionFactorIds: detectionFactorIds.join(',')
         };
@@ -421,13 +388,13 @@ const initFormData = () => {
   const { 
     cycle, detectionFactorIds, detectionId, 
     detectionSampleCode, frequency,
-    sampleTypeId
+    sampleTypeId, attribute
   } = props.record;
   Object.assign(formData, {
     detectionId,
     tasks: [{
       cycle, frequency, detectionSampleCode,
-      sampleTypeId,
+      sampleTypeId, attribute,
       detectionFactorIds: detectionFactorIds.split(',').map(i => Number(i))
     }]
   });

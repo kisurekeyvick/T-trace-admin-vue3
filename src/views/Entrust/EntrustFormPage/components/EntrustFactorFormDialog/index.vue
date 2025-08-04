@@ -25,11 +25,11 @@
       <div class="factorMethodList">
         <el-table 
           :data="formData.factorMethodList"
-          stripe
+          border
           max-height="650"
         >
           <el-table-column align="left" fixed width="200" show-overflow-tooltip label="检测因子" prop="detectionFactorName" />
-          <el-table-column align="left" min-width="300" show-overflow-tooltip label="检测方法" prop="detectionMethodName" />
+          <el-table-column align="left" min-width="280" show-overflow-tooltip label="检测方法" prop="detectionMethodName" />
           <el-table-column align="left" width="210" label="样品类别" prop="sampleTypeId">
             <template #default="scope">
               <el-tree-select
@@ -37,12 +37,23 @@
                 :data="sampleTypeOptions"
                 check-strictly
                 filterable
+                :disabled="action === 'edit'"
                 :render-after-expand="false"
                 style="width: 180px"
               />
             </template>
           </el-table-column>
-          <el-table-column align="left" width="100" label="分包状态" prop="subcontractingStatus">
+          <el-table-column align="left" min-width="90" label="是否分析" prop="analysis">
+            <template #default="scope">
+              <el-switch
+                inline-prompt
+                v-model="scope.row.analysis"
+                active-text="是"
+                inactive-text="否"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column align="left" width="90" label="分包状态" prop="subcontractingStatus">
             <template #default="scope">
               <el-switch
                 inline-prompt
@@ -92,82 +103,58 @@
             </template>
           </el-table-column>
         </el-table>
-
-        
-        <!-- <template v-for="(factorMethod, index) in formData.factorMethodList" :key="index">
-          <el-card shadow="hover" class="factorMethodListItem">
-            <template #header>
-              <p>
-                <el-tag>检测因子: {{ factorMethod.detectionFactorName }}</el-tag>
-              </p>
-
-              <span class="deleteBox" @click="handleDelete(index)">
-                <el-button
-                  type="danger" size="small" :icon="Delete" circle
-                />
-              </span>
-            </template>
-
-            <el-row :gutter="24">
-              <el-col :sm="8">
-                <el-form-item label="监测方法与依据:">
-                  <span>{{ factorMethod.detectionMethodName }}</span>
-                </el-form-item>
-              </el-col>
-              <el-col :sm="8">
-                <el-form-item 
-                  label="样品类别:"
-                  :prop="`factorMethodList.${index}.sampleTypeId`"
-                  :rules="[{required: true, message: '请选择样品种类', trigger: 'blur' }]"
-                >
-                  <el-tree-select
-                    v-model="factorMethod.sampleTypeId"
-                    :data="sampleTypeOptions"
-                    check-strictly
-                    filterable
-                    :render-after-expand="false"
-                    style="width: 300px"
-                  />
-                </el-form-item>
-              </el-col>
-              <el-col :sm="8">
-                <el-form-item 
-                  label="分包状态:" 
-                  :prop="`factorMethodList.${index}.subcontractingStatus`"
-                >
-                  <el-switch
-                    v-model="factorMethod.subcontractingStatus"
-                    active-text="有"
-                    inactive-text="无"
-                  />
-                </el-form-item>
-              </el-col>
-              <template v-if="factorMethod.subcontractingStatus">
-                <el-col :sm="8">
-                  <el-form-item 
-                    label="分包类型:" 
-                    :prop="`factorMethodList.${index}.subcontractingType`"
-                    :rules="[{required: true, message: '请选择分包类型', trigger: 'blur' }]"
-                  >
-                    <el-select
-                      v-model="factorMethod.subcontractingType"
-                      clearable placeholder="请选择"
-                    >
-                      <el-option
-                        v-for="dict in subcontractingTypeOptions"
-                        :key="dict.value"
-                        :label="dict.label"
-                        :value="dict.value"
-                      />
-                    </el-select>
-                  </el-form-item>
-                </el-col>
-              </template>
-            </el-row>
-          </el-card>
-        </template> -->
       </div>
     </el-form>
+
+    <template v-if="action === 'edit'">
+      <el-divider content-position="left">因子对应分析方法</el-divider>
+
+      <div class="messageAlert">
+        <el-alert title="您可以选择列表项，修改分析方法" type="warning" :closable="false" />
+      </div>
+
+      <el-table 
+        v-loading="loading"
+        :data="factorMethodTableList"
+        border
+        :row-class-name="tableRowClassName"
+        max-height="650"
+      >
+        <el-table-column align="left" fixed width="200" show-overflow-tooltip label="检测因子" prop="detectionFactorName" />
+        <el-table-column align="left" min-width="280" show-overflow-tooltip label="检测方法" prop="detectionMethodName" />
+        <el-table-column align="left" width="210" label="样品类别" prop="sampleTypeId">
+          <template #default="scope">
+            <el-tree-select
+              v-model="scope.row.sampleTypeId"
+              :data="sampleTypeOptions"
+              check-strictly
+              filterable
+              disabled
+              :render-after-expand="false"
+              style="width: 180px"
+            />
+          </template>
+        </el-table-column>
+        <el-table-column 
+          fixed="right" 
+          label="操作" 
+          align="center" 
+          prop="type"
+          width="100"
+        >
+          <template #default="scope">
+            <el-button 
+              link 
+              type="primary" 
+              size="small" 
+              @click="handleChooseFactor(scope.row)"
+            >
+              选择
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </template>
 
     <template v-if="factorMethodProps.show">
       <EntrustFactorMethodChooseDialog 
@@ -232,6 +219,28 @@ const formProps = ref<{
 }>({
   loading: false
 });
+
+/** 方法因子list */
+const loading = ref(false);
+const total = ref(0);
+const factorMethodTableList = ref<any[]>([]);
+const tableRowClassName = ({ row, rowIndex }: {
+  row: any
+  rowIndex: number
+}) => {
+  if (Array.isArray(formData.factorMethodList) && formData.factorMethodList[0]) {
+    const { detectionFactorName, detectionMethodId } = formData.factorMethodList[0];
+    const { detectionFactorName: rowDetectionFactorName, detectionMethodId: rowDetectionMethodId } = row;
+    const bool = detectionFactorName === rowDetectionFactorName && detectionMethodId === rowDetectionMethodId;
+    if (bool) {
+      return 'choosedFactorTableLine'
+    } else {
+      return '';
+    }
+  }
+
+  return '';
+}
 
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
@@ -309,9 +318,7 @@ const handleCompleteFactorMethod = (choosedFactorMethod) => {
         detectionMethodName: detection['detectionMethodName'],
         sampleTypeId,
         subcontractingStatus: isSubContractFactor,
-
-        /** TODO: 需要调整 */
-        analysis: 1,
+        analysis: true,
         /** 分包类型 */
         subcontractingType: undefined,
         /** 化合物 */
@@ -386,6 +393,16 @@ const formIsValid = () => {
 
 /**
  * @function
+ * @desc 切换方法因子
+ */
+const handleChooseFactor = (record: any) => {
+  formData.factorMethodList = [{
+    ...record
+  }];
+}
+
+/**
+ * @function
  * @desc 提交
  */
 const submit = async () => {
@@ -409,22 +426,20 @@ const submit = async () => {
      * TODO: chemicalCompound
      * 化合物还没有做，这个应该是在检测因子那里的
      */
-
     const useApi = props.action === 'add' ? apis.createEntrustFactor : apis.updateEntrustFactor;
     const promiseAll = formData.factorMethodList.map(item => {
-      const { detectionMethodId, detectionMethodName, subcontractingStatus } = item;
+      const { detectionMethodId, detectionMethodName, subcontractingStatus, analysis } = item;
       return useApi({
-        ...pick(item, ['sampleTypeId', 'detectionFactorId', 'analysis',
+        ...pick(item, ['sampleTypeId', 'detectionFactorId',
           'subcontractingType', 'chemicalCompound'
         ]),
+        analysis: analysis ? 1 : 0,
         subcontractingStatus: subcontractingStatus ? 1 : 0,
         monitoringMethodBasis: detectionMethodId,
         monitoringMethodBasisName: detectionMethodName,
         ...payload,
         ...props.action === 'edit' && {
           id: props.record.id,
-          /** 是否分析 todo，临时解决方案，默认为1 */
-          analysis: 1
         }
       });
     });
@@ -446,11 +461,12 @@ const submit = async () => {
  */
 const initFormData = () => {
   if (props.action === 'edit') {
-    const { monitoringMethodBasis, monitoringMethodBasisName, detectionFactorName } = props.record;
+    const { monitoringMethodBasis, monitoringMethodBasisName, detectionFactorName, analysis } = props.record;
     const item: any = {
       ...pick(props.record, [
         'detectionFactor', 'sampleTypeId', 'subcontractingType'
       ]),
+      analysis: analysis === 1,
       detectionFactorName: detectionFactorName,
       detectionMethodId: monitoringMethodBasis,
       detectionMethodName: monitoringMethodBasisName,
@@ -458,6 +474,13 @@ const initFormData = () => {
     };
     
     formData.factorMethodList = [item];
+
+    console.log('formData.factorMethodList', formData.factorMethodList)
+
+    /**
+     * TODO: 接口联调
+     */
+    // factorMethodTableList.value = [cloneDeep(item)];
   }
 }
 

@@ -56,3 +56,14 @@
     }
   }
 }
+
+.messageAlert {
+  margin: 12px 0 12px;
+}
+
+::v-deep {
+  .choosedFactorTableLine {
+    background-color: #b6b4e7 !important;
+  }
+}
+

@@ -11,17 +11,22 @@ export interface ISampleListItem {
 }
 
 export const initSampleListItem = ({
-  cycle, frequency, sampleTypeId, sampleTypeOptions
+  cycle, frequency, sampleTypeId, attribute,
+  detectionFactorIds, sampleTypeOptions
 }: {
   cycle: number
   frequency: number
   sampleTypeId: string
+  detectionFactorIds: string[],
   sampleTypeOptions: IOptions
+  attribute: string
 }): ISampleListItem[] => {
   const getItem = () => ({
     key: generateUUID(),
     remark: '',
     sampleTypeId,
+    detectionFactorIds,
+    attribute
   });
 
   const result: Array<ISampleListItem> = [];
