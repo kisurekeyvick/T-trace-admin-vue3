@@ -11,7 +11,7 @@
       <el-empty description="暂无预览" />
     </template>
 
-    <div class="footer" v-if="action !== 'view'">
+    <div class="footer">
       <el-button 
         :disabled="pdfjsIframeUrl ? false : true" 
         @click="downloadWord">
