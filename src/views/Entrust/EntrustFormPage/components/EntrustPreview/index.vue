@@ -39,9 +39,11 @@ const isLoading = ref(false); // 加载中状态
 // 动态生成 pdf.js 预览 url
 const pdfjsIframeUrl = computed(() =>
   pdfUrl.value
-    ? `/t-trace-admin/pdfjs/web/viewer.html?file=${encodeURIComponent(pdfUrl.value)}`
+    ? `/t-trace-admin/pdfjs/web/viewer.html`
     : ""
 );
+
+//?file=${encodeURIComponent(pdfUrl.value)}
 
 const getEntrustId = () => props.entrustRecord?.id || props.entrustID;
 
