@@ -2,6 +2,7 @@ node_modules
 .DS_Store
 dist
 dist-ssr
+package-lock.json
 /dist*
 pnpm-debug
 auto-*.d.ts
