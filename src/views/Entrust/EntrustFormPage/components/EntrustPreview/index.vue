@@ -1,11 +1,9 @@
 <template>
   <div class="EntrustPreview" v-loading="isLoading">
-    <!-- pdf.js 预览，传递 bloburl 给 viewer.html -->
-      <!-- 使用 vue-pdf-embed 渲染 blob 预览 -->
-      <!-- 使用 vue-pdf-embed 渲染 blob 预览 -->
+      <!-- 使用 vue-pdf-embed 渲染 pdf 预览 -->
     <VuePdfEmbed
-      v-if="pdfBlob"
-      :source="pdfBlob"
+      v-if="pdfUrl"
+      :source="pdfUrl"
       class="pdf-container"
     />
     <el-empty v-else description="暂无预览" />
@@ -43,10 +41,13 @@ const props = defineProps<{
   entrustID?: string;
 }>();
 
+
 const pdfBlob = ref<Blob | null>(null); // PDF blob
+const pdfUrl = ref<string | null>(null); // PDF url
 const isLoading = ref(false); // 加载中状态
 
 const getEntrustId = () => props.entrustRecord?.id || props.entrustID;
+
 
 // 加载PDF并生成blob
 const loadPDF = async () => {
@@ -63,6 +64,22 @@ const loadPDF = async () => {
   }
 };
 
+// 监听 pdfBlob 变化，生成 url
+import { watch } from "vue";
+let lastUrl: string | null = null;
+watch(pdfBlob, (blob) => {
+  if (lastUrl) {
+    URL.revokeObjectURL(lastUrl);
+    lastUrl = null;
+  }
+  if (blob) {
+    lastUrl = URL.createObjectURL(blob);
+    pdfUrl.value = lastUrl;
+  } else {
+    pdfUrl.value = null;
+  }
+});
+
 const downloadWord = async () => {
   const id = getEntrustId();
   if (!id) return;
@@ -78,8 +95,13 @@ onMounted(() => {
   loadPDF();
 });
 
+
 onBeforeUnmount(() => {
   pdfBlob.value = null;
+  if (lastUrl) {
+    URL.revokeObjectURL(lastUrl);
+    lastUrl = null;
+  }
 });
 </script>
 
