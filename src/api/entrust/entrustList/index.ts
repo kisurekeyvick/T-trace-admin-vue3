@@ -44,5 +44,5 @@ export const exportEntrust = (params: any) => {
 
 /** 【委托单管理】下载委托单（PDF） */
 export const exportEntrustPDF = (params: any) => {
-  return request.download({ url: 'trace/entrust-contract/export-pdf', params })
+  return request.get({ url: 'trace/entrust-contract/export-pdf', params })
 }
