@@ -38,8 +38,6 @@
 <script lang="ts" setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
 import VuePdfEmbed from "vue-pdf-embed";
-import { ref, onMounted, onBeforeUnmount } from "vue";
-import VuePdfEmbed from "vue-pdf-embed";
 import * as apis from "@/api/entrust/entrustList/index";
 import download from "@/utils/download";
 import { useBaseUrlPrefix } from '@/config/axios/config';

@@ -82,7 +82,13 @@
         </template>
       </el-table-column>
       <el-table-column align="left" min-width="300" label="备注" prop="remark" />
-      <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
+      <el-table-column
+        label="创建时间"
+        align="center"
+        prop="createTime"
+        :formatter="dateFormatter"
+        width="180px"
+      />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -126,6 +132,7 @@
 <script lang="ts" setup>
 import * as apis from '@/api/apparatus/classify/index';
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
+import { dateFormatter } from '@/utils/formatTime';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import InstrumentClassifyFormDialog from '@/views/Apparatus/InstrumentClassifyListManage/componnets/FormDialog/index.vue';
 import type { IListItem } from './config';
@@ -200,7 +207,6 @@ const getList = async () => {
       return {
         ...item,
         classificationFormat: classificationTarget ? classificationTarget.label : classification,
-        createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD HH:mm') : createTime,
         labelsList
       }
     });

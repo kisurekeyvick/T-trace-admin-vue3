@@ -18,6 +18,7 @@
               <el-input-number
                 v-model="formData.cycle"
                 :min="1"
+                :max="10"
                 controls-position="right"
                 class="!w-240px"
               />
@@ -29,6 +30,7 @@
               <el-input-number
                 v-model="formData.frequency"
                 :min="1"
+                :max="10"
                 controls-position="right"
                 class="!w-240px"
               />
@@ -110,17 +112,17 @@
           border
           max-height="650"
         >
-          <el-table-column align="left" label="周期" prop="cycle">
+          <el-table-column align="left" min-width="100" label="周期" prop="cycle">
             <template #default="scope">
               <span>第{{ scope.row.cycle }}周期</span>
             </template>
           </el-table-column>
-          <el-table-column align="left" label="频次" prop="frequency">
+          <el-table-column align="left" min-width="100" label="频次" prop="frequency">
             <template #default="scope">
               <span>第{{ scope.row.frequency }}频次</span>
             </template>
           </el-table-column>
-          <el-table-column align="left" label="属性" prop="attribute">
+          <el-table-column align="left" width="120" label="属性" prop="attribute">
             <template #default="scope">
               <el-select  
                 v-model="scope.row.attribute" 
@@ -132,7 +134,7 @@
               </el-select>
             </template>
           </el-table-column>
-          <el-table-column align="left" width="270" label="样品种类" prop="sampleTypeId">
+          <el-table-column align="left" width="180" label="样品种类" prop="sampleTypeId">
             <template #default="scope">
               <el-tree-select
                 v-model="scope.row.sampleTypeId"
@@ -140,7 +142,7 @@
                 check-strictly
                 filterable
                 :render-after-expand="false"
-                style="width: 240px"
+                style="width: 160px"
                 :disabled="true"
               />
             </template>
@@ -150,6 +152,8 @@
               <el-select  
                 v-model="scope.row.detectionFactorIds" 
                 multiple
+                collapse-tags
+                :max-collapse-tags="4"
                 clearable placeholder="请选择"
                 class="!w-240px"
               >

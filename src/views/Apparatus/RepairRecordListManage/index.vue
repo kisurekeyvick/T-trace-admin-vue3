@@ -83,13 +83,31 @@
           <span>{{ scope.row?.instrument?.code }}</span>
         </template>
       </el-table-column>
-
-      <el-table-column align="left" min-width="150" label="问题发现时间" prop="problemDiscoveryTimeFormat" />
+      <el-table-column
+        label="问题发现时间"
+        align="center"
+        prop="problemDiscoveryTime"
+        :formatter="dateFormatter"
+        width="180px"
+      />
       <el-table-column align="left" min-width="300" show-overflow-tooltip label="问题描述" prop="problemDescription" />
-      <el-table-column align="left" min-width="150" label="维修结束时间" prop="maintenanceEndTimeFormat" />
+      <el-table-column
+        label="维修结束时间"
+        align="center"
+        prop="maintenanceEndTime"
+        :formatter="dateFormatter"
+        width="180px"
+      />
+
       <el-table-column align="left" min-width="300" label="维修内容" show-overflow-tooltip prop="maintenanceContent" />
       <el-table-column align="left" min-width="300" label="备注" show-overflow-tooltip prop="remark" />
-      <el-table-column align="left" min-width="150" label="创建时间" prop="createTimeFormat" />
+      <el-table-column
+        label="创建时间"
+        align="center"
+        prop="createTime"
+        :formatter="dateFormatter"
+        width="180px"
+      />
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -132,6 +150,7 @@
 import { ElMessage } from 'element-plus';
 import * as apis from '@/api/apparatus/repair/index';
 import dayjs from 'dayjs';
+import { dateFormatter } from '@/utils/formatTime';
 import download from '@/utils/download';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import RepairFormDialog from '@/views/Apparatus/RepairRecordListManage/components/RepairFormDialog/index.vue';
@@ -181,12 +200,8 @@ const getList = async () => {
     };
     const { list: dataList, total: totalValue } = await apis.getRepairList(payload);
     list.value = dataList.map(item => {
-      const { createTime, problemDiscoveryTime, maintenanceEndTime } = item;
       return {
         ...item,
-        problemDiscoveryTimeFormat: problemDiscoveryTime ? dayjs(problemDiscoveryTime).format('YYYY-MM-DD') : problemDiscoveryTime,
-        maintenanceEndTimeFormat: maintenanceEndTime ? dayjs(maintenanceEndTime).format('YYYY-MM-DD') : maintenanceEndTime,
-        createTimeFormat: createTime ? dayjs(createTime).format('YYYY-MM-DD') : createTime
       }
     });
     total.value = totalValue;
