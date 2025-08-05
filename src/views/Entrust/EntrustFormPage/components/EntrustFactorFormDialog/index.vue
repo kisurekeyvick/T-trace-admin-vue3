@@ -430,12 +430,14 @@ const submit = async () => {
      */
     const useApi = props.action === 'add' ? apis.createEntrustFactor : apis.updateEntrustFactor;
     const promiseAll = formData.factorMethodList.map(item => {
-      const { detectionMethodId, detectionMethodName, subcontractingStatus, analysis } = item;
+      const { detectionMethodId, detectionMethodName, subcontractingStatus, analysis , id} = item;
+      
       return useApi({
         ...pick(item, ['sampleTypeId', 'detectionFactorId',
           'subcontractingType', 'chemicalCompound'
         ]),
         analysis: analysis ? 1 : 0,
+        productId: id,// 补充id
         subcontractingStatus,
         monitoringMethodBasis: detectionMethodId,
         monitoringMethodBasisName: detectionMethodName,
