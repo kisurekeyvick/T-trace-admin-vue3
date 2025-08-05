@@ -58,6 +58,8 @@
               <el-switch
                 inline-prompt
                 v-model="scope.row.subcontractingStatus"
+                active-value="是"
+                inactive-value="否"
                 @change="handleSubcontractingStatusChange($event, scope.$index)"
                 active-text="是"
                 inactive-text="否"
@@ -66,7 +68,7 @@
           </el-table-column>
           <el-table-column align="left" width="150" label="分包类型" prop="subcontractingType">
             <template #default="scope">
-              <template v-if="scope.row.subcontractingStatus">
+              <template v-if="scope.row.subcontractingStatus === '是'">
                 <el-select
                   v-model="scope.row.subcontractingType"
                   clearable placeholder="请选择"
@@ -260,8 +262,8 @@ const factorMethodProps = ref<{
  * @function
  * @desc 分包状态发生改变
  */
-const handleSubcontractingStatusChange = (event, index) => {
-  if (event) {
+const handleSubcontractingStatusChange = (value, index) => {
+  if (value === '是') {
     formData.factorMethodList[index].subcontractingType = '无能力分包';
   } else {
     formData.factorMethodList[index].subcontractingType = undefined;
@@ -317,7 +319,7 @@ const handleCompleteFactorMethod = (choosedFactorMethod) => {
         detectionMethodId: detection['detectionMethodId'],
         detectionMethodName: detection['detectionMethodName'],
         sampleTypeId,
-        subcontractingStatus: isSubContractFactor,
+        subcontractingStatus: isSubContractFactor ? '是' : '否',
         analysis: true,
         /** 分包类型 */
         subcontractingType: undefined,
@@ -366,7 +368,7 @@ const formIsValid = () => {
         messageKey.push('sampleTypeId')
       }
 
-      if (subcontractingStatus && !subcontractingType) {
+      if (subcontractingStatus === '是' && !subcontractingType) {
         result = false;
         messageKey.push('subcontractingType');
       }
@@ -374,7 +376,7 @@ const formIsValid = () => {
 
     const msgObj = {
       'sampleTypeId': '存在 "样品类别" 未选择',
-      'subcontractingType': '分包状态为 "有" 的情况下，必须选择 "分类类型" ',
+      'subcontractingType': '分包状态为 "是" 的情况下，必须选择 "分包类型" ',
     };
 
     const msgStr = [...new Set(messageKey)].map(i => {
@@ -434,7 +436,7 @@ const submit = async () => {
           'subcontractingType', 'chemicalCompound'
         ]),
         analysis: analysis ? 1 : 0,
-        subcontractingStatus: subcontractingStatus ? 1 : 0,
+        subcontractingStatus,
         monitoringMethodBasis: detectionMethodId,
         monitoringMethodBasisName: detectionMethodName,
         ...payload,
@@ -470,8 +472,8 @@ const initFormData = () => {
       detectionFactorName: detectionFactorName,
       detectionMethodId: monitoringMethodBasis,
       detectionMethodName: monitoringMethodBasisName,
-      subcontractingStatus: Number(props.record.subcontractingStatus) === 1,
-    };
+      subcontractingStatus: props.record.subcontractingStatus,
+      };
     
     formData.factorMethodList = [item];
 

@@ -1,10 +1,10 @@
 export interface IFormData {
   factorMethodList: Array<{
     sampleTypeId: any
-    subcontractingStatus: number | undefined
+    subcontractingStatus: string | undefined
     subcontractingType: string | undefined
     [key: string]: any
-  }>  
+  }>
   [key:string]: any
 }
 

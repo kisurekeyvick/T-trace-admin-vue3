@@ -178,7 +178,7 @@ const getList = async () => {
         ...item,
         sampleTypeName: target?.label || sampleTypeId,
         analysisFormat: Number(analysis) === 1 ? '是' : '否',
-        subcontractingStatusFormat: Number(subcontractingStatus) === 1 ? '有' : '无',
+        subcontractingStatusFormat: subcontractingStatus === '是' ? '是' : '否',
         subcontractingTypeFormat: getSubcontractingTypeList[Number(subcontractingType)],
       }
     });
