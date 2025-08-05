@@ -37,7 +37,7 @@
 }
 
 /* Hide caret in non-editable areas */
-*:not(input):not(textarea):not([contenteditable='true']) {
-  caret-color: transparent;
-}
+// *:not(input):not(textarea):not([contenteditable='true']) {
+//   caret-color: transparent;
+// }
 

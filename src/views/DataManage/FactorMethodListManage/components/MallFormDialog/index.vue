@@ -96,6 +96,30 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
+          <el-form-item label="关联采样模版:" prop="sampleTemplate">
+            <div class="">
+              <template v-if="sampleTempInfo">
+                <el-tag 
+                  class="elTagTaskItem"
+                  type="success"
+                  closable
+                  @close="handlerSampleTempAction('clear')"
+                >{{ sampleTempInfo?.name }}</el-tag>
+              </template>
+
+              <el-button 
+                class="detectionFactorsBox-editBtn"
+                type="primary" 
+                plain
+                size="small"
+                :icon="EditPen"  
+                circle
+                @click="handlerSampleTempAction('choose')"
+              />
+            </div>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
           <el-form-item label="分类:" prop="sampleTypeId">
             <el-tree-select
               v-model="formData.sampleTypeId"
@@ -210,6 +234,15 @@
       />
     </template>
 
+    <template v-if="sampleTempChooseProps.show">
+      <ChooseDataSampleTemplateDialog 
+        :title="sampleTempChooseProps.title"
+        :choosedSampleTemp="sampleTempChooseProps.choosedSampleTemp"
+        @close="handlerSampleTempAction('close')"
+        @complete="handleCompleteSampleTempChoose"
+      />
+    </template>
+
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="cancel()">取消</el-button>
@@ -226,6 +259,7 @@ import type { FormInstance, FormRules } from 'element-plus';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import DetectionMethodChoose from '@/views/DataManage/DetectionMethodManage/components/DetectionMethodChoose/index.vue';
 import DetectionFactorChoose from '@/views/DataManage/DetectionFactorListManage/components/DetectionFactorChoose/index.vue';
+import ChooseDataSampleTemplateDialog from '@/views/DataManage/DataSampleTemplateListManage/components/ChooseDataSampleTemplateDialog/index.vue';
 import { getInitFormData, goodTypeEnum } from './config';
 import type { IFormData } from './config';
 
@@ -288,6 +322,18 @@ const methodChooseProps = ref<{
   show: false,
   title: '',
   choosedMethod: null,
+});
+
+/** 采样模版选择，弹窗 */
+const sampleTempInfo = ref<any>(null);
+const sampleTempChooseProps = ref<{
+  show: boolean
+  title: string
+  choosedSampleTemp: any,
+}>({
+  show: false,
+  title: '',
+  choosedSampleTemp: null,
 });
 
 /**
@@ -404,6 +450,38 @@ const handleCompleteMethodChoose = (selectMethod) => {
   handlerMethodAction('close');
   if (selectMethod) {
     methodInfo.value = cloneDeep(selectMethod);
+  }
+}
+
+/**
+ * @function
+ * @desc 采样模版操作
+ */
+const handlerSampleTempAction = (action: 'clear' | 'choose' | 'close') => {
+  if (action === 'clear') {
+    /** 清空选择的采样模版 */
+    sampleTempInfo.value = null;
+  } else if (action === 'choose') {
+    /** 选择采样模版 */
+    sampleTempChooseProps.value = {
+      show: true,
+      title: '采样模版选择',
+      choosedSampleTemp: cloneDeep(sampleTempInfo.value)
+    };
+  } else if (action === 'close') {
+    /** 关闭选择采样模版 */
+    sampleTempChooseProps.value.show = false;
+  }
+}
+
+/**
+ * @function
+ * @desc 完成选择采样模版
+ */
+const handleCompleteSampleTempChoose = (selectSampleTemp) => {
+  handlerSampleTempAction('close');
+  if (selectSampleTemp) {
+    sampleTempInfo.value = cloneDeep(selectSampleTemp);
   }
 }
 

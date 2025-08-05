@@ -103,20 +103,20 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
     loading.value = true
     try {
-    const payload = {
-      ...queryParams
-    };
-    const { list: dataList, total: totalValue } = await apis.getSampleTemplateList(payload);
-    debugger
-    list.value = dataList.map(item => {
-      return {
-        ...item,
-      }
-    });
-    total.value = totalValue;
-  } finally {
-    loading.value = false
-  }
+        const payload = {
+        ...queryParams
+        };
+        const { list: dataList, total: totalValue } = await apis.getSampleTemplateList(payload);
+
+        list.value = dataList.map(item => {
+            return {
+                ...item,
+            }
+        });
+        total.value = totalValue;
+    } finally {
+        loading.value = false
+    }
 }
 
 /** 搜索按钮操作 */
