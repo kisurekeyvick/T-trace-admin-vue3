@@ -11,6 +11,10 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+.icon-expand-down:before {
+  content: "\e600";
+}
+
 .icon-AI-question3:before {
   content: "\e82f";
 }

@@ -1,47 +1,82 @@
 .EntrustPreview {
   position: relative;
-
-  .footer {
-    background-color: #fff;
-    padding: 24px;
+ 
+  .preview-header {
     position: sticky;
-    bottom: 0;
     right: 0;
-    width: 100%;
-    box-shadow: 0 1px 2px -2px rgba(0,0,0,0.16), 0 3px 6px 0 rgba(0,0,0,0.12), 0 5px 12px 4px rgba(0,0,0,0.09);;
-    display: flex;
+    top: 0;
+    z-index: 1;
+    padding: 12px;
     align-items: center;
-    justify-content: center;
-  
-    .big-btn {
-      width: 120px;
+    width: 100%;
+    display: flex;
+    align-content: center;
+    background-color: #fff;
+
+    &.border {
+      border-bottom: 1px solid #f5f5f5;
+    }
+
+    .preview-headerLeft {
+      flex-basis: 200px;
+      display: flex;
+      align-items: center;
+
+      .toggleBox {
+        color: #555;
+        display: inline-block;
+        font-size: 14px;
+        cursor: pointer;
+
+        &-icon {
+          margin-right: 6px;
+          display: inline-block;
+          transition: all 0.5s;
+
+          .icon-expand-down {
+            font-size: 20px;
+            cursor: pointer;
+          }
+
+          &.up-animate {
+            transform: rotate(180deg);
+          }
+        }
+
+        &:hover {
+          color: var(--el-color-primary);
+        }
+      }
+    }
+
+    .preview-headerRight {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
     }
   }
+  
+  .pdf-container {
+    min-height: 600px;
+    width: 100%;
+  }
+
+  // .footer {
+  //   background-color: #fff;
+  //   padding: 24px;
+  //   position: sticky;
+  //   bottom: 0;
+  //   right: 0;
+  //   width: 100%;
+  //   box-shadow: 0 1px 2px -2px rgba(0,0,0,0.16), 0 3px 6px 0 rgba(0,0,0,0.12), 0 5px 12px 4px rgba(0,0,0,0.09);;
+  //   display: flex;
+  //   align-items: center;
+  //   justify-content: center;
+  
+  //   .big-btn {
+  //     width: 120px;
+  //   }
+  // }
 }
-
-
-.preview-container {
-  position: relative;
-  width: 100%;
-}
-
-.preview-header {
-  position: absolute;
-  right: 24px;
-  top: 0;
-  z-index: 1;
-  padding: 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px; // 按钮之间间距
-}
-
-
-.download-btn {
-  margin-left: auto;
-}
-
-.pdf-container {
-  min-height: 600px;
-}
-

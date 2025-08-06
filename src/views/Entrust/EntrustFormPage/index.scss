@@ -5,3 +5,11 @@
     right: 5000px;
   }
 }
+
+::v-deep  {
+  .EntrustPreview {
+    margin-top: -20px;
+    border: 1px solid var(--el-border-color-light);
+    border-top: none;
+  }
+}

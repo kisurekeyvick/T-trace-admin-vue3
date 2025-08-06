@@ -27,14 +27,7 @@
               ref="measurePointsRef"
             />
           </el-tab-pane>
-          <el-tab-pane label="4.委托单预览" name="entrustReview">
-            <EntrustPreview
-              v-if="tabInfo.activeTab === 'entrustReview'"
-              :action="tabInfo.action"
-              :entrustRecord="entrustRecord"
-              @audit="handleAudit"
-            />
-          </el-tab-pane>
+          <el-tab-pane label="4.委托单预览" name="entrustReview" />
         </template>
         <template v-if="tabInfo.action === 'view' && !businessKey">
           <el-tab-pane label="5.审批记录" name="bpmnRecord">
@@ -69,6 +62,13 @@
           @complete="handleCompleteEntrustInfo"
         />
       </div>
+
+      <EntrustPreview
+        v-if="tabInfo.activeTab === 'entrustReview'"
+        :action="tabInfo.action"
+        :entrustRecord="entrustRecord"
+        @audit="handleAudit"
+      />
     </div>
   </div>
 </template>

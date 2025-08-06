@@ -14,6 +14,7 @@
     </el-descriptions> -->
     <EntrustPreview
       action="view"
+      :togglePDF="true"
       :entrustID="entrustID"
     />
   </ContentWrap>

@@ -8,18 +8,44 @@
       class="-mb-15px"
       label-width="80px"
     >
-      <el-form-item label="项目名称" prop="projectName">
+      <el-form-item label="项目编号" prop="projectNo">
         <el-input
-          v-model="queryParams.projectName"
+          v-model="queryParams.projectNo"
           class="!w-240px"
           clearable
           placeholder="请输入"
         />
       </el-form-item>
 
-      <el-form-item label="委托单位" prop="entrustOrganization">
+      <el-form-item 
+        label="样品种类:"
+        prop="queryParams.sampleTypeId"
+      >
+        <el-tree-select
+          class="!w-240px"
+          clearable
+          v-model="queryParams.sampleTypeId"
+          :data="sampleTypeOptions"
+          check-strictly
+          :render-after-expand="false"
+          filterable
+        />
+      </el-form-item>
+
+      <el-form-item label="委托时间" prop="entrustDate">
+        <el-date-picker
+          v-model="queryParams.entrustDate"
+          type="daterange"
+          class="!w-240px"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          format="YYYY-MM-DD"
+        />
+      </el-form-item>
+
+      <el-form-item label="项目名称" prop="projectName">
         <el-input
-          v-model="queryParams.entrustOrganization"
+          v-model="queryParams.projectName"
           class="!w-240px"
           clearable
           placeholder="请输入"
@@ -39,30 +65,13 @@
           />
         </el-select>
       </el-form-item>
-      
-      <el-form-item label="委托时间" prop="entrustDate">
-        <el-date-picker
-          v-model="queryParams.entrustDate"
-          type="daterange"
-          class="!w-240px"
-          start-placeholder="开始时间"
-          end-placeholder="结束时间"
-          format="YYYY-MM-DD"
-        />
-      </el-form-item>
 
-      <el-form-item 
-        label="样品种类:"
-        prop="queryParams.sampleTypeId"
-      >
-        <el-tree-select
+      <el-form-item label="采样地点" prop="entrustOrganization">
+        <el-input
+          v-model="queryParams.entrustOrganization"
           class="!w-240px"
           clearable
-          v-model="queryParams.sampleTypeId"
-          :data="sampleTypeOptions"
-          check-strictly
-          :render-after-expand="false"
-          filterable
+          placeholder="请输入"
         />
       </el-form-item>
 
@@ -97,30 +106,29 @@
       v-loading="loading"
       :data="list"
       :width="1400"
-      stripe
+      :span-method="dynamicSpanMethod"
     >
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目编号" prop="projectNo" />
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="projectName" />
       <el-table-column align="left" min-width="150" show-overflow-tooltip label="受测主体" prop="subject">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.Entrust_Test_Main_Body" :value="scope.row.type" />
         </template>
       </el-table-column>
-      <el-table-column align="left" min-width="150" label="委托单位" prop="entrustOrganization" />
+      <el-table-column align="left" min-width="200" show-overflow-tooltip label="被测单位/采样地点" prop="entrustOrganization" />
       <el-table-column align="left" min-width="180" label="委托时间" prop="entrustDate" :formatter="dateFormatter2" />
       <el-table-column align="left" min-width="150" label="项目性质" prop="type">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.Project_Character" :value="scope.row.type" />
         </template>
       </el-table-column>
-      <!-- <el-table-column align="left" min-width="150" label="样品种类" prop="type">
-
-      </el-table-column> -->
+      <el-table-column align="left" min-width="150" label="样品种类" prop="sampleTypeName" />
       <el-table-column align="left" min-width="200" label="质控要求" prop="qualityControlRequirements">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.Quality_Demand" :value="scope.row.qualityControlRequirements" />
         </template>
       </el-table-column>
-      <el-table-column align="left" min-width="300" label="备注" prop="remark" />
+      <el-table-column align="left" min-width="300" label="采样备注" prop="remark" />
       <el-table-column align="left" min-width="300" label="释放备注" prop="releaseRemark" />
       <el-table-column 
         fixed="right"
@@ -190,9 +198,61 @@ const qualityDemandOptions = ref<IOptions>(getStrDictOptions(DICT_TYPE.Quality_D
 
 /**
  * @function
+ * @desc 动态计算合并信息
+ */
+const spanConfig = computed(() => {
+  const config = {};
+  let prevRowID = '';
+  let count = 0;
+  let startIndex = 0;
+  
+  list.value.forEach((item, index) => {
+    if (item.id === prevRowID) {
+      count++;
+    } else {
+      // 记录上一组的合并信息
+      if (prevRowID) {
+        config[startIndex] = count;
+      }
+      // 开始新的一组
+      prevRowID = item.id;
+      count = 1;
+      startIndex = index;
+    }
+  });
+  
+  // 记录最后一组
+  if (prevRowID) {
+    config[startIndex] = count;
+  }
+  
+  return config;
+});
+
+const dynamicSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
+  if (
+    [0, 1, 2, 3, 4, 5].includes(columnIndex)
+  ) {
+    /** 可能需要合并的列号 */
+    if (spanConfig.value[rowIndex]) {
+      return {
+        rowspan: spanConfig.value[rowIndex],
+        colspan: 1
+      };
+    } else {
+      return {
+        rowspan: 0,
+        colspan: 0
+      };
+    }
+  }
+};
+
+/**
+ * @function
  * @desc format请求的查询参数
  */
- const getTimeQueryStr = (source) => {
+const getTimeQueryStr = (source) => {
   if (Array.isArray(source) && source.length > 0) {
     const [start, end] = source;
     return `${dayjs(start).format('YYYY-MM-DD 00:00:00')},${dayjs(end).format('YYYY-MM-DD 23:59:59')}`
@@ -228,12 +288,16 @@ const getList = async () => {
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
       // const subjectTarget = testMainBodyOptions.value.find(i => i.value === subject);
 
+      /**
+       * TODO：基于样品种类进行拆分
+       */
+
       return {
         ...item,
         // projectName,
         // entrustOrganization,
         entrustDateFormat: entrustDate ? dayjs(entrustDate).format('YYYY-MM-DD') : '',
-        sampleTypeFormat: target?.label || sampleTypeId,
+        sampleTypeName: target?.label || sampleTypeId,
       };
     });
     total.value = totalValue;
