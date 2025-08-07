@@ -52,9 +52,6 @@
           :entrustRecord="entrustRecord"
           :action="tabInfo.action"
           :disable="tabInfo.action === 'view'"
-          :instrumentTypeOptions="instrumentTypeOptions"
-          :sampleTypeOptions="sampleTypeOptions"
-          :detectionFactorptions="detectionFactorptions"
           :projectCharacterOptions="projectCharacterOptions"
           :testMainBodyOptions="testMainBodyOptions"
           :inBpmnView="businessKey ? true : false"
@@ -130,10 +127,6 @@ const entrustFactorMethodRef = ref<any>(null);
 /** 测点配置 */
 const measurePointsRef = ref<any>(null);
 
-/** 状态选项 */
-const instrumentTypeOptions = ref<IOptions>([]);
-const sampleTypeOptions = ref<IOptions>([]);
-const detectionFactorptions = ref<IOptions>([]);
 /** 项目性质 */
 const projectCharacterOptions = ref<IOptions>([]);
 /** 受测主体 */
@@ -209,25 +202,10 @@ const handleAudit = () => {
  * @desc 加载基础词典相关信息数据
  */
 const loadDictData = () => {
-  instrumentTypeOptions.value = getStrDictOptions(DICT_TYPE.Detection_Instrument_Type);
+
   projectCharacterOptions.value = getStrDictOptions(DICT_TYPE.Project_Character);
   testMainBodyOptions.value = getStrDictOptions(DICT_TYPE.Entrust_Test_Main_Body);
 
-  return new Promise((resolve, reject) => {
-    Promise.all([
-      SampleTypeApis.getSampleTypeList({ pageNo: 1, pageSize: -1 }),
-      DetectionFactorApis.getDetectionFactorList({ pageNo: 1, pageSize: -1 }),
-    ]).then(res => {
-      const [sampleTypeRes, detectionFactorRes] = res;
-      sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
-      detectionFactorptions.value = detectionFactorRes.list.map(item => ({
-        label: item.name,
-        value: String(item.id)
-      }));
-
-      resolve('');
-    });
-  });
 }
 
 const loadBpmnTasks = (id: string) => {

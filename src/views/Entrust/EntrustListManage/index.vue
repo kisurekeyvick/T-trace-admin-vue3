@@ -277,10 +277,6 @@ const queryParams = reactive<any>({
 const router = useRouter();
 const queryFormRef = ref(); // 搜索的表单
 
-/** 状态选项 */
-const instrumentTypeOptions = ref<IOptions>([]);
-const sampleTypeOptions = ref<IOptions>([]);
-const detectionFactorptions = ref<IOptions>([]);
 /** 项目性质 */
 const projectCharacterOptions = ref<IOptions>([]);
 
@@ -458,24 +454,8 @@ const handleQualityControl = (record: any) => {
  * @desc 加载词典数据
  */
 const loadDictData = () => {
-  instrumentTypeOptions.value = getStrDictOptions(DICT_TYPE.Detection_Instrument_Type)
   projectCharacterOptions.value = getStrDictOptions(DICT_TYPE.Project_Character)
 
-  return new Promise((resolve, reject) => {
-    Promise.all([
-      SampleTypeApis.getSampleTypeList({ pageNo: 1, pageSize: -1 }),
-      DetectionFactorApis.getDetectionFactorList({ pageNo: 1, pageSize: -1 }),
-    ]).then(res => {
-      const [sampleTypeRes, detectionFactorRes] = res;
-      sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
-      detectionFactorptions.value = detectionFactorRes.list.map(item => ({
-        label: item.name,
-        value: String(item.id)
-      }));
-
-      resolve('');
-    });
-  });
 }
 
 /** 初始化 **/
