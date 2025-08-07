@@ -231,7 +231,7 @@ const spanConfig = computed(() => {
 
 const dynamicSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
   if (
-    [0, 1, 2, 3, 4, 5].includes(columnIndex)
+    !([0, 1, 2, 3, 4, 5].includes(columnIndex))
   ) {
     /** 可能需要合并的列号 */
     if (spanConfig.value[rowIndex]) {

@@ -40,7 +40,7 @@
         <el-button 
           type="primary"
           plain
-          @click="handleAdd">
+          @click="handleFactorMethodAction('add')">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
@@ -87,10 +87,10 @@
         width="120px"
       >
         <template #default="scope">
-          <el-button link type="primary" size="small" @click="handleEdit(scope.row)">
+          <el-button link type="primary" size="small" @click="handleFactorMethodAction('edit', scope.row)">
             修改
           </el-button>
-          <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
+          <el-button link type="danger" size="small" @click="handleFactorMethodAction('delete', scope.row)">
             删除
           </el-button>
         </template>
@@ -169,7 +169,7 @@ const mallFormProps = ref<{
  * @function
  * @desc 动态计算合并信息
  */
- const spanConfig = computed(() => {
+const spanConfig = computed(() => {
   const config = {};
   let prevRowID = '';
   let count = 0;
@@ -200,7 +200,7 @@ const mallFormProps = ref<{
 
 const dynamicSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
   if (
-    [1, 2].includes(columnIndex)
+    !([1, 2].includes(columnIndex))
   ) {
     /** 可能需要合并的列号 */
     if (spanConfig.value[rowIndex]) {
@@ -239,54 +239,59 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { detectionFactors, instrumentMiddleCategories, mediums, isSubContractFactor } = item;
-    let detectionMethodName = '';
-    let detectionName = '';
-    if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
-      detectionMethodName = detectionFactors[0]['detectionMethodName'];
-      detectionName = detectionFactors[0]['detectionName'];
-    }
+    const { detectionFactors, isSubContractFactor } = item;
 
-    const instrumentMiddleCategoriesIdList = (instrumentMiddleCategories || '').split(',');
-    const instrumentMiddleCategoriesList = instrumentTypeOptions.value.filter(i => instrumentMiddleCategoriesIdList.includes(i.value));
-    const mediumsTarget = mediumOptions.value.find(i => i.value === mediums);
-    
-    return {
-      ...item,
-      detectionMethodName,
-      detectionName,
-      instrumentMiddleCategoriesList,
-      mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums,
-      isSubContractFactorFormat: getSubContractFactorFormat(isSubContractFactor),
-    }
-  });
+    const newList = detectionFactors.map(factor => {
+      return {
+        ...item,
+        ...factor,
+        isSubContractFactorFormat: getSubContractFactorFormat(isSubContractFactor)
+      }
+    });
+
+    return newList;
+  }).flat();
   total.value = totalValue;
 }
 
 /**
  * @function
- * @desc 添加仪器
+ * @desc 删除
  */
-const handleAdd = () => {
-  mallFormProps.value = {
-    show: true,
-    record: null,
-    title: '新增价格信息',
-    action: 'add'
-  };
+const handleDelete = async (record) => {
+  try {
+    // 删除的二次确认
+    await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
+    
+    apis.deleteMall(record.id).then(() => {
+      message.success('删除成功');
+      getList();
+    });
+  } catch {}
 }
 
 /**
  * @function
- * @desc 编辑仪器
+ * @desc 方法因子操作
  */
- const handleEdit = (record) => {
-  mallFormProps.value = {
-    show: true,
-    record: cloneDeep(record),
-    title: '编辑价格信息',
-    action: 'edit'
-  };
+const handleFactorMethodAction = (action: 'add' | 'edit' | 'delete', record?: any) => {
+  if (action === 'add') {
+    mallFormProps.value = {
+      show: true,
+      record: null,
+      title: '新增价格信息',
+      action: 'add'
+    };
+  } else if (action === 'edit') {
+    mallFormProps.value = {
+      show: true,
+      record: cloneDeep(record),
+      title: '编辑价格信息',
+      action: 'edit'
+    };
+  } else if (action === 'delete') {
+    handleDelete(record);
+  }
 }
 
 /**
@@ -304,22 +309,6 @@ const handleCancelMallForm = () => {
 const handleCompleteMallForm = () => {
   handleCancelMallForm();
   getList();
-}
-
-/**
- * @function
- * @desc 删除
- */
- const handleDelete = async (record) => {
-  try {
-    // 删除的二次确认
-    await message.confirm(`是否确认删除 "${record.name}" ?`, '提示');
-    
-    apis.deleteMall(record.id).then(() => {
-      message.success('删除成功');
-      getList();
-    });
-  } catch {}
 }
 
 /**
