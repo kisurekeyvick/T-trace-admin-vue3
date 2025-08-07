@@ -13,6 +13,8 @@ export const enum BpmnProcessGroupEnum {
   purchase = 'purchase',
   /** 【分包组】 */
   epiboly = 'epiboly',
+  /** 【检测委托】 */
+  entrust = 'entrust',
   /** 【账目管理组】 */
   financial = 'financial'
 }

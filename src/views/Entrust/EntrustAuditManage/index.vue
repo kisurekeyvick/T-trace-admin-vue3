@@ -13,8 +13,8 @@ import type { IProcessOption } from '@/views/MyRootBpmnConfig/BpmnProcessConfig/
 const filterObject = ref<any>({
   /** 所属流程分类 */
   includeCategory: [
-    /** 采购 */
-    BpmnProcessGroupEnum.purchase
+    /** 检测委托 */
+    BpmnProcessGroupEnum.entrust
   ],
   /** 限制流程定义 */
   includeProcessDefinitionKeyList: []
