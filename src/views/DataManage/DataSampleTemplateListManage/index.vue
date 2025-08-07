@@ -16,6 +16,18 @@
                 />
             </el-form-item>
 
+            <el-form-item label="模版类型" prop="sampleTypeId">
+                <el-tree-select
+                    v-model="queryParams.sampleTypeId"
+                    :data="sampleTypeOptions"
+                    check-strictly
+                    clearable
+                    filterable
+                    :render-after-expand="false"
+                    class="!w-240px" 
+                />
+            </el-form-item>
+
             <el-form-item>
                 <el-button type="primary" @click="handleQuery">
                     <Icon class="mr-5px" icon="ep:search" />
@@ -45,6 +57,7 @@
             stripe
         >
             <el-table-column align="left" fixed min-width="150" show-overflow-tooltip label="模版名称" prop="name" />
+            <el-table-column align="left" min-width="150" show-overflow-tooltip label="模版类型" prop="sampleTypeName" />
             <el-table-column align="left" min-width="300" show-overflow-tooltip label="备注" prop="remark" />
             <el-table-column
                 label="创建时间"
@@ -82,8 +95,12 @@
 <script lang="ts" setup>
 import * as apis from '@/api/data/dataSampleTemplate/index';
 import { dateFormatter } from '@/utils/formatTime';
+import * as SampleTypeApis from '@/api/data/sampleType/index';
+import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
+import type { IListItem, IOptions } from './config';
 
 const message = useMessage();
+const router = useRouter();
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
@@ -92,12 +109,16 @@ const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
   name: '',
+  sampleTypeId: '',
   createTime: undefined,
 })
 const queryFormRef = ref() // 搜索的表单
 
+/** 样品种类 */
+const sampleTypeOptions = ref<IOptions>([]);
+const flatSampleTypeOptions = ref<IOptions>([]);
+
 /** 
- * TODO: 接口联调
  * 查询列表
  */
 const getList = async () => {
@@ -154,17 +175,43 @@ const handleDelete = async (record) => {
 const handleSampleAction = (action: 'add' | 'edit' | 'delete', record: any) => {
     if (action === 'add') {
         /** 新增 */
+        router.push(`/data/dataSampleTemplateFormPage?action=add`);
     } else if (action === 'edit') {
         /** 编辑 */
+        router.push(`/data/dataSampleTemplateFormPage?action=edit&formId=${record.id}`);
     } else if (action === 'delete') {
         /** 删除 */
         handleDelete(record);
     }
 }
 
+/**
+ * @function
+ * @desc 加载词典数据
+ */
+ const loadDictData = () => {
+  const sampleTypePayload = {
+    pageNo: 1,
+    pageSize: -1
+  };
+
+  return new Promise((resolve) => {
+    Promise.all([
+      SampleTypeApis.getSampleTypeList(sampleTypePayload),
+    ]).then(res => {
+      const [sampleTypeRes] = res;
+      sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
+      flatSampleTypeOptions.value = flatSampleTypeTree(sampleTypeRes.list);
+
+      resolve('');
+    });
+  });
+}
+
 /** 初始化 **/
 onMounted(() => {
-  getList();
+    loadDictData();
+    getList();
 })
 </script>
 <style lang="scss" scoped>

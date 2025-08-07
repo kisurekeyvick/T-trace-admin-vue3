@@ -194,7 +194,7 @@ const getList = async () => {
     const payload = {
       ...queryParams,
     };
-    const { list: dataList, total: totalValue } = await Promise.resolve<any>({ list: [], total: 0 }) //apis.getSampleOrderList(payload);
+    const { list: dataList, total: totalValue } = await Promise.resolve<any>({ list: [], total: 0 }) //apis.getSampleOrderSummaryList(payload);
     list.value = dataList.map(item => {
       const { sampleTypeId } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);

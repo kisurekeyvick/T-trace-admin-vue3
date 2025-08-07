@@ -4,25 +4,30 @@ import { getParamsToQuery } from '@/utils/common';
 
 /** 【数据管理】【采样模版管理】新增 */
 export const createSampleTemplate = (data: any) => {
-  return request.post({ url: 'trace/sample-template/create', data })
+  return request.post({ url: 'trace/sampling-template-meta/create', data })
 }
 
 /** 【数据管理】【采样模版管理】更新 */
 export const updateSampleTemplate = (data: any) => {
-  return request.put({ url: 'trace/sample-template/update', data })
+  return request.put({ url: 'trace/sampling-template-meta/update', data })
 }
 
 /** 【数据管理】【采样模版管理】分页 */
 export const getSampleTemplateList = (params: any) => {
-  return request.get({ url: 'trace/sample-template/page', params })
+  return request.get({ url: 'trace/sampling-template-meta/page', params })
+}
+
+/** 【数据管理】【采样模版管理】详情 */
+export const getSampleTemplateDetail = (params: any) => {
+  return request.get({ url: 'trace/sampling-template-meta/get', params })
 }
 
 /** 【数据管理】【采样模版管理】删除 */
 export const deleteSampleTemplate = (id: number) => {
-  return request.delete({ url: 'trace/sample-template/delete?id=' + id })
+  return request.delete({ url: 'trace/sampling-template-meta/delete?id=' + id })
 }
 
 /** 【数据管理】【采样模版管理】导出 */
 export const exportSampleTemplate = (data: any) => {
-  return request.download({ url: 'trace/sample-template/export-excel', data })
+  return request.download({ url: 'trace/sampling-template-meta/export-excel', data })
 }

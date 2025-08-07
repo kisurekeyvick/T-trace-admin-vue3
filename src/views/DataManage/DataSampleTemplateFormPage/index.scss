@@ -1,0 +1,31 @@
+@import '@/styles/common/common.scss';
+
+.DataSampleTemplateForm {
+  position: relative;
+
+  .baseDetailForm {
+    min-height: calc(100vh - 350px);
+  }
+
+  &-title {
+    text-align: center;
+    padding: 12px;
+    margin: -20px -20px 0px -20px;
+    font-size: 18px;
+  }
+  
+  .footer{
+    text-align: center;
+    margin-top: 32px;
+    bottom: 48px;
+    @include formFooterStyle;
+
+    .big-btn {
+      min-width: 120px;
+    }
+  }
+}
+
+.elTagTaskItem {
+  margin: 4px;
+}

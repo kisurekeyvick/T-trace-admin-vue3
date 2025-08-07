@@ -296,19 +296,22 @@ const getList = () => {
           radio.value = index;
         }
 
-        const { instrumentMiddleCategories, mediums, compound, sampleTypeId } = item;
-        const instrumentMiddleCategoriesIdList = instrumentMiddleCategories.split(',');
-        const instrumentMiddleCategoriesList = instrumentTypeOptions.value.filter(i => instrumentMiddleCategoriesIdList.includes(i.value));
-        const mediumsTarget = mediumOptions.value.find(i => i.value === mediums);
-        const sampleTypeTarget = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
+        const { 
+        // instrumentMiddleCategories, mediums, sampleTypeId
+          compound 
+        } = item;
+        // const instrumentMiddleCategoriesIdList = instrumentMiddleCategories.split(',');
+        // const instrumentMiddleCategoriesList = instrumentTypeOptions.value.filter(i => instrumentMiddleCategoriesIdList.includes(i.value));
+        // const mediumsTarget = mediumOptions.value.find(i => i.value === mediums);
+        // const sampleTypeTarget = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
 
         return {
           ...item,
-          sampleTypeFormat: sampleTypeTarget?.label || sampleTypeId,
+          // sampleTypeFormat: sampleTypeTarget?.label || sampleTypeId,
           compoundFormat: Number(compound) === 1 ? '是' : '否',
-          instrumentMiddleCategoriesList,
+          // instrumentMiddleCategoriesList,
           createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',
-          mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums
+          // mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums
         }
       });
 

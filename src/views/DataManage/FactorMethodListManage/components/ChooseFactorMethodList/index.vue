@@ -57,7 +57,7 @@
                   class="table-head_tagItem"
                   closable
                   @close="handleClearFactor(index)"
-                >{{ selectedItem?.name }}</el-tag>
+                >{{ selectedItem?.detectionName }}</el-tag>
             </template>
           </template>
           <template v-else>
@@ -72,7 +72,7 @@
               class="table-head_tagItem"
               closable
               @close="handleClearFactor(-1)"
-            >{{ selectedFactor?.name }}</el-tag>
+            >{{ selectedFactor?.detectionName }}</el-tag>
           </template>
           <template v-else>
             <el-tag type="info">-- 未选择 --</el-tag>

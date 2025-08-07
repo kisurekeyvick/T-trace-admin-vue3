@@ -1,3 +1,5 @@
+import { generateUUID } from '@/utils';
+
 export interface IFormData {
   name: string
   price: number
@@ -52,3 +54,14 @@ export interface IFactorItem {
   name: string
   [key: string]: any
 }
+
+export interface DetectionFactorItemType {
+  uuid: string; 
+  factor: any; 
+  method: any; 
+  [key: string]: any
+}
+
+export const buildDetectionFactorItem = () => ({
+  uuid: generateUUID(), factor: null, method: null
+})

@@ -31,3 +31,16 @@
     }
   }
 }
+
+@mixin elTagTaskItem($maxWidth: 170px) {
+  ::v-deep {
+    .el-tag__content {
+      max-width: $maxWidth;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-block;
+      align-items: center;
+      line-height: 22px;
+    }
+  }
+}

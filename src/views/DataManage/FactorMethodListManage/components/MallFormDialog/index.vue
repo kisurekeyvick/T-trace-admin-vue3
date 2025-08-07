@@ -2,121 +2,83 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="850"
+    width="900"
     @close="cancel()"
   >
     <el-form
       ref="formRef"
       :model="formData"
       :rules="formRule"
+      label-position="top"
       v-loading="formProps.loading"
-      :label-width="120"
+      :label-width="80"
     >
-      <!-- <el-form-item label="类型:" prop="type">
-        <el-select
-            v-model="formData.type"
-            @change="handleGoodsTypeChange"
-            :style="{ width: '300px' }"
-          >
-            <el-option
-              v-for="item in goodsTypeOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-        </el-select>
-      </el-form-item> -->
       <el-row :gutter="24">
-        <el-col :span="12">
-          <el-form-item label="关联检测因子:" v-if="formData.type !== goodTypeEnum.OTHER" required>
-            <div>
-              <template v-if="detectionFactorRef">
-                <el-tag 
-                  class="elTagTaskItem"
-                  type="success"
-                  closable
-                  @close="handleDetectionFactorAction('clear')"
-                >{{ detectionFactorRef.name }}</el-tag>
-              </template>
+        <el-col :span="24">
+          <el-table
+            class="detectionFactorsList"
+            :data="detectionFactorsList"
+            border
+          >
+            <el-table-column align="left" width="350" label="关联检测因子" prop="factor">
+              <template #default="scope">
+                <div>
+                  <template v-if="scope?.row?.factor">
+                    <el-tag 
+                      class="elTagTaskItem"
+                      type="success"
+                      closable
+                      @close="handleDetectionFactorAction('clear', scope.row)"
+                    >{{ scope.row.factor?.name }}</el-tag>
+                  </template>
 
-              <el-button 
-                class="detectionFactorsBox-editBtn"
-                type="primary" 
-                plain
-                size="small"
-                :icon="EditPen"  
-                circle
-                @click="handleDetectionFactorAction('choose')"
-              />
-            </div>
-            <!-- <div class="detectionFactorsBox">
-              <template v-if="formData.name">
-                <el-tag 
-                  class="elTagTaskItem"
-                  type="success"
-                  closable
-                  @close="removeDetectionFactor"
-                >{{ formData.name }}</el-tag>
+                  <el-button 
+                    class="detectionFactorsBox-editBtn"
+                    type="primary" 
+                    plain
+                    size="small"
+                    :icon="EditPen"  
+                    circle
+                    @click="handleDetectionFactorAction('choose', scope.row)"
+                  />
+                </div>
               </template>
+            </el-table-column>
+            <el-table-column align="left" min-width="400" label="关联检测方法" prop="method">
+              <template #default="scope">
+                <div class="">
+                  <template v-if="scope.row?.method?.name">
+                    <el-tag 
+                      class="elTagTaskMethodItem"
+                      type="success"
+                      closable
+                      @close="handlerMethodAction('clear', scope.row)"
+                    >{{ scope.row?.method?.name }}</el-tag>
+                  </template>
 
-              <el-button 
-                class="detectionFactorsBox-editBtn"
-                type="primary" 
-                plain
-                size="small"
-                :icon="EditPen"  
-                circle
-                @click="handleShowDetectionFactorDialog"
-              />
-            </div> -->
-          </el-form-item>
+                  <el-button 
+                    class="detectionFactorsBox-editBtn"
+                    type="primary" 
+                    plain
+                    size="small"
+                    :icon="EditPen"  
+                    circle
+                    @click="handlerMethodAction('choose', scope.row)"
+                  />
+                </div>
+              </template>
+            </el-table-column>
+          </el-table>
         </el-col>
-        <el-col :span="12">
-          <el-form-item label="关联检测方法:" prop="method">
-            <div class="">
-              <template v-if="methodInfo">
-                <el-tag 
-                  class="elTagTaskItem"
-                  type="success"
-                  closable
-                  @close="handlerMethodAction('clear')"
-                >{{ methodInfo?.name }}</el-tag>
-              </template>
 
-              <el-button 
-                class="detectionFactorsBox-editBtn"
-                type="primary" 
-                plain
-                size="small"
-                :icon="EditPen"  
-                circle
-                @click="handlerMethodAction('choose')"
-              />
-            </div>
-          </el-form-item>
-        </el-col>
         <el-col :span="12">
-          <el-form-item label="关联采样模版:" prop="sampleTemplate">
-            <div class="">
-              <template v-if="sampleTempInfo">
-                <el-tag 
-                  class="elTagTaskItem"
-                  type="success"
-                  closable
-                  @close="handlerSampleTempAction('clear')"
-                >{{ sampleTempInfo?.name }}</el-tag>
-              </template>
-
-              <el-button 
-                class="detectionFactorsBox-editBtn"
-                type="primary" 
-                plain
-                size="small"
-                :icon="EditPen"  
-                circle
-                @click="handlerSampleTempAction('choose')"
-              />
-            </div>
+          <el-form-item label="方法因子名称:" prop="name">
+            <el-input 
+              v-model="formData.name"
+              placeholder="请输入方法因子名称"
+              clearable
+              class="!w-350px" 
+            />
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -128,7 +90,7 @@
               clearable
               filterable
               :render-after-expand="false"
-              class="!w-240px" 
+              style="width: 350px"
             />
           </el-form-item>
         </el-col>
@@ -137,7 +99,7 @@
             <el-select 
               v-model="formData.isSubContractFactor" 
               clearable 
-              class="!w-240px" 
+              class="!w-350px" 
               placeholder="请选择"
             >
               <el-option label="分包" :value="true" />
@@ -152,56 +114,10 @@
               :min="0"
               controls-position="right"
               placeholder="请输入价格"
-              class="!w-240px" 
+              class="!w-350px" 
             />
           </el-form-item>
         </el-col>
-        <!-- <el-col :span="12">
-          <el-form-item label="关联介质:" prop="mediums">
-            <el-select 
-              v-model="formData.mediums" 
-              clearable 
-              placeholder="请选择"
-              class="!w-240px"
-            >
-              <el-option
-                v-for="dict in mediumOptions"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="关联采样仪类型:" prop="instrumentMiddleCategories">
-            <el-select
-              v-model="formData.instrumentMiddleCategories" 
-              multiple
-              clearable 
-              placeholder="请选择"
-              class="!w-240px" 
-            >
-              <el-option
-                v-for="dict in instrumentTypeOptions"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="采样时长(分钟):" prop="duration">
-            <el-input-number
-                v-model="formData.duration"
-                :min="1"
-                controls-position="right"
-                placeholder="请输入"
-                class="!w-240px" 
-              />
-          </el-form-item>
-        </el-col> -->
         <el-col :span="24">
           <el-form-item label="备注:" prop="description">
             <el-input 
@@ -254,14 +170,15 @@
 <script lang="ts" setup>
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import * as apis from '@/api/quotedPrice/mallList/index';
+import { generateUUID } from '@/utils'
 // import * as detectionFactorApis from '@/api/data/detectionFactor/index';
 import type { FormInstance, FormRules } from 'element-plus';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import DetectionMethodChoose from '@/views/DataManage/DetectionMethodManage/components/DetectionMethodChoose/index.vue';
 import DetectionFactorChoose from '@/views/DataManage/DetectionFactorListManage/components/DetectionFactorChoose/index.vue';
 import ChooseDataSampleTemplateDialog from '@/views/DataManage/DataSampleTemplateListManage/components/ChooseDataSampleTemplateDialog/index.vue';
-import { getInitFormData, goodTypeEnum } from './config';
-import type { IFormData } from './config';
+import { getInitFormData, goodTypeEnum, buildDetectionFactorItem } from './config';
+import type { IFormData, DetectionFactorItemType } from './config';
 
 const message = useMessage();
 
@@ -299,28 +216,26 @@ const formProps = ref<{
   loading: false
 });
 
+/** 因子+检测方法列表 */
+const detectionFactorsList = ref<Array<DetectionFactorItemType>>([buildDetectionFactorItem()]);
 
 /** 因子选择，弹窗 */
-const detectionFactorRef = ref<any>(null);
+// const detectionFactorRef = ref<any>(null);
 const detectionFactorDialogProps = ref<{
-  show: boolean
-  title: string
+  show: boolean; title: string; uuid?: any;
   choosedFactor: null,
 }>({
-  show: false,
-  title: '',
+  show: false, title: '', uuid: '',
   choosedFactor: null,
 });
 
 /** 方法选择，弹窗 */
-const methodInfo = ref<any>(null);
+// const methodInfo = ref<any>(null);
 const methodChooseProps = ref<{
-  show: boolean
-  title: string
+  show: boolean; title: string; uuid?: any;
   choosedMethod: any,
 }>({
-  show: false,
-  title: '',
+  show: false, title: '', uuid: '',
   choosedMethod: null,
 });
 
@@ -356,20 +271,12 @@ const loadDetail = () => {
           // 'duration', 'instrumentMiddleCategories', 'mediums', 
           'isSubContractFactor', 'sampleTypeId'
         ]),
-      }
+      };
 
-      const { detectionFactors } = res;
-      if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
-        const originFactor = detectionFactors[0];
+      detectionFactorsList.value = (res.detectionFactors || []).map(item => {
+        const originFactor = item;
         const { detectionMethodId, detectionMethodName } = originFactor;
-
-        /** 更新检测方法 */
-        methodInfo.value = {
-          id: Number(detectionMethodId),
-          name: detectionMethodName
-        };
-
-        detectionFactorRef.value = {
+        const factor = {
           originId: originFactor.id,
           ...pick(originFactor, [
             'detectionId', 'detectionName',
@@ -377,7 +284,12 @@ const loadDetail = () => {
           id: originFactor.detectionId,
           name: originFactor.detectionName
         };
-      }
+        const method = {
+          id: Number(detectionMethodId),
+          name: detectionMethodName
+        };
+        return { factor, method, uuid: generateUUID };
+      });
     }
   });
 }
@@ -386,16 +298,17 @@ const loadDetail = () => {
  * @function
  * @desc 针对因子的操作
  */
-const handleDetectionFactorAction = (action: 'clear' | 'choose' | 'close') => {
+const handleDetectionFactorAction = (action: 'clear' | 'choose' | 'close', record?: any) => {
   if (action === 'clear') {
     /** 清空选择的因子 */
-    detectionFactorRef.value = null;
+    record.factor = null;
   } else if (action === 'choose') {
     /** 选择因子 */
     detectionFactorDialogProps.value = {
       show: true,
       title: '因子选择',
-      choosedFactor: cloneDeep(detectionFactorRef.value)
+      uuid: record.uuid,
+      choosedFactor: cloneDeep(record.factor)
     };
   } else if (action === 'close') {
     /** 关闭因子方法 */
@@ -411,12 +324,17 @@ const handleCompleteDetectionFactorDialog = (selectFactor) => {
   handleDetectionFactorAction('close');
 
   if (selectFactor) {
-    detectionFactorRef.value = {
+    const result = {
       ...selectFactor,
       detectionId: selectFactor.id,
       detectionName: selectFactor.name,
-      isNew: true
     };
+
+    const { uuid } = detectionFactorDialogProps.value;
+    const index = detectionFactorsList.value.findIndex(item => item.uuid === uuid);
+    if (index > -1) {
+      detectionFactorsList.value[index]['factor'] = result;
+    }
   }
 }
 
@@ -424,16 +342,17 @@ const handleCompleteDetectionFactorDialog = (selectFactor) => {
  * @function
  * @desc 针对方法的操作
  */
- const handlerMethodAction = (action: 'clear' | 'choose' | 'close') => {
+ const handlerMethodAction = (action: 'clear' | 'choose' | 'close', record?: any) => {
   if (action === 'clear') {
     /** 清空选择的方法 */
-    methodInfo.value = null;
+    record.method = null;
   } else if (action === 'choose') {
     /** 选择方法 */
     methodChooseProps.value = {
       show: true,
       title: '检测方法选择',
-      choosedMethod: cloneDeep(methodInfo.value)
+      uuid: record.uuid,
+      choosedMethod: record.method,
     };
   } else if (action === 'close') {
     /** 关闭选择方法 */
@@ -449,7 +368,11 @@ const handleCompleteDetectionFactorDialog = (selectFactor) => {
 const handleCompleteMethodChoose = (selectMethod) => {
   handlerMethodAction('close');
   if (selectMethod) {
-    methodInfo.value = cloneDeep(selectMethod);
+    const { uuid } = methodChooseProps.value;
+    const index = detectionFactorsList.value.findIndex(item => item.uuid === uuid);
+    if (index > -1) {
+      detectionFactorsList.value[index]['method'] = cloneDeep(selectMethod);
+    }
   }
 }
 
@@ -498,13 +421,12 @@ const cancel = () => {
  * @desc 表单提交
  */
 const submit = () => {
-  if (!detectionFactorRef.value) {
-    message.warning('请选择检测因子');
-    return;
-  }
+  const isValidDFList = detectionFactorsList.value.every(item => {
+    return item.factor && item.method;
+  });
 
-  if (!methodInfo.value) {
-    message.warning('请选择检测方法');
+  if (!isValidDFList) {
+    message.warning('请完善关联检测因子级检测方法');
     return;
   }
 
@@ -513,25 +435,29 @@ const submit = () => {
       return;
     }
 
-    formProps.value.loading = true;    
+    formProps.value.loading = true;
+    /** Warning: 目前只会存在一个检测因子，以后可能会拓展出来 */    
+    const [ detectionFactor ] = detectionFactorsList.value;
+    const name = detectionFactor.factor.name;
+
     const payload = {
       ...pick(formData.value, [
         'type', 'sampleTypeId', 'isSubContractFactor','price', 
         'description', 
         // 'mediums', 'instrumentMiddleCategories', 'duration', 
       ]),
-      name: detectionFactorRef.value.name,
-      detectionFactors: [detectionFactorRef.value].map(item => {
-        const { isNew } = item;
+      name,
+      detectionFactors: detectionFactorsList.value.map(item => {
+        const { factor, method } = item;
         return {
-          ...!isNew && {
+          ...item.originId && {
             /** 不是新的 */
             id: item.originId,
-          }, 
-          detectionId: item.detectionId,
-          detectionName: item.detectionName,
-          detectionMethodId: methodInfo.value.id,
-          detectionMethodName: methodInfo.value.name,
+          },
+          detectionId: factor.detectionId,
+          detectionName: factor.detectionName,
+          detectionMethodId: method.id,
+          detectionMethodName: method.name,
           count: 1
         }
       })

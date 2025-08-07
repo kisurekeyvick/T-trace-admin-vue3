@@ -61,7 +61,7 @@
       <el-table-column align="left" fixed min-width="150" label="检测因子" show-overflow-tooltip prop="detectionName" />
       <el-table-column align="left" fixed min-width="400" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
       <el-table-column align="left" min-width="150" label="分类" show-overflow-tooltip prop="sampleTypeName" />
-      <el-table-column align="left" min-width="200" label="采样模版" prop="sampleTemplate" />
+      <!-- <el-table-column align="left" min-width="200" label="采样模版" prop="sampleTemplate" /> -->
       <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="isSubContractFactorFormat">
         <template #default="scope">
           <template v-if="scope.row.isSubContractFactorFormat">

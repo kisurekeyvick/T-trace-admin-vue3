@@ -208,7 +208,8 @@ const getList = async () => {
     list.value = dataList.map(item => {
       const { 
         // instrumentMiddleCategories, mediums, sampleTypeId
-        compound,  } = item;
+        compound
+      } = item;
       // const instrumentMiddleCategoriesIdList = instrumentMiddleCategories.split(',');
       // const instrumentMiddleCategoriesList = instrumentTypeOptions.value.filter(i => instrumentMiddleCategoriesIdList.includes(i.value));
       // const mediumsTarget = mediumOptions.value.find(i => i.value === mediums);

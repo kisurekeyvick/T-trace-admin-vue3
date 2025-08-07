@@ -101,7 +101,7 @@ const getList = async () => {
     const payload = {
       ...queryParams,
     };
-    const { list: dataList, total: totalValue } = await apis.getSampleOrderList(payload);
+    const { list: dataList, total: totalValue } = await apis.getSampleOrderSummaryList(payload);
     list.value = dataList.map(item => {
       const { cycle } = item;
       
