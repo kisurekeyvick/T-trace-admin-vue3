@@ -95,7 +95,7 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="是否分包" prop="isSubContractFactor">
+          <el-form-item label="是否分包:" prop="isSubContractFactor">
             <el-select 
               v-model="formData.isSubContractFactor" 
               clearable 
@@ -334,6 +334,7 @@ const handleCompleteDetectionFactorDialog = (selectFactor) => {
     const index = detectionFactorsList.value.findIndex(item => item.uuid === uuid);
     if (index > -1) {
       detectionFactorsList.value[index]['factor'] = result;
+      formData.value.name = selectFactor.name;
     }
   }
 }

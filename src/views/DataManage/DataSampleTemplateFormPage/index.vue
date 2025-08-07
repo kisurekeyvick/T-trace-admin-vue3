@@ -12,11 +12,11 @@
                         :model="formData"
                         :rules="formRule"
                         :disabled="disable"
-                        :label-width="120"
+                        :label-width="125"
                     >
                         <el-row :gutter="24">
                             <el-col :span="24">
-                                <el-form-item label="模版名称" prop="name">
+                                <el-form-item label="模版名称:" prop="name">
                                     <el-input
                                         v-model="formData.name"
                                         class="!w-240px"
@@ -26,7 +26,7 @@
                                 </el-form-item>
                             </el-col>
                             <el-col :span="24">
-                                <el-form-item label="模版类型" prop="sampleTypeId">
+                                <el-form-item label="模版类型:" prop="sampleTypeId">
                                     <el-tree-select
                                         v-model="formData.sampleTypeId"
                                         :data="sampleTypeOptions"
@@ -39,7 +39,7 @@
                                 </el-form-item>
                             </el-col>
                             <el-col :span="24">
-                                <el-form-item label="关联方法因子" prop="productDetections">
+                                <el-form-item label="关联方法因子:" prop="productDetections">
                                     <div class="">
                                         <template v-if="factorMethodInfo.length > 0">
                                             <template v-for="(factorMethodItem, index) in factorMethodInfo" :key="factorMethodItem.id">
@@ -65,7 +65,7 @@
                                 </el-form-item>
                             </el-col>
                             <el-col :span="24">
-                                <el-form-item label="是否全局模板" prop="global">
+                                <el-form-item label="是否全局模板:" prop="global">
                                     <el-switch 
                                         v-model="formData.global" 
                                         inline-prompt
@@ -75,7 +75,7 @@
                                 </el-form-item>
                             </el-col>
                             <el-col :span="24">
-                                <el-form-item label="备注" prop="remark">
+                                <el-form-item label="备注:" prop="remark">
                                     <el-input
                                         :rows="5"
                                         type="textarea"

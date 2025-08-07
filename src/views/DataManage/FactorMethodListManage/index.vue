@@ -9,7 +9,7 @@
       label-width="100px"
       @submit.prevent
     >
-      <el-form-item label="检测因子" prop="name">
+      <el-form-item label="方法因子" prop="name">
         <el-input
           v-model="queryParams.name"
           class="!w-240px"
@@ -54,14 +54,16 @@
       v-loading="loading"
       :data="list"
       :width="1400"
-      stripe
+      :span-method="dynamicSpanMethod"
     >
-      <!-- <el-table-column align="left" fixed width="150" label="名称" prop="name" /> -->
-      <!-- <el-table-column align="left" min-width="100" label="种类" prop="typeFormat" /> -->
-      <el-table-column align="left" fixed min-width="150" label="检测因子" show-overflow-tooltip prop="detectionName" />
-      <el-table-column align="left" fixed min-width="400" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
+      <el-table-column align="left" fixed min-width="200" show-overflow-tooltip label="方法因子" prop="name" />
+      <el-table-column align="left" fixed min-width="200" label="关联检测因子" show-overflow-tooltip prop="detectionName">
+        <template #default="scope">
+          <el-tag class="elTag" type="primary">{{ scope.row.detectionName }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column align="left" min-width="400" label="关联检测方法" show-overflow-tooltip prop="detectionMethodName" />
       <el-table-column align="left" min-width="150" label="分类" show-overflow-tooltip prop="sampleTypeName" />
-      <!-- <el-table-column align="left" min-width="200" label="采样模版" prop="sampleTemplate" /> -->
       <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="isSubContractFactorFormat">
         <template #default="scope">
           <template v-if="scope.row.isSubContractFactorFormat">
@@ -70,18 +72,6 @@
         </template>
       </el-table-column>
       <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
-      <!-- <el-table-column align="left" min-width="200" label="关联介质" show-overflow-tooltip prop="mediumsFormat" /> -->
-      <!-- <el-table-column align="left" min-width="200" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
-        <template #default="scope">
-          <template v-for="(item, index) in scope.row.instrumentMiddleCategoriesList" :key="index">
-            <el-tag class="elTag" type="primary">{{ item.label }}</el-tag>
-          </template>
-          <template v-if="columnDataIsEmpty(scope.row.instrumentMiddleCategoriesList)">
-            <span>无</span>
-          </template>
-        </template>
-      </el-table-column> -->
-      <!-- <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" /> -->
       <el-table-column align="left" min-width="300" label="备注" prop="description" />
       <el-table-column
         label="创建时间"
@@ -174,6 +164,58 @@ const mallFormProps = ref<{
   title: '',
   action: 'add'
 });
+
+/**
+ * @function
+ * @desc 动态计算合并信息
+ */
+ const spanConfig = computed(() => {
+  const config = {};
+  let prevRowID = '';
+  let count = 0;
+  let startIndex = 0;
+  
+  list.value.forEach((item, index) => {
+    if (item.id === prevRowID) {
+      count++;
+    } else {
+      // 记录上一组的合并信息
+      if (prevRowID) {
+        config[startIndex] = count;
+      }
+      // 开始新的一组
+      prevRowID = item.id;
+      count = 1;
+      startIndex = index;
+    }
+  });
+  
+  // 记录最后一组
+  if (prevRowID) {
+    config[startIndex] = count;
+  }
+  
+  return config;
+});
+
+const dynamicSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
+  if (
+    [1, 2].includes(columnIndex)
+  ) {
+    /** 可能需要合并的列号 */
+    if (spanConfig.value[rowIndex]) {
+      return {
+        rowspan: spanConfig.value[rowIndex],
+        colspan: 1
+      };
+    } else {
+      return {
+        rowspan: 0,
+        colspan: 0
+      };
+    }
+  }
+}
 
 /** 搜索按钮操作 */
 const handleQuery = () => {

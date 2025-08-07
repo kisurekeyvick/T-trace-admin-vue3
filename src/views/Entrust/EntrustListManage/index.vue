@@ -454,15 +454,13 @@ const handleQualityControl = (record: any) => {
  * @desc 加载词典数据
  */
 const loadDictData = () => {
-  projectCharacterOptions.value = getStrDictOptions(DICT_TYPE.Project_Character)
-
+  projectCharacterOptions.value = getStrDictOptions(DICT_TYPE.Project_Character);
 }
 
 /** 初始化 **/
 onMounted(() => {
-  loadDictData().then(() => {
-    getList();
-  });
+  loadDictData();
+  getList();
 })
 </script>
 <script lang="ts">

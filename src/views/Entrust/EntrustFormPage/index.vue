@@ -202,10 +202,8 @@ const handleAudit = () => {
  * @desc 加载基础词典相关信息数据
  */
 const loadDictData = () => {
-
   projectCharacterOptions.value = getStrDictOptions(DICT_TYPE.Project_Character);
   testMainBodyOptions.value = getStrDictOptions(DICT_TYPE.Entrust_Test_Main_Body);
-
 }
 
 const loadBpmnTasks = (id: string) => {
@@ -280,13 +278,9 @@ const updateQueryParams = () => {
 }
 
 onMounted(() => {
-  loading.value = true;
   updateQueryParams();
-  loadDictData().then(() => {
-    getEntrustDetail();
-  }).finally(() => {
-    loading.value = false;
-  });
+  loadDictData();
+  getEntrustDetail();
 })
 </script>
 <script lang="ts">
