@@ -123,7 +123,7 @@
     >
       <el-table-column align="left" fixed type="selection" width="55" />
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="采样单号" prop="code" />
-      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="projectName" />
+      <el-table-column align="left" width="200" show-overflow-tooltip label="项目名称" prop="projectName" />
       <el-table-column align="left" min-width="150" label="样品种类" prop="sampleTypeName" />
       <el-table-column align="left" width="200" show-overflow-tooltip label="被测单位" prop="customerName" />
       <el-table-column align="left" min-width="150" label="采样地点" prop="detectionName" />

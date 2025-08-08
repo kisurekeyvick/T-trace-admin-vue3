@@ -21,7 +21,7 @@
             placeholder="请输入"
           />
         </el-form-item>
-        <el-form-item label="分类:" prop="sampleTypeId">
+        <!-- <el-form-item label="分类:" prop="sampleTypeId">
           <el-tree-select
             v-model="queryParams.sampleTypeId"
             :data="sampleTypeOptions"
@@ -31,7 +31,7 @@
             :render-after-expand="false"
             style="width: 240px"
           />
-        </el-form-item>
+        </el-form-item> -->
         
         <el-form-item>
           <el-button type="primary" @click="handleQuery">
@@ -95,7 +95,7 @@
         >
           <el-table-column align="left" type="selection" width="55" />
           <el-table-column align="left" fixed width="150" label="因子名称" prop="name" />
-          <el-table-column align="left" label="分类" prop="sampleTypeFormat" />
+          <!-- <el-table-column align="left" label="分类" prop="sampleTypeFormat" /> -->
           <el-table-column align="left" label="关联介质" prop="mediumsFormat" />
           <el-table-column align="left" min-width="220" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
             <template #default="scope">
@@ -143,7 +143,7 @@
             </template>
           </el-table-column>
           <el-table-column align="left" fixed width="150" label="因子名称" prop="name" />
-          <el-table-column align="left" label="分类" prop="sampleTypeFormat" />
+          <!-- <el-table-column align="left" label="分类" prop="sampleTypeFormat" /> -->
           <el-table-column align="left" label="关联介质" prop="mediumsFormat" />
           <el-table-column align="left" min-width="220" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
             <template #default="scope">

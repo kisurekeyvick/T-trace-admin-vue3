@@ -8,9 +8,9 @@
       class="-mb-15px"
       label-width="80px"
     >
-      <el-form-item label="项目编号" prop="projectNo">
+      <el-form-item label="委托单号" prop="code">
         <el-input
-          v-model="queryParams.projectNo"
+          v-model="queryParams.code"
           class="!w-240px"
           clearable
           placeholder="请输入"
@@ -108,7 +108,7 @@
       :width="1400"
       :span-method="dynamicSpanMethod"
     >
-      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目编号" prop="projectNo" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="委托单号" prop="code" />
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="projectName" />
       <el-table-column align="left" min-width="150" show-overflow-tooltip label="受测主体" prop="subject">
         <template #default="scope">
@@ -327,7 +327,7 @@ const handleSampleAction = (action: 'viewEntrust' | 'buildSampleOrder', record?:
     router.push(`/sample/plan/entrustPDFDetailPage?id=${record.id}&action=view`)
   } else if (action === 'buildSampleOrder') {
     /** 前往生成采样单 */
-    router.push(`/sample/plan/sampleManageOrderDetail?entrustId=${record.id}&action=edit&samplePlanId=${record.id}`);
+    router.push(`/sample/plan/sampleManageDetail?entrustId=${record.id}&action=edit&sampleTypeId=${record.sampleTypeId || '34'}`);
   }
 }
 

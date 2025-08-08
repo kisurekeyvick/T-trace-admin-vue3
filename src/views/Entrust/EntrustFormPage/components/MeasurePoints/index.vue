@@ -41,7 +41,7 @@
         :width="1400"
       >
         <el-table-column align="left" fixed min-width="180" label="样品编号" prop="detectionSampleCode" />
-        <el-table-column align="left" min-width="200" label="测点名称" prop="detectionName" />
+        <el-table-column align="left" width="200" show-overflow-tooltip label="测点名称" prop="detectionName" />
         <el-table-column align="left" min-width="120" label="频次" prop="frequencyFormat" />
         <el-table-column align="left" min-width="150" label="属性" prop="attribute" />
         <el-table-column align="left" min-width="120" label="周期" prop="cycleFormat" />

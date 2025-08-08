@@ -1,306 +1,287 @@
 <template>
-  <ContentWrap>
-    <el-divider content-position="left">委托单基础信息</el-divider>
+  <el-tabs v-model="activeTab" type="card">
+    <el-tab-pane label="质控配置" name="baseDetail">
+      <!-- 列表 -->
+      <ContentWrap>
+        <el-divider content-position="left">采样信息</el-divider>
 
-    <!-- <el-descriptions
-      title=""
-      :column="3"
-      size="small"
-      border
-    >
-      <el-descriptions-item label="项目名称" label-align="center">{{ entrustDetail.projectName }}</el-descriptions-item>
-      <el-descriptions-item label="委托单位" label-align="center">{{ entrustDetail.entrustOrganization }}</el-descriptions-item>
-      <el-descriptions-item label="被测单位" label-align="center">{{ entrustDetail.testedOrganization }}</el-descriptions-item>
-    </el-descriptions> -->
-    <EntrustPreview
-      action="view"
-      :togglePDF="true"
-      :entrustID="entrustID"
-    />
-  </ContentWrap>
-
-  <!-- 列表 -->
-  <ContentWrap>
-    <el-divider content-position="left">采样信息</el-divider>
-
-    <!-- <div 
-      v-if="actionRef === 'edit'"
-      class="operation-list">
-      <el-button type="primary" @click="handleSampleDetailFormAction('add')">
-        <Icon class="mr-5px" icon="ep:plus" />
-        新增采样信息
-      </el-button>
-    </div> -->
-
-    <el-form
-      ref="queryFormSampleRef"
-      :inline="true"
-      :model="querySampleParams"
-      class="queryFormSampleRef"
-      label-width="100px"
-    >
-      <el-form-item label="测点名称" prop="detectionName">
-        <el-input
-          v-model="querySampleParams.detectionName"
-          class="!w-240px"
-          clearable
-          placeholder="请输入测点名称"
-        />
-      </el-form-item>
-      <el-form-item label="样品种类" prop="sampleTypeId">
-        <el-tree-select
-          v-model="querySampleParams.sampleTypeId"
-          :data="sampleTypeOptions"
-          check-strictly
-          filterable
-          clearable
-          :render-after-expand="false"
-          style="width: 240px"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="handleQuerySample">
-          <Icon class="mr-5px" icon="ep:search" />
-          搜索
-        </el-button>
-        <el-button @click="resetQuerySample">
-          <Icon class="mr-5px" icon="ep:refresh" />
-          重置
-        </el-button>
-      </el-form-item>
-    </el-form>
-
-    <div 
-      class="addSampleToQualityOptions"
-      :class="[
-        multipleSampleSelection.length > 0 ? 'show' : 'hide'
-      ]"
-    >
-      <el-form
-        ref="batchAddFormRef"
-        :inline="true"
-        :model="batchAddFormData"
-        :rules="batchAddFormRule"
-        class="queryFormSampleRef"
-        label-width="100px"
-      >
-        <el-form-item 
-          label="质控类型:" 
-          prop="qualityControlSampleTypeId"
+        <el-form
+          ref="queryFormSampleRef"
+          :inline="true"
+          :model="querySampleParams"
+          class="queryFormSampleRef"
+          label-width="100px"
         >
-          <el-radio-group v-model="batchAddFormData.qualityControlSampleTypeId">
-            <template v-for="dict in aualityTypeOptions" :key="dict.value">
-              <el-radio-button :label="dict.label" :value="dict.value" />
-            </template>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item>
-          <el-button 
-            type="primary"
-            plain 
-            @click="batchAddQuality"
-            :disabled="multipleSampleSelection.length === 0"
+          <el-form-item label="测点名称" prop="detectionName">
+            <el-input
+              v-model="querySampleParams.detectionName"
+              class="!w-240px"
+              clearable
+              placeholder="请输入测点名称"
+            />
+          </el-form-item>
+          <el-form-item label="样品种类" prop="sampleTypeId">
+            <el-tree-select
+              v-model="querySampleParams.sampleTypeId"
+              :data="sampleTypeOptions"
+              check-strictly
+              filterable
+              clearable
+              :render-after-expand="false"
+              style="width: 240px"
+            />
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="handleQuerySample">
+              <Icon class="mr-5px" icon="ep:search" />
+              搜索
+            </el-button>
+            <el-button @click="resetQuerySample">
+              <Icon class="mr-5px" icon="ep:refresh" />
+              重置
+            </el-button>
+          </el-form-item>
+        </el-form>
+
+        <div 
+          class="addSampleToQualityOptions"
+          :class="[
+            multipleSampleSelection.length > 0 ? 'show' : 'hide'
+          ]"
+        >
+          <el-form
+            ref="batchAddFormRef"
+            :inline="true"
+            :model="batchAddFormData"
+            :rules="batchAddFormRule"
+            class="queryFormSampleRef"
+            label-width="100px"
           >
-            <Icon class="mr-5px" icon="ep:plus" />
-            批量添加质控
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </div>
+            <el-form-item 
+              label="质控类型:" 
+              prop="qualityControlSampleTypeId"
+            >
+              <el-radio-group v-model="batchAddFormData.qualityControlSampleTypeId">
+                <template v-for="dict in aualityTypeOptions" :key="dict.value">
+                  <el-radio-button :label="dict.label" :value="dict.value" />
+                </template>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item>
+              <el-button 
+                type="primary"
+                plain 
+                @click="batchAddQuality"
+                :disabled="multipleSampleSelection.length === 0"
+              >
+                <Icon class="mr-5px" icon="ep:plus" />
+                批量添加质控
+              </el-button>
+            </el-form-item>
+          </el-form>
+        </div>
 
-    <template v-if="multipleSampleSelection.length === 0">
-      <div class="messageAlert">
-        <el-alert title="您可以勾选列表项，进行批量添加质控" type="warning" :closable="false" />
-      </div>
-    </template>
-
-    <el-table 
-      v-loading="loading"
-      :data="list"
-      :width="1400"
-      stripe
-      @selection-change="handleSampleSelectionChange"
-      ref="multipleSampleTableRef"
-      max-height="350"
-    >
-      <el-table-column align="left" type="selection" width="55" />
-      <el-table-column align="left" fixed min-width="180" show-overflow-tooltip label="样品编号" prop="detectionSampleCode" />
-      <el-table-column align="left" min-width="200" show-overflow-tooltip label="测点名称" prop="detectionName" />
-      <el-table-column align="left" min-width="150" label="采样频次" prop="frequencyFormat" />
-      <!-- <el-table-column align="left" min-width="150" label="属性" prop="attribute" /> -->
-      <el-table-column align="left" min-width="150" label="周期" prop="cycleFormat" />
-      <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
-        <template #default="scope">
-          <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
+        <template v-if="multipleSampleSelection.length === 0">
+          <div class="messageAlert">
+            <el-alert title="您可以勾选列表项，进行批量添加质控" type="warning" :closable="false" />
+          </div>
         </template>
-      </el-table-column>
-      <el-table-column align="left" min-width="350" label="检测因子" prop="detectionFactorList">
-        <template #default="scope">
-          <template v-for="(detectionFactor, index) in scope.row.detectionFactorList" :key="index">
-            <el-tag class="elTag">{{ detectionFactor }}</el-tag>
-          </template>
-        </template>
-      </el-table-column>
-      <el-table-column 
-        v-if="actionRef === 'edit'"
-        fixed="right" 
-        label="操作" 
-        align="center" 
-        prop="type"
-        width="100"
-      >
-        <template #default="scope">
-          <el-button link type="primary" size="small" @click="handleQualityFormAction('add', scope.row)">
-            添加质控
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
 
-    <!-- 分页 -->
-    <Pagination
-      v-model:limit="querySampleParams.pageSize"
-      v-model:page="querySampleParams.pageNo"
-      :total="total"
-      @pagination="getSampleList"
-    />
-
-    <!-- <template v-if="sampleDetailFormProps.show">
-      <MeasurePointFormDialog 
-        :title="sampleDetailFormProps.title"
-        :entrust="sampleDetailFormProps.entrust"
-        :record="sampleDetailFormProps.record"
-        :action="sampleDetailFormProps.action"
-        :sampleTypeOptions="sampleTypeOptions"
-        :pointLocationOptions="pointLocationOptions"
-        :detectionFactorOptions="detectionFactorOptions"
-        @close="handleSampleDetailFormAction('close')"
-        @complete="handleCompleteSampleDetailForm"
-      />
-    </template> -->
-  </ContentWrap>
-
-  <ContentWrap>
-    <el-divider content-position="left">质控信息</el-divider>
-
-    <el-form
-      ref="queryFormQualityRef"
-      :inline="true"
-      :model="queryQualityParams"
-      class="queryFormQualityRef"
-      label-width="100px"
-    >
-      <el-form-item label="测点名称" prop="detectionName">
-        <el-input
-          v-model="queryQualityParams.detectionName"
-          class="!w-240px"
-          clearable
-          placeholder="请输入测点名称"
-        />
-      </el-form-item>
-      <el-form-item label="质控样类型" prop="qualityControlSampleTypeId">
-        <el-select v-model="queryQualityParams.qualityControlSampleTypeId" clearable class="!w-240px" placeholder="请选择">
-          <el-option
-            v-for="dict in aualityTypeOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="handleQueryQuality">
-          <Icon class="mr-5px" icon="ep:search" />
-          搜索
-        </el-button>
-        <el-button @click="resetQueryQuality">
-          <Icon class="mr-5px" icon="ep:refresh" />
-          重置
-        </el-button>
-        <el-button 
-          type="danger" 
-          @click="batchDeleteQuality"
-          :disabled="multipleQualitySelection.length === 0"
+        <el-table 
+          v-loading="loading"
+          :data="list"
+          :width="1400"
+          stripe
+          @selection-change="handleSampleSelectionChange"
+          ref="multipleSampleTableRef"
+          max-height="350"
         >
-          <Icon class="mr-5px" icon="ep:delete" />
-          批量删除
-        </el-button>
-      </el-form-item>
-    </el-form>
+          <el-table-column align="left" type="selection" width="55" />
+          <el-table-column align="left" fixed min-width="180" show-overflow-tooltip label="样品编号" prop="detectionSampleCode" />
+          <el-table-column align="left" min-width="200" show-overflow-tooltip label="测点名称" prop="detectionName" />
+          <el-table-column align="left" min-width="150" label="采样频次" prop="frequencyFormat" />
+          <!-- <el-table-column align="left" min-width="150" label="属性" prop="attribute" /> -->
+          <el-table-column align="left" min-width="150" label="周期" prop="cycleFormat" />
+          <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
+            <template #default="scope">
+              <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" min-width="350" label="检测因子" prop="detectionFactorList">
+            <template #default="scope">
+              <template v-for="(detectionFactor, index) in scope.row.detectionFactorList" :key="index">
+                <el-tag class="elTag">{{ detectionFactor }}</el-tag>
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column 
+            v-if="actionRef === 'edit'"
+            fixed="right" 
+            label="操作" 
+            align="center" 
+            prop="type"
+            width="100"
+          >
+            <template #default="scope">
+              <el-button link type="primary" size="small" @click="handleQualityFormAction('add', scope.row)">
+                添加质控
+              </el-button>
+            </template>
+          </el-table-column>
+        </el-table>
 
-    <div class="messageAlert">
-      <el-alert title="您可以勾选列表项，进行批量删除质控" type="warning" :closable="false" />
-    </div>
+        <!-- 分页 -->
+        <Pagination
+          v-model:limit="querySampleParams.pageSize"
+          v-model:page="querySampleParams.pageNo"
+          :total="total"
+          @pagination="getSampleList"
+        />
 
-    <el-table 
-      v-loading="qualityLoading"
-      :data="qualityList"
-      :width="1400"
-      stripe
-      @selection-change="handleQualitySelectionChange"
-      ref="multipleQualityTableRef"
-    >
-      <el-table-column align="left" type="selection" width="55" />
-      <el-table-column align="left" fixed min-width="180" label="质控样编号" prop="detectionSampleCode" />
-      <el-table-column align="left" fixed min-width="180" label="样品编号" prop="originSampleCode" />
-      <el-table-column align="left" min-width="150" label="测点名称" prop="detectionName" />
-      <el-table-column align="left" min-width="150" label="频次" prop="frequencyFormat" />
-      <el-table-column align="left" min-width="150" label="周期" prop="cycleFormat" />
-      <el-table-column align="left" min-width="150" label="质控样类型" prop="qualityControlSampleTypeId">
-        <template #default="scope">
-          <dict-tag :type="DICT_TYPE.Auality_Control_Sample_Type" :value="scope.row.qualityControlSampleTypeId" />
-        </template>
-      </el-table-column>
-      <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
-        <template #default="scope">
-          <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column align="left" min-width="350" label="检测因子" prop="detectionFactorList">
-        <template #default="scope">
-          <template v-for="(detectionFactor, index) in scope.row.detectionFactorList" :key="index">
-            <el-tag class="elTag">{{ detectionFactor }}</el-tag>
-          </template>
-        </template>
-      </el-table-column>
-      <el-table-column 
-        fixed="right" 
-        label="操作" 
-        align="center" 
-        prop="type"
-        width="120"
-        v-if="actionRef === 'edit'"
-      >
-        <template #default="scope">
-          <el-button link type="primary" size="small" @click="handleQualityFormAction('edit', scope.row)">
-            编辑
-          </el-button>
-          <el-button link type="danger" size="small" @click="handleDeleteQuality(scope.row)">
-            删除
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+        <!-- <template v-if="sampleDetailFormProps.show">
+          <MeasurePointFormDialog 
+            :title="sampleDetailFormProps.title"
+            :entrust="sampleDetailFormProps.entrust"
+            :record="sampleDetailFormProps.record"
+            :action="sampleDetailFormProps.action"
+            :sampleTypeOptions="sampleTypeOptions"
+            :pointLocationOptions="pointLocationOptions"
+            :detectionFactorOptions="detectionFactorOptions"
+            @close="handleSampleDetailFormAction('close')"
+            @complete="handleCompleteSampleDetailForm"
+          />
+        </template> -->
+      </ContentWrap>
 
-    <!-- 分页 -->
-    <Pagination
-      v-model:limit="queryQualityParams.pageSize"
-      v-model:page="queryQualityParams.pageNo"
-      :total="qualityTotal"
-      @pagination="loadQualityList"
-    />
+      <ContentWrap>
+        <el-divider content-position="left">质控信息</el-divider>
 
-    <template v-if="qualityFormProps.show">
-      <QualityFormDialog 
-        :title="qualityFormProps.title"
-        :record="qualityFormProps.record"
-        :action="qualityFormProps.action"
-        :aualityTypeOptions="aualityTypeOptions"
-        @close="handleQualityFormAction('close')"
-        @complete="handleCompleteQualityForm"
+        <el-form
+          ref="queryFormQualityRef"
+          :inline="true"
+          :model="queryQualityParams"
+          class="queryFormQualityRef"
+          label-width="100px"
+        >
+          <el-form-item label="测点名称" prop="detectionName">
+            <el-input
+              v-model="queryQualityParams.detectionName"
+              class="!w-240px"
+              clearable
+              placeholder="请输入测点名称"
+            />
+          </el-form-item>
+          <el-form-item label="质控样类型" prop="qualityControlSampleTypeId">
+            <el-select v-model="queryQualityParams.qualityControlSampleTypeId" clearable class="!w-240px" placeholder="请选择">
+              <el-option
+                v-for="dict in aualityTypeOptions"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="handleQueryQuality">
+              <Icon class="mr-5px" icon="ep:search" />
+              搜索
+            </el-button>
+            <el-button @click="resetQueryQuality">
+              <Icon class="mr-5px" icon="ep:refresh" />
+              重置
+            </el-button>
+            <el-button 
+              type="danger" 
+              @click="batchDeleteQuality"
+              :disabled="multipleQualitySelection.length === 0"
+            >
+              <Icon class="mr-5px" icon="ep:delete" />
+              批量删除
+            </el-button>
+          </el-form-item>
+        </el-form>
+
+        <div class="messageAlert">
+          <el-alert title="您可以勾选列表项，进行批量删除质控" type="warning" :closable="false" />
+        </div>
+
+        <el-table 
+          v-loading="qualityLoading"
+          :data="qualityList"
+          :width="1400"
+          stripe
+          @selection-change="handleQualitySelectionChange"
+          ref="multipleQualityTableRef"
+        >
+          <el-table-column align="left" type="selection" width="55" />
+          <el-table-column align="left" fixed min-width="180" label="质控样编号" prop="detectionSampleCode" />
+          <el-table-column align="left" fixed min-width="180" label="样品编号" prop="originSampleCode" />
+          <el-table-column align="left" min-width="200" label="测点名称" show-overflow-tooltip prop="detectionName" />
+          <el-table-column align="left" min-width="150" label="频次" prop="frequencyFormat" />
+          <el-table-column align="left" min-width="150" label="周期" prop="cycleFormat" />
+          <el-table-column align="left" min-width="150" label="质控样类型" prop="qualityControlSampleTypeId">
+            <template #default="scope">
+              <dict-tag :type="DICT_TYPE.Auality_Control_Sample_Type" :value="scope.row.qualityControlSampleTypeId" />
+            </template>
+          </el-table-column>
+          <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
+            <template #default="scope">
+              <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" min-width="350" label="检测因子" prop="detectionFactorList">
+            <template #default="scope">
+              <template v-for="(detectionFactor, index) in scope.row.detectionFactorList" :key="index">
+                <el-tag class="elTag">{{ detectionFactor }}</el-tag>
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column 
+            fixed="right" 
+            label="操作" 
+            align="center" 
+            prop="type"
+            width="120"
+            v-if="actionRef === 'edit'"
+          >
+            <template #default="scope">
+              <el-button link type="primary" size="small" @click="handleQualityFormAction('edit', scope.row)">
+                编辑
+              </el-button>
+              <el-button link type="danger" size="small" @click="handleDeleteQuality(scope.row)">
+                删除
+              </el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+
+        <!-- 分页 -->
+        <Pagination
+          v-model:limit="queryQualityParams.pageSize"
+          v-model:page="queryQualityParams.pageNo"
+          :total="qualityTotal"
+          @pagination="loadQualityList"
+        />
+
+        <template v-if="qualityFormProps.show">
+          <QualityFormDialog 
+            :title="qualityFormProps.title"
+            :record="qualityFormProps.record"
+            :action="qualityFormProps.action"
+            :aualityTypeOptions="aualityTypeOptions"
+            @close="handleQualityFormAction('close')"
+            @complete="handleCompleteQualityForm"
+          />
+        </template>
+      </ContentWrap>
+    </el-tab-pane>
+    <el-tab-pane label="委托单详情" name="entrustPreview">
+      <EntrustPreview
+        action="view"
+        :entrustID="entrustID"
       />
-    </template>
-  </ContentWrap>
+    </el-tab-pane>
+  </el-tabs>
 
   <div class="footer">
     <el-button class="big-btn" @click="handleBack">
@@ -329,6 +310,9 @@ const message = useMessage();
 const router = useRouter();
 
 const actionRef = ref<'view' | 'edit'>('view');
+
+/** 当前的Tab */
+const activeTab = ref('baseDetail');
 
 /** 采样信息 */
 const queryFormSampleRef = ref<FormInstance>();

@@ -2,7 +2,7 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="650"
+    width="950"
     @close="cancel()"
   >
     <el-form
@@ -10,59 +10,93 @@
       :model="formData"
       :rules="formRule"
       label-width="90px"
+      label-position="top"
       v-loading="formProps.loading"
     >
-      <el-form-item label="采样日期:" prop="samplingDate">
-        <el-date-picker
-          v-model="formData.samplingDate"
-          type="datetime"
-          class="!w-350px"
-          placeholder="请选择时间"
-          format="YYYY-MM-DD HH:mm:ss"
-        />
-      </el-form-item>
+      <el-row :gutter="24">
+        <el-col :span="12">
+          <el-form-item label="采样日期:" prop="samplingDate">
+            <el-date-picker
+              v-model="formData.samplingDate"
+              type="datetime"
+              class="!w-350px"
+              placeholder="请选择时间"
+              format="YYYY-MM-DD HH:mm:ss"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="采样人员:" required>
+            <template v-if="sampleUserRef">
+              <el-tag 
+                class="elTagTaskItem"
+                type="success"
+                closable
+                @close="handleUserAction('clear', 'sampleUser')"
+              >{{ sampleUserRef?.nickname }}</el-tag>
+            </template>
 
-      <el-form-item label="采样人员:" required>
-        <template v-if="sampleUserRef">
-          <el-tag 
-            class="elTagTaskItem"
-            type="success"
-            closable
-            @close="handleUserAction('clear', 'sampleUser')"
-          >{{ sampleUserRef?.nickname }}</el-tag>
-        </template>
+            <el-button 
+              class="elTagTaskItem-editBtn"
+              type="primary" 
+              plain
+              size="small"
+              :icon="EditPen"  
+              circle
+              @click="handleUserAction('choose', 'sampleUser')"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="审核人员:" required>
+            <template v-if="auditUserRef">
+              <el-tag 
+                class="elTagTaskItem"
+                type="success"
+                closable
+                @close="handleUserAction('clear', 'auditUser')"
+              >{{ auditUserRef?.nickname }}</el-tag>
+            </template>
 
-        <el-button 
-          class="elTagTaskItem-editBtn"
-          type="primary" 
-          plain
-          size="small"
-          :icon="EditPen"  
-          circle
-          @click="handleUserAction('choose', 'sampleUser')"
-        />
-      </el-form-item>
-
-      <el-form-item label="审核人员:" required>
-        <template v-if="auditUserRef">
-          <el-tag 
-            class="elTagTaskItem"
-            type="success"
-            closable
-            @close="handleUserAction('clear', 'auditUser')"
-          >{{ auditUserRef?.nickname }}</el-tag>
-        </template>
-
-        <el-button 
-          class="elTagTaskItem-editBtn"
-          type="primary" 
-          plain
-          size="small"
-          :icon="EditPen"  
-          circle
-          @click="handleUserAction('choose', 'auditUser')"
-        />
-      </el-form-item>
+            <el-button 
+              class="elTagTaskItem-editBtn"
+              type="primary" 
+              plain
+              size="small"
+              :icon="EditPen"  
+              circle
+              @click="handleUserAction('choose', 'auditUser')"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      
+      <div class="tableList">
+        <el-table
+          :data="detectionSampleList"
+          :width="850"
+          border
+        >
+          <el-table-column align="left" width="200" show-overflow-tooltip label="检测因子" prop="detectionName" />
+          <el-table-column align="left" label="对应采样单" prop="sampleTemplate" />
+          <el-table-column 
+            fixed="right"
+            label="操作" 
+            align="center" 
+            prop="type"
+            width="150"
+          >
+            <template #default="scope">
+              <el-button link type="success" size="small" @click="handleSampleAction('split', scope.row)">
+                拆分
+              </el-button>
+              <el-button link type="success" size="small" @click="handleSampleAction('adjust', scope.row)">
+                调整
+              </el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
 
       <el-form-item label="备注:" prop="remark">
         <el-input 
@@ -148,6 +182,9 @@ const chooseUserProps = ref<{
 
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
+
+/** 检测因子-采样单 list */
+const detectionSampleList = ref<any[]>([]);
 
 /**
  * @function

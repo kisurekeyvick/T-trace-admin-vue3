@@ -14,6 +14,7 @@
             check-strictly
             filterable
             clearable
+            disabled
             :render-after-expand="false"
             style="width: 240px"
           />
@@ -88,7 +89,7 @@
       >
         <el-table-column align="left" type="selection" width="55" />
         <el-table-column align="left" fixed width="200" show-overflow-tooltip label="样品编号" prop="detectionSampleCode" />
-        <el-table-column align="left" min-width="150" label="测点名称" prop="detectionName" />
+        <el-table-column align="left" min-width="200" show-overflow-tooltip label="测点名称" prop="detectionName" />
         <el-table-column align="left" min-width="150" label="采样频次" prop="frequencyFormat" />
         <!-- <el-table-column align="left" min-width="150" label="属性" prop="attribute" /> -->
         <el-table-column align="left" min-width="150" label="周期" prop="cycleFormat" />
@@ -157,6 +158,7 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/entrust/entrustSample/index';
+import * as SampleOrderApis from '@/api/sample/order/index';
 import * as SamplePlanApis from '@/api/sample/plan/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
@@ -194,7 +196,6 @@ const queryParams = reactive<any>({
 const actionRef = ref<string>('');
 
 /** 采样计划信息 */
-const samplePlanId = ref<string>('');
 const samplePlanDetail = ref<any>({});
 
 /**
@@ -257,6 +258,7 @@ const getList = async () => {
   try {
     const payload = {
       ...queryParams,
+      qualityControl: false
     };
     
     const { list: dataList, total: totalValue } = await apis.getEntrustSampleDetailList(payload);
@@ -366,10 +368,12 @@ const loadDictData = () => {
  */
 const updateTabInfoByRouteQuery = () => {
   const { query } = router.currentRoute.value;
-  const { entrustId, action, samplePlanId: samplePlanIdValue } = query as any;
-  queryParams.entrustContractId = entrustId;
+  const { entrustId, action, sampleTypeId } = query as any;
+  Object.assign(queryParams, {
+    entrustContractId: entrustId,
+    sampleTypeId: Number(sampleTypeId)
+  });
   actionRef.value = action;
-  samplePlanId.value = samplePlanIdValue;
 }
 
 /**
