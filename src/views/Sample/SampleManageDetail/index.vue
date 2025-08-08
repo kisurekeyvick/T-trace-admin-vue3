@@ -87,7 +87,7 @@
         @selection-change="handleSelectionChange"
         ref="multipleTableRef"
       >
-        <el-table-column align="left" type="selection" width="55" />
+        <el-table-column align="left" type="selection" :selectable="selectable" width="55" />
         <el-table-column align="left" fixed width="200" show-overflow-tooltip label="样品编号" prop="detectionSampleCode" />
         <el-table-column align="left" min-width="200" show-overflow-tooltip label="测点名称" prop="detectionName" />
         <el-table-column align="left" min-width="150" label="采样频次" prop="frequencyFormat" />
@@ -236,6 +236,11 @@ const sampleRemarkModalProps = ref<{
 }>({
   show: false, data: {}
 });
+
+/** TODO: 某一行，是否允许选中 */
+const selectable = (row) => {
+  return !row.readStatus
+}
 
 /**
  * @function
