@@ -181,8 +181,8 @@ const upateFactorOptions = () => {
   if (props.action === 'add') {
     /** 新增 */
     factorOptions.value = props.record.products.map(item => {
-      const { detectionFactors } = item;
-      const { detectionName, id } = detectionFactors[0];
+      const { detectionFactor } = item;
+      const { detectionName, id } = detectionFactor;
       return {
         label: detectionName, value: Number(id)
       }

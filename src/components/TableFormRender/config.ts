@@ -30,8 +30,11 @@ export interface IBaseForm {
     type: FormControlEnum
     /** 控件配置 */
     formControlConfig: {
+        /** 控件样式 */
         class?: string,
+        /** 控件选项(下拉框、radio单选、checkbox单/多选) */
         options?: Array<{ label: string; value: string | number }>
+        /** 控件类型(日期控件格式、输入框控件格式) */
         type: 'year' | 'years' |'month' | 'months' | 'date' | 'dates' | 'datetime' | 'week' | 'datetimerange' | 'daterange' | 'monthrange' | 'yearrange'
     },
 }

@@ -10,7 +10,7 @@
         label-width="100px"
         @submit.prevent
       >
-        <el-form-item label="检测因子" prop="name">
+        <el-form-item label="方法因子" prop="name">
           <el-input
             v-model="queryParams.name"
             class="!w-240px"
@@ -91,7 +91,12 @@
           row-key="id"
         >
           <el-table-column align="left" fixed type="selection" :selectable="selecMultipleTable" width="55" />
-          <el-table-column align="left" fixed min-width="150" label="检测因子" show-overflow-tooltip prop="detectionName" />
+          <el-table-column align="left" fixed min-width="200" show-overflow-tooltip label="方法因子" prop="name" />
+          <el-table-column align="left" fixed min-width="200" label="关联检测因子" show-overflow-tooltip prop="detectionName">
+            <template #default="scope">
+              <el-tag class="elTag" type="primary">{{ scope.row.detectionName }}</el-tag>
+            </template>
+          </el-table-column>
           <el-table-column align="left" fixed min-width="400" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
           <el-table-column align="left" min-width="150" label="分类" show-overflow-tooltip prop="sampleTypeName" />
           <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="isSubContractFactorFormat">
@@ -101,19 +106,7 @@
               </template>
             </template>
           </el-table-column>
-          <el-table-column align="left" min-width="130" label="价格(元)" prop="price" />
-          <!-- <el-table-column align="left" min-width="200" label="关联介质" show-overflow-tooltip prop="mediumsFormat" />
-          <el-table-column align="left" min-width="200" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
-            <template #default="scope">
-              <template v-for="(item, index) in scope.row.instrumentMiddleCategoriesList" :key="index">
-                <el-tag class="elTag" type="primary">{{ item.label }}</el-tag>
-              </template>
-              <template v-if="columnDataIsEmpty(scope.row.instrumentMiddleCategoriesList)">
-                <span>无</span>
-              </template>
-            </template>
-          </el-table-column>
-          <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" /> -->
+          <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
           <el-table-column align="left" min-width="300" label="备注" show-overflow-tooltip prop="description" />
         </el-table>
       </template>
@@ -136,7 +129,12 @@
               />
             </template>
           </el-table-column>
-          <el-table-column align="left" fixed min-width="150" label="检测因子" show-overflow-tooltip prop="detectionName" />
+          <el-table-column align="left" fixed min-width="200" show-overflow-tooltip label="方法因子" prop="name" />
+          <el-table-column align="left" fixed min-width="200" label="关联检测因子" show-overflow-tooltip prop="detectionName">
+            <template #default="scope">
+              <el-tag class="elTag" type="primary">{{ scope.row.detectionName }}</el-tag>
+            </template>
+          </el-table-column>
           <el-table-column align="left" fixed min-width="400" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
           <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="isSubContractFactorFormat">
             <template #default="scope">
@@ -145,19 +143,7 @@
               </template>
             </template>
           </el-table-column>
-          <el-table-column align="left" min-width="130" label="价格(元)" prop="price" />
-          <!-- <el-table-column align="left" min-width="200" label="关联介质" show-overflow-tooltip prop="mediumsFormat" />
-          <el-table-column align="left" min-width="200" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
-            <template #default="scope">
-              <template v-for="(item, index) in scope.row.instrumentMiddleCategoriesList" :key="index">
-                <el-tag class="elTag" type="primary">{{ item.label }}</el-tag>
-              </template>
-              <template v-if="columnDataIsEmpty(scope.row.instrumentMiddleCategoriesList)">
-                <span>无</span>
-              </template>
-            </template>
-          </el-table-column>
-          <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" /> -->
+          <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
           <el-table-column align="left" min-width="300" label="备注" show-overflow-tooltip prop="description" />
         </el-table>
       </template>
@@ -275,29 +261,15 @@ const getList = async () => {
   });
 
   list.value = dataList.map((item, index) => {
-    const { detectionFactors, instrumentMiddleCategories, mediums, isSubContractFactor } = item;
+    const { detectionFactor, isSubContractFactor } = item;
     if (selectedFactor.value && selectedFactor.value.id === item.id) {
       radio.value = index;
     }
 
-    let detectionMethodName = '';
-    let detectionName = '';
-    if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
-      detectionMethodName = detectionFactors[0]['detectionMethodName'];
-      detectionName = detectionFactors[0]['detectionName'];
-    }
-
-    const instrumentMiddleCategoriesIdList = (instrumentMiddleCategories || '').split(',');
-    const instrumentMiddleCategoriesList = instrumentTypeOptions.value.filter(i => instrumentMiddleCategoriesIdList.includes(i.value));
-    const mediumsTarget = mediumOptions.value.find(i => i.value === mediums);
-    
     return {
       ...item,
-      detectionMethodName,
-      detectionName,
-      instrumentMiddleCategoriesList,
-      mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums,
-      isSubContractFactorFormat: getSubContractFactorFormat(isSubContractFactor),
+      ...detectionFactor,
+      isSubContractFactorFormat: getSubContractFactorFormat(isSubContractFactor)
     }
   });
 

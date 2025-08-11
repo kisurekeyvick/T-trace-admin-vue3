@@ -5,28 +5,6 @@
     width="1350"
     @close="cancel()"
   >
-    <!-- <el-tabs 
-      v-model="choosedFactorActiveName" 
-      type="card"
-      @tab-click="handleTabChange"
-    >
-      <el-tab-pane label="自营" :name="productTypeEnum.self">
-        <ChooseFactorMethodList 
-          :choosedFactor="selectFactor"
-          :multiple="false"
-          :disableIdList="[]"
-          ref="ChooseFactorMethodListRef"
-        />
-      </el-tab-pane>
-      <el-tab-pane label="分包" :name="productTypeEnum.epiboly">
-        <ChooseSubcontractFactorList 
-          :choosedFactor="selectFactor"
-          :multiple="false"
-          :disableIdList="[]"
-          ref="ChooseSubcontractFactorListRef"
-        />
-      </el-tab-pane>
-    </el-tabs> -->
     <ChooseFactorMethodList 
       :choosedFactor="selectFactor"
       :multiple="false"

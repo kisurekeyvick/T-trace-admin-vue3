@@ -24,7 +24,11 @@
         >
           <!-- :selectable="selectable" -->
           <el-table-column align="left" type="selection" width="55" />
-          <el-table-column align="left" min-width="150" label="检测因子" show-overflow-tooltip prop="detectionName" />
+          <el-table-column align="left" fixed min-width="200" label="关联检测因子" show-overflow-tooltip prop="detectionName">
+            <template #default="scope">
+              <el-tag class="elTag" type="primary">{{ scope.row.detectionName }}</el-tag>
+            </template>
+          </el-table-column>
           <el-table-column align="left" min-width="400" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
           <el-table-column align="left" min-width="150" label="样品分类" show-overflow-tooltip prop="sampleTypeName" />
           <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="isSubContractFactorFormat">
@@ -141,18 +145,6 @@ const cancel = () => {
   emit('close');
 }
 
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef?.value?.resetFields()
-  handleQuery()
-}
-
-
 /**
  * @function
  * @desc column数据是否为空
@@ -164,54 +156,6 @@ const resetQuery = () => {
   } else {
     return false;
   }
-}
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-
-  const payload = {
-    ...queryParams,
-  }
-  const { list: dataList, total: totalValue } = await QuotedPriceMallapis.getMallList(payload).finally(() => {
-    loading.value = false
-  });
-  list.value = dataList.map((item, index) => {
-    if (!props.multiple && selectedfactorMethod.value && selectedfactorMethod.value.id === item.id) {
-      radio.value = index;
-    }
-
-    const { detectionFactors } = item;
-    let detectionMethodName = '';
-    let compound = '0';
-    let compoundDetectionFactors = [];
-    if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
-      const detectionFactor = detectionFactors[0];
-      detectionMethodName = detectionFactor['detectionMethodName'];
-      compound = detectionFactor['compound'];
-      compoundDetectionFactors = detectionFactor['compoundDetectionFactors'];
-    }
-
-    if (props.multiple) {
-      nextTick(() => {
-        const choosedIdList = (props.choosedMethod || []).map(i => i.id);
-
-        list.value.forEach((item: any) => {
-          if (choosedIdList.includes(item.id)) {
-            multipleTableRef.value?.toggleRowSelection(item, true);
-          }
-        });
-      });
-    }
-    
-    return {
-      ...item,
-      compoundFormat: Number(compound) === 1 ? '是' : '否',
-      compoundDetectionFactors,
-      detectionMethodName
-    }
-  });
-  total.value = totalValue;
 }
 
 /**

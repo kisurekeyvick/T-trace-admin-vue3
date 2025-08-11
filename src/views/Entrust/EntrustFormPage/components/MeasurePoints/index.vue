@@ -206,7 +206,7 @@ const getList = async () => {
     storeList.value = dataList.map(item => {
       const { frequency, cycle, sampleTypeId, products } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
-      const detectionFactorList = (products || []).map(i => i.detectionFactors[0]['detectionName']);
+      const detectionFactorList = (products || []).map(i => i.detectionFactor['detectionName']);
 
       return {
         ...item,

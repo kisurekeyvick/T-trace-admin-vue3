@@ -44,7 +44,7 @@
 
         <template v-if="showPanelName === panelNameEnum.factor">
           <ChooseFactorDialog 
-            title="因子选择"
+            title="方法因子选择"
             :panelData="panelData"
             @close="handleCloseFactorDialog"
             @complete="handleRightPanelFormChange"

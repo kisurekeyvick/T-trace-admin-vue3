@@ -239,18 +239,14 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { detectionFactors, isSubContractFactor } = item;
+    const { detectionFactor, isSubContractFactor } = item;
 
-    const newList = detectionFactors.map(factor => {
-      return {
-        ...item,
-        ...factor,
-        isSubContractFactorFormat: getSubContractFactorFormat(isSubContractFactor)
-      }
-    });
-
-    return newList;
-  }).flat();
+    return {
+      ...item,
+      ...detectionFactor,
+      isSubContractFactorFormat: getSubContractFactorFormat(isSubContractFactor)
+    }
+  });
   total.value = totalValue;
 }
 

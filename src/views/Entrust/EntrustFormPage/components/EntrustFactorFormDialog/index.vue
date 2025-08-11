@@ -303,7 +303,7 @@ const handleCompleteFactorMethod = (choosedFactorMethod) => {
     const repeatList: string[] = [];
     const oldIdList = formData.factorMethodList.map(i => i.id);
     const newList = choosedFactorMethod.map(item => {
-      const detection = item['detectionFactors'][0];
+      const detection = item['detectionFactor'];
       const { sampleTypeId, isSubContractFactor } = item;
 
       if (oldIdList.includes(item.id)) {
