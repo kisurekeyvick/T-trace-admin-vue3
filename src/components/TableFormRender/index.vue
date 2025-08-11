@@ -3,12 +3,14 @@
     <BaseForm 
       :formJson="formJson"
       :value="formData.common"
+      ref="BaseFormRef"
     />
 
     <TableForm 
       :formJson="formJson"
       :value="formData.items"
       :canRelease="canRelease"
+      ref="TableFormRef"
     />
   </div>
 </template>
@@ -23,6 +25,27 @@ const props = defineProps<{
   canRelease: boolean
 }>();
 
+const BaseFormRef = ref();
+const TableFormRef = ref();
+
+/**
+ * @function
+ * @desc 获取表单数据
+ */
+const onGetFormData = async () => {
+  const baseFormData = await BaseFormRef.value.onGetFormData();
+  const tableFormData = await TableFormRef.value.onGetFormData();
+  const result = {
+    common: baseFormData,
+    items: tableFormData
+  };
+
+  return result;
+}
+
+defineExpose({
+  'onGetFormData': onGetFormData
+});
 </script>
 <script lang="ts">
 export default { name: "TableForm" };

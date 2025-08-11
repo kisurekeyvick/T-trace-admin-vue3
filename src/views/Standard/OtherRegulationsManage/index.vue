@@ -5,13 +5,18 @@
         :formJson="formJson"
         :formData="formData"
         :canRelease="true"
+        ref="TableFormRenderRef"
      />
+
+     <el-button @click="handleGetData">获取数据</el-button>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
 // import DevelopingResult from '@/components/DevelopingResult/index.vue';
 import TableFormRender from '@/components/TableFormRender/index.vue';
 import { cloneDeep } from 'lodash-es';
+
+const TableFormRenderRef = ref();
 
 const mockData = {
   templateCode: 'SAMPLE_SHEET_STANDARD',
@@ -134,4 +139,9 @@ const mockData = {
 
 const formJson = JSON.stringify(mockData);
 const formData = cloneDeep(mockData.data);
+
+const handleGetData = async () => {
+  const formData = await TableFormRenderRef.value.onGetFormData();
+  console.log('获取表单数据：', formData);
+}
 </script>

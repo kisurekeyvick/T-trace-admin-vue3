@@ -133,6 +133,7 @@
     </div>
   </template>
   <script lang="ts" setup>
+  import { cloneDeep } from 'lodash-es';
   import { useReusableTemplate } from './useReusableTemplate';
   import { FormControlEnum, parseTableFromJson } from './config';
   import type { IFormColumn } from './config';
@@ -163,6 +164,19 @@
   
   }
   
+  /**
+   * @function
+   * @desc 获取表单数据
+   */
+  const onGetFormData = () => {
+    return new Promise((resolve) => {
+      resolve(cloneDeep(formDataList.value));
+    });
+  }
+  
+  defineExpose({
+    'onGetFormData': onGetFormData
+  });
   </script>
   <script lang="ts">
   export default { name: "TableForm" };

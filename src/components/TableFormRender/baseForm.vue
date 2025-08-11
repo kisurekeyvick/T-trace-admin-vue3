@@ -91,6 +91,8 @@
     </div>
 </template>
 <script lang="ts" setup>
+import type { FormInstance } from 'element-plus';
+import { cloneDeep } from 'lodash-es';
 import { FormControlEnum, parseBaseFormJson } from './config';
 import type { IBaseForm } from './config';
 
@@ -101,6 +103,7 @@ const props = defineProps<{
 }>();
 
 const loading = ref(false);
+const formRef = ref<FormInstance>();
 const formData = ref({});
 const formConfigList = ref([]);
 
@@ -112,6 +115,23 @@ watch(() => [props.formJson, props.value], ([formJson]) => {
     }
 }, { immediate: true });
 
+/**
+ * @function
+ * @desc 获取表单数据
+ */
+const onGetFormData = () => {
+    return new Promise((resolve) => {
+        formRef.value?.validateField().then((res) => {
+            if (res) {
+                resolve(cloneDeep(formData.value));
+            }
+        });
+    });
+}
+
+defineExpose({
+  'onGetFormData': onGetFormData
+});
 </script>
 <script lang="ts">
 export default { name: "BaseForm" };
