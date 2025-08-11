@@ -192,16 +192,10 @@ const handleCompleteFactorMethodChoose = (choosedFactorMethod: any[]) => {
     if (choosedFactorMethod.length > 0) {
         console.log('选择的方法因子:', choosedFactorMethod)
         factorMethodInfo.value = cloneDeep(choosedFactorMethod).map(item => {
-            const { detectionFactors, id } = item;
-            if (Array.isArray(detectionFactors) && detectionFactors.length > 0) {
-                const result = detectionFactors[0];
-                return {
-                    id,
-                    detectionName: result['detectionName'],
-                    detectionFactors
-                };
-            } else {
-                return null;
+            const { detectionFactor, id } = item;
+            return {
+                id,
+                detectionName: detectionFactor['detectionName'],
             }
         });
     }

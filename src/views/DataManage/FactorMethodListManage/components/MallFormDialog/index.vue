@@ -16,8 +16,8 @@
       <el-row :gutter="24">
         <el-col :span="24">
           <el-table
-            class="detectionFactorsList"
-            :data="detectionFactorsList"
+            class="detectionFactorList"
+            :data="detectionFactorList"
             border
           >
             <el-table-column align="left" width="350" label="关联检测因子" prop="factor">
@@ -33,7 +33,6 @@
                   </template>
 
                   <el-button 
-                    class="detectionFactorsBox-editBtn"
                     type="primary" 
                     plain
                     size="small"
@@ -57,7 +56,6 @@
                   </template>
 
                   <el-button 
-                    class="detectionFactorsBox-editBtn"
                     type="primary" 
                     plain
                     size="small"
@@ -217,7 +215,7 @@ const formProps = ref<{
 });
 
 /** 因子+检测方法列表 */
-const detectionFactorsList = ref<Array<DetectionFactorItemType>>([buildDetectionFactorItem()]);
+const detectionFactorList = ref<Array<DetectionFactorItemType>>([buildDetectionFactorItem()]);
 
 /** 因子选择，弹窗 */
 // const detectionFactorRef = ref<any>(null);
@@ -266,14 +264,14 @@ const loadDetail = () => {
       //@ts-ignore
       formData.value = {
         ...pick(res, [
-          'name', 'description', 'detectionFactors',
+          'name', 'description', 'detectionFactor',
           'price', 'type', 
           // 'duration', 'instrumentMiddleCategories', 'mediums', 
           'isSubContractFactor', 'sampleTypeId'
         ]),
       };
 
-      detectionFactorsList.value = (res.detectionFactors || []).map(item => {
+      detectionFactorList.value = [res.detectionFactor].map(item => {
         const originFactor = item;
         const { detectionMethodId, detectionMethodName } = originFactor;
         const factor = {
@@ -331,9 +329,9 @@ const handleCompleteDetectionFactorDialog = (selectFactor) => {
     };
 
     const { uuid } = detectionFactorDialogProps.value;
-    const index = detectionFactorsList.value.findIndex(item => item.uuid === uuid);
+    const index = detectionFactorList.value.findIndex(item => item.uuid === uuid);
     if (index > -1) {
-      detectionFactorsList.value[index]['factor'] = result;
+      detectionFactorList.value[index]['factor'] = result;
       formData.value.name = selectFactor.name;
     }
   }
@@ -370,9 +368,9 @@ const handleCompleteMethodChoose = (selectMethod) => {
   handlerMethodAction('close');
   if (selectMethod) {
     const { uuid } = methodChooseProps.value;
-    const index = detectionFactorsList.value.findIndex(item => item.uuid === uuid);
+    const index = detectionFactorList.value.findIndex(item => item.uuid === uuid);
     if (index > -1) {
-      detectionFactorsList.value[index]['method'] = cloneDeep(selectMethod);
+      detectionFactorList.value[index]['method'] = cloneDeep(selectMethod);
     }
   }
 }
@@ -422,7 +420,7 @@ const cancel = () => {
  * @desc 表单提交
  */
 const submit = () => {
-  const isValidDFList = detectionFactorsList.value.every(item => {
+  const isValidDFList = detectionFactorList.value.every(item => {
     return item.factor && item.method;
   });
 
@@ -437,8 +435,8 @@ const submit = () => {
     }
 
     formProps.value.loading = true;
-    /** Warning: 目前只会存在一个检测因子，以后可能会拓展出来 */    
-    const [ detectionFactor ] = detectionFactorsList.value;
+    /** Warning: 目前只会存在一个检测因子，以后可能会拓展出来 */
+    const [ detectionFactor ] = detectionFactorList.value;
     const name = detectionFactor.factor.name;
 
     const payload = {
@@ -448,7 +446,7 @@ const submit = () => {
         // 'mediums', 'instrumentMiddleCategories', 'duration', 
       ]),
       name,
-      detectionFactors: detectionFactorsList.value.map(item => {
+      detectionFactor: detectionFactorList.value.map(item => {
         const { factor, method } = item;
         return {
           ...item.originId && {
@@ -461,7 +459,7 @@ const submit = () => {
           detectionMethodName: method.name,
           count: 1
         }
-      })
+      })[0]
     };
 
     const useApiFunc = props.action === 'edit' ? apis.updateMall({
