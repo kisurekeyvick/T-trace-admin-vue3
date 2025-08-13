@@ -2,7 +2,7 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="900"
+    width="950"
     @close="cancel()"
   >
     <el-form
@@ -20,7 +20,7 @@
             :data="detectionFactorList"
             border
           >
-            <el-table-column align="left" width="350" label="关联检测因子" prop="factor">
+            <el-table-column align="left" width="200" label="关联检测因子" prop="factor">
               <template #default="scope">
                 <div>
                   <template v-if="scope?.row?.factor">
@@ -62,6 +62,29 @@
                     :icon="EditPen"  
                     circle
                     @click="handlerMethodAction('choose', scope.row)"
+                  />
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column align="left" width="300" label="关联采样模版" prop="method">
+              <template #default="scope">
+                <div class="">
+                  <template v-if="scope.row?.template?.name">
+                    <el-tag 
+                      class="elTagTaskMethodItem"
+                      type="success"
+                      closable
+                      @close="handlerSampleTempAction('clear', scope.row)"
+                    >{{ scope.row?.template?.name }}</el-tag>
+                  </template>
+
+                  <el-button 
+                    type="primary" 
+                    plain
+                    size="small"
+                    :icon="EditPen"  
+                    circle
+                    @click="handlerSampleTempAction('choose', scope.row)"
                   />
                 </div>
               </template>
@@ -238,14 +261,12 @@ const methodChooseProps = ref<{
 });
 
 /** 采样模版选择，弹窗 */
-const sampleTempInfo = ref<any>(null);
+// const sampleTempInfo = ref<any>(null);
 const sampleTempChooseProps = ref<{
-  show: boolean
-  title: string
+  show: boolean; title: string; uuid?: any;
   choosedSampleTemp: any,
 }>({
-  show: false,
-  title: '',
+  show: false, title: '', uuid: '',
   choosedSampleTemp: null,
 });
 
@@ -379,16 +400,17 @@ const handleCompleteMethodChoose = (selectMethod) => {
  * @function
  * @desc 采样模版操作
  */
-const handlerSampleTempAction = (action: 'clear' | 'choose' | 'close') => {
+const handlerSampleTempAction = (action: 'clear' | 'choose' | 'close', record?: any) => {
   if (action === 'clear') {
     /** 清空选择的采样模版 */
-    sampleTempInfo.value = null;
+    record.template = null;
   } else if (action === 'choose') {
     /** 选择采样模版 */
     sampleTempChooseProps.value = {
       show: true,
       title: '采样模版选择',
-      choosedSampleTemp: cloneDeep(sampleTempInfo.value)
+      uuid: record.uuid,
+      choosedSampleTemp: record.template
     };
   } else if (action === 'close') {
     /** 关闭选择采样模版 */
@@ -403,7 +425,11 @@ const handlerSampleTempAction = (action: 'clear' | 'choose' | 'close') => {
 const handleCompleteSampleTempChoose = (selectSampleTemp) => {
   handlerSampleTempAction('close');
   if (selectSampleTemp) {
-    sampleTempInfo.value = cloneDeep(selectSampleTemp);
+    const { uuid } = sampleTempChooseProps.value;
+    const index = detectionFactorList.value.findIndex(item => item.uuid === uuid);
+    if (index > -1) {
+      detectionFactorList.value[index]['method'] = cloneDeep(selectSampleTemp);
+    }
   }
 }
 
