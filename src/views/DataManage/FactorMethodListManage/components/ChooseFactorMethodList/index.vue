@@ -97,6 +97,11 @@
               <el-tag class="elTag" type="primary">{{ scope.row.detectionName }}</el-tag>
             </template>
           </el-table-column>
+          <el-table-column align="left" min-width="200" label="关联采样模版" show-overflow-tooltip prop="templateMetaName">
+            <template #default="scope">
+              <el-tag class="elTag" type="primary" v-if="scope.row.templateMetaName">{{ scope.row.templateMetaName }}</el-tag>
+            </template>
+          </el-table-column>
           <el-table-column align="left" fixed min-width="400" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
           <el-table-column align="left" min-width="150" label="分类" show-overflow-tooltip prop="sampleTypeName" />
           <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="isSubContractFactorFormat">
@@ -133,6 +138,11 @@
           <el-table-column align="left" fixed min-width="200" label="关联检测因子" show-overflow-tooltip prop="detectionName">
             <template #default="scope">
               <el-tag class="elTag" type="primary">{{ scope.row.detectionName }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" min-width="200" label="关联采样模版" show-overflow-tooltip prop="templateMetaName">
+            <template #default="scope">
+              <el-tag class="elTag" type="primary" v-if="scope.row.templateMetaName">{{ scope.row.templateMetaName }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column align="left" fixed min-width="400" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
@@ -267,8 +277,8 @@ const getList = async () => {
     }
 
     return {
-      ...item,
       ...detectionFactor,
+      ...item,
       isSubContractFactorFormat: getSubContractFactorFormat(isSubContractFactor)
     }
   });

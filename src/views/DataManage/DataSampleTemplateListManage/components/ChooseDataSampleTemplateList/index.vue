@@ -34,7 +34,7 @@
         <!-- 列表 -->
         <ContentWrap>
             <div class="table-head">
-                <span>当前选择方法因子：</span>
+                <span>当前选择采样模版：</span>
 
                 <template v-if="multiple">
                     <!-- 多选 -->
@@ -80,7 +80,13 @@
                 >
                     <el-table-column align="left" fixed type="selection" :selectable="selecMultipleTable" width="55" />
                     <el-table-column align="left" fixed min-width="150" show-overflow-tooltip label="模版名称" prop="name" />
+                    <el-table-column align="left" min-width="150" show-overflow-tooltip label="模版类型" prop="sampleTypeName" />
                     <el-table-column align="left" min-width="300" show-overflow-tooltip label="备注" prop="remark" />
+                    <el-table-column align="left" min-width="100" show-overflow-tooltip label="是否全局" prop="globalName">
+                        <template #default="scope">
+                            <el-tag :type="scope.row.globalTag">{{ scope.row.globalName }}</el-tag>
+                        </template>
+                    </el-table-column>
                     <el-table-column
                         label="创建时间"
                         align="center"
@@ -101,16 +107,22 @@
                 >
                     <el-table-column type="selection" fixed width="40">
                         <template #default="scope">
-                        <el-radio 
+                          <el-radio 
                             class="radioTableControl"
                             v-model="radio" 
                             :label="scope.$index" 
                             @change="handleRadioChange(scope.$index, scope.row)" 
-                        />
+                          />
                         </template>
                     </el-table-column>
                     <el-table-column align="left" fixed min-width="150" show-overflow-tooltip label="模版名称" prop="name" />
+                    <el-table-column align="left" min-width="150" show-overflow-tooltip label="模版类型" prop="sampleTypeName" />
                     <el-table-column align="left" min-width="300" show-overflow-tooltip label="备注" prop="remark" />
+                    <el-table-column align="left" min-width="100" show-overflow-tooltip label="是否全局" prop="globalName">
+                        <template #default="scope">
+                            <el-tag :type="scope.row.globalTag">{{ scope.row.globalName }}</el-tag>
+                        </template>
+                    </el-table-column>
                     <el-table-column
                         label="创建时间"
                         align="center"
@@ -137,6 +149,7 @@ import * as apis from '@/api/data/dataSampleTemplate/index';
 import { dateFormatter } from '@/utils/formatTime';
 import { cloneDeep } from 'lodash-es';
 import { ElTable } from 'element-plus';
+import { getGlobalMap } from '@/views/DataManage/DataSampleTemplateListManage/config';
 
 const message = useMessage();
 
@@ -217,13 +230,18 @@ const getList = async () => {
         const { list: dataList, total: totalValue } = await apis.getSampleTemplateList(payload);
 
         list.value = dataList.map((item, index) => {
-            if (selectedSampleTemp.value && selectedSampleTemp.value.id === item.id) {
-                radio.value = index;
-            }
+          if (selectedSampleTemp.value && selectedSampleTemp.value.id === item.id) {
+            radio.value = index;
+          }
 
-            return {
-                ...item,
-            }
+          const { global } = item;
+          const gbInfo = getGlobalMap(global);
+
+          return {
+            ...item,
+            globalName: gbInfo.label,
+            globalTag: gbInfo.tagType
+          }
         });
 
         total.value = totalValue;

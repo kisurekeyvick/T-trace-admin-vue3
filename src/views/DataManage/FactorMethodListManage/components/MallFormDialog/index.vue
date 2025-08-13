@@ -292,6 +292,7 @@ const loadDetail = () => {
         ]),
       };
 
+
       detectionFactorList.value = [res.detectionFactor].map(item => {
         const originFactor = item;
         const { detectionMethodId, detectionMethodName } = originFactor;
@@ -307,7 +308,11 @@ const loadDetail = () => {
           id: Number(detectionMethodId),
           name: detectionMethodName
         };
-        return { factor, method, uuid: generateUUID };
+        const template = {
+          id: res['templateMetaId'],
+          name: res['templateMetaName']
+        };
+        return { factor, method, template, uuid: generateUUID };
       });
     }
   });
@@ -428,7 +433,7 @@ const handleCompleteSampleTempChoose = (selectSampleTemp) => {
     const { uuid } = sampleTempChooseProps.value;
     const index = detectionFactorList.value.findIndex(item => item.uuid === uuid);
     if (index > -1) {
-      detectionFactorList.value[index]['method'] = cloneDeep(selectSampleTemp);
+      detectionFactorList.value[index]['template'] = cloneDeep(selectSampleTemp);
     }
   }
 }
@@ -464,6 +469,15 @@ const submit = () => {
     /** Warning: 目前只会存在一个检测因子，以后可能会拓展出来 */
     const [ detectionFactor ] = detectionFactorList.value;
     const name = detectionFactor.factor.name;
+    const { template } = detectionFactor;
+
+    let templateInfo = {};
+    if (detectionFactor.template) {
+      Object.assign(templateInfo, {
+        templateMetaId: template.id,
+        templateMetaName: template.name
+      });
+    }
 
     const payload = {
       ...pick(formData.value, [
@@ -472,6 +486,7 @@ const submit = () => {
         // 'mediums', 'instrumentMiddleCategories', 'duration', 
       ]),
       name,
+      ...templateInfo,
       detectionFactor: detectionFactorList.value.map(item => {
         const { factor, method } = item;
         return {

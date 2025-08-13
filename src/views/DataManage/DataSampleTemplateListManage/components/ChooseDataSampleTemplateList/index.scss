@@ -1,1 +1,7 @@
-.container {}
+.radioTableControl {
+    ::v-deep {
+      .el-radio__label {
+        display: none;
+      }
+    }
+  }
