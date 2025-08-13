@@ -59,6 +59,11 @@
             <el-table-column align="left" fixed min-width="150" show-overflow-tooltip label="模版名称" prop="name" />
             <el-table-column align="left" min-width="150" show-overflow-tooltip label="模版类型" prop="sampleTypeName" />
             <el-table-column align="left" min-width="300" show-overflow-tooltip label="备注" prop="remark" />
+            <el-table-column align="left" min-width="100" show-overflow-tooltip label="是否全局" prop="globalName">
+                <template #default="scope">
+                    <el-tag :type="scope.row.globalTag">{{ scope.row.globalName }}</el-tag>
+                </template>
+            </el-table-column>
             <el-table-column
                 label="创建时间"
                 align="center"
@@ -97,6 +102,7 @@ import * as apis from '@/api/data/dataSampleTemplate/index';
 import { dateFormatter } from '@/utils/formatTime';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
+import { getGlobalMap } from './config';
 import type { IListItem, IOptions } from './config';
 
 const message = useMessage();
@@ -130,9 +136,13 @@ const getList = async () => {
         const { list: dataList, total: totalValue } = await apis.getSampleTemplateList(payload);
 
         list.value = dataList.map(item => {
+            const { global } = item;
+            const gbInfo = getGlobalMap(global);
             return {
                 ...item,
-            }
+                globalName: gbInfo.label,
+                globalTag: gbInfo.tagType
+            };
         });
         total.value = totalValue;
     } finally {
@@ -159,12 +169,10 @@ const handleDelete = async (record) => {
   try {
     // 删除的二次确认
     await message.confirm(`是否确认删除当前模版?`, '提示');
-    message.success('删除成功');
-    getList();
-    // apis.deleteDetectionFactor(record.id).then(() => {
-    //   message.success('删除成功');
-    //   getList();
-    // });
+    apis.deleteSampleTemplate(record.id).then(() => {
+      message.success('删除成功');
+      getList();
+    });
   } catch {}
 }
 

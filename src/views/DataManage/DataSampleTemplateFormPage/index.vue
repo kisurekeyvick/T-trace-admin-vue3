@@ -39,32 +39,6 @@
                                 </el-form-item>
                             </el-col>
                             <el-col :span="24">
-                                <el-form-item label="关联方法因子:" prop="productDetections">
-                                    <div class="">
-                                        <template v-if="factorMethodInfo.length > 0">
-                                            <template v-for="(factorMethodItem, index) in factorMethodInfo" :key="factorMethodItem.id">
-                                                <el-tag 
-                                                    class="elTagTaskItem"
-                                                    type="success"
-                                                    closable
-                                                    @close="handleFactorMethodAction('clear', index)"
-                                                >{{ factorMethodItem?.detectionName }}</el-tag>
-                                            </template>
-                                        </template>
-
-                                        <el-button 
-                                            class="detectionFactorsBox-editBtn"
-                                            type="primary" 
-                                            plain
-                                            size="small"
-                                            :icon="EditPen"  
-                                            circle
-                                            @click="handleFactorMethodAction('choose')"
-                                        />
-                                    </div>
-                                </el-form-item>
-                            </el-col>
-                            <el-col :span="24">
                                 <el-form-item label="是否全局模板:" prop="global">
                                     <el-switch 
                                         v-model="formData.global" 
@@ -208,7 +182,6 @@ const handleCompleteFactorMethodChoose = (choosedFactorMethod: any[]) => {
 const laodDetail = () => {
     if (actionRef.value !== 'add') {
         apis.getSampleTemplateDetail({ id: formIdRef.value }).then(res => {
-            console.log('res.productDetections', )
             Object.assign(formData, {
                 ...pick(res, [
                     'name', 'sampleTypeId', 'global', 'remark',
@@ -230,20 +203,25 @@ const laodDetail = () => {
  */
 const handleSave = async (status?: string) => {
     formRef.value?.validate().then(values => {
+        const target = flatSampleTypeOptions.value.find(item => item.value === formData.sampleTypeId);
         const payload = {
-            ...formData
+            ...formData,
+            ...target && {
+                sampleTypeName: target.label
+            },
         };
 
         loading.value = true;
         const useApi = actionRef.value === 'add' ? 
             apis.createSampleTemplate(payload) : apis.updateSampleTemplate({
                 ...payload,
-                id: formIdRef.value
+                id: Number(formIdRef.value)
             });
         
         useApi.then((res) => {
             if (res) {
                 message.success('保存成功');
+                handleCancel();
             }
         }).finally(() => {
             loading.value = false;

@@ -42,4 +42,3 @@ export const getFormRule = () => {
     sampleTypeId: [{  required: true, message: '请选择模版类型', trigger: 'blur' }],
   }
 }
-
