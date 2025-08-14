@@ -40,6 +40,7 @@ export interface ISampleItem {
 }
 
 export interface ISampleTmpListItem {
+  uuid?: string
   /** 采样模版ID */
   templateMetaId: string
   /** 采样模版名称 */

@@ -116,10 +116,12 @@
           >
             <template #default="scope">
               <template v-if="!scope.row.isAll">
-                <el-button link type="success" size="small" @click="handleSampleAction('split', scope.row)">
-                  拆分
-                </el-button>
-                <el-button link type="success" size="small" @click="handleSampleAction('adjust', scope.row)">
+                <template v-if="scope.row.sampleList.length > 1">
+                  <el-button link type="success" size="small" @click="handleFactorMethodAction('showSplit', scope.row)">
+                    拆分
+                  </el-button>
+                </template>
+                <el-button link type="success" size="small" @click="handleFactorMethodAction('showAdjust', scope.row)">
                   调整
                 </el-button>
               </template>
@@ -150,6 +152,24 @@
       />
     </template>
 
+    <template v-if="splitFactorMethodProps.show">
+      <FactorMethodSplitDialog 
+        title="拆分"
+        :record="splitFactorMethodProps.record"
+        @close="handleFactorMethodAction('closeSplit')"
+        @complete="handleFactorMethodAction('completeSplit', $event)"
+      />
+    </template>
+
+    <template v-if="adjustFactorMethodProps.show">
+      <FactorMethodAdjustDialog 
+        title="调整"
+        :record="adjustFactorMethodProps.record"
+        @close="handleFactorMethodAction('closeAdjust')"
+        @complete="handleFactorMethodAction('completeAdjust', $event)"
+      />
+    </template>
+
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="cancel()">取消</el-button>
@@ -163,10 +183,13 @@ import { useUserStore } from '@/store/modules/user';
 import * as apis from '@/api/sample/order/index';
 import * as MallApis from '@/api/quotedPrice/mallList/index';
 import * as SampleTempApis from '@/api/data/dataSampleTemplate/index';
+import { generateUUID } from '@/utils';
 import { Plus, EditPen } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
 import type { FormInstance, FormRules } from 'element-plus';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
+import FactorMethodSplitDialog from '../FactorMethodSplitDialog/index.vue';
+import FactorMethodAdjustDialog from '../FactorMethodAdjustDialog/index.vue';
 import { getInitFormData } from './config';
 import type { IOptions, IFormData, ISampleTmpListItem, ISampleItem, IProductItem } from './config';
 import { pick } from 'min-dash';
@@ -212,6 +235,22 @@ const chooseUserProps = ref<{
   title: '',
   choosedPerson: [],
   userType: 'auditUser'
+});
+
+/** 【方法因子|采样模版】拆分 */
+const splitFactorMethodProps = ref<{
+  show: boolean
+  record: ISampleTmpListItem | null
+}>({
+  show: false, record: null
+});
+
+/** 【方法因子|采样模版】调整 */
+const adjustFactorMethodProps = ref<{
+  show: boolean
+  record: ISampleTmpListItem | null
+}>({
+  show: false, record: null
 });
 
 /** emit事件 */
@@ -282,6 +321,49 @@ const handleCompleteChooseUserDialog = (list) => {
     auditUserRef.value = result;
   } else {
     sampleUserRef.value = result;
+  }
+}
+
+/**
+ * @function
+ * @desc【方法因子|采样模版】操作
+ */
+const handleFactorMethodAction = (
+  action: 'closeSplit' | 'showSplit' | 'completeSplit' | 'closeAdjust' | 'showAdjust',
+  record?: any
+) => {
+  if (action === 'closeSplit') {
+    /** 关闭拆分 */
+    splitFactorMethodProps.value.show = false;
+  } else if (action === 'showSplit') {
+    /** 展示拆分 */
+    splitFactorMethodProps.value = {
+      show: true, record
+    };
+  } else if (action === 'completeSplit') {
+    /** 完成拆分 */
+    const { selectItem, unSelectItem } = record;
+    const index = detectionSampleTmpList.value.findIndex(i => {
+      return i?.uuid === unSelectItem['uuid'];
+    });
+    const oldList = cloneDeep(detectionSampleTmpList.value);
+
+    detectionSampleTmpList.value = [
+      ...oldList.slice(0, index),
+      unSelectItem,
+      selectItem,
+      ...oldList.slice(index + 1)
+    ];
+
+    splitFactorMethodProps.value.show = false;
+  } else if (action === 'closeAdjust') {
+    /** 关闭调整 */
+    adjustFactorMethodProps.value.show = false;
+  } else if (action === 'showAdjust') {
+    /** 展示调整 */
+    adjustFactorMethodProps.value = {
+      show: true, record
+    };
   }
 }
 
@@ -440,6 +522,7 @@ const loadSampleTempateByFactorMethodIDS = () => {
           formatList[index].sampleList.unshift(...targetSampleList);
         } else {
           const formatItem: ISampleTmpListItem = {
+            uuid: generateUUID(),
             templateMetaId, templateMetaName,
             sampleList: [...targetSampleList]
           };
