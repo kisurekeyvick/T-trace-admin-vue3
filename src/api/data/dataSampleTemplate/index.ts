@@ -31,3 +31,8 @@ export const deleteSampleTemplate = (id: number) => {
 export const exportSampleTemplate = (data: any) => {
   return request.download({ url: 'trace/sampling-template-meta/export-excel', data })
 }
+
+/** 【数据管理】【采样模版管理】样品类型查询出对应的模版 */
+export const getSampleTempateBySampleTypeID = (params: any) => {
+  return request.get({ url: 'trace/sampling-template-meta/query/global', params })
+}

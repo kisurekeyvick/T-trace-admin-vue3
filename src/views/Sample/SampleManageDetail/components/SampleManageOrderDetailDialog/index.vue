@@ -2,7 +2,7 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="950"
+    width="1050"
     @close="cancel()"
   >
     <el-form
@@ -70,29 +70,59 @@
           </el-form-item>
         </el-col>
       </el-row>
-      
-      <div class="tableList">
+
+      <!-- <div class="tableList">
         <el-table
-          :data="detectionSampleList"
+          :data="globalSampleTmpList"
           :width="850"
           border
         >
-          <el-table-column align="left" width="200" show-overflow-tooltip label="检测因子" prop="detectionName" />
-          <el-table-column align="left" label="对应采样单" prop="sampleTemplate" />
+          <el-table-column align="left" width="200" show-overflow-tooltip label="检测因子" prop="detectionName">
+            <span>全部</span>
+          </el-table-column>
+          <el-table-column align="left" label="对应采样单" prop="name" />
+        </el-table>
+      </div>
+       -->
+      <div class="tableList">
+        <el-table
+          :data="detectionSampleTmpList"
+          :width="850"
+          border
+        >
+          <el-table-column align="left" min-width="650" show-overflow-tooltip label="方法因子" prop="sampleList">
+            <template #default="scope">
+              <template v-if="scope.row.isAll">
+                全部
+              </template>
+              <template v-else>
+                <template v-for="(sampleItem, index) in scope.row.sampleList" :key="index">
+                  <el-tag class="elTag" effect="light" type="primary">
+                    {{ sampleItem.product.detectionName }}
+                    <el-divider direction="vertical" />
+                    {{ sampleItem.detectionSampleCode }}
+                  </el-tag>
+                </template>
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column align="left" min-width="150" label="对应采样单" prop="templateMetaName" />
           <el-table-column 
             fixed="right"
             label="操作" 
             align="center" 
             prop="type"
-            width="150"
+            width="100"
           >
             <template #default="scope">
-              <el-button link type="success" size="small" @click="handleSampleAction('split', scope.row)">
-                拆分
-              </el-button>
-              <el-button link type="success" size="small" @click="handleSampleAction('adjust', scope.row)">
-                调整
-              </el-button>
+              <template v-if="!scope.row.isAll">
+                <el-button link type="success" size="small" @click="handleSampleAction('split', scope.row)">
+                  拆分
+                </el-button>
+                <el-button link type="success" size="small" @click="handleSampleAction('adjust', scope.row)">
+                  调整
+                </el-button>
+              </template>
             </template>
           </el-table-column>
         </el-table>
@@ -131,20 +161,24 @@
 <script lang="ts" setup>
 import { useUserStore } from '@/store/modules/user';
 import * as apis from '@/api/sample/order/index';
+import * as MallApis from '@/api/quotedPrice/mallList/index';
+import * as SampleTempApis from '@/api/data/dataSampleTemplate/index';
 import { Plus, EditPen } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
 import type { FormInstance, FormRules } from 'element-plus';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 import { getInitFormData } from './config';
-import type { IOptions, IFormData } from './config';
+import type { IOptions, IFormData, ISampleTmpListItem, ISampleItem, IProductItem } from './config';
 import { pick } from 'min-dash';
+import { cloneDeep } from 'lodash-es';
 
 const userStore = useUserStore();
 const message = useMessage();
 
 /** 传递的参数 */
 const props = defineProps<{
-  record: any
+  sampleTypeId: string
+  recordList: any[]
   action: 'add' | 'edit'
   title: string
   samplePlanDetail: any
@@ -184,7 +218,9 @@ const chooseUserProps = ref<{
 const emit = defineEmits(['close', 'complete']);
 
 /** 检测因子-采样单 list */
-const detectionSampleList = ref<any[]>([]);
+const detectionSampleTmpList = ref<ISampleTmpListItem[]>([]);
+/** 全局 - 采样模版 list（只会存在一个） */
+const globalSampleTmpList = ref<any[]>([]);
 
 /**
  * @function
@@ -271,7 +307,12 @@ const submit = () => {
 
     formProps.value.loading = true;
 
-    const { detectionSampleCode, sampleTypeId } = props.record;
+    /**
+     * todo
+     */
+    const record: any = {};
+
+    const { detectionSampleCode, sampleTypeId } = record;
     const { samplingDate, remark } = formData;
     const { id: samplingPlanId, entrustContract } = props.samplePlanDetail;
     const { projectCode, projectName, entrustOrganization, entrustOrganizationCustomerId,
@@ -280,7 +321,7 @@ const submit = () => {
     const target = props.flatSampleTypeOptions.find(samp => samp.value === sampleTypeId);
     const payload = {
       code: detectionSampleCode,
-      ...pick(props.record, [
+      ...pick(record, [
         'entrustContractId',
         'detectionId', 'detectionName', 'attribute', 'frequency', 'cycle',
         'sampleTypeId'
@@ -332,6 +373,113 @@ const submit = () => {
 
 /**
  * @function
+ * @desc 根据因子查询对应模板
+ */
+const loadSampleTempateByFactorIDS = () => {
+  // /product/list?detectionId=1
+  const promiseList = props.recordList.map(item => {
+    return item.detectionId
+  }).map(detectionId => {
+    return MallApis.getSampleTempateByFactorID(detectionId)
+  });
+
+  Promise.all(promiseList).then((res) => {
+    debugger
+  });
+}
+
+/**
+ * @function
+ * @desc 根据方法因子查询对应模板
+ */
+const loadSampleTempateByFactorMethodIDS = () => {
+  // productIds  /product/list?productIds=1,2,3
+  const productIds = props.recordList.map(item => {
+    const { products } = item;
+    const idList = products.map(i => i.id);
+    return idList;
+  }).flat().join(',');
+  
+  MallApis.getSampleTempateByFactorMethodIDS(productIds).then(res => {
+    if (res) {
+      /** 样品信息 + 检测因子 */
+      const sampleList: ISampleItem[] = props.recordList.map(item => {
+        const { products } = item;
+        const otherData = {
+          ...pick(item, [
+            'detectionSampleCode', 'detectionName', 'cycle', 'frequency',
+          ])
+        };
+        const productList = products.map(product => {
+          const { detectionFactor } = product;
+          return {
+            ...otherData,
+            product: {
+              detectionId: detectionFactor['detectionId'],
+              detectionName: detectionFactor['detectionName'],
+              productID: product['id'],
+              productName: product['name']
+            }
+          };
+        });
+        return productList;
+      }).flat();
+      
+      /** 基于模版，将sampleList进行合并 */
+      const formatList: ISampleTmpListItem[] = [];
+      res.forEach(item => {
+        const { templateMetaId, templateMetaName, id: productID, detectionFactor } = item;
+        const { detectionId } = detectionFactor;
+        const index = formatList.findIndex(formatItem => formatItem.templateMetaId === templateMetaId);
+        const targetSampleList = sampleList.filter(i => {
+          return i.product.detectionId === detectionId && i.product.productID === productID;
+        });
+
+        if (index > -1) {
+          /** 出现重复模版，这放在一起 */
+          formatList[index].sampleList.unshift(...targetSampleList);
+        } else {
+          const formatItem: ISampleTmpListItem = {
+            templateMetaId, templateMetaName,
+            sampleList: [...targetSampleList]
+          };
+
+          formatList.unshift(formatItem);
+        }
+      });
+
+      detectionSampleTmpList.value = formatList;
+      detectionSampleTmpList.value.unshift(...globalSampleTmpList.value);
+      console.log('formatList', formatList);
+    }
+  });
+}
+
+/**
+ * @function
+ * @desc 样品类型查询出对应的模版
+ */
+const loadSampleTempateBySampleTypeID = () => {
+  return new Promise((resolve) => {
+    SampleTempApis.getSampleTempateBySampleTypeID({
+      sampleTypeId: props.sampleTypeId
+    }).then(res => {
+      if (res) {
+        globalSampleTmpList.value = [{
+          templateMetaId: res.id,
+          templateMetaName: res.name,
+          sampleList: [],
+          isAll: true,
+          otherInfo: cloneDeep(res)
+        }];
+        resolve(res);
+      }
+    });
+  });
+}
+
+/**
+ * @function
  * @desc 初始换表单数据
  */
 const handleInitFormData = () => {
@@ -342,10 +490,15 @@ const handleInitFormData = () => {
     auditUserRef.value = { ...userInfo };
     sampleUserRef.value = { ...userInfo };
   }
+
+  console.log('props.recordList', props.recordList)
 }
 
 onMounted(() => {
   handleInitFormData();
+  loadSampleTempateBySampleTypeID().then(() => {
+    loadSampleTempateByFactorMethodIDS();
+  });
 })
 </script>
 <script lang="ts">

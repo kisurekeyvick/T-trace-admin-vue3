@@ -38,16 +38,18 @@
                                     />
                                 </el-form-item>
                             </el-col>
-                            <el-col :span="24">
-                                <el-form-item label="是否全局模板:" prop="global">
-                                    <el-switch 
-                                        v-model="formData.global" 
-                                        inline-prompt
-                                        active-text="是"
-                                        inactive-text="否"  
-                                    />
-                                </el-form-item>
-                            </el-col>
+                            <template v-if="actionRef === 'add'">
+                                <el-col :span="24">
+                                    <el-form-item label="是否全局模板:" prop="global">
+                                        <el-switch 
+                                            v-model="formData.global" 
+                                            inline-prompt
+                                            active-text="是"
+                                            inactive-text="否"  
+                                        />
+                                    </el-form-item>
+                                </el-col>
+                            </template>
                             <el-col :span="24">
                                 <el-form-item label="备注:" prop="remark">
                                     <el-input

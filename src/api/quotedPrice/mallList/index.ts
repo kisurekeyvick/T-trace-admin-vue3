@@ -32,3 +32,13 @@ export const deleteMall = (id: number) => {
 export const getFactorMethodByBussinessId = (params: any) => {
   return request.get({ url: 'trace/product/business/list', params })
 }
+
+/** 【报价管理】【价格配置】根据方法因子查询对应模板 */
+export const getSampleTempateByFactorMethodIDS = (productIds: string) => {
+  return request.get({ url: `trace/product/list?productIds=${productIds}`})
+}
+
+/** 【报价管理】【价格配置】根据因子查询对应模板 */
+export const getSampleTempateByFactorID = (detectionId: string) => {
+  return request.get({ url: `trace/product/list?detectionId=${detectionId}`})
+}

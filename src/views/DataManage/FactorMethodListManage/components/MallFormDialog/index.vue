@@ -468,7 +468,7 @@ const submit = () => {
     formProps.value.loading = true;
     /** Warning: 目前只会存在一个检测因子，以后可能会拓展出来 */
     const [ detectionFactor ] = detectionFactorList.value;
-    const name = detectionFactor.factor.name;
+    // const name = detectionFactor.factor.name;
     const { template } = detectionFactor;
 
     let templateInfo = {};
@@ -485,7 +485,7 @@ const submit = () => {
         'description', 
         // 'mediums', 'instrumentMiddleCategories', 'duration', 
       ]),
-      name,
+      name: formData.value.name,
       ...templateInfo,
       detectionFactor: detectionFactorList.value.map(item => {
         const { factor, method } = item;
@@ -502,7 +502,7 @@ const submit = () => {
         }
       })[0]
     };
-
+    debugger
     const useApiFunc = props.action === 'edit' ? apis.updateMall({
       id: props.record?.id,
       ...payload,

@@ -136,8 +136,9 @@
 
       <template v-if="orderModalProps.show">
         <SampleManageOrderDetailDialog 
+          :sampleTypeId="queryParams.sampleTypeId"
           :title="orderModalProps.title"
-          :record="orderModalProps.record"
+          :recordList="orderModalProps.recordList"
           :action="orderModalProps.action"
           :samplePlanDetail="samplePlanDetail"
           :flatSampleTypeOptions="flatSampleTypeOptions"
@@ -221,12 +222,12 @@ const orderModalProps = ref<{
   show: boolean
   title: string
   action: 'add' | 'edit'
-  record: any
+  recordList: any[]
 }>({
   show: false,
   title: '',
   action: 'add',
-  record: null
+  recordList: []
 });
 
 /** 采样备注 */
@@ -303,7 +304,7 @@ const handleSampleAction = (
       show: true,
       title: '生成采样单',
       action: 'add',
-      record
+      recordList: [cloneDeep(record)]
     };
   }  else if (action === 'close') {
     orderModalProps.value.show = false;
@@ -320,6 +321,17 @@ const handleSampleAction = (
     /** 一键生成采样单 */
   } else if (action === 'addBatchBuildSample') {
     /** 批量选择生成采样单 */
+    const cycleList =  [...new Set(multipleSelection.value.map(item => item.cycle))];
+    if (cycleList.length === 1) {
+      orderModalProps.value = {
+        show: true,
+        title: '批量生成采样单',
+        action: 'add',
+        recordList: cloneDeep(multipleSelection.value)
+      };
+    } else {
+      message.error('请选择相同周期的样品');
+    }
   }
 }
 
