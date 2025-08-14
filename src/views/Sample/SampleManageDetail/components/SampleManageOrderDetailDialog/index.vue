@@ -71,25 +71,21 @@
         </el-col>
       </el-row>
 
-      <!-- <div class="tableList">
-        <el-table
-          :data="globalSampleTmpList"
-          :width="850"
-          border
-        >
-          <el-table-column align="left" width="200" show-overflow-tooltip label="检测因子" prop="detectionName">
-            <span>全部</span>
-          </el-table-column>
-          <el-table-column align="left" label="对应采样单" prop="name" />
-        </el-table>
-      </div>
-       -->
       <div class="tableList">
+        <template v-if="multipleSelection.length > 1">
+          <div class="tableList-operation">
+            <el-button type="primary" @click="handleFactorMethodAction('merge')">合并</el-button>
+          </div>
+        </template>
+
         <el-table
           :data="detectionSampleTmpList"
           :width="850"
+          @selection-change="handleSelectionChange"
+          ref="multipleTableRef"
           border
         >
+          <el-table-column align="left" type="selection" :selectable="selecMultipleTable" width="55" />
           <el-table-column align="left" min-width="650" show-overflow-tooltip label="方法因子" prop="sampleList">
             <template #default="scope">
               <template v-if="scope.row.isAll">
@@ -186,11 +182,14 @@ import * as SampleTempApis from '@/api/data/dataSampleTemplate/index';
 import { generateUUID } from '@/utils';
 import { Plus, EditPen } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
+import { ElTable } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 import FactorMethodSplitDialog from '../FactorMethodSplitDialog/index.vue';
 import FactorMethodAdjustDialog from '../FactorMethodAdjustDialog/index.vue';
-import { getInitFormData } from './config';
+import { getInitFormData, mergeArrayByIndexList, splitFactorMethod,
+  formatDetectionSampleTmpList, formatGBSampleTmpList
+} from './config';
 import type { IOptions, IFormData, ISampleTmpListItem, ISampleItem, IProductItem } from './config';
 import { pick } from 'min-dash';
 import { cloneDeep } from 'lodash-es';
@@ -214,11 +213,19 @@ const formData = reactive<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
   samplingDate: [{  required: true, message: '请选择采样日期', trigger: 'blur' }],
 })
-const formProps = ref<{
-  loading: boolean
-}>({
+const formProps = ref<{ loading: boolean }>({
   loading: false
 });
+
+/**
+ * @desc table多选
+ */
+const multipleSelection = ref<any[]>([])
+const multipleTableRef = ref<InstanceType<typeof ElTable>>()
+const handleSelectionChange = (val: any[]) => {
+  multipleSelection.value = val;
+}
+const selecMultipleTable = (row: any) => !('-1').includes(row.uuid)
 
 /** 采样人员信息 */
 const sampleUserRef = ref<any>(null);
@@ -239,16 +246,14 @@ const chooseUserProps = ref<{
 
 /** 【方法因子|采样模版】拆分 */
 const splitFactorMethodProps = ref<{
-  show: boolean
-  record: ISampleTmpListItem | null
+  show: boolean; record: ISampleTmpListItem | null
 }>({
   show: false, record: null
 });
 
 /** 【方法因子|采样模版】调整 */
 const adjustFactorMethodProps = ref<{
-  show: boolean
-  record: ISampleTmpListItem | null
+  show: boolean; record: ISampleTmpListItem | null
 }>({
   show: false, record: null
 });
@@ -273,7 +278,7 @@ const cancel = () => {
  * @function
  * @desc 针对保管人员选择
  */
- const handleUserAction = (action: 'clear' | 'choose' | 'close', userType?: 'auditUser' | 'sampleUser') => {
+const handleUserAction = (action: 'clear' | 'choose' | 'close', userType?: 'auditUser' | 'sampleUser') => {
   if (action === 'clear') {
     /** 清空选择的人员 */
     if (userType === 'auditUser') {
@@ -329,7 +334,7 @@ const handleCompleteChooseUserDialog = (list) => {
  * @desc【方法因子|采样模版】操作
  */
 const handleFactorMethodAction = (
-  action: 'closeSplit' | 'showSplit' | 'completeSplit' | 'closeAdjust' | 'showAdjust',
+  action: 'closeSplit' | 'showSplit' | 'completeSplit' | 'closeAdjust' | 'showAdjust' | 'merge',
   record?: any
 ) => {
   if (action === 'closeSplit') {
@@ -342,20 +347,23 @@ const handleFactorMethodAction = (
     };
   } else if (action === 'completeSplit') {
     /** 完成拆分 */
-    const { selectItem, unSelectItem } = record;
-    const index = detectionSampleTmpList.value.findIndex(i => {
-      return i?.uuid === unSelectItem['uuid'];
+    detectionSampleTmpList.value = splitFactorMethod({
+      splitData: record,
+      detectionSampleTmpList: cloneDeep(detectionSampleTmpList.value),
     });
-    const oldList = cloneDeep(detectionSampleTmpList.value);
-
-    detectionSampleTmpList.value = [
-      ...oldList.slice(0, index),
-      unSelectItem,
-      selectItem,
-      ...oldList.slice(index + 1)
-    ];
 
     splitFactorMethodProps.value.show = false;
+  } else if (action === 'merge') {
+    /** 合并 */
+    const templateMetaIdList = [...new Set(multipleSelection.value.map(i => i.templateMetaId))];
+    if (templateMetaIdList.length > 1) {
+      message.error('请选择相同的采样模版进行合并！');
+    } else {
+      detectionSampleTmpList.value = mergeArrayByIndexList({
+        multipleSelection: cloneDeep(multipleSelection.value),
+        detectionSampleTmpList: cloneDeep(detectionSampleTmpList.value),
+      });
+    }
   } else if (action === 'closeAdjust') {
     /** 关闭调整 */
     adjustFactorMethodProps.value.show = false;
@@ -477,63 +485,15 @@ const loadSampleTempateByFactorIDS = () => {
 const loadSampleTempateByFactorMethodIDS = () => {
   // productIds  /product/list?productIds=1,2,3
   const productIds = props.recordList.map(item => {
-    const { products } = item;
-    const idList = products.map(i => i.id);
-    return idList;
+    return item.products.map(i => i.id);
   }).flat().join(',');
   
   MallApis.getSampleTempateByFactorMethodIDS(productIds).then(res => {
     if (res) {
-      /** 样品信息 + 检测因子 */
-      const sampleList: ISampleItem[] = props.recordList.map(item => {
-        const { products } = item;
-        const otherData = {
-          ...pick(item, [
-            'detectionSampleCode', 'detectionName', 'cycle', 'frequency',
-          ])
-        };
-        const productList = products.map(product => {
-          const { detectionFactor } = product;
-          return {
-            ...otherData,
-            product: {
-              detectionId: detectionFactor['detectionId'],
-              detectionName: detectionFactor['detectionName'],
-              productID: product['id'],
-              productName: product['name']
-            }
-          };
-        });
-        return productList;
-      }).flat();
-      
-      /** 基于模版，将sampleList进行合并 */
-      const formatList: ISampleTmpListItem[] = [];
-      res.forEach(item => {
-        const { templateMetaId, templateMetaName, id: productID, detectionFactor } = item;
-        const { detectionId } = detectionFactor;
-        const index = formatList.findIndex(formatItem => formatItem.templateMetaId === templateMetaId);
-        const targetSampleList = sampleList.filter(i => {
-          return i.product.detectionId === detectionId && i.product.productID === productID;
-        });
-
-        if (index > -1) {
-          /** 出现重复模版，这放在一起 */
-          formatList[index].sampleList.unshift(...targetSampleList);
-        } else {
-          const formatItem: ISampleTmpListItem = {
-            uuid: generateUUID(),
-            templateMetaId, templateMetaName,
-            sampleList: [...targetSampleList]
-          };
-
-          formatList.unshift(formatItem);
-        }
+      detectionSampleTmpList.value = formatDetectionSampleTmpList({
+        res, recordList: cloneDeep(props.recordList)
       });
-
-      detectionSampleTmpList.value = formatList;
-      detectionSampleTmpList.value.unshift(...globalSampleTmpList.value);
-      console.log('formatList', formatList);
+      detectionSampleTmpList.value.unshift(...cloneDeep(globalSampleTmpList.value));
     }
   });
 }
@@ -548,13 +508,7 @@ const loadSampleTempateBySampleTypeID = () => {
       sampleTypeId: props.sampleTypeId
     }).then(res => {
       if (res) {
-        globalSampleTmpList.value = [{
-          templateMetaId: res.id,
-          templateMetaName: res.name,
-          sampleList: [],
-          isAll: true,
-          otherInfo: cloneDeep(res)
-        }];
+        globalSampleTmpList.value = formatGBSampleTmpList(res);
         resolve(res);
       }
     });

@@ -4,6 +4,11 @@
 
 .tableList {
   margin: 12px 0 20px;
+
+  &-operation {
+    text-align: right;
+    margin-bottom: 12px;
+  }
 }
 
 .elTag {
