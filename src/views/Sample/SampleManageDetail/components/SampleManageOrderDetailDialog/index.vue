@@ -463,23 +463,6 @@ const submit = () => {
 
 /**
  * @function
- * @desc 根据因子查询对应模板
- */
-const loadSampleTempateByFactorIDS = () => {
-  // /product/list?detectionId=1
-  const promiseList = props.recordList.map(item => {
-    return item.detectionId
-  }).map(detectionId => {
-    return MallApis.getSampleTempateByFactorID(detectionId)
-  });
-
-  Promise.all(promiseList).then((res) => {
-    debugger
-  });
-}
-
-/**
- * @function
  * @desc 根据方法因子查询对应模板
  */
 const loadSampleTempateByFactorMethodIDS = () => {
