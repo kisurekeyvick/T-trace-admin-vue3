@@ -173,7 +173,7 @@ const message = useMessage()
 const router = useRouter()
 hljs.registerLanguage('json', json)
 
-const { uploadUrl, httpRequest } = useUpload()
+const { uploadUrl, httpRequest } = useUpload('form-template');
 
 const schemaMeta = ref<any>({})
 const highlightedSchemaMeta = computed(() => {
