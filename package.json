@@ -30,7 +30,7 @@
     "@form-create/element-ui": "^3.2.11",
     "@iconify/iconify": "^3.1.1",
     "@microsoft/fetch-event-source": "^2.0.1",
-    "@tdesign-vue-next/chat": "^0.4.5",
+    "@tdesign-vue-next/chat": "^1.15.4",
     "@videojs-player/vue": "^1.0.0",
     "@vueuse/core": "^10.9.0",
     "@wangeditor/editor": "^5.1.23",
