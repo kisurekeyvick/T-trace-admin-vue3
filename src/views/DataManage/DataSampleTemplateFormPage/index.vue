@@ -51,6 +51,17 @@
                                 </el-col>
                             </template>
                             <el-col :span="24">
+                                <el-form-item label="组件:" prop="componentPath">
+                                    <el-input
+                                        v-model="formData.componentPath"
+                                        class="!w-240px"
+                                        clearable
+                                        placeholder="请输入"
+                                    />
+                                </el-form-item>
+                            </el-col>
+                            
+                            <el-col :span="24">
                                 <el-form-item label="备注:" prop="remark">
                                     <el-input
                                         :rows="5"
@@ -76,6 +87,13 @@
                     </template>
                 </div>
             </el-tab-pane>
+            <el-tab-pane label="模版json" name="templateJson">
+                <VueCodemirror 
+                    v-model="templateJson"
+                    :options="cmOptions"
+                    @change="templateJsonChange"
+                />
+            </el-tab-pane>
         </el-tabs>
         
         <div class="footer">
@@ -85,6 +103,7 @@
     </div>
 </template>
 <script lang="ts" setup>
+import VueCodemirror from '@/components/Codemirror/index.vue';
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import * as apis from '@/api/data/dataSampleTemplate/index';
 import { useRouter } from 'vue-router';
@@ -98,6 +117,12 @@ import { cloneDeep, pick } from "lodash-es";
 
 const message = useMessage();
 const router = useRouter();
+
+const cmOptions = {
+    mode: "text/javascript", // Language mode
+    theme: "dracula", // Theme
+};
+const templateJson = ref<string>('');
 
 /** 当前的Tab */
 const activeTab = ref('baseDetail');
@@ -129,6 +154,10 @@ const factorMethodChooseProps = ref<{
   title: '',
   choosedFactor: null,
 });
+
+const templateJsonChange = (e: any) => {
+    debugger
+}
 
 /**
  * @function
