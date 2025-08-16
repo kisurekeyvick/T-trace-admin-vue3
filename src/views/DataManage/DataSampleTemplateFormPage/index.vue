@@ -51,6 +51,29 @@
                                 </el-col>
                             </template>
                             <el-col :span="24">
+                                <el-form-item label="模板文件:" prop="filePath">
+                                    <el-upload
+                                        :action="uploadUrl"
+                                        :http-request="httpRequest"
+                                        :show-file-list="false"
+                                        :on-success="handleUploadSuccess"
+                                    >
+                                        <el-button type="primary">上传文件</el-button>
+                                    </el-upload>
+                                    <span v-if="formData.filePath" class="ml-2">{{ formData.filePath }}</span>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="24">
+                                <el-form-item label="表单路径:" prop="componentPath">
+                                    <el-input
+                                        v-model="formData.componentPath"
+                                        class="!w-240px"
+                                        clearable
+                                        placeholder="请输入"
+                                    />
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="24">
                                 <el-form-item label="备注:" prop="remark">
                                     <el-input
                                         :rows="5"
@@ -76,6 +99,11 @@
                     </template>
                 </div>
             </el-tab-pane>
+            <el-tab-pane label="结构信息" name="schemaMeta">
+                <el-scrollbar height="400px">
+                    <pre><code v-dompurify-html="highlightedSchemaMeta" class="hljs"></code></pre>
+                </el-scrollbar>
+            </el-tab-pane>
         </el-tabs>
         
         <div class="footer">
@@ -94,10 +122,28 @@ import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/Sam
 import { type FormInstance, type FormRules } from 'element-plus';
 import { buildTitle, getInitFormData, getFormRule } from './config';
 import type { IFormData, IOptions } from './config';
-import { cloneDeep, pick } from "lodash-es";
+import { cloneDeep, pick } from 'lodash-es';
+import { useUpload } from '@/components/UploadFile/src/useUpload';
+import hljs from 'highlight.js';
+import 'highlight.js/styles/github.css';
+import json from 'highlight.js/lib/languages/json';
 
 const message = useMessage();
 const router = useRouter();
+hljs.registerLanguage('json', json);
+
+const { uploadUrl, httpRequest } = useUpload();
+const schemaMeta = ref<any>({});
+const highlightedSchemaMeta = computed(() => {
+  const code = schemaMeta.value ? JSON.stringify(schemaMeta.value, null, 2) : '';
+  return hljs.highlight(code, { language: 'json', ignoreIllegals: true }).value || '&nbsp;';
+});
+const handleUploadSuccess = (res: any) => {
+  if (res.code === 0) {
+    formData.filePath = res.data;
+    message.success('上传成功');
+  }
+};
 
 /** 当前的Tab */
 const activeTab = ref('baseDetail');
@@ -186,9 +232,10 @@ const laodDetail = () => {
         apis.getSampleTemplateDetail({ id: formIdRef.value }).then(res => {
             Object.assign(formData, {
                 ...pick(res, [
-                    'name', 'sampleTypeId', 'global', 'remark',
+                    'name', 'sampleTypeId', 'global', 'remark', 'filePath', 'componentPath',
                 ])
             });
+            schemaMeta.value = res.schemaMeta ? (typeof res.schemaMeta === 'string' ? JSON.parse(res.schemaMeta) : res.schemaMeta) : {};
 
             factorMethodInfo.value = (res.productDetections || []).map(item => {
                 return {
