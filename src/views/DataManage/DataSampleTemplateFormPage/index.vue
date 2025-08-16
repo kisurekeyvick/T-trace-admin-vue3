@@ -80,7 +80,7 @@
       <el-tab-pane label="结构信息" name="schemaMeta">
         <div class="schema-editor-grid">
           <div class="left">
-            <VueCodemirror
+            <Codemirror
               ref="cmRef"
               v-model="schemaMetaRaw"
               :options="cmOptions"
@@ -154,7 +154,11 @@
 
 <script lang="ts" setup>
 import { ref, reactive, computed, watch, onMounted, nextTick } from 'vue'
-import VueCodemirror from '@/components/Codemirror/index.vue'
+import Codemirror from 'codemirror-editor-vue3'
+import 'codemirror/lib/codemirror.css'
+import 'codemirror/addon/display/placeholder.js'
+import 'codemirror/mode/javascript/javascript.js'
+import 'codemirror/theme/dracula.css'
 import * as apis from '@/api/data/dataSampleTemplate/index'
 import { useRouter } from 'vue-router'
 import * as SampleTypeApis from '@/api/data/sampleType/index'
