@@ -3,7 +3,6 @@
         <Codemirror
             v-model="value"
             :options="options"
-            border
             placeholder="请输入模版代码"
             :height="500"
             @change="templateJsonChange"
