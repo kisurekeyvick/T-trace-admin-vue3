@@ -176,8 +176,11 @@ import json from 'highlight.js/lib/languages/json'
 const message = useMessage()
 const router = useRouter()
 hljs.registerLanguage('json', json)
-
-const { uploadUrl, httpRequest } = useUpload('form-template');
+const formIdRef = ref<string>('')
+const { uploadUrl, httpRequest } = useUpload('form-template', (file) => {
+  const ext = file.name.substring(file.name.lastIndexOf('.'))
+  return `${formIdRef.value}${ext}`
+})
 
 const schemaMeta = ref<any>({})
 const highlightedSchemaMeta = computed(() => {
@@ -196,7 +199,6 @@ const sampleTypeOptions = ref<IOptions>([])
 const flatSampleTypeOptions = ref<IOptions>([])
 
 const actionRef = ref<'add' | 'edit' | 'view'>('add')
-const formIdRef = ref<string>('')
 
 const title = ref<string>('')
 const disable = ref<boolean>(true)
