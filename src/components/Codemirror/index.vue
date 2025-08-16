@@ -13,13 +13,13 @@
 <script lang="ts" setup>
 import Codemirror from "codemirror-editor-vue3";
 // placeholder
-// import "codemirror/addon/display/placeholder.js";
+import "codemirror/addon/display/placeholder.js";
 // // language
-// import "codemirror/mode/javascript/javascript.js";
+import "codemirror/mode/javascript/javascript.js";
 // // placeholder
-// import "codemirror/addon/display/placeholder.js";
+import "codemirror/addon/display/placeholder.js";
 // theme
-// import "codemirror/theme/dracula.css";
+import "codemirror/theme/dracula.css";
 
 /** 传递的参数 */
 const props = defineProps<{
