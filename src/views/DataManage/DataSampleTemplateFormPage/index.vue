@@ -113,6 +113,7 @@
     </div>
 </template>
 <script lang="ts" setup>
+import VueCodemirror from '@/components/Codemirror/index.vue';
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import * as apis from '@/api/data/dataSampleTemplate/index';
 import { useRouter } from 'vue-router';
@@ -175,6 +176,10 @@ const factorMethodChooseProps = ref<{
   title: '',
   choosedFactor: null,
 });
+
+const templateJsonChange = (e: any) => {
+    debugger
+}
 
 /**
  * @function
