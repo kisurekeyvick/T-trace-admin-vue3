@@ -15,6 +15,7 @@ export interface IFormData {
   sampleTypeId: string | undefined
   global: boolean
   remark: string
+  filePath: string
   componentPath: string
 }
 
@@ -29,7 +30,8 @@ export const getInitFormData = () => {
     sampleTypeId: undefined,
     global: false,
     remark: '',
-    componentPath: '',
+    filePath: '',
+    componentPath: ''
   }
 }
 
