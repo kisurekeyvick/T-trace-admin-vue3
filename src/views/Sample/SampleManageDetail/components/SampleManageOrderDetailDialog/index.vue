@@ -179,7 +179,6 @@ import { useUserStore } from '@/store/modules/user';
 import * as apis from '@/api/sample/order/index';
 import * as MallApis from '@/api/quotedPrice/mallList/index';
 import * as SampleTempApis from '@/api/data/dataSampleTemplate/index';
-import { generateUUID } from '@/utils';
 import { Plus, EditPen } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
 import { ElTable } from 'element-plus';
@@ -188,7 +187,7 @@ import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/in
 import FactorMethodSplitDialog from '../FactorMethodSplitDialog/index.vue';
 import FactorMethodAdjustDialog from '../FactorMethodAdjustDialog/index.vue';
 import { getInitFormData, mergeArrayByIndexList, splitFactorMethod,
-  formatDetectionSampleTmpList, formatGBSampleTmpList
+  formatDetectionSampleTmpList, formatGBSampleTmpList, formatRequestData
 } from './config';
 import type { IOptions, IFormData, ISampleTmpListItem, ISampleItem, IProductItem } from './config';
 import { pick } from 'min-dash';
@@ -199,13 +198,15 @@ const message = useMessage();
 
 /** 传递的参数 */
 const props = defineProps<{
+  entrustId: string
   sampleTypeId: string
   recordList: any[]
   action: 'add' | 'edit'
   title: string
-  samplePlanDetail: any
   flatSampleTypeOptions: any[]
 }>();
+
+console.log('props数据', props);
 
 const dialogVisible = ref<boolean>(true);
 const formRef = ref<FormInstance>();
@@ -406,51 +407,61 @@ const submit = () => {
 
     formProps.value.loading = true;
 
+    const payload = formatRequestData({
+      entrustId: props.entrustId,
+      sampleTypeId: props.sampleTypeId,
+      formData,
+      sampleUserRef: sampleUserRef.value, 
+      auditUserRef: auditUserRef.value,
+      detectionSampleTmpList: detectionSampleTmpList.value,
+      flatSampleTypeOptions: props.flatSampleTypeOptions
+    });
+    debugger
     /**
      * todo
      */
-    const record: any = {};
+    // const record: any = {};
 
-    const { detectionSampleCode, sampleTypeId } = record;
-    const { samplingDate, remark } = formData;
-    const { id: samplingPlanId, entrustContract } = props.samplePlanDetail;
-    const { projectCode, projectName, entrustOrganization, entrustOrganizationCustomerId,
-      testedOrganizationCustomerId, testedOrganization
-    } = entrustContract;
-    const target = props.flatSampleTypeOptions.find(samp => samp.value === sampleTypeId);
-    const payload = {
-      code: detectionSampleCode,
-      ...pick(record, [
-        'entrustContractId',
-        'detectionId', 'detectionName', 'attribute', 'frequency', 'cycle',
-        'sampleTypeId'
-      ]),
-      sampleTypeName: target?.label || '',
-      samplingPlanId,
+    // const { detectionSampleCode, sampleTypeId } = record;
+    // const { samplingDate, remark } = formData;
+    // const { id: samplingPlanId, entrustContract } = props.samplePlanDetail;
+    // const { projectCode, projectName, entrustOrganization, entrustOrganizationCustomerId,
+    //   testedOrganizationCustomerId, testedOrganization
+    // } = entrustContract;
+    // const target = props.flatSampleTypeOptions.find(samp => samp.value === sampleTypeId);
+    // const payload = {
+    //   code: detectionSampleCode,
+    //   ...pick(record, [
+    //     'entrustContractId',
+    //     'detectionId', 'detectionName', 'attribute', 'frequency', 'cycle',
+    //     'sampleTypeId'
+    //   ]),
+    //   sampleTypeName: target?.label || '',
+    //   samplingPlanId,
 
-      ...props.action === 'add' && {
-        samplingStatus: 0,
-      },
-      ...props.action === 'add' && {
-        auditStatus: 0
-      },
+    //   ...props.action === 'add' && {
+    //     samplingStatus: 0,
+    //   },
+    //   ...props.action === 'add' && {
+    //     auditStatus: 0
+    //   },
 
-      projectCode,
-      projectName,
-      /** 委托单位 */
-      entrustOrganizationCustomerId,
-      entrustOrganization,
-      /** 受测单位 */
-      customerId: testedOrganizationCustomerId,
-      customerName: testedOrganization,
+    //   projectCode,
+    //   projectName,
+    //   /** 委托单位 */
+    //   entrustOrganizationCustomerId,
+    //   entrustOrganization,
+    //   /** 受测单位 */
+    //   customerId: testedOrganizationCustomerId,
+    //   customerName: testedOrganization,
 
-      samplingDate: dayjs(samplingDate).format('YYYY-MM-DD HH:mm:ss'),
-      samplingUserId: sampleUserRef.value.id,
-      samplingUserName: sampleUserRef.value.nickname,
-      auditorUserId: auditUserRef.value.id,
-      auditorUserName: auditUserRef.value.nickname,
-      remark
-    };
+    //   samplingDate: dayjs(samplingDate).format('YYYY-MM-DD HH:mm:ss'),
+    //   samplingUserId: sampleUserRef.value.id,
+    //   samplingUserName: sampleUserRef.value.nickname,
+    //   auditorUserId: auditUserRef.value.id,
+    //   auditorUserName: auditUserRef.value.nickname,
+    //   remark
+    // };
 
     const useApiFunc = props.action === 'add' ? apis.createSampleOrder({
         ...payload,

@@ -136,6 +136,7 @@
 
       <template v-if="orderModalProps.show">
         <SampleManageOrderDetailDialog 
+          :entrustId="queryParams.entrustContractId"
           :sampleTypeId="queryParams.sampleTypeId"
           :title="orderModalProps.title"
           :recordList="orderModalProps.recordList"

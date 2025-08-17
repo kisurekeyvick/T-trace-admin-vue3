@@ -1,5 +1,6 @@
 import { cloneDeep, pick } from 'lodash-es';
 import { generateUUID } from '@/utils';
+import dayjs from 'dayjs';
 
 export type IOptions = Array<{ label: string; value: any }>
 
@@ -37,6 +38,8 @@ export interface ISampleItem {
   cycle: number
   /** 频次 */
   frequency: number
+    /** 属性 */
+  attribute: string
   /** 方法因子 */
   product: IProductItem
   [key: string]: any
@@ -141,6 +144,7 @@ export const formatDetectionSampleTmpList = ({
     const otherData = {
       ...pick(item, [
         'detectionSampleCode', 'detectionName', 'cycle', 'frequency',
+        'attribute'
       ])
     };
     const productList = products.map(product => {
@@ -200,4 +204,68 @@ export const formatGBSampleTmpList = (res: any) => {
     otherInfo: cloneDeep(res),
     uuid: '-1'
   }];
+}
+
+/**
+ * @function
+ * @desc format请求数据
+ * @param param0 
+ */
+export const formatRequestData = ({
+  entrustId, sampleTypeId, formData,
+  sampleUserRef, auditUserRef,
+  detectionSampleTmpList,
+  flatSampleTypeOptions
+}: {
+  entrustId: string,
+  sampleTypeId: string
+  formData: any
+  sampleUserRef: any
+  auditUserRef: any
+  detectionSampleTmpList: ISampleTmpListItem[]
+  flatSampleTypeOptions: any[]
+}) => {
+  const sampleOrderTemplates = detectionSampleTmpList.map(item => {
+    const { templateMetaId, templateMetaName, sampleList } = item;
+    const detailVOS = sampleList.map(s => {
+      return {
+        sampleCode: s.detectionSampleCode,
+        productId: s.product.productID,
+        productName: s.product.productName,
+        detectionId: s.product.detectionId,
+        detectionName: s.product.detectionName,
+        ...pick(s, ['frequency', 'cycle', 'attribute']),
+      }
+    });
+    return {
+      samplingOrderId: '', // TODO
+      templateId: templateMetaId,
+      templateName: templateMetaName,
+      data: {},
+      detailVOS
+    }
+  });
+  const sampleTypeTarget = flatSampleTypeOptions.find(samp => samp.value === sampleTypeId);
+  const { samplingDate, remark } = formData;
+  const payload = {
+    /** 委托单ID */
+    entrustContractId: entrustId,
+    /** 样品类别 */
+    sampleTypeId,
+    sampleTypeName: sampleTypeTarget?.label || '',
+    /** 模板列表详情 */
+    sampleOrderTemplates,
+    /** 采样时间 */
+    samplingDate: dayjs(samplingDate).format('YYYY-MM-DD HH:mm:ss'),
+    /** 备注 */
+    remark,
+    /** 采样人 */
+    samplingUserId: sampleUserRef.id,
+    samplingUserName: sampleUserRef.nickname,
+    /** 审核人 */
+    auditorUserId: auditUserRef.id,
+    auditorUserName: auditUserRef.nickname,
+  };
+
+  return payload;
 }

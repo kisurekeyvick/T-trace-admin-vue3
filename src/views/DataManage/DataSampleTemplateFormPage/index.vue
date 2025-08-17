@@ -53,7 +53,20 @@
               </el-col>
               <el-col :span="24">
                 <el-form-item label="表单路径:" prop="componentPath">
-                  <el-input v-model="formData.componentPath" class="!w-240px" clearable placeholder="请输入" />
+                  <el-select 
+                    v-model="formData.componentPath" 
+                    filterable
+                    clearable class="!w-240px" 
+                    placeholder="请选择"
+                  >
+                    <el-option
+                      v-for="dict in getTemplateMapOptions()"
+                      :key="dict.value"
+                      :label="dict.label"
+                      :value="dict.value"
+                    />
+                  </el-select>
+                  <!-- <el-input v-model="formData.componentPath" class="!w-240px" clearable placeholder="请输入" /> -->
                 </el-form-item>
               </el-col>
               <el-col :span="24">
@@ -153,11 +166,12 @@
 
 <script lang="ts" setup>
 import { ref, reactive, computed, watch, onMounted, nextTick } from 'vue'
-import Codemirror from 'codemirror-editor-vue3'
-import 'codemirror/lib/codemirror.css'
-import 'codemirror/addon/display/placeholder.js'
-import 'codemirror/mode/javascript/javascript.js'
-import 'codemirror/theme/dracula.css'
+// import Codemirror from 'codemirror-editor-vue3'
+// import 'codemirror/lib/codemirror.css'
+// import 'codemirror/addon/display/placeholder.js'
+// import 'codemirror/mode/javascript/javascript.js'
+// import 'codemirror/theme/dracula.css'
+import { getTemplateMapOptions } from '@/views/DataManage/DataSampleTemplatePrefabricate/index';
 import * as apis from '@/api/data/dataSampleTemplate/index'
 import { useRouter } from 'vue-router'
 import * as SampleTypeApis from '@/api/data/sampleType/index'
