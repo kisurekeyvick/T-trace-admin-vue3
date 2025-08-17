@@ -132,8 +132,7 @@ export const mergeArrayByIndexList = ({
 /**
  * @function
  * @desc format 【方法因子|采样模版】
- * @param param0 
- * @returns 
+ * 规则：相同 templateMetaId（非空）合并；如果 templateMetaId 为 null/undefined，则“拆开”——每个样品单独成为一个 ISampleTmpListItem
  */
 export const formatDetectionSampleTmpList = ({
   res, recordList
@@ -148,7 +147,7 @@ export const formatDetectionSampleTmpList = ({
         'attribute'
       ])
     };
-    const productList = products.map(product => {
+    const productList = products.map((product: any) => {
       const { detectionFactor } = product;
       return {
         ...otherData,
@@ -158,37 +157,52 @@ export const formatDetectionSampleTmpList = ({
           productID: product['id'],
           productName: product['name']
         }
-      };
+      } as ISampleItem;
     });
     return productList;
   }).flat();
 
-  /** 基于模版，将sampleList进行合并 */
+  const isNullish = (v: any) => v === null || v === undefined;
+
+  /** 基于模版，将 sampleList 进行合并；若 templateMetaId 为空则拆开 */
   const formatList: ISampleTmpListItem[] = [];
-  res.forEach(item => {
+  res.forEach((item: any) => {
     const { templateMetaId, templateMetaName, id: productID, detectionFactor } = item;
-    const { detectionId } = detectionFactor;
-    const index = formatList.findIndex(formatItem => formatItem.templateMetaId === templateMetaId);
-    const targetSampleList = sampleList.filter(i => {
-      return i.product.detectionId === detectionId && i.product.productID === productID;
+    const detectionId = detectionFactor?.detectionId;
+
+    const targetSampleList = sampleList.filter(s => {
+      return s.product.detectionId === detectionId && s.product.productID === productID;
     });
 
+    // 情况 A：templateMetaId 为空（null/undefined）——拆开
+    if (isNullish(templateMetaId)) {
+      targetSampleList.forEach(s => {
+        formatList.unshift({
+          uuid: generateUUID(),
+          templateMetaId: templateMetaId as any, // 保留原值的空态（也可用 '' 看你后端约定）
+          templateMetaName: templateMetaName ?? '',
+          sampleList: [s]
+        });
+      });
+      return;
+    }
+
+    // 情况 B：templateMetaId 非空——合并
+    const index = formatList.findIndex(f => f.templateMetaId === templateMetaId && !isNullish(f.templateMetaId));
     if (index > -1) {
-      /** 出现重复模版，这放在一起 */
       formatList[index].sampleList.unshift(...targetSampleList);
     } else {
-      const formatItem: ISampleTmpListItem = {
+      formatList.unshift({
         uuid: generateUUID(),
-        templateMetaId, templateMetaName,
+        templateMetaId,
+        templateMetaName,
         sampleList: [...targetSampleList]
-      };
-
-      formatList.unshift(formatItem);
+      });
     }
   });
 
   return formatList;
-}
+};
 
 /**
  * @function
