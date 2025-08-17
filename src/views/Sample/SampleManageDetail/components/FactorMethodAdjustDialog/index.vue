@@ -16,12 +16,18 @@
                     <span>{{ tempItem.name }}</span>
                 </el-tag>
             </template>
+
+            <template v-if="sampleTempList.length === 0">
+                <el-empty 
+                    description="暂无采样模版可选择"
+                />
+            </template>
         </div>
 
         <template #footer>
             <div class="dialog-footer">
                 <el-button @click="cancel()">取消</el-button>
-                <el-button type="primary" @click="submit()">提交</el-button>
+                <el-button type="primary" @click="submit()" :disabled="!selectedSampleTempItem.id">提交</el-button>
             </div>
         </template>
     </el-drawer>
@@ -86,7 +92,16 @@ const loadSampleTempateByFactorIDS = () => {
     });
 
     Promise.all(promiseList).then((res) => {
-        debugger
+        if (Array.isArray(res)) {
+            sampleTempList.value = res.flat().map(item => {
+                const { templateMetaId, templateMetaName } = item;
+                if (templateMetaId) {
+                    return { id: templateMetaId, name: templateMetaName }
+                } else {
+                    return null;
+                }
+            }).filter(i => i);
+        }
     });
 }
 
@@ -99,7 +114,7 @@ watch(() => props.record, () => {
  * @desc 提交
  */
 const submit = () => {
-    emit('complete', {});
+    emit('complete', selectedSampleTempItem.value);
 }
 </script>
 <script lang="ts">

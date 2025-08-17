@@ -334,7 +334,7 @@ const handleCompleteChooseUserDialog = (list) => {
  * @desc【方法因子|采样模版】操作
  */
 const handleFactorMethodAction = (
-  action: 'closeSplit' | 'showSplit' | 'completeSplit' | 'closeAdjust' | 'showAdjust' | 'merge',
+  action: 'closeSplit' | 'showSplit' | 'completeSplit' | 'closeAdjust' | 'showAdjust' | 'completeAdjust' | 'merge',
   record?: any
 ) => {
   if (action === 'closeSplit') {
@@ -372,6 +372,15 @@ const handleFactorMethodAction = (
     adjustFactorMethodProps.value = {
       show: true, record
     };
+  } else if (action === 'completeAdjust') {
+    const { uuid } = adjustFactorMethodProps?.value?.record as any;
+    const listItem = detectionSampleTmpList.value.find(item => item.uuid === uuid!);                                         
+    listItem && Object.assign(listItem, {
+      templateMetaId: record.id,                                                                     
+      templateMetaName: record.name
+    });
+
+    adjustFactorMethodProps.value.show = false;
   }
 }
 
