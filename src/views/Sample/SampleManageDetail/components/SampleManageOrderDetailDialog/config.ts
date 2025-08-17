@@ -1,6 +1,7 @@
 import { cloneDeep, pick } from 'lodash-es';
 import { generateUUID } from '@/utils';
 import dayjs from 'dayjs';
+import { omit } from 'min-dash';
 
 export type IOptions = Array<{ label: string; value: any }>
 
@@ -225,6 +226,20 @@ export const formatRequestData = ({
   detectionSampleTmpList: ISampleTmpListItem[]
   flatSampleTypeOptions: any[]
 }) => {
+  const contractVOS = (list: any[]) => {
+    if (Array.isArray(list) && list.length > 0) {
+      const productId = list.map(i => i.productId);
+      const productName = list.map(i => i.productName);
+      const item = list[0];
+      return {
+        ...omit(item, ['productId', 'productName']),
+        productId, productName
+      }
+    }
+
+    return list;
+  }
+
   const sampleOrderTemplates = detectionSampleTmpList.map(item => {
     const { templateMetaId, templateMetaName, sampleList } = item;
     const detailVOS = sampleList.map(s => {
@@ -237,12 +252,13 @@ export const formatRequestData = ({
         ...pick(s, ['frequency', 'cycle', 'attribute']),
       }
     });
+    
     return {
       samplingOrderId: '', // TODO
       templateId: templateMetaId,
       templateName: templateMetaName,
-      data: {},
-      detailVOS
+      data: '{}',
+      detailVOS: contractVOS(detailVOS)
     }
   });
   const sampleTypeTarget = flatSampleTypeOptions.find(samp => samp.value === sampleTypeId);
