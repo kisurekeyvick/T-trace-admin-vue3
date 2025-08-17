@@ -1,0 +1,31 @@
+.schema-editor-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+}
+
+.hl-pre {
+  background: #ffffff;
+  padding: 10px;
+  border-radius: 6px;
+  overflow: auto;
+}
+
+.schema-editor {
+  font-family: Menlo, Monaco, 'Courier New', monospace !important;
+  font-size: 14px;
+  line-height: 1.5;
+
+  :deep(.el-textarea__inner) {
+    font-family: inherit;
+    padding: 12px;
+  }
+}
+
+.schema-content {
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+}
+

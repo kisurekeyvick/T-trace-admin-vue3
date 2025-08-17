@@ -176,7 +176,6 @@
     </div>
   </div>
 </template>
-
 <script lang="ts" setup>
 import { ref, reactive, computed, watch, onMounted, nextTick } from 'vue'
 import { getTemplateMapOptions } from '@/views/DataManage/DataSampleTemplatePrefabricate/index';
@@ -262,6 +261,7 @@ const handleCompleteFactorMethodChoose = (choosedFactorMethod: any[]) => {
   }
 }
 
+//////////////////////////////////////////////////////
 /** 编辑器同步 */
 const cmRef = ref<any>(null)
 const isSyncingFromProgram = ref(false)
@@ -390,6 +390,9 @@ const copy = async (text: string) => {
 const copySchema = () => copy(schemaMetaRaw.value || '{}')
 const copyDataExample = () => copy(dataExamplePretty.value)
 const copyWordGuide = () => copy(wordGuide.value.common + '\n\n' + wordGuide.value.items)
+//////////////////////////////////////////////////////
+
+
 
 /** 加载详情与基础数据 */
 const laodDetail = () => {
@@ -449,9 +452,7 @@ const handleSave = async () => {
     const payload = {
       ...formData,
       ...(target && { sampleTypeName: target.label }),
-      schemaMeta: (() => {
-        try { return JSON.parse(schemaMetaRaw.value || '{}') } catch { return schemaMeta.value || {} }
-      })()
+      schemaMeta: schemaMetaRaw.value || '{}'
     }
     loading.value = true
     const useApi = actionRef.value === 'add' ? apis.createSampleTemplate(payload) : apis.updateSampleTemplate({ ...payload, id: Number(formIdRef.value) })
@@ -466,8 +467,6 @@ const handleSave = async () => {
   })
 }
 
-/** CodeMirror 配置与生命周期 */
-const cmOptions = { mode: 'application/json', theme: 'dracula', lineNumbers: true, tabSize: 2 }
 onMounted(() => {
   updateQueryParams()
   loadDictData()
@@ -484,7 +483,6 @@ watch(
   { immediate: false }
 )
 </script>
-
 <script lang="ts">
 export default { name: 'DataSampleTemplateFormPage' }
 </script>
