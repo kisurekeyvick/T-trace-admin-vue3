@@ -4,9 +4,8 @@
             ref="formRef"
             :model="formData"
             label-width="80px"
-            v-loading="formLoading"
         >
-            <el-row gutter="24" class="baseFormRow">
+            <el-row :gutter="24" class="baseFormRow">
                 <template v-for="(item, index) in formConfigList" :key="index">
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 

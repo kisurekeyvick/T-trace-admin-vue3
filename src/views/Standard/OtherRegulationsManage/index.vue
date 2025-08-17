@@ -2,6 +2,7 @@
   <ContentWrap>
     <!-- <DevelopingResult /> -->
      <TableFormRender 
+        :componentPath="'DataManage/DataSampleTemplatePrefabricate/TLJC_JJ-02-1-001.vue'"
         :formJson="formJson"
         :formData="formData"
         :canRelease="true"
