@@ -133,7 +133,7 @@ defineExpose({
 });
 </script>
 <script lang="ts">
-export default { name: "BaseForm" };
+export default { name: "BaseFormRender" };
 </script>
 <style lang="scss" scoped>
 $borderColor: #ebeef5;

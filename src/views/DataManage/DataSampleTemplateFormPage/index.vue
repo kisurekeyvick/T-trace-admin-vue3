@@ -56,7 +56,7 @@
                   <el-select 
                     v-model="formData.componentPath" 
                     filterable
-                    clearable class="!w-240px" 
+                    clearable class="!w-350px" 
                     placeholder="请选择"
                   >
                     <el-option
@@ -111,7 +111,7 @@
             <el-tabs type="border-card">
               <el-tab-pane label="JSON 格式预览">
                 <el-scrollbar height="360px">
-                  <pre class="hl-pre">{{ formatJsonStr(schemaMetaRaw) }}</pre>
+                  <!-- <pre class="hl-pre">{{ formatJsonStr(schemaMetaRaw) }}</pre> -->
                 </el-scrollbar>
               </el-tab-pane>
 
@@ -157,6 +157,17 @@
           </div>
         </div>
       </el-tab-pane>
+
+      <el-tab-pane label="模版预览" name="templatePreview">
+        <template v-if="activeTab === 'templatePreview'">
+          <TemplateRender 
+            :value="{}"
+            :componentPath="formData.componentPath"
+            :formJson="schemaMetaRaw"
+            :canRelease="true"
+          />
+        </template>
+      </el-tab-pane>
     </el-tabs>
 
     <div class="footer">
@@ -169,6 +180,7 @@
 <script lang="ts" setup>
 import { ref, reactive, computed, watch, onMounted, nextTick } from 'vue'
 import { getTemplateMapOptions } from '@/views/DataManage/DataSampleTemplatePrefabricate/index';
+import TemplateRender from '@/views/DataManage/DataSampleTemplatePrefabricate/TemplateRender/index.vue';
 import * as apis from '@/api/data/dataSampleTemplate/index'
 import { useRouter } from 'vue-router'
 import * as SampleTypeApis from '@/api/data/sampleType/index'

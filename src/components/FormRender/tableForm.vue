@@ -179,7 +179,7 @@
   });
 </script>
 <script lang="ts">
-export default { name: "TableForm" };
+export default { name: "TableFormRender" };
 </script>
 <style lang="scss">
 @import url("./index.scss");

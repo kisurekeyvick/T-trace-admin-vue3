@@ -1,0 +1,21 @@
+$borderColor: #ebeef5;
+
+.BaseFormRender {
+    margin-bottom: 20px;
+    padding: 0 12px;
+
+    .baseFormRow {
+        border: 1px solid $borderColor;
+    }
+
+    .baseFormCol {
+        border-right: 1px solid $borderColor;
+        border-bottom: 1px solid $borderColor;
+
+        ::v-deep {
+            .el-form-item {
+                margin: 6px 0 !important;
+            }
+        } 
+    }
+}

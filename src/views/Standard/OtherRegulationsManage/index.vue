@@ -14,7 +14,7 @@
 </template>
 <script lang="ts" setup>
 // import DevelopingResult from '@/components/DevelopingResult/index.vue';
-import TableFormRender from '@/components/TableFormRender/index.vue';
+import TableFormRender from '@/components/FormRender/index.vue';
 import { cloneDeep } from 'lodash-es';
 
 const TableFormRenderRef = ref();
