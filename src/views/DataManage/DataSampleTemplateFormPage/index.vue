@@ -85,7 +85,6 @@
               v-model="schemaMetaRaw"
               :options="cmOptions"
               :height="400"
-              @change="onSchemaInputChange"
             />
             <div class="mt-3 flex gap-2 items-center">
               <el-button type="primary" @click="generateDataExample">根据结构生成数据示例</el-button>
@@ -245,22 +244,29 @@ const cmRef = ref<any>(null)
 const isSyncingFromProgram = ref(false)
 const schemaMetaRaw = ref<string>('')
 
-const onSchemaInputChange = () => {
-  if (isSyncingFromProgram.value) return
-  try {
-    const parsed = JSON.parse(schemaMetaRaw.value || '{}')
-    schemaMeta.value = parsed
-  } catch {}
-}
+watch(
+  schemaMetaRaw,
+  (val) => {
+    if (isSyncingFromProgram.value) return
+    try {
+      isSyncingFromProgram.value = true
+      schemaMeta.value = JSON.parse(val || '{}')
+    } catch {
+      // ignore parse error while typing
+    } finally {
+      isSyncingFromProgram.value = false
+    }
+  }
+)
+
 watch(
   schemaMeta,
   (val) => {
     if (isSyncingFromProgram.value) return
     isSyncingFromProgram.value = true
     const text = val ? JSON.stringify(val, null, 2) : ''
-    schemaMetaRaw.value = text
+    if (text !== schemaMetaRaw.value) schemaMetaRaw.value = text
     nextTick(() => {
-      cmRef.value?.setValue?.(text)
       cmRef.value?.refresh?.()
       isSyncingFromProgram.value = false
     })
@@ -388,8 +394,7 @@ const laodDetail = () => {
       // set raw text so v-model delivers value when codemirror mounts
       schemaMetaRaw.value = text
       nextTick(() => {
-        // if codemirror component instance is ready, push text into it
-        cmRef.value?.setValue?.(text)
+        // ensure editor refresh after programmatic update
         cmRef.value?.refresh?.()
         isSyncingFromProgram.value = false
       })
