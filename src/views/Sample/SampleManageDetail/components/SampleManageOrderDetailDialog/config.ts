@@ -231,10 +231,12 @@ export const formatRequestData = ({
       const productId = list.map(i => i.productId);
       const productName = list.map(i => i.productName);
       const item = list[0];
-      return {
-        ...omit(item, ['productId', 'productName']),
-        productId, productName
-      }
+      return [
+        {
+          ...omit(item, ['productId', 'productName']),
+          productId, productName
+        }
+      ]
     }
 
     return list;
