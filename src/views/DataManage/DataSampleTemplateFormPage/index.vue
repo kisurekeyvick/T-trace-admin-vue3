@@ -1,341 +1,477 @@
 <template>
-    <div class="DataSampleTemplateForm" v-loading="loading">
-        <p class="DataSampleTemplateForm-title">
-            {{ title }}
-        </p>
+  <div class="DataSampleTemplateForm" v-loading="loading">
+    <p class="DataSampleTemplateForm-title">{{ title }}</p>
 
-        <el-tabs v-model="activeTab" type="card">
-            <el-tab-pane label="基础信息" name="baseDetail">
-                <div class="baseDetailForm">
-                    <el-form
-                        ref="formRef"
-                        :model="formData"
-                        :rules="formRule"
-                        :disabled="disable"
-                        :label-width="125"
-                    >
-                        <el-row :gutter="24">
-                            <el-col :span="24">
-                                <el-form-item label="模版名称:" prop="name">
-                                    <el-input
-                                        v-model="formData.name"
-                                        class="!w-240px"
-                                        clearable
-                                        placeholder="请输入"
-                                    />
-                                </el-form-item>
-                            </el-col>
-                            <el-col :span="24">
-                                <el-form-item label="模版类型:" prop="sampleTypeId">
-                                    <el-tree-select
-                                        v-model="formData.sampleTypeId"
-                                        :data="sampleTypeOptions"
-                                        check-strictly
-                                        clearable
-                                        filterable
-                                        :render-after-expand="false"
-                                        class="!w-240px" 
-                                    />
-                                </el-form-item>
-                            </el-col>
-                            <template v-if="actionRef === 'add'">
-                                <el-col :span="24">
-                                    <el-form-item label="是否全局模板:" prop="global">
-                                        <el-switch 
-                                            v-model="formData.global" 
-                                            inline-prompt
-                                            active-text="是"
-                                            inactive-text="否"  
-                                        />
-                                    </el-form-item>
-                                </el-col>
-                            </template>
-                            <el-col :span="24">
-                                <el-form-item label="模板文件:" prop="filePath">
-                                    <el-upload
-                                        :action="uploadUrl"
-                                        :http-request="httpRequest"
-                                        :show-file-list="false"
-                                        :on-success="handleUploadSuccess"
-                                    >
-                                        <el-button type="primary">上传文件</el-button>
-                                    </el-upload>
-                                    <span v-if="formData.filePath" class="ml-2">{{ formData.filePath }}</span>
-                                </el-form-item>
-                            </el-col>
-                            <el-col :span="24">
-                                <el-form-item label="表单路径:" prop="componentPath">
-                                    <el-input
-                                        v-model="formData.componentPath"
-                                        class="!w-240px"
-                                        clearable
-                                        placeholder="请输入"
-                                    />
-                                </el-form-item>
-                            </el-col>
-                            <el-col :span="24">
-                                <el-form-item label="备注:" prop="remark">
-                                    <el-input
-                                        :rows="5"
-                                        type="textarea"
-                                        v-model="formData.remark"
-                                        placeholder="请输入备注"
-                                        clearable
-                                    />
-                                </el-form-item>
-                            </el-col>
-                        </el-row>
-                    </el-form>
+    <el-tabs v-model="activeTab" type="card">
+      <el-tab-pane label="基础信息" name="baseDetail">
+        <div class="baseDetailForm">
+          <el-form
+            ref="formRef"
+            :model="formData"
+            :rules="formRule"
+            :disabled="disable"
+            :label-width="125"
+          >
+            <el-row :gutter="24">
+              <el-col :span="24">
+                <el-form-item label="模版名称:" prop="name">
+                  <el-input v-model="formData.name" class="!w-240px" clearable placeholder="请输入" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="24">
+                <el-form-item label="模版类型:" prop="sampleTypeId">
+                  <el-tree-select
+                    v-model="formData.sampleTypeId"
+                    :data="sampleTypeOptions"
+                    check-strictly
+                    clearable
+                    filterable
+                    :render-after-expand="false"
+                    class="!w-240px"
+                  />
+                </el-form-item>
+              </el-col>
+              <template v-if="actionRef === 'add'">
+                <el-col :span="24">
+                  <el-form-item label="是否全局模板:" prop="global">
+                    <el-switch v-model="formData.global" inline-prompt active-text="是" inactive-text="否" />
+                  </el-form-item>
+                </el-col>
+              </template>
+              <el-col :span="24">
+                <el-form-item label="模板文件:" prop="filePath">
+                  <el-upload
+                    :action="uploadUrl"
+                    :http-request="httpRequest"
+                    :show-file-list="false"
+                    :on-success="handleUploadSuccess"
+                  >
+                    <el-button type="primary">上传文件</el-button>
+                  </el-upload>
+                  <span v-if="formData.filePath" class="ml-2">{{ formData.filePath }}</span>
+                </el-form-item>
+              </el-col>
+              <el-col :span="24">
+                <el-form-item label="表单路径:" prop="componentPath">
+                  <el-input v-model="formData.componentPath" class="!w-240px" clearable placeholder="请输入" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="24">
+                <el-form-item label="备注:" prop="remark">
+                  <el-input :rows="5" type="textarea" v-model="formData.remark" placeholder="请输入备注" clearable />
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-form>
 
-                    <template v-if="factorMethodChooseProps.show">
-                        <ChooseFactorMethodDialog 
-                            :title="factorMethodChooseProps.title"
-                            :choosedFactor="factorMethodChooseProps.choosedFactor"
-                            :multiple="true"
-                            :range="{ min: 1, max: Infinity }"
-                            @close="handleFactorMethodAction('close')"
-                            @complete="handleCompleteFactorMethodChoose"
-                        />
-                    </template>
-                </div>
-            </el-tab-pane>
-            <el-tab-pane label="结构信息" name="schemaMeta">
-                <el-scrollbar height="400px">
-                    <pre><code v-dompurify-html="highlightedSchemaMeta" class="hljs"></code></pre>
-                </el-scrollbar>
-            </el-tab-pane>
-        </el-tabs>
-        
-        <div class="footer">
-            <el-button :class="[ disable ? 'big-btn' : '' ]" @click="handleCancel">{{ disable ? '返回' : '取消' }}</el-button>
-            <el-button type="primary" class="big-btn" @click="handleSave()">保存</el-button>
+          <template v-if="factorMethodChooseProps.show">
+            <ChooseFactorMethodDialog
+              :title="factorMethodChooseProps.title"
+              :choosedFactor="factorMethodChooseProps.choosedFactor"
+              :multiple="true"
+              :range="{ min: 1, max: Infinity }"
+              @close="handleFactorMethodAction('close')"
+              @complete="handleCompleteFactorMethodChoose"
+            />
+          </template>
         </div>
+      </el-tab-pane>
+
+      <el-tab-pane label="结构信息" name="schemaMeta">
+        <div class="schema-editor-grid">
+          <div class="left">
+            <Codemirror
+              ref="cmRef"
+              v-model="schemaMetaRaw"
+              :options="cmOptions"
+              :height="400"
+            />
+            <div class="mt-3 flex gap-2 items-center">
+              <el-button type="primary" @click="generateDataExample">根据结构生成数据示例</el-button>
+              <el-button @click="copySchema">复制结构 JSON</el-button>
+            </div>
+          </div>
+
+          <div class="right">
+            <el-tabs type="border-card">
+              <el-tab-pane label="结构预览">
+                <el-scrollbar height="360px">
+                  <pre><code v-dompurify-html="highlightedSchemaMeta" class="hljs"></code></pre>
+                </el-scrollbar>
+              </el-tab-pane>
+
+              <el-tab-pane label="数据示例预览">
+                <el-scrollbar height="300px">
+                  <pre class="hl-pre">{{ dataExamplePretty }}</pre>
+                </el-scrollbar>
+                <div class="mt-2 flex gap-2">
+                  <el-button @click="copyDataExample">复制数据示例</el-button>
+                </div>
+              </el-tab-pane>
+
+              <el-tab-pane label="Word 模板指引">
+                <div class="text-sm">
+                  <div class="mb-2">基本信息：</div>
+                  <el-table :data="commonTokens" border size="small" style="width:100%">
+                    <el-table-column prop="key" label="字段" />
+                    <el-table-column prop="token" label="模板" />
+                    <el-table-column label="操作" width="120">
+                      <template #default="{ row }">
+                        <el-button type="primary" size="small" @click="copyToken(row.token)">复制</el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+
+                  <div class="mt-3 mb-2">数据列表（循环 <code>{{'#items'}}</code> 变量）：</div>
+                  <el-table :data="itemTokens" border size="small" style="width:100%">
+                    <el-table-column prop="key" label="字段" />
+                    <el-table-column prop="token" label="模板" />
+                    <el-table-column label="操作" width="120">
+                      <template #default="{ row }">
+                        <el-button type="primary" size="small" @click="copyToken(row.token)">复制</el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+
+                  <div class="mt-2 flex gap-2">
+                    <el-button @click="copyWordGuide">复制全部模板变量</el-button>
+                  </div>
+                </div>
+              </el-tab-pane>
+            </el-tabs>
+          </div>
+        </div>
+      </el-tab-pane>
+    </el-tabs>
+
+    <div class="footer">
+      <el-button :class="[ disable ? 'big-btn' : '' ]" @click="handleCancel">{{ disable ? '返回' : '取消' }}</el-button>
+      <el-button type="primary" class="big-btn" @click="handleSave()">保存</el-button>
     </div>
+  </div>
 </template>
+
 <script lang="ts" setup>
-import VueCodemirror from '@/components/Codemirror/index.vue';
-import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
-import * as apis from '@/api/data/dataSampleTemplate/index';
-import { useRouter } from 'vue-router';
-import * as SampleTypeApis from '@/api/data/sampleType/index';
-import ChooseFactorMethodDialog from '@/views/DataManage/FactorMethodListManage/components/ChooseFactorMethodDialog/index.vue';
-import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
-import { type FormInstance, type FormRules } from 'element-plus';
-import { buildTitle, getInitFormData, getFormRule } from './config';
-import type { IFormData, IOptions } from './config';
-import { cloneDeep, pick } from 'lodash-es';
-import { useUpload } from '@/components/UploadFile/src/useUpload';
-import hljs from 'highlight.js';
-import 'highlight.js/styles/github.css';
-import json from 'highlight.js/lib/languages/json';
+import { ref, reactive, computed, watch, onMounted, nextTick } from 'vue'
+import Codemirror from 'codemirror-editor-vue3'
+import 'codemirror/lib/codemirror.css'
+import 'codemirror/addon/display/placeholder.js'
+import 'codemirror/mode/javascript/javascript.js'
+import 'codemirror/theme/dracula.css'
+import * as apis from '@/api/data/dataSampleTemplate/index'
+import { useRouter } from 'vue-router'
+import * as SampleTypeApis from '@/api/data/sampleType/index'
+import ChooseFactorMethodDialog from '@/views/DataManage/FactorMethodListManage/components/ChooseFactorMethodDialog/index.vue'
+import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config'
+import { type FormInstance, type FormRules } from 'element-plus'
+import { buildTitle, getInitFormData, getFormRule } from './config'
+import type { IFormData, IOptions } from './config'
+import { cloneDeep, pick } from 'lodash-es'
+import { useUpload } from '@/components/UploadFile/src/useUpload'
+import hljs from 'highlight.js'
+import 'highlight.js/styles/github.css'
+import json from 'highlight.js/lib/languages/json'
 
-const message = useMessage();
-const router = useRouter();
-hljs.registerLanguage('json', json);
+const message = useMessage()
+const router = useRouter()
+hljs.registerLanguage('json', json)
+const formIdRef = ref<string>('')
+const { uploadUrl, httpRequest } = useUpload('form-template', (file) => {
+  const ext = file.name.substring(file.name.lastIndexOf('.'))
+  return `${formIdRef.value}${ext}`
+})
 
-const { uploadUrl, httpRequest } = useUpload();
-const schemaMeta = ref<any>({});
+const schemaMeta = ref<any>({})
 const highlightedSchemaMeta = computed(() => {
-  const code = schemaMeta.value ? JSON.stringify(schemaMeta.value, null, 2) : '';
-  return hljs.highlight(code, { language: 'json', ignoreIllegals: true }).value || '&nbsp;';
-});
+  const code = schemaMeta.value ? JSON.stringify(schemaMeta.value, null, 2) : ''
+  return hljs.highlight(code, { language: 'json', ignoreIllegals: true }).value || '&nbsp;'
+})
 const handleUploadSuccess = (res: any) => {
   if (res.code === 0) {
-    formData.filePath = res.data;
-    message.success('上传成功');
+    formData.filePath = res.data
+    message.success('上传成功')
   }
-};
+}
 
-/** 当前的Tab */
-const activeTab = ref('baseDetail');
-/** 样品种类 */
-const sampleTypeOptions = ref<IOptions>([]);
-const flatSampleTypeOptions = ref<IOptions>([]);
+const activeTab = ref('baseDetail')
+const sampleTypeOptions = ref<IOptions>([])
+const flatSampleTypeOptions = ref<IOptions>([])
 
-/** 新增/编辑 */
-const actionRef = ref<'add' | 'edit' | 'view'>('add');
-const formIdRef = ref<string>('');
+const actionRef = ref<'add' | 'edit' | 'view'>('add')
 
-/** 实例 */
-const title = ref<string>('');
-const disable = ref<boolean>(true);
-/** 表单配置 */
-const formRef = ref<FormInstance>();
-const formData = reactive<IFormData>(getInitFormData());
-const formRule = reactive<FormRules<any>>(getFormRule());
-const loading = ref<boolean>(false);
+const title = ref<string>('')
+const disable = ref<boolean>(true)
+const formRef = ref<FormInstance>()
+const formData = reactive<IFormData>(getInitFormData())
+const formRule = reactive<FormRules<any>>(getFormRule())
+const loading = ref<boolean>(false)
 
-/** 方法因子选择，弹窗 */
-const factorMethodInfo = ref<any[]>([]);
-const factorMethodChooseProps = ref<{
-  show: boolean
-  title: string
-  choosedFactor: any,
-}>({
+const factorMethodInfo = ref<any[]>([])
+const factorMethodChooseProps = ref<{ show: boolean; title: string; choosedFactor: any }>({
   show: false,
   title: '',
-  choosedFactor: null,
-});
-
-const templateJsonChange = (e: any) => {
-    debugger
-}
-
-/**
- * @function
- * @desc 取消
- */
-const handleCancel = () => {
-  history.go(-1);
-}
-
-/**
- * @function
- * @desc 因子方法操作
- */
-const handleFactorMethodAction = (action: 'clear' | 'choose' | 'close', index?: number) => {
-    if (action === 'clear') {
-        /** 移除某个方法因子 */
-        factorMethodInfo.value.splice(index!, 1);
-    } else if (action === 'choose') {
-        /** 开始选择方法因子 */
-        factorMethodChooseProps.value = {
-            show: true,
-            title: '选择方法因子',
-            choosedFactor: cloneDeep(factorMethodInfo.value)
-        };
-    } else if (action === 'close') {
-        /** 关闭选择方法因子 */
-        factorMethodChooseProps.value.show = false;
-    }
-}
-
-/**
- * @function
- * @desc 完成选择方法因子
- */
-const handleCompleteFactorMethodChoose = (choosedFactorMethod: any[]) => {
-    handleFactorMethodAction('close');
-    if (choosedFactorMethod.length > 0) {
-        console.log('选择的方法因子:', choosedFactorMethod)
-        factorMethodInfo.value = cloneDeep(choosedFactorMethod).map(item => {
-            const { detectionFactor, id } = item;
-            return {
-                id,
-                detectionName: detectionFactor['detectionName'],
-            }
-        });
-    }
-}
-
-/**
- * @function
- * @desc 加载详情数据
- */
-const laodDetail = () => {
-    if (actionRef.value !== 'add') {
-        apis.getSampleTemplateDetail({ id: formIdRef.value }).then(res => {
-            Object.assign(formData, {
-                ...pick(res, [
-                    'name', 'sampleTypeId', 'global', 'remark', 'filePath', 'componentPath',
-                ])
-            });
-            schemaMeta.value = res.schemaMeta ? (typeof res.schemaMeta === 'string' ? JSON.parse(res.schemaMeta) : res.schemaMeta) : {};
-
-            factorMethodInfo.value = (res.productDetections || []).map(item => {
-                return {
-                    ...item
-                }
-            });
-        })
-    }
-}
-
-/**
- * @function
- * @desc 保存
- */
-const handleSave = async (status?: string) => {
-    formRef.value?.validate().then(values => {
-        const target = flatSampleTypeOptions.value.find(item => item.value === formData.sampleTypeId);
-        const payload = {
-            ...formData,
-            ...target && {
-                sampleTypeName: target.label
-            },
-        };
-
-        loading.value = true;
-        const useApi = actionRef.value === 'add' ? 
-            apis.createSampleTemplate(payload) : apis.updateSampleTemplate({
-                ...payload,
-                id: Number(formIdRef.value)
-            });
-        
-        useApi.then((res) => {
-            if (res) {
-                message.success('保存成功');
-                handleCancel();
-            }
-        }).finally(() => {
-            loading.value = false;
-        });
-    });
-}
-
-/**
- * @function
- * @desc 合同详情/编辑的参数获取
- */
-const updateQueryParamsByRouter = () => {
-  const { query } = router.currentRoute.value;
-  const { action, formId } = query as any;
-  formIdRef.value = formId || '';
-  actionRef.value = action || 'add';
-  disable.value = ['view'].includes(actionRef.value);
-}
-
-/**
- * @function
- * @desc 详情/编辑的参数获取
- */
-const updateQueryParams = () => {
-    updateQueryParamsByRouter();
-    title.value = buildTitle(actionRef.value);
-}
-
-/**
- * @function
- * @desc 加载词典数据
- */
-const loadDictData = () => {
-  const sampleTypePayload = {
-    pageNo: 1,
-    pageSize: -1
-  };
-
-  return new Promise((resolve) => {
-    Promise.all([
-      SampleTypeApis.getSampleTypeList(sampleTypePayload),
-    ]).then(res => {
-      const [sampleTypeRes] = res;
-      sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list);
-      flatSampleTypeOptions.value = flatSampleTypeTree(sampleTypeRes.list);
-
-      resolve('');
-    });
-  });
-}
-
-onMounted(() => {
-  updateQueryParams();
-  loadDictData();
-  laodDetail();
+  choosedFactor: null
 })
+
+const handleCancel = () => {
+  history.go(-1)
+}
+const handleFactorMethodAction = (action: 'clear' | 'choose' | 'close', index?: number) => {
+  if (action === 'clear') {
+    factorMethodInfo.value.splice(index!, 1)
+  } else if (action === 'choose') {
+    factorMethodChooseProps.value = {
+      show: true,
+      title: '选择方法因子',
+      choosedFactor: cloneDeep(factorMethodInfo.value)
+    }
+  } else if (action === 'close') {
+    factorMethodChooseProps.value.show = false
+  }
+}
+const handleCompleteFactorMethodChoose = (choosedFactorMethod: any[]) => {
+  handleFactorMethodAction('close')
+  if (choosedFactorMethod.length > 0) {
+    factorMethodInfo.value = cloneDeep(choosedFactorMethod).map(item => {
+      const { detectionFactor, id } = item
+      return { id, detectionName: detectionFactor['detectionName'] }
+    })
+  }
+}
+
+/** 编辑器同步 */
+const cmRef = ref<any>(null)
+const isSyncingFromProgram = ref(false)
+const schemaMetaRaw = ref<string>('')
+
+watch(
+  schemaMetaRaw,
+  (val) => {
+    if (isSyncingFromProgram.value) return
+    try {
+      isSyncingFromProgram.value = true
+      schemaMeta.value = JSON.parse(val || '{}')
+    } catch {
+      // ignore parse error while typing
+    } finally {
+      isSyncingFromProgram.value = false
+    }
+  }
+)
+
+watch(
+  schemaMeta,
+  (val) => {
+    if (isSyncingFromProgram.value) return
+    isSyncingFromProgram.value = true
+    const text = val ? JSON.stringify(val, null, 2) : ''
+    if (text !== schemaMetaRaw.value) schemaMetaRaw.value = text
+    nextTick(() => {
+      cmRef.value?.refresh?.()
+      isSyncingFromProgram.value = false
+    })
+  },
+  { immediate: true }
+)
+
+/** 按结构生成“示意”数据 */
+type Field = {
+  label: string
+  prop?: string
+  props?: string
+  type?: string
+  children?: Field[]
+}
+const getProp = (f: Field) => (f.prop ?? f.props ?? '').trim()
+
+function collectKeys(fields: Field[] = []): Array<{ key: string; type?: string }> {
+  const out: Array<{ key: string; type?: string }> = []
+  const walk = (arr: Field[]) => {
+    for (const f of arr || []) {
+      const k = getProp(f)
+      if (k) out.push({ key: k, type: f.type })
+      if (f.children?.length) walk(f.children)
+    }
+  }
+  walk(fields)
+  const seen = new Set<string>()
+  return out.filter(({ key }) => (seen.has(key) ? false : (seen.add(key), true)))
+}
+
+function demoValue(key: string, t?: string) {
+  const k = key.toLowerCase()
+  const type = (t || '').toLowerCase()
+  if (type.includes('number') || type.includes('int') || type.includes('float')) return '示意数值'
+  if (k.includes('time')) return '示意时间'
+  if (k.includes('date')) return '示意日期'
+  if (k.includes('code')) return '示意编码'
+  if (k.includes('name')) return '示意名称'
+  if (k.includes('unit')) return '示意单位'
+  if (k.includes('result')) return '示意结果'
+  return '示意'
+}
+
+function buildDemoObject(keys: Array<{ key: string; type?: string }>, idx?: number) {
+  const obj: Record<string, any> = {}
+  for (const { key, type } of keys) {
+    obj[key] = idx ? `${demoValue(key, type)}${idx}` : demoValue(key, type)
+  }
+  return obj
+}
+
+const dataExample = ref<{ common: any; items: any[] }>({ common: {}, items: [] })
+const dataExamplePretty = computed(() => {
+  const payload = {
+    templateCode: schemaMeta.value?.templateCode || 'DEMO_TEMPLATE',
+    version: schemaMeta.value?.version || '1.0.0',
+    data: dataExample.value
+  }
+  return JSON.stringify(payload, null, 2)
+})
+
+const wordGuide = computed(() => {
+  const commonKeys = Object.keys(dataExample.value.common || {})
+  const itemKeys = Object.keys((dataExample.value.items?.[0]) || {})
+  const commonText = commonKeys.length ? commonKeys.map(k => `{{${k}}}`).join('  ') : '{{yourCommonField}}'
+  const itemsText = ['{{#items}}', (itemKeys.length ? itemKeys.map(k => `{{${k}}}`).join('  ') : '{{yourItemField}}'), '{{/items}}'].join('\n')
+  return { common: commonText, items: itemsText }
+})
+
+/** tokens for table display */
+const commonTokens = computed(() => {
+  const keys = Object.keys(dataExample.value.common || {})
+  return keys.map(k => ({ key: k, token: `{{${k}}}` }))
+})
+
+const itemTokens = computed(() => {
+  const keys = Object.keys((dataExample.value.items?.[0]) || {})
+  return keys.map(k => ({ key: k, token: `{{${k}}}` }))
+})
+
+const copyToken = (text: string) => copy(text)
+
+function generateDataExample() {
+  try {
+    const parsed = JSON.parse(schemaMetaRaw.value || '{}')
+    const meta = parsed?.meta || {}
+    const commonKeys = collectKeys(meta.commonFields || [])
+    const itemKeys = collectKeys(meta.itemFields || [])
+    const common = buildDemoObject(commonKeys)
+    const item1 = buildDemoObject(itemKeys, 1)
+    const item2 = buildDemoObject(itemKeys, 2)
+    dataExample.value = { common, items: [item1, item2] }
+    message.success('dataExample 已生成')
+  } catch (e: any) {
+    message.error('结构 JSON 解析失败：' + (e?.message || ''))
+  }
+}
+
+/** 复制 */
+const copy = async (text: string) => {
+  await navigator.clipboard.writeText(text)
+  message.success('已复制到剪贴板')
+}
+const copySchema = () => copy(schemaMetaRaw.value || '{}')
+const copyDataExample = () => copy(dataExamplePretty.value)
+const copyWordGuide = () => copy(wordGuide.value.common + '\n\n' + wordGuide.value.items)
+
+/** 加载详情与基础数据 */
+const laodDetail = () => {
+  // re-read query in case route query is only available after refresh
+  const { query } = router.currentRoute.value
+  const { action, formId } = query as any
+  // if formId present in query but not set yet, update refs
+  if (formId && !formIdRef.value) formIdRef.value = formId
+  if (action && actionRef.value === 'add') actionRef.value = action
+
+  if (actionRef.value !== 'add' && formIdRef.value) {
+    apis.getSampleTemplateDetail({ id: formIdRef.value }).then(res => {
+      Object.assign(formData, { ...pick(res, ['name', 'sampleTypeId', 'global', 'remark', 'filePath', 'componentPath']) })
+      const parsedSchema = res.schemaMeta ? (typeof res.schemaMeta === 'string' ? JSON.parse(res.schemaMeta) : res.schemaMeta) : {}
+      isSyncingFromProgram.value = true
+      schemaMeta.value = parsedSchema
+      const text = JSON.stringify(parsedSchema, null, 2)
+      // set raw text so v-model delivers value when codemirror mounts
+      schemaMetaRaw.value = text
+      nextTick(() => {
+        // ensure editor refresh after programmatic update
+        cmRef.value?.refresh?.()
+        isSyncingFromProgram.value = false
+      })
+      factorMethodInfo.value = (res.productDetections || []).map(item => ({ ...item }))
+    })
+  }
+}
+const updateQueryParamsByRouter = () => {
+  const { query } = router.currentRoute.value
+  const { action, formId } = query as any
+  formIdRef.value = formId || ''
+  actionRef.value = action || 'add'
+  disable.value = ['view'].includes(actionRef.value)
+}
+const updateQueryParams = () => {
+  updateQueryParamsByRouter()
+  title.value = buildTitle(actionRef.value)
+}
+const loadDictData = () => {
+  const sampleTypePayload = { pageNo: 1, pageSize: -1 }
+  return new Promise((resolve) => {
+    Promise.all([SampleTypeApis.getSampleTypeList(sampleTypePayload)]).then(res => {
+      const [sampleTypeRes] = res
+      sampleTypeOptions.value = formatSampleTypeTree(sampleTypeRes.list)
+      flatSampleTypeOptions.value = flatSampleTypeTree(sampleTypeRes.list)
+      resolve('')
+    })
+  })
+}
+
+/** 保存 */
+const handleSave = async () => {
+  formRef.value?.validate().then(() => {
+    const target = flatSampleTypeOptions.value.find(item => item.value === formData.sampleTypeId)
+    const payload = {
+      ...formData,
+      ...(target && { sampleTypeName: target.label }),
+      schemaMeta: (() => {
+        try { return JSON.parse(schemaMetaRaw.value || '{}') } catch { return schemaMeta.value || {} }
+      })()
+    }
+    loading.value = true
+    const useApi = actionRef.value === 'add' ? apis.createSampleTemplate(payload) : apis.updateSampleTemplate({ ...payload, id: Number(formIdRef.value) })
+    useApi.then((res) => {
+      if (res) {
+        message.success('保存成功')
+        handleCancel()
+      }
+    }).finally(() => {
+      loading.value = false
+    })
+  })
+}
+
+/** CodeMirror 配置与生命周期 */
+const cmOptions = { mode: 'application/json', theme: 'dracula', lineNumbers: true, tabSize: 2 }
+onMounted(() => {
+  updateQueryParams()
+  loadDictData()
+  laodDetail()
+})
+
+// Ensure params and detail load if route query becomes available later (page refresh/live navigation)
+watch(
+  () => router.currentRoute.value.fullPath,
+  () => {
+    updateQueryParams()
+    laodDetail()
+  },
+  { immediate: false }
+)
 </script>
+
 <script lang="ts">
-export default { name: 'DataSampleTemplateFormPage' };
+export default { name: 'DataSampleTemplateFormPage' }
 </script>
+
 <style lang="scss" scoped>
 @import url('./index.scss');
 </style>

@@ -29,3 +29,16 @@
 .elTagTaskItem {
   margin: 4px;
 }
+
+
+.schema-editor-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+}
+.hl-pre {
+  background: #ffffff;
+  padding: 10px;
+  border-radius: 6px;
+  overflow: auto;
+}
