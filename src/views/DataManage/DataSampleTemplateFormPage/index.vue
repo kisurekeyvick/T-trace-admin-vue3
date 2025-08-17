@@ -92,12 +92,14 @@
 
       <el-tab-pane label="结构信息" name="schemaMeta">
         <div class="schema-editor-grid">
-          <div class="left">
-            <Codemirror
-              ref="cmRef"
+          <div class="schema-content">
+            <el-input
               v-model="schemaMetaRaw"
-              :options="cmOptions"
-              :height="400"
+              type="textarea"
+              :rows="20"
+              :spellcheck="false"
+              class="schema-editor monospace"
+              @input="onSchemaInputChange"
             />
             <div class="mt-3 flex gap-2 items-center">
               <el-button type="primary" @click="generateDataExample">根据结构生成数据示例</el-button>
@@ -107,9 +109,9 @@
 
           <div class="right">
             <el-tabs type="border-card">
-              <el-tab-pane label="结构预览">
+              <el-tab-pane label="JSON 格式预览">
                 <el-scrollbar height="360px">
-                  <pre><code v-dompurify-html="highlightedSchemaMeta" class="hljs"></code></pre>
+                  <pre class="hl-pre">{{ formatJsonStr(schemaMetaRaw) }}</pre>
                 </el-scrollbar>
               </el-tab-pane>
 
@@ -166,11 +168,6 @@
 
 <script lang="ts" setup>
 import { ref, reactive, computed, watch, onMounted, nextTick } from 'vue'
-// import Codemirror from 'codemirror-editor-vue3'
-// import 'codemirror/lib/codemirror.css'
-// import 'codemirror/addon/display/placeholder.js'
-// import 'codemirror/mode/javascript/javascript.js'
-// import 'codemirror/theme/dracula.css'
 import { getTemplateMapOptions } from '@/views/DataManage/DataSampleTemplatePrefabricate/index';
 import * as apis from '@/api/data/dataSampleTemplate/index'
 import { useRouter } from 'vue-router'
@@ -258,29 +255,22 @@ const cmRef = ref<any>(null)
 const isSyncingFromProgram = ref(false)
 const schemaMetaRaw = ref<string>('')
 
-watch(
-  schemaMetaRaw,
-  (val) => {
-    if (isSyncingFromProgram.value) return
-    try {
-      isSyncingFromProgram.value = true
-      schemaMeta.value = JSON.parse(val || '{}')
-    } catch {
-      // ignore parse error while typing
-    } finally {
-      isSyncingFromProgram.value = false
-    }
-  }
-)
-
+const onSchemaInputChange = () => {
+  if (isSyncingFromProgram.value) return
+  try {
+    const parsed = JSON.parse(schemaMetaRaw.value || '{}')
+    schemaMeta.value = parsed
+  } catch {}
+}
 watch(
   schemaMeta,
   (val) => {
     if (isSyncingFromProgram.value) return
     isSyncingFromProgram.value = true
     const text = val ? JSON.stringify(val, null, 2) : ''
-    if (text !== schemaMetaRaw.value) schemaMetaRaw.value = text
+    schemaMetaRaw.value = text
     nextTick(() => {
+      cmRef.value?.setValue?.(text)
       cmRef.value?.refresh?.()
       isSyncingFromProgram.value = false
     })
@@ -408,7 +398,8 @@ const laodDetail = () => {
       // set raw text so v-model delivers value when codemirror mounts
       schemaMetaRaw.value = text
       nextTick(() => {
-        // ensure editor refresh after programmatic update
+        // if codemirror component instance is ready, push text into it
+        cmRef.value?.setValue?.(text)
         cmRef.value?.refresh?.()
         isSyncingFromProgram.value = false
       })
@@ -488,4 +479,22 @@ export default { name: 'DataSampleTemplateFormPage' }
 
 <style lang="scss" scoped>
 @import url('./index.scss');
+
+.schema-editor {
+  font-family: Menlo, Monaco, 'Courier New', monospace !important;
+  font-size: 14px;
+  line-height: 1.5;
+
+  :deep(.el-textarea__inner) {
+    font-family: inherit;
+    padding: 12px;
+  }
+}
+
+.schema-content {
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+}
 </style>
