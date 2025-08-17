@@ -1,5 +1,5 @@
 import { cloneDeep } from 'lodash-es';
-import JJ021001 from './TLJC_JJ-02-1-001.vue';
+import JJ021001 from './TLJC_JJ-02-1-001/index.vue';
 
 export const enum TemplateEnum {
     TLJCJJ021001 = 'TLJCJJ021001',
