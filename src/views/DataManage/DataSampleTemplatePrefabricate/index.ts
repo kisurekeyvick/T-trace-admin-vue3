@@ -1,8 +1,10 @@
 import { cloneDeep } from 'lodash-es';
 import JJ021001 from './Template/TLJC_JJ-02-1-001/index.vue';
+import JJ021005 from './Template/TLJC_JJ-02-1-005/index.vue';
 
 export const enum TemplateEnum {
     TLJCJJ021001 = 'TLJCJJ021001',
+    TLJCJJ021005 = 'TLJCJJ021005'
 }
 
 /**
@@ -23,6 +25,12 @@ export const mapFileList: {
         filePath: 'DataManage/DataSampleTemplatePrefabricate/Template/TLJC_JJ-02-1-001/index.vue',
         component: JJ021001,
     },
+    [TemplateEnum.TLJCJJ021005]: {
+        label: 'TLJC JJ-02-1-005环境类饮用水采样记录',
+        key: TemplateEnum.TLJCJJ021005,
+        filePath: 'DataManage/DataSampleTemplatePrefabricate/Template/TLJC_JJ-02-1-001/index.vue',
+        component: JJ021005,
+    }
 }
 
 /**
