@@ -74,6 +74,8 @@
                             <el-input-number 
                                 v-model="formData.cycle" 
                                 controls-position="right" 
+                                :precision="0"
+                                :max="200"
                                 clearable
                             />
                         </el-form-item>
@@ -127,7 +129,8 @@
                             />
                         </el-form-item>
                     </el-col>
-                    <el-col :span="24" class="baseFormCol">
+                    <el-col :span="8" class="baseFormCol" />
+                    <el-col :span="12" class="baseFormCol">
                         <el-form-item 
                             label="采样仪器名称及编号:" 
                             prop="sampleInstrumentName"
@@ -140,7 +143,7 @@
                             />
                         </el-form-item>
                     </el-col>
-                    <el-col :span="24" class="baseFormCol">
+                    <el-col :span="12" class="baseFormCol">
                         <el-form-item 
                             label="采样方法及来源:" 
                             prop="method"
@@ -184,7 +187,7 @@
         <div class="TableFormRender">
             <TableFormRender 
                 :formJson="formJson"
-                :value="formData.common"
+                :value="formData.items"
                 :canRelease="canRelease"
                 ref="BaseFormRef"
             />
@@ -197,6 +200,7 @@ import type { FormInstance } from 'element-plus';
 import { TableFormRender } from '@/components/FormRender/index';
 import ChooseFactorMethodDialog from '@/views/DataManage/FactorMethodListManage/components/ChooseFactorMethodDialog/index.vue';
 import { cloneDeep } from 'lodash-es';
+import { generateUUID } from '@/utils'
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -207,7 +211,10 @@ const props = defineProps<{
 
 const formRef = ref<FormInstance>();
 const formData = ref<any>({
-
+    /** 头部表单数据 */
+    common: {},
+    /** table表单数据 */
+    items: []
 });
 
 const factorMethodInfo = ref<any>(null);
@@ -242,11 +249,33 @@ const handleCompleteFactorMethodChoose = (choosedFactorMethod: any) => {
   }
 }
 
-watch(() => [props.value], ([formJson]) => {
-    if (formJson) {
+/**
+ * @function
+ * @desc 预览状态下，如果没有数据，这默认创建一些无值数据
+ */
+const initTableData = (formJson: string) => {
+    const { meta: { itemFields } } = JSON.parse(formJson)
+    if (Array.isArray(itemFields)) {
+        const resultObj = {};
+        itemFields.forEach(i => {
+            Object.assign(resultObj, { [i]: undefined });
+        });
+
+        formData.value.items = Array(3).fill('').map(() => ({
+            uuid: generateUUID(),
+            ...resultObj
+        }));
+    }
+}
+
+watch(() => [props.formJson, props.value], ([formJson, value]) => {
+    if (formJson && value && Object.keys(value).length === 0) {
+        initTableData(formJson);
         // const { nextFormData, nextFormConfigList } = parseBaseFormJson(formJson, props.value);
         // formData.value = nextFormData;
         // formConfigList.value = nextFormConfigList;
+    } else if (formJson && value && Object.keys(value).length > 0) {
+
     }
 }, { immediate: true });
 

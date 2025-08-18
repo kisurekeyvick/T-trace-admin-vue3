@@ -198,12 +198,12 @@ const message = useMessage();
 
 /** 传递的参数 */
 const props = defineProps<{
-  entrustId: string
   sampleTypeId: string
   recordList: any[]
   action: 'add' | 'edit'
   title: string
   flatSampleTypeOptions: any[]
+  entrustData: any
 }>();
 
 console.log('props数据', props);
@@ -408,15 +408,14 @@ const submit = () => {
     formProps.value.loading = true;
 
     const payload = formatRequestData({
-      entrustId: props.entrustId,
       sampleTypeId: props.sampleTypeId,
       formData,
       sampleUserRef: sampleUserRef.value, 
       auditUserRef: auditUserRef.value,
       detectionSampleTmpList: detectionSampleTmpList.value,
-      flatSampleTypeOptions: props.flatSampleTypeOptions
+      flatSampleTypeOptions: props.flatSampleTypeOptions,
+      entrustData: props.entrustData
     });
-    debugger
     /**
      * todo
      */

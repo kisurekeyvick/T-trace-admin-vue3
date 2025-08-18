@@ -227,18 +227,19 @@ export const formatGBSampleTmpList = (res: any) => {
  * @param param0 
  */
 export const formatRequestData = ({
-  entrustId, sampleTypeId, formData,
+  sampleTypeId, formData,
   sampleUserRef, auditUserRef,
   detectionSampleTmpList,
-  flatSampleTypeOptions
+  flatSampleTypeOptions,
+  entrustData
 }: {
-  entrustId: string,
   sampleTypeId: string
   formData: any
   sampleUserRef: any
   auditUserRef: any
   detectionSampleTmpList: ISampleTmpListItem[]
   flatSampleTypeOptions: any[]
+  entrustData: any
 }) => {
   const contractVOS = (list: any[]) => {
     if (Array.isArray(list) && list.length > 0) {
@@ -279,9 +280,19 @@ export const formatRequestData = ({
   });
   const sampleTypeTarget = flatSampleTypeOptions.find(samp => samp.value === sampleTypeId);
   const { samplingDate, remark } = formData;
+
+  const { entrustContract } = entrustData;
   const payload = {
+    /** 项目编号 */
+    projectCode: entrustContract.code,
+    /** 项目名称 */
+    projectName: entrustContract.projectName,
     /** 委托单ID */
-    entrustContractId: entrustId,
+    entrustContractId: entrustContract.id,
+    /** 委托单位 */
+    ...pick(entrustContract, [
+      'entrustOrganization', 'entrustOrganizationCustomerId'
+    ]),
     /** 样品类别 */
     sampleTypeId,
     sampleTypeName: sampleTypeTarget?.label || '',

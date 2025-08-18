@@ -36,19 +36,15 @@
             placeholder="请输入周期"
           />
         </el-form-item>
-        <el-form-item label="数据状态" prop="dataStatus">
+        <el-form-item label="数据状态" prop="sampled">
           <el-select 
-            v-model="queryParams.dataStatus" 
+            v-model="queryParams.sampled" 
             filterable
             clearable class="!w-240px" 
             placeholder="请选择"
           >
-            <el-option
-              v-for="dict in getStrDictOptions(DICT_TYPE.Sample_Plan_Data_Status)"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
+            <el-option label="已创建采样单" :value="true" />
+            <el-option label="未创建采样单" :value="false" />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -135,14 +131,13 @@
       />
 
       <template v-if="orderModalProps.show">
-        <SampleManageOrderDetailDialog 
-          :entrustId="queryParams.entrustContractId"
+        <SampleManageOrderDetailDialog
           :sampleTypeId="queryParams.sampleTypeId"
           :title="orderModalProps.title"
           :recordList="orderModalProps.recordList"
           :action="orderModalProps.action"
-          :samplePlanDetail="samplePlanDetail"
           :flatSampleTypeOptions="flatSampleTypeOptions"
+          :entrustData="entrustDataRef"
           @close="handleSampleAction('close')"
           @complete="handleCompleteSampleDetailForm"
         />
@@ -160,8 +155,7 @@
 </template>
 <script lang="ts" setup>
 import * as apis from '@/api/entrust/entrustSample/index';
-import * as SampleOrderApis from '@/api/sample/order/index';
-import * as SamplePlanApis from '@/api/sample/plan/index';
+import * as EntrustApis from '@/api/entrust/entrustList/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import type { FormInstance } from 'element-plus';
@@ -189,16 +183,17 @@ const queryParams = reactive<any>({
   /** 样品种类 */
   sampleTypeId: '',
   /** 数据状态 */
-  dataStatus: '',
+  sampled: '',
   /** 周期 */
   cycle: undefined,
   /** 委托单ID */
   entrustContractId: ''
 });
+
 const actionRef = ref<string>('');
 
-/** 采样计划信息 */
-const samplePlanDetail = ref<any>({});
+/** 委托单数据 */
+const entrustDataRef = ref<any>(null);
 
 /**
  * @function
@@ -397,21 +392,21 @@ const updateTabInfoByRouteQuery = () => {
 
 /**
  * @function
- * @desc 加载采样计划详情
+ * @desc 加载委托单详情
  */
-// const getSamplePlanDetail = () => {
-//   SamplePlanApis.getSamplePlan({
-//     id: samplePlanId.value
-//   }).then(res => {
-//     if (res) {
-//       samplePlanDetail.value = res;
-//     }
-//   });
-// }
+const loadEntrustContractDetail = () => {
+  EntrustApis.getEntrustDetailV2({
+    id: queryParams.entrustContractId
+  }).then(res => {
+    if (res) {
+      entrustDataRef.value = res;
+    }
+  });
+}
 
 onMounted(() => {
   updateTabInfoByRouteQuery();
-  // getSamplePlanDetail();
+  loadEntrustContractDetail();
   loadDictData().then(() => {
     getList();
   });
