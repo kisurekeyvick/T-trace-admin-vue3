@@ -132,7 +132,7 @@
     >
       <el-table-column align="left" fixed min-width="200" show-overflow-tooltip label="委托单号" prop="code" />
       <el-table-column align="left" fixed min-width="200" show-overflow-tooltip label="项目名称" prop="projectName" />
-      <el-table-column align="left" min-width="150" label="委托单位" prop="entrustOrganization" />
+      <el-table-column align="left" min-width="200" show-overflow-tooltip label="委托单位" prop="entrustOrganization" />
       <el-table-column align="left" min-width="180" label="委托时间" prop="entrustDate" :formatter="dateFormatter" />
       <el-table-column align="left" min-width="180" label="计划完成时间" prop="planCompleteDate" :formatter="dateFormatter" />
       <el-table-column align="left" min-width="150" label="项目性质" prop="type">

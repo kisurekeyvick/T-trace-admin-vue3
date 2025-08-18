@@ -50,7 +50,7 @@
             <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column align="left" min-width="350" label="检测因子" prop="detectionFactorList">
+        <el-table-column align="left" min-width="350" label="方法因子" prop="detectionFactorList">
           <template #default="scope">
             <template v-for="(detectionFactor, index) in scope.row.detectionFactorList" :key="index">
               <el-tag class="elTag">{{ detectionFactor }}</el-tag>

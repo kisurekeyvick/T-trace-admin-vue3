@@ -134,7 +134,7 @@
               </el-select>
             </template>
           </el-table-column>
-          <el-table-column align="left" width="180" label="样品种类" prop="sampleTypeId">
+          <el-table-column align="left" width="200" label="样品种类" prop="sampleTypeId">
             <template #default="scope">
               <el-tree-select
                 v-model="scope.row.sampleTypeId"

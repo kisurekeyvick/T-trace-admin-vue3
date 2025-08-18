@@ -162,17 +162,16 @@ export const getDetectionFactorByfactorMethod = (list: any[]): Array<{
 }> => {
   const idList: any[] = [];
   const formatList = list.map(item => {
-    const { detectionFactorId, detectionFactorName } = item;
-
-    if (idList.includes(detectionFactorId)) {
+    const { productResp: { id }, detectionFactorName } = item;
+    if (idList.includes(id)) {
       return null;
     } else {
-      idList.push(detectionFactorId);
+      idList.push(id);
     }
 
     return {
       label: detectionFactorName,
-      value: detectionFactorId,
+      value: id,
     }
   }).filter(i => i) as any[];
 
