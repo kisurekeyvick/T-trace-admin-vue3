@@ -87,15 +87,15 @@
           >
             <template v-for="(child, index) in columnItem.children" :key="index">
                 <el-table-column 
-                align="left" 
-                :min-width="child.minWidth || 150" 
-                :label="child.label" 
-                :prop="child.prop"
-              >
-                <template #default="scope">
-                  <ReuseTemplate :columnItem="child" :scope="scope" />
-                </template>
-              </el-table-column>
+                  align="left" 
+                  :min-width="child.minWidth || 150" 
+                  :label="child.label" 
+                  :prop="child.prop"
+                >
+                  <template #default="scope">
+                    <ReuseTemplate :columnItem="child" :scope="scope" />
+                  </template>
+                </el-table-column>
             </template>
           </el-table-column>
         </template>
@@ -145,13 +145,16 @@
     canRelease: boolean
   }>();
   
+  /** emit事件 */
+  const emit = defineEmits(['release']);
+
   const [DefineTemplate, ReuseTemplate] = useReusableTemplate<{ 
     columnItem: IFormColumn; 
     scope: any
   }>();
   
   const loading = ref(false);
-  const formDataList = ref<any>(props.value);
+  const formDataList = ref<any>([]);
   const formColumn = ref<IFormColumn[]>(parseTableFromJson(props.formJson));
   
   /**
@@ -161,9 +164,15 @@
    * @param record 
    */
   const handleTableAction = (action: 'release', record?: any) => {
-  
+    if (action === 'release') {
+      emit('release', record);
+    }
   }
-  
+
+  watch(() => props.value, (val: any) => {
+    formDataList.value = cloneDeep(val);
+  }, { immediate: true })
+
   /**
    * @function
    * @desc 获取表单数据

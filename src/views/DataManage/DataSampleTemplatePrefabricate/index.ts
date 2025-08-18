@@ -66,3 +66,12 @@ export const getTempFilePathByKey = (key: TemplateEnum | string) => {
     const target = mapFileList[key];
     return target.filePath;
 }
+
+export interface IValue {
+    /** 采样单汇总ID */
+    samplingOrderId?: number
+    /** 头部表单数据 */
+    common: any,
+    /** table表单数据 */
+    items: any[]
+}

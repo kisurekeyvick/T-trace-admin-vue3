@@ -189,7 +189,8 @@
                 :formJson="formJson"
                 :value="formData.items"
                 :canRelease="canRelease"
-                ref="BaseFormRef"
+                @change="handleTableFormChange"
+                ref="TableFormRenderRef"
             />
         </div>
     </div>
@@ -201,16 +202,21 @@ import { TableFormRender } from '@/components/FormRender/index';
 import ChooseFactorMethodDialog from '@/views/DataManage/FactorMethodListManage/components/ChooseFactorMethodDialog/index.vue';
 import { cloneDeep } from 'lodash-es';
 import { generateUUID } from '@/utils'
+import type { IValue } from '@/views/DataManage/DataSampleTemplatePrefabricate/index';
 
 /** 传递的参数 */
 const props = defineProps<{
-    value: any
+    value: IValue
     formJson: string;
     canRelease: boolean
 }>();
 
+/** emit事件 */
+const emit = defineEmits(['change']);
+
 const formRef = ref<FormInstance>();
-const formData = ref<any>({
+const TableFormRenderRef = ref<any>();
+const formData = ref<IValue>({
     /** 头部表单数据 */
     common: {},
     /** table表单数据 */
@@ -254,7 +260,7 @@ const handleCompleteFactorMethodChoose = (choosedFactorMethod: any) => {
  * @desc 预览状态下，如果没有数据，这默认创建一些无值数据
  */
 const initTableData = (formJson: string) => {
-    const { meta: { itemFields } } = JSON.parse(formJson)
+    const { meta: { itemFields } } = JSON.parse(formJson);
     if (Array.isArray(itemFields)) {
         const resultObj = {};
         itemFields.forEach(i => {
@@ -270,14 +276,24 @@ const initTableData = (formJson: string) => {
 
 watch(() => [props.formJson, props.value], ([formJson, value]) => {
     if (formJson && value && Object.keys(value).length === 0) {
-        initTableData(formJson);
+        /** 纯预览下 */
+        initTableData(formJson as string);
         // const { nextFormData, nextFormConfigList } = parseBaseFormJson(formJson, props.value);
         // formData.value = nextFormData;
         // formConfigList.value = nextFormConfigList;
     } else if (formJson && value && Object.keys(value).length > 0) {
-
+        /** 如果存在数据 */
+        const { common, items } = value as IValue;
+        formData.value = {
+            common: common || {},
+            items: items || []
+        };
     }
 }, { immediate: true });
+
+const handleTableFormChange = (e: any) => {
+    
+}
 
 /**
  * @function
@@ -287,7 +303,9 @@ const onGetFormData = () => {
     return new Promise((resolve) => {
         formRef.value?.validateField().then((res) => {
             if (res) {
-                resolve(cloneDeep(formData.value));
+                const common = cloneDeep(formData.value);
+                const items = TableFormRenderRef.value.onGetFormData();
+                resolve({ common, items });
             }
         });
     });

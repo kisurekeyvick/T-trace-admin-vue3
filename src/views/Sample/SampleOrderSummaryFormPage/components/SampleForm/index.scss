@@ -1,0 +1,12 @@
+.SampleForm {
+    .templateList {
+        &-item {
+            margin-right: 12px;
+            cursor: pointer;
+        }
+    }
+
+    .templateContent {
+        margin-top: 12px;
+    }
+}

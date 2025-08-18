@@ -4,6 +4,7 @@
             :formJson="formJson"
             :value="value"
             :canRelease="canRelease"
+            @change="handleFormChange"
             ref="FormRef"
         />
     </div>
@@ -14,11 +15,19 @@ import { getTempFilePathByKey } from '../index';
 
 /** 传递的参数 */
 const props = defineProps<{
-    value: any
+    value: {
+        /** 普通表单数据 */
+        common: any
+        /** table list表单数据 */
+        items: any
+    }
     componentPath?: string
     formJson: string;
     canRelease: boolean
 }>();
+
+/** emit事件 */
+const emit = defineEmits(['change']);
 
 /** 异步组件 */
 const FormComponent = ref<any>(null)
@@ -30,6 +39,14 @@ watch(() => props.componentPath, (key) => {
     FormComponent.value = registerComponent(getTempFilePathByKey(key));
   }
 }, { immediate: true })
+
+/**
+ * @function
+ * @desc 表单发生变化
+ */
+const handleFormChange = (event: any) => {
+  emit('change', event);
+}
 </script>
 <script lang="ts">
 export default { name: "SampleTemplateRender" };
