@@ -31,7 +31,7 @@
                   />
                 </el-form-item>
               </el-col>
-              <template v-if="actionRef === 'add'">
+              <template v-if="actionRef === 'edit' || actionRef === 'add'">
                 <el-col :span="24">
                   <el-form-item label="是否全局模板:" prop="global">
                     <el-switch v-model="formData.global" inline-prompt active-text="是" inactive-text="否" />
@@ -462,7 +462,8 @@ const handleSave = async () => {
     const payload = {
       ...formData,
       ...(target && { sampleTypeName: target.label }),
-      schemaMeta: schemaMetaRaw.value || '{}'
+      schemaMeta: schemaMetaRaw.value || '{}',
+      global: formData.global, // 添加 global 字段到保存的 payload
     }
     loading.value = true
     const useApi = actionRef.value === 'add' ? apis.createSampleTemplate(payload) : apis.updateSampleTemplate({ ...payload, id: Number(formIdRef.value) })
