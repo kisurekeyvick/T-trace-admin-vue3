@@ -6,7 +6,7 @@
         @close="cancel()"
     >
         <div class="sampleTempList">
-            <template v-for="(tempItem, index) in sampleTempList" :key="index">
+            <template v-for="(tempItem, index) in sampleTempListRef" :key="index">
                 <el-tag 
                     class="elTag"
                     @click="toggleSelectTempItem(tempItem)"
@@ -17,7 +17,7 @@
                 </el-tag>
             </template>
 
-            <template v-if="sampleTempList.length === 0">
+            <template v-if="sampleTempListRef.length === 0">
                 <el-empty 
                     description="暂无采样模版可选择"
                 />
@@ -33,22 +33,20 @@
     </el-drawer>
 </template>
 <script lang="ts" setup>
-import * as MallApis from '@/api/quotedPrice/mallList/index';
-import type { ISampleTmpListItem, ISampleItem } from '@/views/Sample/SampleManageDetail/components/SampleManageOrderDetailDialog/config';
-
-const message = useMessage();
+import type { ISampleTmpListItem } from '@/views/Sample/SampleManageDetail/components/SampleManageOrderDetailDialog/config';
 
 /** 传递的参数 */
 const props = defineProps<{
     title: string
     record: ISampleTmpListItem
+    sampleTempList: any[]
 }>();
 
 const dialogVisible = ref<boolean>(true);
 
 /** 选中的样品模版 */
 const selectedSampleTempItem = ref<any>({});
-const sampleTempList = ref<any[]>([]);
+const sampleTempListRef = ref<any[]>([]);
 
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
@@ -81,33 +79,13 @@ const toggleSelectTempItem = (tempItem: any) => {
     }
 }
 
-/**
- * @function
- * @desc 根据因子查询对应模板
- */
-const loadSampleTempateByFactorIDS = () => {
-    // /product/list?detectionId=1
-    const promiseList = props.record.sampleList.map(i => i.product.detectionId).map(detectionId => {
-        return MallApis.getSampleTempateByFactorID(detectionId);
-    });
-
-    Promise.all(promiseList).then((res) => {
-        if (Array.isArray(res)) {
-            sampleTempList.value = res.flat().map(item => {
-                const { templateMetaId, templateMetaName } = item;
-                if (templateMetaId) {
-                    return { id: templateMetaId, name: templateMetaName }
-                } else {
-                    return null;
-                }
-            }).filter(i => i);
-        }
-    });
-}
-
-watch(() => props.record, () => {
-    loadSampleTempateByFactorIDS();
-}, { immediate: true });
+watch(
+    () => props.sampleTempList,
+    (val) => {
+        sampleTempListRef.value = val || [];
+    },
+    { immediate: true }
+);
 
 /**
  * @function
