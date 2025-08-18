@@ -128,6 +128,7 @@
                 <div class="text-sm">
                   <div class="mb-2">基本信息：</div>
                   <el-table :data="commonTokens" border size="small" style="width:100%">
+                    <el-table-column prop="label" label="变量名称" />
                     <el-table-column prop="key" label="字段" />
                     <el-table-column prop="token" label="模板" />
                     <el-table-column label="操作" width="120">
@@ -139,6 +140,7 @@
 
                   <div class="mt-3 mb-2">数据列表（循环 <code>{{'#items'}}</code> 变量）：</div>
                   <el-table :data="itemTokens" border size="small" style="width:100%">
+                    <el-table-column prop="label" label="变量名称" />
                     <el-table-column prop="key" label="字段" />
                     <el-table-column prop="token" label="模板" />
                     <el-table-column label="操作" width="120">
@@ -355,13 +357,21 @@ const wordGuide = computed(() => {
 
 /** tokens for table display */
 const commonTokens = computed(() => {
-  const keys = Object.keys(dataExample.value.common || {})
-  return keys.map(k => ({ key: k, token: `{{${k}}}` }))
+  const fields = schemaMeta.value?.meta?.commonFields || [];
+  return fields.map(f => ({
+    key: getProp(f),
+    label: f.label || getProp(f),
+    token: `{{${getProp(f)}}}`
+  }));
 })
 
 const itemTokens = computed(() => {
-  const keys = Object.keys((dataExample.value.items?.[0]) || {})
-  return keys.map(k => ({ key: k, token: `{{${k}}}` }))
+  const fields = schemaMeta.value?.meta?.itemFields || [];
+  return fields.map(f => ({
+    key: getProp(f),
+    label: f.label || getProp(f),
+    token: `{{${getProp(f)}}}`
+  }));
 })
 
 const copyToken = (text: string) => copy(text)
