@@ -202,7 +202,10 @@ hljs.registerLanguage('json', json)
 const formIdRef = ref<string>('')
 const { uploadUrl, httpRequest } = useUpload('form-template', (file) => {
   const ext = file.name.substring(file.name.lastIndexOf('.'))
-  return `${formIdRef.value}${ext}`
+   if (formIdRef.value) {
+    return `${formIdRef.value}${ext}`
+  }
+  return null;
 })
 
 const schemaMeta = ref<any>({})
