@@ -10,7 +10,7 @@
                 <el-row :gutter="24" class="baseFormRow">
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="项目名称" 
+                            label="项目名称:" 
                             prop="projectName"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
@@ -23,7 +23,7 @@
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="被测单位名称" 
+                            label="被测单位名称:" 
                             prop="projectName"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
@@ -50,7 +50,7 @@
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="工况负荷" 
+                            label="工况负荷:" 
                             prop="WorkingCondition"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
@@ -67,7 +67,7 @@
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="测试周期" 
+                            label="测试周期:" 
                             prop="cycle"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
@@ -80,7 +80,7 @@
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="环境温度" 
+                            label="环境温度:" 
                             prop="temperature"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
@@ -97,7 +97,7 @@
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="大气压" 
+                            label="大气压:" 
                             prop="atmosphericPressure"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
@@ -114,7 +114,7 @@
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="采样日期" 
+                            label="采样日期:" 
                             prop="sampleDate"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
@@ -129,7 +129,7 @@
                     </el-col>
                     <el-col :span="24" class="baseFormCol">
                         <el-form-item 
-                            label="采样仪器名称及编号" 
+                            label="采样仪器名称及编号:" 
                             prop="sampleInstrumentName"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
@@ -142,7 +142,7 @@
                     </el-col>
                     <el-col :span="24" class="baseFormCol">
                         <el-form-item 
-                            label="采样方法及来源" 
+                            label="采样方法及来源:" 
                             prop="method"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
