@@ -32,6 +32,11 @@ export const updateSampleTemplateData = (data: any) => {
   return request.put({ url: 'trace/sampling-template-data/update', data })
 }
 
+/** 【检测采样】【采样方案】【采样单】批量采样备注 */
+export const sampleOrderRemark = (data: any) => {
+  return request.put({ url: 'trace/sampling-order/remark', data })
+}
+
 /** 【检测采样】【采样方案】【采样单】删除 */
 export const deleteSampleOrder = (id: number) => {
   return request.delete({ url: 'trace/sampling-order/delete?id=' + id })

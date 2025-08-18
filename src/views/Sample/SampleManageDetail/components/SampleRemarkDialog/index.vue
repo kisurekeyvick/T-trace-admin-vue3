@@ -33,12 +33,14 @@
 </template>
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus';
+import * as apis from '@/api/sample/order/index';
 
 const message = useMessage();
 
 /** 传递的参数 */
 const props = defineProps<{
   title: string
+  ids: number[]
 }>();
 
 const dialogVisible = ref<boolean>(true);
@@ -52,7 +54,6 @@ const formProps = ref<{
 }>({
   loading: false
 });
-
 
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
@@ -75,7 +76,15 @@ const submit = () => {
       return;
     }
 
-    emit('complete', formData);
+    apis.sampleOrderRemark({
+      ids: props.ids,
+      ...formData
+    }).then((res) => {
+      if (res) {
+        message.success('备注成功');
+        emit('complete', formData);
+      }
+    });
   });
 }
 

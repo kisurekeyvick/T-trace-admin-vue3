@@ -146,6 +146,7 @@
       <template v-if="sampleRemarkModalProps.show">
         <SampleRemarkDialog 
           title="采样备注"
+          :ids="sampleRemarkModalProps.ids"
           @close="handleSampleAction('closeBatchSampleRemark')"
           @complete="handleCompleteSampleRemark"
         />
@@ -229,9 +230,9 @@ const orderModalProps = ref<{
 /** 采样备注 */
 const sampleRemarkModalProps = ref<{
   show: boolean
-  data: any
+  ids: number[]
 }>({
-  show: false, data: {}
+  show: false, ids: []
 });
 
 /** TODO: 某一行，是否允许选中 */
@@ -309,7 +310,7 @@ const handleSampleAction = (
     /** 展示 采样备注 */
     sampleRemarkModalProps.value = {
       show: true,
-      data: multipleSelection.value.map(i => i.id)
+      ids: multipleSelection.value.map(i => i.id)
     };
   } else if (action === 'closeBatchSampleRemark') {
     /** 关闭 采样备注 */
@@ -338,9 +339,6 @@ const handleSampleAction = (
  */
 const handleCompleteSampleRemark = (data: any) => {
   handleSampleAction('closeBatchSampleRemark');
-  
-  /** TDDO: 接口联调 */
-  message.success('备注成功');
   getList();
 }
 

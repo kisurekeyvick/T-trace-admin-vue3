@@ -122,12 +122,12 @@
           <dict-tag :type="DICT_TYPE.Project_Character" :value="scope.row.type" />
         </template>
       </el-table-column>
-      <el-table-column align="left" min-width="150" label="样品种类" prop="sampleTypeName" />
       <el-table-column align="left" min-width="200" label="质控要求" prop="qualityControlRequirements">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.Quality_Demand" :value="scope.row.qualityControlRequirements" />
         </template>
       </el-table-column>
+      <el-table-column align="left" min-width="150" label="样品种类" prop="sampleTypeName" />
       <el-table-column align="left" min-width="300" label="采样备注" prop="remark" />
       <el-table-column align="left" min-width="300" label="释放备注" prop="releaseRemark" />
       <el-table-column 
@@ -231,7 +231,7 @@ const spanConfig = computed(() => {
 
 const dynamicSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
   if (
-    ([0, 1, 2, 3, 4, 5, 7].includes(columnIndex))
+    ([0, 1, 2, 3, 4, 5, 6].includes(columnIndex))
   ) {
     /** 可能需要合并的列号 */
     if (spanConfig.value[rowIndex]) {
