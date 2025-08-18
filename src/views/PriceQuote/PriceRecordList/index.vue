@@ -94,7 +94,7 @@
       stripe
     >
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="报价单号" prop="no" />
-      <el-table-column align="left" fixed width="150" show-overflow-tooltip label="项目名称" prop="name" />
+      <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="name" />
       <el-table-column align="left" min-width="150" show-overflow-tooltip label="项目类型" prop="projectTypeFormat">
         <template #default="scope">
           <el-tag type="info" v-if="scope.row.projectTypeFormat">
@@ -102,7 +102,7 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column align="left" width="150" show-overflow-tooltip label="客户" prop="customerName" />
+      <el-table-column align="left" width="200" show-overflow-tooltip label="客户" prop="customerName" />
       <el-table-column align="left" min-width="150" label="报价金额(元)" prop="totalPrice" />
       <!-- <el-table-column align="left" width="150" label="联系人" prop="contact" />
       <el-table-column align="left" width="150" label="电话" prop="phone" /> -->

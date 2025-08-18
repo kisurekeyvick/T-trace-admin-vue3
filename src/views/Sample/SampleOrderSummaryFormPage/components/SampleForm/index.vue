@@ -13,7 +13,8 @@
         </div>
         <div class="templateContent">
             <template v-if="activeTemplate && activeTemplate.componentPath">
-                <TemplateRender 
+                <TemplateRender
+                    :key="activeTemplate.id"
                     :value="formData"
                     :componentPath="activeTemplate.componentPath"
                     :schemaMeta="activeTemplate.schemaMeta"
@@ -128,8 +129,7 @@ const handleSelectTemp = async (templateItem: ITemplateDataItem, {
     if (shouldAsk) {
         await beforeSelectTempAsk(templateItem);
     }
-    
-    activeTemplate.value = templateItem;
+    activeTemplate.value = { ...templateItem };
     loadTempDetail(templateItem);
 }
 

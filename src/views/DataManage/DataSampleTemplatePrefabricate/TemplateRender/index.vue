@@ -36,6 +36,7 @@ const FormRef = ref();
 
 watch(() => props.componentPath, (key) => {
   if (key) {
+    debugger
     FormComponent.value = registerComponent(getTempFilePathByKey(key));
   }
 }, { immediate: true })

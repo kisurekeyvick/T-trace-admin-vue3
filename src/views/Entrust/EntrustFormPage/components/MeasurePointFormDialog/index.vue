@@ -2,7 +2,7 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="950"
+    width="1000"
     @close="cancel()"
   >
     <el-form

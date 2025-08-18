@@ -18,7 +18,7 @@
 <script lang="ts" setup>
 import DevelopingResult from '@/components/DevelopingResult/index.vue';
 import * as apis from '@/api/sample/order/index';
-import { generateUUID } from '@/utils';
+// import { generateUUID } from '@/utils';
 import SampleForm from './components/SampleForm/index.vue';
 // import { getMockTempInfo } from './config';
 import type { ITemplateDataItem } from './config';
