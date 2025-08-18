@@ -231,7 +231,7 @@ const spanConfig = computed(() => {
 
 const dynamicSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
   if (
-    !([0, 1, 2, 3, 4, 5].includes(columnIndex))
+    ([0, 1, 2, 3, 4, 5, 7].includes(columnIndex))
   ) {
     /** 可能需要合并的列号 */
     if (spanConfig.value[rowIndex]) {
@@ -274,32 +274,19 @@ const getList = async () => {
     };
     const { list: dataList, total: totalValue } = await apis.getEntrustList(payload);
     list.value = dataList.map(item => {
-      const { sampleTypeId } = item;
-      // const {
-      //   /** 项目名称 */
-      //   projectName,
-      //   /** 受测主体 */
-      //   subject,
-      //   /** 委托单位 */
-      //   entrustOrganization,
-      //   /** 委托时间 */
-      //   entrustDate,
-      // } = entrustContract;
-      const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
-      // const subjectTarget = testMainBodyOptions.value.find(i => i.value === subject);
-
-      /**
-       * TODO：基于样品种类进行拆分
-       */
-
-      return {
+      const { sampleTypeList } = item;
+      const baseData = {
         ...item,
-        // projectName,
-        // entrustOrganization,
         entrustDateFormat: entrustDate ? dayjs(entrustDate).format('YYYY-MM-DD') : '',
-        sampleTypeName: target?.label || sampleTypeId,
       };
-    });
+
+      return sampleTypeList.map(i => {
+        return {
+          ...i,
+          ...baseData
+        }
+      });
+    }).flat();
     total.value = totalValue;
   } finally {
     loading.value = false
@@ -327,7 +314,7 @@ const handleSampleAction = (action: 'viewEntrust' | 'buildSampleOrder', record?:
     router.push(`/sample/plan/entrustPDFDetailPage?id=${record.id}&action=view`)
   } else if (action === 'buildSampleOrder') {
     /** 前往生成采样单 */
-    router.push(`/sample/plan/sampleManageDetail?entrustId=${record.id}&action=edit&sampleTypeId=${record.sampleTypeId || '34'}`);
+    router.push(`/sample/plan/sampleManageDetail?entrustId=${record.id}&action=edit&sampleTypeId=${record.sampleTypeId}`);
   }
 }
 
