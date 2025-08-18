@@ -163,7 +163,7 @@
           <TemplateRender 
             :value="{}"
             :componentPath="formData.componentPath"
-            :formJson="schemaMetaRaw"
+            :schemaMeta="schemaMetaRaw"
             :canRelease="true"
           />
         </template>

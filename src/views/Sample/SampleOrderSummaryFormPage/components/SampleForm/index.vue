@@ -1,22 +1,22 @@
 <template>
-    <div class="SampleForm">
+    <div class="SampleForm" v-loading="loading">
         <div class="templateList">
             <template v-for="templateItem in templateList" :key="templateItem.id">
                 <el-tag 
                     class="templateList-item"
-                    :type="activeTemplate.id === templateItem.id ? 'primary' : 'info'"
+                    :type="activeTemplate?.id === templateItem.id ? 'primary' : 'info'"
                     @click="handleSelectTemp(templateItem, { shouldAsk: true })"
                 >
-                    {{ templateItem.name }}
+                    {{ templateItem.templateName }}
                 </el-tag>
             </template>
         </div>
         <div class="templateContent">
-            <template v-if="activeTemplate">
+            <template v-if="activeTemplate && activeTemplate.componentPath">
                 <TemplateRender 
                     :value="formData"
                     :componentPath="activeTemplate.componentPath"
-                    :formJson="activeTemplate.schemaMeta"
+                    :schemaMeta="activeTemplate.schemaMeta"
                     :canRelease="true"
                     @change="handleFormChange"
                 />
@@ -25,34 +25,31 @@
     </div>
 </template>
 <script lang="ts" setup>
+import * as apis from '@/api/sample/order/index';
 import TemplateRender from '@/views/DataManage/DataSampleTemplatePrefabricate/TemplateRender/index.vue';
-import type { ITemplateItem, ITemplateDataItem } from '@/views/Sample/SampleOrderSummaryFormPage/config';
+import type { ITemplateDataItem } from '@/views/Sample/SampleOrderSummaryFormPage/config';
 import type { IValue } from '@/views/DataManage/DataSampleTemplatePrefabricate/index';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { cloneDeep } from 'lodash-es';
+import { cloneDeep, pick } from 'lodash-es';
 
 const message = useMessage();
 
 /** 传递的参数 */
 const props = defineProps<{
-    templateData: ITemplateDataItem[]
+    templateList: ITemplateDataItem[]
 }>();
 
 /** 处于选中的模版 */
-const templateList = ref<ITemplateItem[]>([]);
-const activeTemplate = ref<ITemplateItem | null>(null);
+const activeTemplate = ref<ITemplateDataItem | null>(null);
 
 /** 表单数据 */
+const loading = ref(true);
 const formData = ref<IValue>({
     /** 头部表单数据 */
     common: {},
     /** table表单数据 */
     items: []
 });
-const formDataList = ref<Array<IValue & {
-    templateMetaInfo: ITemplateItem
-}>>([]);
-
 
 /**
  * @function
@@ -60,6 +57,7 @@ const formDataList = ref<Array<IValue & {
  */
 const saveFormData = () => {
     return new Promise((resolve) => {
+        // apis.updateSampleTemplateData
         resolve('TODO');
     })
 }
@@ -68,7 +66,7 @@ const saveFormData = () => {
  * @function
  * @desc 切换模版之前，需要询问
  */
-const beforeSelectTempAsk = async (nextTemplateItem: ITemplateItem) => {
+const beforeSelectTempAsk = async (nextTemplateItem: ITemplateDataItem) => {
     return new Promise((resolve, reject) => {
         if (activeTemplate.value?.id === nextTemplateItem.id) {
             reject('');
@@ -93,9 +91,36 @@ const beforeSelectTempAsk = async (nextTemplateItem: ITemplateItem) => {
 
 /**
  * @function
+ * @desc 加载模版详情
+ */
+const loadTempDetail = (templateItem: ITemplateDataItem) => {
+    loading.value = true;
+    apis.getSampleTemplateData({
+        id: templateItem.id
+    }).then((res: any) => {
+        if (res) {
+            const { samplingData, samplingOrderData, templateMetaInfo } = res;
+            formData.value = {
+                common: samplingOrderData || {},
+                items: samplingData || []
+            };
+            activeTemplate.value = {
+                ...activeTemplate.value!,
+                ...pick(templateMetaInfo, [
+                    'componentPath', 'schemaMeta'
+                ])
+            };
+        }
+    }).finally(() => {
+        loading.value = false;
+    });
+}
+
+/**
+ * @function
  * @desc 选择模版
  */
-const handleSelectTemp = async (templateItem: ITemplateItem, {
+const handleSelectTemp = async (templateItem: ITemplateDataItem, {
     shouldAsk
 }: {
     shouldAsk: boolean
@@ -105,22 +130,13 @@ const handleSelectTemp = async (templateItem: ITemplateItem, {
     }
     
     activeTemplate.value = templateItem;
-    const tempId = templateItem.id;
-    const target = formDataList.value.find(i => i.templateMetaInfo.id === tempId);
-    if (target) {
-        formData.value = {
-            common: target.common,
-            items: target.items
-        };
-    }
+    loadTempDetail(templateItem);
 }
 
-watch(() => props.templateData, (templateData: ITemplateDataItem[]) => {
-    if (templateData.length > 0) {
-        const tempList = templateData.map(i => i.templateMetaInfo);
-        templateList.value = tempList;
-        formDataList.value = cloneDeep(templateData);
-        handleSelectTemp(tempList[0], { shouldAsk: false });
+watch(() => props.templateList, (templateList: ITemplateDataItem[]) => {
+    if (templateList.length > 0) {
+        const [ firstTemp ] = templateList;
+        handleSelectTemp(firstTemp, { shouldAsk: false });
     }
 }, { immediate: true });
 

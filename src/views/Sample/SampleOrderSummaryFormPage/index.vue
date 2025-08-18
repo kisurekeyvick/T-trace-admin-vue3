@@ -3,7 +3,7 @@
     <el-tabs v-model="activeTab" type="card">
       <el-tab-pane label="采样单" name="baseDetail">
         <SampleForm 
-          :templateData="templateData"
+          :templateList="templateList"
         />
       </el-tab-pane>
       <el-tab-pane label="仪器使用记录" name="useRecord">
@@ -20,20 +20,20 @@ import DevelopingResult from '@/components/DevelopingResult/index.vue';
 import * as apis from '@/api/sample/order/index';
 import { generateUUID } from '@/utils';
 import SampleForm from './components/SampleForm/index.vue';
-import { getMockTempInfo } from './config';
+// import { getMockTempInfo } from './config';
 import type { ITemplateDataItem } from './config';
+import { pick } from 'lodash-es';
 
 const message = useMessage();
 const router = useRouter();
 
-const loading = ref(true);
 const activeTab = ref<string>('baseDetail');
 
 /** 采样单详情数据集合 */
 const sampleOrderDetail = ref(null);
 
 /** 模版数据 */
-const templateData = ref<ITemplateDataItem[]>([]);
+const templateList = ref<ITemplateDataItem[]>([]);
 
 /**
  * @function
@@ -48,15 +48,14 @@ const loadDetail = () => {
     if (res) {
       sampleOrderDetail.value = res;
       const { samplingTemplateData } = res;
-      templateData.value = (samplingTemplateData || []).map(item => {
-        const { samplingData, samplingOrderData, templateMetaInfo } = item;
+      templateList.value = (samplingTemplateData || []).map(item => {
         return {
-          uuid: generateUUID(),
-          templateMetaInfo: templateMetaInfo || getMockTempInfo(),
-          items: samplingData,
-          common: samplingOrderData
+          ...pick(item, [
+            'id', 'samplingOrderId', 'templateId', 'templateName'
+          ])
         };
       });
+      console.log('templateList', templateList.value)
     }
   });
 }

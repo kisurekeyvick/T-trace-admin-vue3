@@ -22,6 +22,16 @@ export const getSampleOrderDetail = (params: any) => {
   return request.get({ url: 'trace/sampling-order/get', params })
 }
 
+/** 【检测采样】【采样方案】【采样单】【采样模版】详情数据获取 */
+export const getSampleTemplateData = (params: any) => {
+  return request.get({ url: 'trace/sampling-template-data/get', params })
+}
+
+/** 【检测采样】【采样方案】【采样单】【模版模版】更新数据 */
+export const updateSampleTemplateData = (data: any) => {
+  return request.put({ url: 'trace/sampling-template-data/update', data })
+}
+
 /** 【检测采样】【采样方案】【采样单】删除 */
 export const deleteSampleOrder = (id: number) => {
   return request.delete({ url: 'trace/sampling-order/delete?id=' + id })

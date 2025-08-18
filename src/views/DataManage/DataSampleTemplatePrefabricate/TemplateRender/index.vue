@@ -1,7 +1,7 @@
 <template>
     <div class="SampleTemplateRender">
         <FormComponent 
-            :formJson="formJson"
+            :formJson="schemaMeta"
             :value="value"
             :canRelease="canRelease"
             @change="handleFormChange"
@@ -22,7 +22,7 @@ const props = defineProps<{
         items: any
     }
     componentPath?: string
-    formJson: string;
+    schemaMeta: string;
     canRelease: boolean
 }>();
 
