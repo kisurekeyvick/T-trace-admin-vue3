@@ -36,7 +36,6 @@ const FormRef = ref();
 
 watch(() => props.componentPath, (key) => {
   if (key) {
-    debugger
     FormComponent.value = registerComponent(getTempFilePathByKey(key));
   }
 }, { immediate: true })
@@ -48,6 +47,18 @@ watch(() => props.componentPath, (key) => {
 const handleFormChange = (event: any) => {
   emit('change', event);
 }
+
+/**
+ * @function
+ * @desc 获取表单数据
+ */
+const onGetFormData = async () => {
+  return await FormRef.value.onGetFormData();
+}
+
+defineExpose({
+  'onGetFormData': onGetFormData
+});
 </script>
 <script lang="ts">
 export default { name: "SampleTemplateRender" };

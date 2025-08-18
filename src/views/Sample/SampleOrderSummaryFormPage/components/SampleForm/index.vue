@@ -19,6 +19,7 @@
                     :componentPath="activeTemplate.componentPath"
                     :schemaMeta="activeTemplate.schemaMeta"
                     :canRelease="true"
+                    ref="TemplateRenderRef"
                     @change="handleFormChange"
                 />
             </template>
@@ -43,6 +44,8 @@ const props = defineProps<{
 /** 处于选中的模版 */
 const activeTemplate = ref<ITemplateDataItem | null>(null);
 
+const TemplateRenderRef = ref();
+
 /** 表单数据 */
 const loading = ref(true);
 const formData = ref<IValue>({
@@ -54,12 +57,21 @@ const formData = ref<IValue>({
 
 /**
  * @function
- * @desc TODO：保存表单数据
+ * @desc 保存表单数据
  */
 const saveFormData = () => {
-    return new Promise((resolve) => {
-        // apis.updateSampleTemplateData
-        resolve('TODO');
+    return new Promise( async (resolve) => {
+        const result = await TemplateRenderRef.value.onGetFormData();
+        const payload = {
+            ...pick(activeTemplate.value, ['id', 'templateId', 'templateName', 'samplingOrderId']),
+            samplingOrderData: result['common'],
+            samplingData: result['items'] || []
+        };
+        apis.updateSampleTemplateData(payload).then(res => {
+            if (res) {
+                resolve('');
+            }
+        });
     })
 }
 

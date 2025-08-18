@@ -102,7 +102,7 @@
               </template>
             </template>
           </el-table-column>
-          <el-table-column align="left" min-width="150" label="对应采样单" prop="templateMetaName" />
+          <el-table-column align="left" min-width="200" label="对应采样单" prop="templateMetaName" />
           <el-table-column 
             fixed="right"
             label="操作" 
