@@ -93,9 +93,9 @@
         <el-table-column align="left" min-width="150" label="采样频次" prop="frequencyFormat" />
         <!-- <el-table-column align="left" min-width="150" label="属性" prop="attribute" /> -->
         <el-table-column align="left" min-width="150" label="周期" prop="cycleFormat" />
-        <el-table-column align="left" min-width="150" label="数据状态" prop="dataStatus">
+        <el-table-column align="left" min-width="150" label="数据状态" prop="isCreateFormat">
           <template #default="scope">
-            <dict-tag :type="DICT_TYPE.Sample_Plan_Data_Status" :value="scope.row.dataStatus" />
+            <el-tag>{{ scope.row.isCreateFormat }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
@@ -270,7 +270,7 @@ const getList = async () => {
     
     const { list: dataList, total: totalValue } = await apis.getEntrustSampleDetailList(payload);
     list.value = dataList.map(item => {
-      const { frequency, cycle, sampleTypeId, products } = item;
+      const { frequency, cycle, sampleTypeId, products, samplingOrderId } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
       const detectionFactorList = (products || []).map(i => i.detectionFactor['detectionName']);
 
@@ -279,7 +279,8 @@ const getList = async () => {
         sampleTypeFormat: target?.label || sampleTypeId,
         cycleFormat: `第${cycle}周期`,
         frequencyFormat: `第${frequency}频次`,
-        detectionFactorList
+        detectionFactorList,
+        isCreateFormat: samplingOrderId ? '已创建采样单' : '未创建采样单'
       }
     });
 
