@@ -170,6 +170,7 @@ const list = ref<any[]>([]) // 列表的数据
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
+  global:false,//能够关联方法因子的模板只能是非全局模板
   name: '',
 });
 const queryFormRef = ref();
