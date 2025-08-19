@@ -14,6 +14,7 @@
           <div class="taskInfo-blockItem">
             <span>共导入<span class="success-span">{{ taskInfo?.resData?.totalCount }}</span>条数据，</span>
             <span>导入成功<span class="success-span">{{ taskInfo?.resData?.successCount }}</span>条，</span>
+            <span>覆盖更新<span class="update-span">{{ taskInfo?.resData?.updateCount }}</span>条，</span>
             <span>导入失败<span class="fail-span">{{ taskInfo?.resData?.failureCount }}</span>条。</span>
           </div>
           <div class="taskInfo-blockItem failReason">
@@ -137,6 +138,7 @@ const taskInfo = ref<{
     totalCount: number | string
     successCount: number | string
     failureCount: number | string
+    updateCount: number | string
     failedDetails: string[]
   } | null
   [key: string]: any
@@ -192,7 +194,7 @@ const loopQueryImportStatus = () => {
       const { status } = res;
       if (status === 'SUCCESS') {
         const resData: any = { 
-          ...pick(res, ['totalCount', 'successCount', 'failureCount', 'failedDetails']) 
+          ...pick(res, ['totalCount', 'successCount', 'failureCount', 'updateCount','failedDetails']) 
         };
 
         taskInfo.value = {
