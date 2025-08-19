@@ -25,7 +25,7 @@ export const formatSampleTypeTree = (list: ISampleType[]) => {
     ) : [];
 
     return {
-      value: id,
+      value: name,//id 这里其实是文本 所以不能用id
       label: name,
       info,
       children: nextChildren
