@@ -158,9 +158,10 @@
     </template>
 
     <template v-if="adjustFactorMethodProps.show">
-      <FactorMethodAdjustDialog 
+      <FactorMethodAdjustDialog
         title="调整"
         :record="adjustFactorMethodProps.record"
+        :sampleTempList="adjustFactorMethodProps.sampleTempList"
         @close="handleFactorMethodAction('closeAdjust')"
         @complete="handleFactorMethodAction('completeAdjust', $event)"
       />
@@ -254,9 +255,13 @@ const splitFactorMethodProps = ref<{
 
 /** 【方法因子|采样模版】调整 */
 const adjustFactorMethodProps = ref<{
-  show: boolean; record: ISampleTmpListItem | null
+  show: boolean;
+  record: ISampleTmpListItem | null;
+  sampleTempList: any[];
 }>({
-  show: false, record: null
+  show: false,
+  record: null,
+  sampleTempList: [],
 });
 
 /** emit事件 */
@@ -370,8 +375,16 @@ const handleFactorMethodAction = (
     adjustFactorMethodProps.value.show = false;
   } else if (action === 'showAdjust') {
     /** 展示调整 */
+    const sampleTempList = detectionSampleTmpList.value
+      .map(item => ({ id: item.templateMetaId, name: item.templateMetaName }))
+      .filter(item => item.id);
+    const uniqueSampleTempList = Array.from(
+      new Map(sampleTempList.map(item => [item.id, item])).values()
+    );
     adjustFactorMethodProps.value = {
-      show: true, record
+      show: true,
+      record,
+      sampleTempList: uniqueSampleTempList,
     };
   } else if (action === 'completeAdjust') {
     const { uuid } = adjustFactorMethodProps?.value?.record as any;
