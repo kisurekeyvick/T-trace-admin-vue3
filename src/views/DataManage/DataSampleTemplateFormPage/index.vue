@@ -33,7 +33,7 @@
               </el-col>
               <template v-if="actionRef === 'edit' || actionRef === 'add'">
                 <el-col :span="24">
-                  <el-form-item label="是否全局模板:" prop="global">
+                  <el-form-item label="是否全局模版:" prop="global">
                     <el-switch v-model="formData.global" inline-prompt active-text="是" inactive-text="否" />
                   </el-form-item>
                 </el-col>
