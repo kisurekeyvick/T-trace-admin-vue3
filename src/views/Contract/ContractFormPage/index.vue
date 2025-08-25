@@ -124,8 +124,8 @@ const laodDetail = () => {
  * @desc 合同变更
  */
 const handleContractAlterationSave = async () => {
-  loading.value = true;
   const formData = await formRef?.value.onGetFormData();
+  loading.value = true;
   ContractAlterationApis.createContractHostory({
     ...omit(formData, ['orderDate']),
     contractId: Number(formIdRef.value)
@@ -146,8 +146,8 @@ const handleContractAlterationSave = async () => {
 const handleSave = async (status?: string) => {
   console.log('formRef?.value', formRef?.value)
 
-  loading.value = true;
   const formData = await formRef?.value.onGetFormData();
+  loading.value = true;
   const useApi = actionRef.value === 'add' ? 
     apis.createContract(formData) : 
     apis.updateContract({

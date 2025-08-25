@@ -121,6 +121,7 @@
       <ContractChooseDialog 
         :title="chooseContractProps.title"
         :choosedContract="chooseContractProps.choosedContract"
+        :query="{status: 25}"
         @close="handleContractAction('close')"
         @complete="handleCompleteChooseContract"
       />

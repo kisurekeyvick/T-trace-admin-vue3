@@ -122,18 +122,18 @@
         <el-table-column align="left" fixed width="200" show-overflow-tooltip label="合同编号" prop="no" />
         <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="name" />
         <el-table-column align="left" width="150" label="业务员" prop="ownerUserName" />
-        <el-table-column align="left" width="150" label="合同金额(元)" prop="totalPrice" />
         <el-table-column align="left" width="150" label="签约日期" prop="orderDateTime" />
-        <el-table-column align="left" width="150" label="客户名称" prop="customerName" />
-        <el-table-column align="left" width="150" label="项目所在地" prop="location" />
-        <el-table-column align="left" width="100" label="项目类别" prop="projectCategory">
+        <el-table-column align="left" width="150" label="履约截止日期" prop="endTimeFormat" />
+        <el-table-column align="left" width="120" label="合同状态" prop="statusFormat">
           <template #default="scope">
             <el-tag 
-                class="relate-order">
-                {{ scope.row.projectCategoryFormat }}
+              :type="scope.row.statusTag">
+              {{ scope.row.statusFormat }}
             </el-tag>
           </template>
         </el-table-column>
+        <el-table-column align="left" width="150" label="项目类别" prop="projectCategoryFormat" />
+        <el-table-column align="left" width="150" label="合同金额(元)" prop="totalPrice" />
         <el-table-column align="left" width="200" label="关联订单" prop="businessName">
           <template #default="scope">
             <template v-if="scope.row.businessId">
@@ -145,22 +145,18 @@
               </el-tag>
             </template>
             <template v-else>
-              无
+              -
             </template>
           </template>
         </el-table-column>
-        <el-table-column align="left" min-width="100" label="合同状态" prop="statusFormat">
+        <el-table-column align="left" width="120" label="存量类型" prop="typeFormat">
           <template #default="scope">
             <el-tag 
-              :type="scope.row.statusTag">
-              {{ scope.row.statusFormat }}
+              :type="scope.row.typeTag">
+              {{ scope.row.typeFormat }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column align="left" min-width="150" label="联系人" prop="contact" />
-        <el-table-column align="left" width="150" label="联系方式" prop="phone" />
-        <el-table-column align="left" width="150" label="合同金额(元)" prop="totalPrice" />
-        <el-table-column align="left" width="150" label="已回款金额(元)" prop="totalReceivablePrice" />
         <el-table-column align="left" min-width="300" label="备注" prop="remark" />
       </el-table>
 
@@ -191,7 +187,8 @@ import dayjs from 'dayjs';
 import download from '@/utils/download';
 import { cloneDeep, omit } from 'lodash-es';
 import { getContractStatusOptions, contractStatusList, getProjectTypeOptions,
-  projectTypeList, canShowDownlaod, canShowUpload, canShowDelete, canEdit
+  projectTypeList, canShowDownlaod, canShowUpload, canShowDelete,
+  contractTypeList
 } from '@/views/Contract/ContractListManage/config';
 import type { IListItem } from '@/views/Contract/ContractListManage/config';
 import { ElTable } from 'element-plus';
@@ -203,6 +200,7 @@ const router = useRouter();
 const props = defineProps<{
   choosedContract: any
   title: string
+  query: any
 }>();
 
 /** emit事件 */
@@ -292,13 +290,16 @@ const getList = async () => {
 
   const payload = {
     ...omit(queryParams, ['time']),
-    ...timePayload
+    ...timePayload,
+    ...props.query && {
+      ...props.query
+    }
   };
   const { list: dataList, total: totalValue } = await apis.getContractList(payload).finally(() => {
     loading.value = false
   });
   list.value = dataList.map((item, index) => {
-    const { status, orderDate, projectCategory } = item;
+    const { status, orderDate, projectCategory, stockType, endTime } = item;
     if (selectedContract.value && selectedContract.value.id === item.id) {
       radio.value = index;
     }
@@ -307,8 +308,11 @@ const getList = async () => {
       ...item,
       statusFormat: contractStatusList[status]?.label || status,
       statusTag: contractStatusList[status]?.tagType || 'info',
-      orderDateTime: orderDate ? dayjs(orderDate).format('YYYY-MM-DD') : '无',
-      projectCategoryFormat: projectTypeList[projectCategory] || projectCategory
+      orderDateTime: orderDate ? dayjs(orderDate).format('YYYY-MM-DD') : '-',
+      projectCategoryFormat: projectTypeList[projectCategory] || projectCategory,
+      typeFormat: contractTypeList[stockType]?.label || stockType,
+      typeTag: contractTypeList[stockType]?.tagType || 'info',
+      endTimeFormat: endTime ? dayjs(endTime).format('YYYY-MM-DD') : '-',
     }
   });
   total.value = totalValue;

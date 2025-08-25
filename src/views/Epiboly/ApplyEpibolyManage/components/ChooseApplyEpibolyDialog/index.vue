@@ -274,6 +274,7 @@ const props = defineProps<{
   choosedApply: any
   title: string
   multiple?: boolean
+  query?: any
   range?: {
     max: number
     min: number
@@ -343,7 +344,10 @@ const getList = async () => {
   const { createTime } = queryParams;
   const payload = {
     ...omit(queryParams, ['createTime']),
-    ...getTimeList(createTime, ['createStartTime', 'createEndTime'])
+    ...getTimeList(createTime, ['createStartTime', 'createEndTime']),
+    ...props.query && {
+      ...props.query
+    }
   };
   
   const { list: dataList, total: totalValue } = await apis.getEpibolyList(payload).finally(() => {

@@ -144,7 +144,7 @@
             </el-tag>
           </template>
           <template v-else>
-            无
+            -
           </template>
         </template>
       </el-table-column>
@@ -401,11 +401,11 @@ const getList = async () => {
       ...item,
       statusFormat: contractStatusList[status]?.label || status,
       statusTag: contractStatusList[status]?.tagType || 'info',
-      orderDateTime: orderDate ? dayjs(orderDate).format('YYYY-MM-DD') : '无',
+      orderDateTime: orderDate ? dayjs(orderDate).format('YYYY-MM-DD') : '-',
       projectCategoryFormat: projectTypeList[projectCategory] || projectCategory,
       typeFormat: contractTypeList[stockType]?.label || stockType,
       typeTag: contractTypeList[stockType]?.tagType || 'info',
-      endTimeFormat: endTime ? dayjs(endTime).format('YYYY-MM-DD') : '无',
+      endTimeFormat: endTime ? dayjs(endTime).format('YYYY-MM-DD') : '-',
     }
   });
 

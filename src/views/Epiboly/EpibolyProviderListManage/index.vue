@@ -92,8 +92,8 @@
       <el-table-column align="left" width="150" label="法人代表" prop="legalPerson" />
       <el-table-column align="left" width="150" label="代理人" prop="agentPerson" />
       <el-table-column align="left" width="120" label="联系电话" prop="phone" />
-      <el-table-column align="left" width="200" label="邮箱" prop="email" />
-      <el-table-column align="left" min-width="250" label="地址" prop="location" />
+      <el-table-column align="left" min-width="200" show-overflow-tooltip label="邮箱" prop="email" />
+      <el-table-column align="left" min-width="250" show-overflow-tooltip label="地址" prop="location" />
       <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
       <el-table-column 
         fixed="right" 

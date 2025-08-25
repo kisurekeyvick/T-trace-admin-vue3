@@ -244,6 +244,7 @@
         :title="chooseApplyEpibolyProps.title"
         :choosedApply="chooseApplyEpibolyProps.choosedApply"
         :multiple="true"
+        :query="{status: 30}"
         :range="{ min: 1, max: 1 }"
         @close="handleApplyEpibolyAction('close')"
         @complete="handleCompleteChooseApplyEpiboly"
