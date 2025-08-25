@@ -91,7 +91,7 @@
           row-key="id"
         >
           <el-table-column align="left" fixed type="selection" :selectable="selecMultipleTable" width="55" />
-          <el-table-column align="left" fixed min-width="200" show-overflow-tooltip label="方法因子" prop="name" />
+          <el-table-column align="left" fixed min-width="350" show-overflow-tooltip label="方法因子" prop="name" />
           <el-table-column align="left" fixed min-width="200" label="关联检测因子" show-overflow-tooltip prop="detectionName">
             <template #default="scope">
               <el-tag class="elTag" type="primary">{{ scope.row.detectionName }}</el-tag>
@@ -134,7 +134,7 @@
               />
             </template>
           </el-table-column>
-          <el-table-column align="left" fixed min-width="200" show-overflow-tooltip label="方法因子" prop="name" />
+          <el-table-column align="left" fixed min-width="350" show-overflow-tooltip label="方法因子" prop="name" />
           <el-table-column align="left" fixed min-width="200" label="关联检测因子" show-overflow-tooltip prop="detectionName">
             <template #default="scope">
               <el-tag class="elTag" type="primary">{{ scope.row.detectionName }}</el-tag>

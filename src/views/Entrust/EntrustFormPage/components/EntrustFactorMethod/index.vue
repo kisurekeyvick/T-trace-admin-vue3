@@ -27,8 +27,17 @@
         </el-table-column>
         <el-table-column align="left" min-width="300" show-overflow-tooltip label="检测方法与依据" prop="monitoringMethodBasisName" />
         <el-table-column align="left" width="90" label="是否分析" prop="analysisFormat" />
-        <el-table-column align="left" width="90" label="分包状态" prop="subcontractingStatusFormat" />
-        <el-table-column align="left" width="130" label="分包类型" prop="subcontractingTypeFormat" />
+        <el-table-column align="left" width="90" label="分包状态" prop="subcontractingStatus" />
+        <el-table-column align="left" width="130" label="分包类型" prop="subcontractingType">
+          <template #default="scope">
+            <template v-if="scope.row.subcontractingStatus === '是'">
+              <span>{{ scope.row.subcontractingType }}</span>
+            </template>
+            <template v-else>
+              <span></span>
+            </template>
+          </template>
+        </el-table-column>
         <el-table-column align="left" min-width="100" label="化合物" prop="chemicalCompound" />
         <el-table-column 
           v-if="action === 'edit'"
@@ -171,15 +180,13 @@ const getList = async () => {
     
     const { list: dataList, total: totalValue } = await apis.getEntrustFactorList(payload);
     storeList.value = dataList.map(item => {
-      const { sampleTypeId, analysis, subcontractingStatus, subcontractingType } = item;
+      const { sampleTypeId, analysis } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
-
+      
       return {
         ...item,
         sampleTypeName: target?.label || sampleTypeId,
         analysisFormat: Number(analysis) === 1 ? '是' : '否',
-        subcontractingStatusFormat: subcontractingStatus === '是' ? '是' : '否',
-        subcontractingTypeFormat: getSubcontractingTypeList[Number(subcontractingType)],
       }
     });
 

@@ -122,9 +122,15 @@
         :row-class-name="tableRowClassName"
         max-height="650"
       >
-        <el-table-column align="left" fixed width="200" show-overflow-tooltip label="检测因子" prop="detectionFactorName" />
-        <el-table-column align="left" min-width="280" show-overflow-tooltip label="检测方法" prop="detectionMethodName" />
-        <el-table-column align="left" width="210" label="样品类别" prop="sampleTypeId">
+        <el-table-column align="left" fixed min-width="350" show-overflow-tooltip label="方法因子" prop="name" />
+        <el-table-column align="left" fixed min-width="200" label="关联检测因子" show-overflow-tooltip prop="detectionName">
+          <template #default="scope">
+            <el-tag class="elTag" type="primary">{{ scope.row.detectionName }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column align="left" min-width="400" label="关联检测方法" show-overflow-tooltip prop="detectionMethodName" />
+        <el-table-column align="left" min-width="150" label="样品分类" show-overflow-tooltip prop="sampleTypeName" />
+        <!-- <el-table-column align="left" width="210" label="样品分类" prop="sampleTypeId">
           <template #default="scope">
             <el-tree-select
               v-model="scope.row.sampleTypeId"
@@ -136,7 +142,7 @@
               style="width: 180px"
             />
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column 
           fixed="right" 
           label="操作" 
@@ -184,8 +190,10 @@
 <script lang="ts" setup>
 import { Plus, EditPen, Delete, CircleCheckFilled, CircleCloseFilled } from '@element-plus/icons-vue';
 import * as apis from '@/api/entrust/entrustFactor/index';
+import * as MallApis from '@/api/quotedPrice/mallList/index';
 import EntrustFactorMethodChooseDialog from '../EntrustFactorMethodChooseDialog/index.vue';
 import type { FormInstance, FormRules } from 'element-plus';
+import { ElTable } from 'element-plus';
 import type { IFormData, IOptions } from './config';
 import { getInitFormData, getSubcontractingTypeOptions } from './config';
 import { cloneDeep } from 'lodash-es';
@@ -431,7 +439,7 @@ const submit = async () => {
     const useApi = props.action === 'add' ? apis.createEntrustFactor : apis.updateEntrustFactor;
     const promiseAll = formData.factorMethodList.map(item => {
       const { detectionMethodId, detectionMethodName, subcontractingStatus, analysis , id} = item;
-      
+      debugger
       return useApi({
         ...pick(item, ['sampleTypeId', 'detectionFactorId',
           'subcontractingType', 'chemicalCompound'
@@ -479,13 +487,23 @@ const initFormData = () => {
     
     formData.factorMethodList = [item];
 
-    console.log('formData.factorMethodList', formData.factorMethodList)
-
-    /**
-     * TODO: 接口联调
-     */
-    // factorMethodTableList.value = [cloneDeep(item)];
+    /** 通过检测因子倒查方法因子 */
+    // loadMallList(detectionFactorName);
   }
+}
+
+/**
+ * @function
+ * @desc 基于检测因子，获取方法因子
+ */
+const loadMallList = (detectionFactorName: string) => {
+  MallApis.getMallList({
+    detectionFactorName
+  }).then((res) => {
+    if (res) {
+      factorMethodTableList.value = res
+    }
+  })
 }
 
 onMounted(() => {

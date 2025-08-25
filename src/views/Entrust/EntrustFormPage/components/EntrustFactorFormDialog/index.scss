@@ -2,6 +2,14 @@
   margin-right: 8px;
 }
 
+.radioTableControl {
+  ::v-deep {
+    .el-radio__label {
+      display: none;
+    }
+  }
+}
+
 @keyframes fadeInUp {
   0% {
       opacity: 0;

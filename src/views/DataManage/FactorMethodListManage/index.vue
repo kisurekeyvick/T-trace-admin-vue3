@@ -56,7 +56,7 @@
       :width="1400"
       :span-method="dynamicSpanMethod"
     >
-      <el-table-column align="left" fixed min-width="200" show-overflow-tooltip label="方法因子" prop="name" />
+      <el-table-column align="left" fixed min-width="350" show-overflow-tooltip label="方法因子" prop="name" />
       <el-table-column align="left" fixed min-width="200" label="关联检测因子" show-overflow-tooltip prop="detectionName">
         <template #default="scope">
           <el-tag class="elTag" type="primary">{{ scope.row.detectionName }}</el-tag>
