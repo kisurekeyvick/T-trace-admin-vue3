@@ -15,7 +15,7 @@ export const getStatusOptions = () => {
     { label: '草稿', value: 0 },
     { label: '审核中', value: 10 },
     { label: '审核退回', value: 20 },
-    { label: '审核通过', value: 25 },
+    { label: '审核通过', value: 30 },
   ]
 }
 
