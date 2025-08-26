@@ -47,7 +47,7 @@ const activeTemplate = ref<ITemplateDataItem | null>(null);
 const TemplateRenderRef = ref();
 
 /** 表单数据 */
-const loading = ref(true);
+const loading = ref(false);
 const formData = ref<IValue>({
     /** 头部表单数据 */
     common: {},
@@ -107,6 +107,10 @@ const beforeSelectTempAsk = async (nextTemplateItem: ITemplateDataItem) => {
  * @desc 加载模版详情
  */
 const loadTempDetail = (templateItem: ITemplateDataItem) => {
+    if (!templateItem.id) {
+        return;
+    }
+    debugger
     loading.value = true;
     apis.getSampleTemplateData({
         id: templateItem.id
