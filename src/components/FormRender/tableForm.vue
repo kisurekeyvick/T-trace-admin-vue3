@@ -82,10 +82,26 @@
             <div class="headerLine"></div>
           </template>
         </template>
+
+        <div v-if="columnItem?.header?.sameValueBtn">
+          <el-tag 
+            type="danger" class="sameValue" size="small"
+            @click="handleColumnClick(columnItem, { action: 'sameValue' })">
+            同值
+          </el-tag>
+        </div>
       </div>
-      <span v-else>
+      <div class="elHeadCommon" v-else>
         {{ columnItem.label }}
-      </span>
+
+        <div v-if="columnItem?.header?.sameValueBtn">
+          <el-tag 
+            type="danger" class="sameValue" size="small"
+            @click="handleColumnClick(columnItem, { action: 'sameValue' })">
+            同值
+          </el-tag>
+        </div>
+      </div>
     </DefineHeadTemplate>
 
     <el-table
@@ -97,7 +113,7 @@
       <template v-for="(columnItem) in formColumn" :key="columnItem.uuid">
         <template v-if="Array.isArray(columnItem.children) && columnItem.children.length > 0">
           <el-table-column 
-            align="left" 
+            align="center" 
             :min-width="columnItem.minWidth || 200" 
           >
             <template #header>
@@ -106,7 +122,7 @@
 
             <template v-for="(child, index) in columnItem.children" :key="index">
                 <el-table-column 
-                  align="left" 
+                  align="center" 
                   :min-width="child.minWidth || 200" 
                   :label="child.label" 
                   :prop="child.prop"
@@ -120,7 +136,7 @@
         </template>
         <template v-else>
           <el-table-column 
-            align="left" 
+            align="center" 
             :min-width="columnItem.minWidth || 200"
             :prop="columnItem.prop"
           >
@@ -203,6 +219,25 @@
 
   /**
    * @function
+   * @desc 点击column列事件
+   */
+  const handleColumnClick = (columnItem: IFormColumn, options: {
+    action: 'sameValue'
+    [key: string]: any
+  }) => {
+    if (options.action === 'sameValue') {
+      /** 同值操作 */
+      const { prop } = columnItem;
+      const [first] = formDataList.value;
+      const value = first[prop];
+      formDataList.value.forEach(item => {
+        item[prop] = value;
+      });
+    }
+  }
+
+  /**
+   * @function
    * @desc 获取表单数据
    */
   const onGetFormData = () => {
@@ -218,29 +253,53 @@
 <script lang="ts">
 export default { name: "TableFormRender" };
 </script>
-<style lang="scss">
+<style lang="scss" scoped>
 @import url("./index.scss");
 
-.elHeadCon {
-    height: 50px;
-    position: relative;
+::v-deep {
+  .el-table thead .cell {
+    overflow: initial !important;
+  }
 }
+
+.sameValue {
+  cursor: pointer;
+  position: absolute;
+  right: -7px;
+  bottom: -16px;
+}
+
+.elHeadCon {
+  height: 50px;
+  position: relative;
+
+  .sameValue {
+    bottom: -4px;
+  }
+}
+
+.elHeadCommon {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
 .headerCon1 {
-    position: absolute;
-    left: 0;
-    bottom: 0;
+  position: absolute;
+  left: 0;
+  bottom: 0;
 }
 .headerCon2 {
-    position: absolute;
-    right: 0;
-    top: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
 }
 .headerLine {
-    width: 1px;
-    height: 180px;
-    transform: rotate(-74deg);
-    transform-origin: top;
-    background-color: #ddd;
+  width: 1px;
+  height: 180px;
+  transform: rotate(-74deg);
+  transform-origin: top;
+  background-color: #ddd;
 }
 </style>
   

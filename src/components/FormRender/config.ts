@@ -43,6 +43,9 @@ export interface IFormColumn extends IBaseForm {
     uuid: string
     children?: IFormColumn[]
     minWidth?: string
+    header: {
+        sameValueBtn: boolean
+    }
 }
 
 /**

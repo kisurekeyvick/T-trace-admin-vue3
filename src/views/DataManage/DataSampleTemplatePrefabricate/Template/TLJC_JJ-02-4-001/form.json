@@ -1,0 +1,104 @@
+{
+    "meta": {
+      "itemFields": [
+        {
+          "prop": "samplingCode",
+          "type": "text",
+          "label": "样品2编号",
+          "required": true
+        },
+        {
+          "prop": "detectionName",
+          "type": "text",
+          "label": "检测因子"
+        },
+        {
+          "prop": "samplingFlowRate",
+          "type": "input",
+          "label": "采样流量(L/min)"
+        },
+        {
+          "prop": "samplingTime",
+          "type": "number",
+          "label": "采样时间(min)"
+        },
+        {
+          "prop": "samplingVolume",
+          "type": "input",
+          "label": "采样体积(L)"
+        },
+        {
+          "prop": "standardStateVolume",
+          "type": "input",
+          "label": "标态体积(L)"
+        }
+      ],
+      "commonFields": [
+        {
+          "prop": "testType",
+          "type": "text",
+          "label": "项目1性质",
+          "required": true
+        },
+        {
+          "prop": "customerName",
+          "type": "input",
+          "label": "被测单位名称",
+          "required": true
+        },
+        {
+          "prop": "processDevice",
+          "type": "input",
+          "label": "工艺设备名称及型号"
+        },
+        {
+          "prop": "samplingPosition",
+          "type": "input",
+          "label": "采样位置"
+        },
+        {
+          "prop": "attribute",
+          "type": "input",
+          "label": "属性"
+        },
+        {
+          "prop": "load",
+          "type": "input",
+          "label": "工况负荷(%)"
+        },
+        {
+          "prop": "testPeriod",
+          "type": "number",
+          "label": "测试周期"
+        },
+        {
+          "prop": "temperature",
+          "type": "input",
+          "label": "环境温度(℃)"
+        },
+        {
+          "prop": "pressure",
+          "type": "input",
+          "label": "大气压(Kpa)"
+        },
+        {
+          "prop": "samplingDate",
+          "type": "date",
+          "label": "采样日期"
+        },
+        {
+          "prop": "samplingInstrument",
+          "type": "input",
+          "label": "采样仪器名称及编号"
+        },
+        {
+          "prop": "methodSource",
+          "type": "input",
+          "label": "采样方法及来源"
+        }
+      ]
+    },
+    "name": "污染物采样现场测试记录",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+  }

@@ -4,8 +4,7 @@
         {
           "prop": "samplingCode",
           "type": "text",
-          "label": "样品编号",
-          "required": true
+          "label": "样品编号"
         },
         {
           "prop": "detectionName",
@@ -23,17 +22,26 @@
         {
           "prop": "detectionFactorName",
           "type": "input",
-          "label": ["样品性状", "检测因子"]
+          "label": ["样品性状", "检测因子"],
+          "header": {
+            "sameValueBtn": true
+          }
         },
         {
           "prop": "longitude",
           "type": "input",
-          "label": "经度"
+          "label": "经度",
+          "header": {
+            "sameValueBtn": true
+          }
         },
         {
           "prop": "latitude",
           "type": "input",
-          "label": "维度"
+          "label": "维度",
+          "header": {
+            "sameValueBtn": true
+          }
         }
       ],
       "commonFields": [
@@ -91,7 +99,7 @@
         }
       ]
     },
-    "name": "污染物采样现场测试记录",
+    "name": "地表水采样记录",
     "version": "1.1.0",
     "templateCode": "SAMPLE_SHEET_POLLUTANTS"
 }
