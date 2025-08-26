@@ -72,6 +72,20 @@
       </template>
     </DefineTemplate>
 
+    <DefineHeadTemplate v-slot="{ columnItem }">
+      <div class="elHeadCon" v-if="Array.isArray(columnItem.label)">
+        <template v-for="(labelItem, index) in columnItem.label" :key="index">
+          <div :class="'headerCon' + (index + 1)">{{ labelItem }}</div>
+          <template v-if="index !== 0">
+            <div class="headerLine"></div>
+          </template>
+        </template>
+      </div>
+      <span v-else>
+        {{ columnItem.label }}
+      </span>
+    </DefineHeadTemplate>
+
     <el-table
       v-loading="loading"
       :data="formDataList"
@@ -83,8 +97,11 @@
           <el-table-column 
             align="left" 
             :min-width="columnItem.minWidth || 150" 
-            :label="columnItem.label"
           >
+            <template #header>
+              <ReuseHeadTemplate :columnItem="columnItem" />
+            </template>
+
             <template v-for="(child, index) in columnItem.children" :key="index">
                 <el-table-column 
                   align="left" 
@@ -102,10 +119,13 @@
         <template v-else>
           <el-table-column 
             align="left" 
-            :min-width="columnItem.minWidth || 150" 
-            :label="columnItem.label" 
+            :min-width="columnItem.minWidth || 150"
             :prop="columnItem.prop"
           >
+            <template #header>
+              <ReuseHeadTemplate :columnItem="columnItem" />
+            </template>
+
             <template #default="scope">
               <ReuseTemplate :columnItem="columnItem" :scope="scope" />
             </template>
@@ -133,6 +153,7 @@
   </div>
 </template>
 <script lang="ts" setup>
+  import { h } from 'vue';
   import { cloneDeep } from 'lodash-es';
   import { useReusableTemplate } from './useReusableTemplate';
   import { FormControlEnum, parseTableFromJson } from './config';
@@ -149,6 +170,11 @@
   const emit = defineEmits(['release']);
 
   const [DefineTemplate, ReuseTemplate] = useReusableTemplate<{ 
+    columnItem: IFormColumn; 
+    scope: any
+  }>();
+
+  const [DefineHeadTemplate, ReuseHeadTemplate] = useReusableTemplate<{ 
     columnItem: IFormColumn; 
     scope: any
   }>();
@@ -182,7 +208,7 @@
       resolve(cloneDeep(formDataList.value));
     });
   }
-  
+
   defineExpose({
     'onGetFormData': onGetFormData
   });
@@ -192,5 +218,27 @@ export default { name: "TableFormRender" };
 </script>
 <style lang="scss">
 @import url("./index.scss");
+
+.elHeadCon {
+    height: 50px;
+    position: relative;
+}
+.headerCon1 {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+}
+.headerCon2 {
+    position: absolute;
+    right: 0;
+    top: 0;
+}
+.headerLine {
+    width: 1px;
+    height: 150px;
+    transform: rotate(-68deg);
+    transform-origin: top;
+    background-color: #ddd;
+}
 </style>
   

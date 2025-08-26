@@ -56,9 +56,9 @@
             :width="1400"
             stripe
         >
-            <el-table-column align="left" fixed min-width="150" show-overflow-tooltip label="模版名称" prop="name" />
+            <el-table-column align="left" fixed min-width="350" show-overflow-tooltip label="模版名称" prop="name" />
             <el-table-column align="left" min-width="150" show-overflow-tooltip label="模版类型" prop="sampleTypeName" />
-            <el-table-column align="left" min-width="300" show-overflow-tooltip label="备注" prop="remark" />
+            <el-table-column align="left" min-width="200" show-overflow-tooltip label="备注" prop="remark" />
             <el-table-column align="left" min-width="100" show-overflow-tooltip label="是否全局" prop="globalName">
                 <template #default="scope">
                     <el-tag :type="scope.row.globalTag">{{ scope.row.globalName }}</el-tag>

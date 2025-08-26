@@ -1,0 +1,97 @@
+{
+    "meta": {
+      "itemFields": [
+        {
+          "prop": "samplingCode",
+          "type": "text",
+          "label": "样品编号",
+          "required": true
+        },
+        {
+          "prop": "detectionName",
+          "type": "text",
+          "label": "测点"
+        },
+        {
+          "prop": "detectionTime",
+          "type": "timePicker",
+          "label": "采样时间",
+          "formControlConfig": {
+            "type": "date"
+          }
+        },
+        {
+          "prop": "detectionFactorName",
+          "type": "number",
+          "label": ["样品性状", "检测因子"]
+        },
+        {
+          "prop": "longitude",
+          "type": "input",
+          "label": "经度"
+        },
+        {
+          "prop": "latitude",
+          "type": "input",
+          "label": "维度"
+        }
+      ],
+      "commonFields": [
+        {
+          "prop": "projectType",
+          "type": "text",
+          "label": "项目性质",
+          "required": true
+        },
+        {
+          "prop": "waterArea",
+          "type": "input",
+          "label": "水域名称",
+          "required": true
+        },
+        {
+          "prop": "waterAreaType",
+          "type": "input",
+          "label": "水域功能类别"
+        },
+        {
+          "prop": "planSamplingDate",
+          "type": "timePicker",
+          "label": "采样日期"
+        },
+        {
+            "prop": "sampleTool",
+            "type": "input",
+            "label": "采样工具"
+        },
+        {
+            "prop": "sampleLocation",
+            "type": "input",
+            "label": "采样位置及层次"
+        },
+        {
+          "prop": "period",
+          "type": "number",
+          "label": "采样周期"
+        },
+        {
+            "prop": "weather",
+            "type": "input",
+            "label": "天气"
+        },
+        {
+          "prop": "temperature",
+          "type": "input",
+          "label": "气温(℃)"
+        },
+        {
+          "prop": "methodSource",
+          "type": "input",
+          "label": "采样和分析方法及来源"
+        }
+      ]
+    },
+    "name": "污染物采样现场测试记录",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}
