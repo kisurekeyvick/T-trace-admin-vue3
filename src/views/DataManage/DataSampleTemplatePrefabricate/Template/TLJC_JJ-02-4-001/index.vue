@@ -1,6 +1,6 @@
 <template>
     <!-- TLJC JJ-02-4-001污染物采样现场测试记录 -->
-    <div class="TLJCJJ021001">
+    <div class="TLJCJJ024001">
         <div class="BaseFormRender">
             <el-form
                 ref="formRef"
