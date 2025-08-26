@@ -14,7 +14,7 @@
         },
         {
           "prop": "detectionTime",
-          "type": "timePicker",
+          "type": "date-picker",
           "label": "采样时间",
           "formControlConfig": {
             "type": "date"
@@ -22,7 +22,7 @@
         },
         {
           "prop": "detectionFactorName",
-          "type": "number",
+          "type": "input",
           "label": ["样品性状", "检测因子"]
         },
         {
@@ -55,7 +55,7 @@
           "label": "水域功能类别"
         },
         {
-          "prop": "planSamplingDate",
+          "prop": "samplingDate",
           "type": "timePicker",
           "label": "采样日期"
         },

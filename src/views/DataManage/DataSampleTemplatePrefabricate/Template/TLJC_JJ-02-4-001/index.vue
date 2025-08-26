@@ -220,11 +220,12 @@
 </template>
 <script lang="ts" setup>
 import { Plus, Delete, Flag, EditPen, Link } from '@element-plus/icons-vue';
-import { dayjs, FormInstance } from 'element-plus';
+import { FormInstance } from 'element-plus';
 import { TableFormRender } from '@/components/FormRender/index';
 import ChooseFactorMethodDialog from '@/views/DataManage/FactorMethodListManage/components/ChooseFactorMethodDialog/index.vue';
 import { cloneDeep } from 'lodash-es';
-import { generateUUID } from '@/utils'
+import { generateUUID } from '@/utils';
+import dayjs from 'dayjs';
 import type { IValue } from '@/views/DataManage/DataSampleTemplatePrefabricate/index';
 
 /** 传递的参数 */

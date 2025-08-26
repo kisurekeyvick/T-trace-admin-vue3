@@ -9,6 +9,7 @@
           v-model="scope.row[columnItem.prop]"
           placeholder="请输入"
           clearable
+          :class="columnItem?.formControlConfig?.class || ''"
         />
       </template>
       <template v-else-if="FormControlEnum.number === columnItem.type">
@@ -16,6 +17,7 @@
           v-model="scope.row[columnItem.prop]" 
           controls-position="right" 
           clearable
+          :class="columnItem?.formControlConfig?.class || ''"
         />
       </template>
       <template v-else-if="FormControlEnum.select === columnItem.type">
@@ -23,7 +25,7 @@
           v-model="scope.row[columnItem.prop]"  
           placeholder="请选择" 
           clearable
-          :class="columnItem.formControlConfig.class || ''"
+          :class="columnItem?.formControlConfig?.class || ''"
         >
           <el-option
             v-for="item in columnItem.formControlConfig.options"
@@ -57,7 +59,7 @@
         <el-date-picker
           v-model="scope.row[columnItem.prop]"
           :type="columnItem.formControlConfig.type"
-          :class="columnItem.formControlConfig.class || ''"
+          class="!w-200px"
           placeholder="请选择"
           clearable
         />
@@ -66,7 +68,7 @@
         <el-time-picker
           v-model="scope.row[columnItem.prop]"
           placeholder="请选择"
-          :class="columnItem.formControlConfig.class || ''"
+          class="!w-200px"
           clearable
         />
       </template>
@@ -96,7 +98,7 @@
         <template v-if="Array.isArray(columnItem.children) && columnItem.children.length > 0">
           <el-table-column 
             align="left" 
-            :min-width="columnItem.minWidth || 150" 
+            :min-width="columnItem.minWidth || 200" 
           >
             <template #header>
               <ReuseHeadTemplate :columnItem="columnItem" />
@@ -105,7 +107,7 @@
             <template v-for="(child, index) in columnItem.children" :key="index">
                 <el-table-column 
                   align="left" 
-                  :min-width="child.minWidth || 150" 
+                  :min-width="child.minWidth || 200" 
                   :label="child.label" 
                   :prop="child.prop"
                 >
@@ -119,7 +121,7 @@
         <template v-else>
           <el-table-column 
             align="left" 
-            :min-width="columnItem.minWidth || 150"
+            :min-width="columnItem.minWidth || 200"
             :prop="columnItem.prop"
           >
             <template #header>
@@ -235,8 +237,8 @@ export default { name: "TableFormRender" };
 }
 .headerLine {
     width: 1px;
-    height: 150px;
-    transform: rotate(-68deg);
+    height: 180px;
+    transform: rotate(-74deg);
     transform-origin: top;
     background-color: #ddd;
 }
