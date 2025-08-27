@@ -15,7 +15,7 @@
         </el-tab-pane>
       </el-tabs>
 
-      <div class="SampleOrderFormPage-operation">
+      <div class="SampleOrderFormPage-operation" v-if="activeTab === 'baseDetail'">
         <el-tag class="elTagOperation" size="small" type="danger" @click="handleTempAction('deleteAll')">释放</el-tag>
       </div>
     </div>
@@ -69,6 +69,19 @@ const handleTempAction = (action: 'deleteAll') => {
     params: {},
     action: 'deleteAll'
   };
+}
+
+/**
+ * @function
+ * @desc 释放操作
+ */
+ const handleReleaseAction = (action: 'close' | 'complete', record?: any) => {
+  if (action === 'close') {
+    releaseDialogProps.value.show = false;
+  } else if (action === 'complete') {
+    releaseDialogProps.value.show = false;
+    history.go(-1);
+  }
 }
 
 /**
