@@ -376,7 +376,7 @@ const handleFactorMethodAction = (
   } else if (action === 'showAdjust') {
     /** 展示调整 */
     const sampleTempList = detectionSampleTmpList.value
-      .map(item => ({ id: item.templateMetaId, name: item.templateMetaName }))
+      .map(item => ({ id: item.templateMetaId, name: item.templateMetaName, isAll: item.isAll }))
       .filter(item => item.id);
     const uniqueSampleTempList = Array.from(
       new Map(sampleTempList.map(item => [item.id, item])).values()

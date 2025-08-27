@@ -19,6 +19,16 @@
         <el-tag class="elTagOperation" size="small" type="danger" @click="handleTempAction('deleteAll')">释放</el-tag>
       </div>
     </div>
+
+    <template v-if="releaseDialogProps.show">
+        <ReleaseDialog 
+            title="释放采样单"
+            :params="releaseDialogProps.params"
+            :action="releaseDialogProps.action"
+            @close="handleReleaseAction('close')"
+            @complete="handleReleaseAction('complete')"
+        />
+    </template>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
@@ -26,6 +36,7 @@ import DevelopingResult from '@/components/DevelopingResult/index.vue';
 import * as apis from '@/api/sample/order/index';
 // import { generateUUID } from '@/utils';
 import SampleForm from './components/SampleForm/index.vue';
+import ReleaseDialog from './components/ReleaseDialog/index.vue';
 // import { getMockTempInfo } from './config';
 import type { ITemplateDataItem } from './config';
 import { pick } from 'lodash-es';
@@ -41,12 +52,23 @@ const sampleOrderDetail = ref(null);
 /** 模版数据 */
 const templateList = ref<ITemplateDataItem[]>([]);
 
+/** 释放弹窗 */
+const releaseDialogProps = ref<{
+    show: boolean
+    params: any
+    action: string
+}>({ show: false, params: {}, action: '' })
+
 /**
  * @function
  * @desc 模版操作
  */
 const handleTempAction = (action: 'deleteAll') => {
-
+  releaseDialogProps.value = {
+    show: true,
+    params: {},
+    action: 'deleteAll'
+  };
 }
 
 /**

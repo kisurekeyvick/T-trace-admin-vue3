@@ -6,7 +6,7 @@
                     <el-tag 
                         class="templateList-item"
                         :type="activeTemplate?.id === templateItem.id ? 'primary' : 'info'"
-                        @click="handleSelectTemp(templateItem, { shouldAsk: true })"
+                        @click="handleSelectTemp(templateItem, { shouldAsk: activeTemplateChanged })"
                     >
                         {{ templateItem.templateName }}
                     </el-tag>
@@ -31,6 +31,16 @@
                 />
             </template>
         </div>
+
+        <template v-if="releaseDialogProps.show">
+            <ReleaseDialog 
+                title="释放备注"
+                :params="releaseDialogProps.params"
+                :action="releaseDialogProps.action"
+                @close="handleReleaseAction('close')"
+                @complete="handleReleaseAction('complete')"
+            />
+        </template>
     </div>
 </template>
 <script lang="ts" setup>
@@ -40,6 +50,7 @@ import type { ITemplateDataItem } from '@/views/Sample/SampleOrderSummaryFormPag
 import type { IValue } from '@/views/DataManage/DataSampleTemplatePrefabricate/index';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { cloneDeep, pick } from 'lodash-es';
+import ReleaseDialog from '../ReleaseDialog/index.vue';
 
 const message = useMessage();
 
@@ -50,8 +61,17 @@ const props = defineProps<{
 
 /** 处于选中的模版 */
 const activeTemplate = ref<ITemplateDataItem | null>(null);
+const activeTemplateChanged = ref<boolean>(false);
 
+/** 采样模版实例 */
 const TemplateRenderRef = ref();
+
+/** 释放弹窗 */
+const releaseDialogProps = ref<{
+    show: boolean
+    params: any
+    action: string
+}>({ show: false, params: {}, action: '' })
 
 /** 表单数据 */
 const loading = ref(false);
@@ -115,20 +135,42 @@ const beforeSelectTempAsk = async (nextTemplateItem: ITemplateDataItem) => {
  */
 const handleTempAction = async (
     action: 'signTemp' | 'saveTemp' | 'deleteTemp' | 'deleteTableItem', 
-    record: any
+    record?: any
 ) => {
     if (action === 'saveTemp') {
         /** 保存模版 */
+        await saveFormData();
+        activeTemplateChanged.value = false;
+        message.success('保存成功');
     } else if (action === 'deleteTemp') {
         /** 删除当前的采样模版 */
-        await message.confirm(`是否确认删除当前模版?`, '提示');
-        message.success('删除成功');
+        handleReleaseAction('show', 'deleteTemp');
     } else if (action === 'signTemp') {
         /** 签名 */
     } else if (action === 'deleteTableItem') {
         /** 删除当前采样模版下的列表项 */
-        await message.confirm(`是否确认删除当前列表项?`, '提示');
-        message.success('删除成功');
+        handleReleaseAction('show', 'deleteTableItem');
+    }
+}
+
+/**
+ * @function
+ * @desc 释放操作
+ */
+const handleReleaseAction = (action: 'show' | 'close' | 'complete', record?: any) => {
+    if (action === 'show') {
+        releaseDialogProps.value = {
+            show: true,
+            params: {},
+            action: record,
+            //subTitle: record === 'deleteTemp' ? '是否确认释放当前采样模版吗?' : '是否确认释放当前测点吗?'
+        };
+    } else if (action === 'close') {
+        releaseDialogProps.value.show = false;
+    } else if (action === 'complete') {
+        releaseDialogProps.value.show = false;
+        /** 重新加载采样模版详情 */
+        loadTempDetail(activeTemplate.value!);
     }
 }
 
@@ -182,7 +224,7 @@ const handleSelectTemp = async (templateItem: ITemplateDataItem, {
 watch(() => props.templateList, (templateList: ITemplateDataItem[]) => {
     if (templateList.length > 0) {
         const [ firstTemp ] = templateList;
-        handleSelectTemp(firstTemp, { shouldAsk: false });
+        handleSelectTemp(firstTemp, { shouldAsk: activeTemplateChanged.value });
     }
 }, { immediate: true });
 

@@ -10,10 +10,13 @@
                 <el-tag 
                     class="elTag"
                     @click="toggleSelectTempItem(tempItem)"
-                    effect="dark"
+                    :hit="isTempItemSelect(tempItem)"
                     :type="isTempItemSelect(tempItem) ? 'primary' : 'info'"
                 >
                     <span>{{ tempItem.name }}</span>
+                    <template v-if="tempItem.isAll">
+                        (全局)
+                    </template>
                 </el-tag>
             </template>
 
@@ -83,6 +86,7 @@ watch(
     () => props.sampleTempList,
     (val) => {
         sampleTempListRef.value = val || [];
+        console.log('val========', val)
     },
     { immediate: true }
 );

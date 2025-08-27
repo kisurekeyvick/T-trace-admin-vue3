@@ -106,6 +106,7 @@
             </template>
           </template>
         </el-table-column>
+        <el-table-column align="left" min-width="300" label="释放备注" props="releaseRemark" />
         <el-table-column 
           v-if="actionRef === 'edit'"
           fixed="right" 

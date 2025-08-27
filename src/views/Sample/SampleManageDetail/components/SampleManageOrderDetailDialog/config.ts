@@ -201,7 +201,7 @@ export const formatDetectionSampleTmpList = ({
     }
   });
 
-  return formatList;
+  return formatList.filter(i => i.templateMetaId);
 };
 
 /**
