@@ -17,6 +17,7 @@ export interface ITemplateDataItem {
     templateName: string
     componentPath?: string
     schemaMeta?: string
+    global: boolean
     // templateMetaInfo: ITemplateItem
     [key: string]: any
 }

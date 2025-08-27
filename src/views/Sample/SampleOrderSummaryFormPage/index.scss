@@ -1,0 +1,14 @@
+.SampleOrderFormPage {
+    position: relative;
+
+    &-operation {
+        position: absolute;
+        top: 0;
+        right: 0;
+
+        .elTagOperation {
+            margin-left: 8px;
+            cursor: pointer;
+        }
+    }
+}

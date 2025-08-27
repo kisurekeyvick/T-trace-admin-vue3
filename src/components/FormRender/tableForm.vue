@@ -185,7 +185,7 @@
   }>();
   
   /** emit事件 */
-  const emit = defineEmits(['release']);
+  const emit = defineEmits(['change']);
 
   const [DefineTemplate, ReuseTemplate] = useReusableTemplate<{ 
     columnItem: IFormColumn; 
@@ -209,7 +209,10 @@
    */
   const handleTableAction = (action: 'release', record?: any) => {
     if (action === 'release') {
-      emit('release', record);
+      emit('change', {
+        action,
+        record
+      });
     }
   }
 

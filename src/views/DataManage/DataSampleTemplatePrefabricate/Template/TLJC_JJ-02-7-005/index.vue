@@ -148,50 +148,108 @@
                 </el-row>
             </el-form>
         </div>
-        <div class="TableFormRender">
+        <div class="TableFormRender" v-if="!activeTemplate.global">
             <TableFormRender 
                 :formJson="formJson"
                 :value="formData.common"
                 :canRelease="canRelease"
+                @change="handleTableFormChange"
                 ref="BaseFormRef"
             />
         </div>
     </div>
 </template>
 <script lang="ts" setup>
+import { Plus, Delete, Flag, EditPen, Link } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import { TableFormRender } from '@/components/FormRender/index';
+// import ChooseFactorMethodDialog from '@/views/DataManage/FactorMethodListManage/components/ChooseFactorMethodDialog/index.vue';
 import { cloneDeep } from 'lodash-es';
+import { generateUUID } from '@/utils';
+import dayjs from 'dayjs';
+import type { IValue, ITemplateData } from '@/views/DataManage/DataSampleTemplatePrefabricate/index';
+
 
 /** 传递的参数 */
 const props = defineProps<{
     value: any
     formJson: string;
     canRelease: boolean
+    activeTemplate: ITemplateData
 }>();
 
+/** emit事件 */
+const emit = defineEmits(['change', 'release']);
+
 const formRef = ref<FormInstance>();
-const formData = ref<any>({
+const TableFormRenderRef = ref<any>();
+const formData = ref<any>({});
+const formItems = ref<any[]>([]);
 
-});
+/**
+ * @function
+ * @desc 预览状态下，如果没有数据，这默认创建一些无值数据
+ */
+ const initTableData = (formJson: string) => {
+    const { meta: { itemFields } } = JSON.parse(formJson);
+    if (Array.isArray(itemFields)) {
+        const resultObj = {};
+        itemFields.forEach(i => {
+            Object.assign(resultObj, { [i]: undefined });
+        });
 
-watch(() => [props.value], ([formJson]) => {
-    if (formJson) {
+        formItems.value = Array(3).fill('').map(() => ({
+            uuid: generateUUID(),
+            ...resultObj
+        }));
+    }
+}
+
+watch(() => [props.formJson, props.value], ([formJson, value]) => {
+    if (formJson && value && Object.keys(value).length === 0) {
+        /** 纯预览下 */
+        initTableData(formJson as string);
         // const { nextFormData, nextFormConfigList } = parseBaseFormJson(formJson, props.value);
         // formData.value = nextFormData;
         // formConfigList.value = nextFormConfigList;
+    } else if (formJson && value && Object.keys(value).length > 0) {
+        /** 如果存在数据 */
+        const { common, items } = value as IValue;
+        Object.assign(formData.value, JSON.parse(common));
+        // const { methodSource } = formData.value;
+        // if (methodSource) {
+        //     factorMethodInfo.value.name = methodSource;
+        // }
+        formItems.value = items || [];
     }
 }, { immediate: true });
 
 /**
  * @function
- * @desc 获取表单数据
+ * @desc 表单发生变化
+ */
+const handleTableFormChange = (event: any) => {
+    const { action, record } = event;
+    if (action === 'release') {
+        emit('release', record);
+    }
+}
+
+/**
+ * @function
+ * @desc todo 获取表单数据
  */
 const onGetFormData = () => {
     return new Promise((resolve) => {
-        formRef.value?.validateField().then((res) => {
+        formRef.value?.validateField().then( async (res) => {
             if (res) {
-                resolve(cloneDeep(formData.value));
+                const { samplingDate } = formData.value;
+                const common = JSON.stringify({
+                    ...cloneDeep(formData.value),
+                    // samplingDate: samplingDate ? dayjs(samplingDate).format('YYYY-MM-DD') : '',
+                });
+                const items = await TableFormRenderRef.value.onGetFormData();
+                resolve({ common, items });
             }
         });
     });

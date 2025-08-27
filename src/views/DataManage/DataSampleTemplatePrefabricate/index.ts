@@ -1,3 +1,4 @@
+import type { ITemplateDataItem } from '@/views/Sample/SampleOrderSummaryFormPage/config';
 import { cloneDeep } from 'lodash-es';
 /** ====================================================== */
 import JJ021001 from './Template/TLJC_JJ-02-1-001/index.vue';
@@ -458,4 +459,8 @@ export interface IValue {
     common: any,
     /** table表单数据 */
     items: any[]
+}
+
+/** 模版配置信息 */
+export interface ITemplateData extends ITemplateDataItem {
 }

@@ -1,26 +1,33 @@
 <template>
     <div class="SampleForm" v-loading="loading">
-        <div class="templateList">
-            <template v-for="templateItem in templateList" :key="templateItem.id">
-                <el-tag 
-                    class="templateList-item"
-                    :type="activeTemplate?.id === templateItem.id ? 'primary' : 'info'"
-                    @click="handleSelectTemp(templateItem, { shouldAsk: true })"
-                >
-                    {{ templateItem.templateName }}
-                </el-tag>
-            </template>
+        <div class="templateTop">
+            <div class="templateList">
+                <template v-for="templateItem in templateList" :key="templateItem.id">
+                    <el-tag 
+                        class="templateList-item"
+                        :type="activeTemplate?.id === templateItem.id ? 'primary' : 'info'"
+                        @click="handleSelectTemp(templateItem, { shouldAsk: true })"
+                    >
+                        {{ templateItem.templateName }}
+                    </el-tag>
+                </template>
+            </div>
+            <div class="templateOperation">
+                <el-tag class="elTagOperation" size="small" type="primary" @click="handleTempAction('signTemp')">签名</el-tag>
+                <el-tag class="elTagOperation" size="small" type="success" @click="handleTempAction('saveTemp')">保存</el-tag>
+                <el-tag class="elTagOperation" size="small" type="danger" @click="handleTempAction('deleteTemp')">删除</el-tag>
+            </div>
         </div>
         <div class="templateContent">
             <template v-if="activeTemplate && activeTemplate.componentPath">
                 <TemplateRender
                     :key="activeTemplate.id"
                     :value="formData"
-                    :componentPath="activeTemplate.componentPath"
-                    :schemaMeta="activeTemplate.schemaMeta"
+                    :activeTemplate="activeTemplate"
                     :canRelease="true"
                     ref="TemplateRenderRef"
                     @change="handleFormChange"
+                    @release="handleTempAction('deleteTableItem', $event)"
                 />
             </template>
         </div>
@@ -104,13 +111,36 @@ const beforeSelectTempAsk = async (nextTemplateItem: ITemplateDataItem) => {
 
 /**
  * @function
+ * @desc 处理模版操作
+ */
+const handleTempAction = async (
+    action: 'signTemp' | 'saveTemp' | 'deleteTemp' | 'deleteTableItem', 
+    record: any
+) => {
+    if (action === 'saveTemp') {
+        /** 保存模版 */
+    } else if (action === 'deleteTemp') {
+        /** 删除当前的采样模版 */
+        await message.confirm(`是否确认删除当前模版?`, '提示');
+        message.success('删除成功');
+    } else if (action === 'signTemp') {
+        /** 签名 */
+    } else if (action === 'deleteTableItem') {
+        /** 删除当前采样模版下的列表项 */
+        await message.confirm(`是否确认删除当前列表项?`, '提示');
+        message.success('删除成功');
+    }
+}
+
+/**
+ * @function
  * @desc 加载模版详情
  */
 const loadTempDetail = (templateItem: ITemplateDataItem) => {
     if (!templateItem.id) {
         return;
     }
-    debugger
+    
     loading.value = true;
     apis.getSampleTemplateData({
         id: templateItem.id
@@ -124,7 +154,7 @@ const loadTempDetail = (templateItem: ITemplateDataItem) => {
             activeTemplate.value = {
                 ...activeTemplate.value!,
                 ...pick(templateMetaInfo, [
-                    'componentPath', 'schemaMeta'
+                    'componentPath', 'schemaMeta', 'global'
                 ])
             };
         }
@@ -162,7 +192,7 @@ watch(() => props.templateList, (templateList: ITemplateDataItem[]) => {
  * @desc 表单发生变化
  */
 const handleFormChange = (event: any) => {
-
+    debugger
 }
 
 </script>

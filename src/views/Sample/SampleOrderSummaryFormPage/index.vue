@@ -1,18 +1,24 @@
 <template>
   <ContentWrap>
-    <el-tabs v-model="activeTab" type="card">
-      <el-tab-pane label="采样单" name="baseDetail">
-        <SampleForm 
-          :templateList="templateList"
-        />
-      </el-tab-pane>
-      <el-tab-pane label="仪器使用记录" name="useRecord">
-        <DevelopingResult />
-      </el-tab-pane>
-      <el-tab-pane label="仪器校准记录" name="calibrationRecord">
-        <DevelopingResult />
-      </el-tab-pane>
-    </el-tabs>
+    <div class="SampleOrderFormPage">
+      <el-tabs v-model="activeTab" type="card">
+        <el-tab-pane label="采样单" name="baseDetail">
+          <SampleForm 
+            :templateList="templateList"
+          />
+        </el-tab-pane>
+        <el-tab-pane label="仪器使用记录" name="useRecord">
+          <DevelopingResult />
+        </el-tab-pane>
+        <el-tab-pane label="仪器校准记录" name="calibrationRecord">
+          <DevelopingResult />
+        </el-tab-pane>
+      </el-tabs>
+
+      <div class="SampleOrderFormPage-operation">
+        <el-tag class="elTagOperation" size="small" type="danger" @click="handleTempAction('deleteAll')">释放</el-tag>
+      </div>
+    </div>
   </ContentWrap>
 </template>
 <script lang="ts" setup>
@@ -34,6 +40,14 @@ const sampleOrderDetail = ref(null);
 
 /** 模版数据 */
 const templateList = ref<ITemplateDataItem[]>([]);
+
+/**
+ * @function
+ * @desc 模版操作
+ */
+const handleTempAction = (action: 'deleteAll') => {
+
+}
 
 /**
  * @function

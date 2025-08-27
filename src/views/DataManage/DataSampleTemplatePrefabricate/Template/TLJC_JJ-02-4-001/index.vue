@@ -207,7 +207,7 @@
                 />
             </template>
         </div>
-        <div class="TableFormRender">
+        <div class="TableFormRender" v-if="!activeTemplate.global">
             <TableFormRender 
                 :formJson="formJson"
                 :value="formItems"
@@ -226,17 +226,18 @@ import ChooseFactorMethodDialog from '@/views/DataManage/FactorMethodListManage/
 import { cloneDeep } from 'lodash-es';
 import { generateUUID } from '@/utils';
 import dayjs from 'dayjs';
-import type { IValue } from '@/views/DataManage/DataSampleTemplatePrefabricate/index';
+import type { IValue, ITemplateData } from '@/views/DataManage/DataSampleTemplatePrefabricate/index';
 
 /** 传递的参数 */
 const props = defineProps<{
     value: IValue
     formJson: string;
     canRelease: boolean
+    activeTemplate: ITemplateData
 }>();
 
 /** emit事件 */
-const emit = defineEmits(['change']);
+const emit = defineEmits(['change', 'release']);
 
 const formRef = ref<FormInstance>();
 const TableFormRenderRef = ref<any>();
@@ -313,8 +314,15 @@ watch(() => [props.formJson, props.value], ([formJson, value]) => {
     }
 }, { immediate: true });
 
-const handleTableFormChange = (e: any) => {
-    
+/**
+ * @function
+ * @desc 表单发生变化
+ */
+const handleTableFormChange = (event: any) => {
+    const { action, record } = event;
+    if (action === 'release') {
+        emit('release', record);
+    }
 }
 
 /**

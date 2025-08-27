@@ -147,7 +147,7 @@
                 </el-row>
             </el-form>
         </div>
-        <div class="TableFormRender">
+        <div class="TableFormRender" v-if="!activeTemplate.global">
             <TableFormRender 
                 :formJson="formJson"
                 :value="formItems"
@@ -166,17 +166,18 @@ import ChooseFactorMethodDialog from '@/views/DataManage/FactorMethodListManage/
 import { cloneDeep } from 'lodash-es';
 import { generateUUID } from '@/utils';
 import dayjs from 'dayjs';
-import type { IValue } from '@/views/DataManage/DataSampleTemplatePrefabricate/index';
+import type { IValue, ITemplateData } from '@/views/DataManage/DataSampleTemplatePrefabricate/index';
 
 /** 传递的参数 */
 const props = defineProps<{
     value: any
     formJson: string;
     canRelease: boolean
+    activeTemplate: ITemplateData
 }>();
 
 /** emit事件 */
-const emit = defineEmits(['change']);
+const emit = defineEmits(['change', 'release']);
 
 const formRef = ref<FormInstance>();
 const TableFormRenderRef = ref<any>();
@@ -187,7 +188,7 @@ const formItems = ref<any[]>([]);
  * @function
  * @desc 预览状态下，如果没有数据，这默认创建一些无值数据
  */
- const initTableData = (formJson: string) => {
+const initTableData = (formJson: string) => {
     const { meta: { itemFields } } = JSON.parse(formJson);
     if (Array.isArray(itemFields)) {
         const resultObj = {};
@@ -220,6 +221,17 @@ watch(() => [props.formJson, props.value], ([formJson, value]) => {
         formItems.value = items || [];
     }
 }, { immediate: true });
+
+/**
+ * @function
+ * @desc 表单发生变化
+ */
+const handleTableFormChange = (event: any) => {
+    const { action, record } = event;
+    if (action === 'release') {
+        emit('release', record);
+    }
+}
 
 /**
  * @function
