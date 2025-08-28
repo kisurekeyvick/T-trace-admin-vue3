@@ -126,9 +126,9 @@
       <el-table-column align="left" width="200" show-overflow-tooltip label="项目名称" prop="projectName" />
       <el-table-column align="left" min-width="150" label="样品种类" prop="sampleTypeName" />
       <el-table-column align="left" width="200" show-overflow-tooltip label="被测单位" prop="customerName" />
-      <el-table-column align="left" min-width="150" label="采样地点" prop="detectionName" />
+      <el-table-column align="left" min-width="200" show-overflow-tooltip label="采样地点" prop="detectionName" />
       <el-table-column align="left" min-width="150" label="周期" prop="cycleFormat" />
-      <el-table-column align="left" min-width="150" label="属性" prop="attribute" />
+      <!-- <el-table-column align="left" min-width="150" label="属性" prop="attribute" /> -->
       <el-table-column align="left" width="180" label="采样日期" prop="samplingDate" :formatter="dateFormatter2" />
       <el-table-column align="left" min-width="150" label="采样状态" prop="samplingStatus">
         <template #default="scope">

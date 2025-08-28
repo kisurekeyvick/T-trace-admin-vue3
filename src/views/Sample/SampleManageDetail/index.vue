@@ -43,8 +43,8 @@
             clearable class="!w-240px" 
             placeholder="请选择"
           >
-            <el-option label="已创建采样单" :value="true" />
-            <el-option label="未创建采样单" :value="false" />
+            <el-option label="已创建采样单" :value="1" />
+            <el-option label="未创建采样单" :value="0" />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -89,9 +89,9 @@
         <el-table-column align="left" min-width="150" label="采样频次" prop="frequencyFormat" />
         <!-- <el-table-column align="left" min-width="150" label="属性" prop="attribute" /> -->
         <el-table-column align="left" min-width="150" label="周期" prop="cycleFormat" />
-        <el-table-column align="left" min-width="150" label="数据状态" prop="isCreateFormat">
+        <el-table-column align="left" min-width="150" label="数据状态" prop="statusFormat">
           <template #default="scope">
-            <el-tag>{{ scope.row.isCreateFormat }}</el-tag>
+            <el-tag>{{ scope.row.statusFormat }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
@@ -267,7 +267,7 @@ const getList = async () => {
     
     const { list: dataList, total: totalValue } = await apis.getEntrustSampleDetailList(payload);
     list.value = dataList.map(item => {
-      const { frequency, cycle, sampleTypeId, products, samplingOrderId } = item;
+      const { frequency, cycle, sampleTypeId, products, status } = item;
       const target = flatSampleTypeOptions.value.find(samp => samp.value === sampleTypeId);
       const detectionFactorList = (products || []).map(i => i.detectionFactor['detectionName']);
 
@@ -277,7 +277,7 @@ const getList = async () => {
         cycleFormat: `第${cycle}周期`,
         frequencyFormat: `第${frequency}频次`,
         detectionFactorList,
-        isCreateFormat: samplingOrderId ? '已创建采样单' : '未创建采样单'
+        statusFormat: status === 1 ? '已创建采样单' : '未创建采样单'
       }
     });
 
@@ -384,7 +384,7 @@ const updateTabInfoByRouteQuery = () => {
   const { entrustId, action, sampleTypeId } = query as any;
   Object.assign(queryParams, {
     entrustContractId: entrustId,
-    sampleTypeId: Number(sampleTypeId)
+    sampleTypeId: sampleTypeId ? Number(sampleTypeId) : undefined
   });
   actionRef.value = action;
 }
