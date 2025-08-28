@@ -1,5 +1,5 @@
 <template>
-    <!-- TLJC JJ-02-6-004污染源环境噪声测量原始记录 -->
+    <!-- TLJC JJ-02-6-004结构传播敏感建筑物室内噪声监测原始记录 -->
     <div class="TLJCJJ026004">
         <div class="BaseFormRender">
             <el-form

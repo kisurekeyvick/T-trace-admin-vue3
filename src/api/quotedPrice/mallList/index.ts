@@ -18,6 +18,11 @@ export const getMallList = (params: any) => {
   return request.get({ url: 'trace/product/page', params,  })
 }
 
+/** 【报价管理】【价格配置】分页V2 */
+export const getMallPage = (params: any) => {
+  return request.get({ url: 'trace/product/list', params,  })
+}
+
 /** 【报价管理】【价格配置】详情 */
 export const getMallDetail = (params: any) => {
   return request.get({ url: 'trace/product/get', params,  })

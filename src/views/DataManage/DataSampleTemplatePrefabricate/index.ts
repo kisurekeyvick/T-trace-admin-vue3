@@ -300,7 +300,7 @@ export const mapFileList: {
         component: JJ026003,
     },
     [TemplateEnum.TLJCJJ026004]: {
-        label: 'TLJC JJ-02-6-004污染源环境噪声测量原始记录',
+        label: 'TLJC JJ-02-6-004结构传播敏感建筑物室内噪声监测原始记录',
         key: TemplateEnum.TLJCJJ026004,
         filePath: `${filePreifx}/TLJC_JJ-02-6-004/index.vue`,
         component: JJ026004,

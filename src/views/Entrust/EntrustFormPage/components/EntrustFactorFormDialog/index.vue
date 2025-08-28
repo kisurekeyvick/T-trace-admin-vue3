@@ -34,7 +34,7 @@
             <template #default="scope">
               <el-tree-select
                 v-model="scope.row.sampleTypeId"
-                :data="sampleTypeOptions"
+                :data="finalSampleTypeOptions"
                 check-strictly
                 filterable
                 :disabled="action === 'edit'"
@@ -120,7 +120,7 @@
         :data="factorMethodTableList"
         border
         :row-class-name="tableRowClassName"
-        max-height="650"
+        max-height="450"
       >
         <el-table-column align="left" fixed min-width="350" show-overflow-tooltip label="方法因子" prop="name" />
         <el-table-column align="left" fixed min-width="200" label="关联检测因子" show-overflow-tooltip prop="detectionName">
@@ -215,6 +215,7 @@ const props = defineProps<{
 
 /** 分包类型 */
 const subcontractingTypeOptions = ref<IOptions>(getSubcontractingTypeOptions());
+const finalSampleTypeOptions = ref<IOptions>(props.sampleTypeOptions);
 
 /** 弹窗、表单 */
 const dialogVisible = ref<boolean>(true);
@@ -438,12 +439,16 @@ const submit = async () => {
      */
     const useApi = props.action === 'add' ? apis.createEntrustFactor : apis.updateEntrustFactor;
     const promiseAll = formData.factorMethodList.map(item => {
-      const { detectionMethodId, detectionMethodName, subcontractingStatus, analysis , id} = item;
-      debugger
+      const { detectionMethodId, detectionMethodName, subcontractingStatus, analysis, id, sampleTypeId} = item;
+      const sampleTypeTarget = finalSampleTypeOptions.value.find(i => i.value === sampleTypeId);
+
       return useApi({
         ...pick(item, ['sampleTypeId', 'detectionFactorId',
           'subcontractingType', 'chemicalCompound'
         ]),
+        ...sampleTypeTarget && {
+          sampleTypeName: sampleTypeTarget.label
+        },
         analysis: analysis ? 1 : 0,
         productId: id,// 补充id
         subcontractingStatus,
@@ -473,22 +478,38 @@ const submit = async () => {
  */
 const initFormData = () => {
   if (props.action === 'edit') {
-    const { monitoringMethodBasis, monitoringMethodBasisName, detectionFactorName, analysis } = props.record;
+    const { 
+      monitoringMethodBasis, monitoringMethodBasisName, detectionFactorName, analysis,
+      sampleTypeId, sampleTypeName
+    } = props.record;
+    const sampleTypeTarget = props.sampleTypeOptions.find(i => i.value === sampleTypeId);
+
     const item: any = {
       ...pick(props.record, [
-        'detectionFactor', 'sampleTypeId', 'subcontractingType'
+        'detectionFactor', 'subcontractingType'
       ]),
+      sampleTypeId, sampleTypeName,
       analysis: analysis === 1,
       detectionFactorName: detectionFactorName,
       detectionMethodId: monitoringMethodBasis,
       detectionMethodName: monitoringMethodBasisName,
       subcontractingStatus: props.record.subcontractingStatus,
-      };
+    };
     
     formData.factorMethodList = [item];
+    if (!sampleTypeTarget) {
+      finalSampleTypeOptions.value = [{
+        label: sampleTypeName,
+        value: sampleTypeId
+      }];
+    } else {
+      finalSampleTypeOptions.value = cloneDeep(props.sampleTypeOptions);
+    }
 
     /** 通过检测因子倒查方法因子 */
-    // loadMallList(detectionFactorName);
+    loadMallList(detectionFactorName);
+  } else {
+    finalSampleTypeOptions.value = cloneDeep(props.sampleTypeOptions);
   }
 }
 
@@ -496,12 +517,19 @@ const initFormData = () => {
  * @function
  * @desc 基于检测因子，获取方法因子
  */
-const loadMallList = (detectionFactorName: string) => {
-  MallApis.getMallList({
-    detectionFactorName
+const loadMallList = (detectionName: string) => {
+  MallApis.getMallPage({
+    detectionName
   }).then((res) => {
     if (res) {
-      factorMethodTableList.value = res
+      factorMethodTableList.value = (res || []).map(item => {
+        const { detectionFactor } = item;
+        return {
+          ...detectionFactor,
+          ...item,
+          detectionFactorName: detectionFactor['detectionName']
+        };
+      });
     }
   })
 }
