@@ -28,6 +28,33 @@
           <el-option label="自营" :value="false" />
         </el-select>
       </el-form-item>
+      <!-- <el-form-item label="关联检测因子:" prop="detectionName">
+        <el-input
+          v-model="queryParams.detectionName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入"
+        />
+      </el-form-item> -->
+      <el-form-item label="分类:" prop="sampleTypeId">
+        <el-tree-select
+          v-model="queryParams.sampleTypeId"
+          :data="sampleTypeOptions"
+          check-strictly
+          clearable
+          filterable
+          :render-after-expand="false"
+          style="width: 240px"
+        />
+      </el-form-item>
+      <!-- <el-form-item label="关联检测方法:" prop="detectionMethodName">
+        <el-input
+          v-model="queryParams.detectionMethodName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入"
+        />
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
@@ -144,6 +171,9 @@ const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
   name: '',
+  sampleTypeId: undefined,
+  // detectionName: '',
+  // detectionMethodName: '',
   isSubContractFactor: undefined,
 });
 
