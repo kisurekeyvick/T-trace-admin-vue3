@@ -88,8 +88,8 @@ watch(
   () => props.modelValue,
   (modelValue: string) => {
     if (modelValue) {
-      signaturePicture.value = modelValue;
       const url = formatAvatarUrl(modelValue);
+      signaturePicture.value = url;
       srcList.value = [url];
     }
   },

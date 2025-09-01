@@ -339,7 +339,12 @@ const onGetFormData = () => {
                     samplingDate: samplingDate ? dayjs(samplingDate).format('YYYY-MM-DD') : '',
                     methodSource: factorMethodInfo?.value?.name || ''
                 });
-                const items = await TableFormRenderRef.value.onGetFormData();
+                
+                let items = [];
+                if (TableFormRenderRef?.value) {
+                    items = await TableFormRenderRef.value.onGetFormData();
+                }
+                
                 resolve({ common, items });
             }
         });

@@ -17,6 +17,21 @@ export const getSampleOrderSummaryList = (params: any) => {
   return request.get({ url: 'trace/sampling-order/page', params })
 }
 
+/** 【检测采样】【采样方案】【采样单汇总】删除/汇总 */
+export const deleteSampleOrderSummaryItem = (params: any) => {
+  return request.delete({ url: 'trace/sampling-order/delete', params })
+}
+
+/** 【检测采样】【采样方案】【采样单汇总】释放采样单数据 */
+export const deleteSampleTempDataBySummaryItem = (params: any) => {
+  return request.delete({ url: 'trace/sampling-template-data/delete', params })
+}
+
+/** 【检测采样】【采样方案】【采样单汇总】释放采样单样品数据 */
+export const deleteSampleDataBySummaryItem = (params: any) => {
+  return request.delete({ url: 'trace/sampling-data/delete', params })
+}
+
 /** 【检测采样】【采样方案】【采样单】详情 */
 export const getSampleOrderDetail = (params: any) => {
   return request.get({ url: 'trace/sampling-order/get', params })

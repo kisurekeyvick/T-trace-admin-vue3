@@ -44,6 +44,8 @@ import { pick } from 'lodash-es';
 const message = useMessage();
 const router = useRouter();
 
+const { query } = router.currentRoute.value;
+
 const activeTab = ref<string>('baseDetail');
 
 /** 采样单详情数据集合 */
@@ -64,9 +66,10 @@ const releaseDialogProps = ref<{
  * @desc 模版操作
  */
 const handleTempAction = (action: 'deleteAll') => {
+  const { orderId } = query;
   releaseDialogProps.value = {
     show: true,
-    params: {},
+    params: { id: orderId },
     action: 'deleteAll'
   };
 }
@@ -89,7 +92,6 @@ const handleTempAction = (action: 'deleteAll') => {
  * @desc 加载详情
  */
 const loadDetail = () => {
-  const { query } = router.currentRoute.value;
   const { orderId } = query;
   apis.getSampleOrderDetail({
     id: orderId

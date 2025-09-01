@@ -31,9 +31,9 @@
       label-width="90px"
       v-loading="formProps.loading"
     >
-      <el-form-item label="释放备注:" prop="remark">
+      <el-form-item label="释放备注:" prop="releaseRemark">
         <el-input 
-          v-model="formData.remark"
+          v-model="formData.releaseRemark"
           :rows="5"
           type="textarea"
           clearable
@@ -65,9 +65,9 @@ const props = defineProps<{
 
 const dialogVisible = ref<boolean>(true);
 const formRef = ref<FormInstance>();
-const formData = reactive<{ remark: string }>({ remark: '' });
+const formData = reactive<{ releaseRemark: string }>({ releaseRemark: '' });
 const formRule = reactive<FormRules<any>>({
-  remark: [{  required: true, message: '请输入释放备注', trigger: 'blur' }],
+  releaseRemark: [{  required: true, message: '请输入释放备注', trigger: 'blur' }],
 });
 const formProps = ref<{
   loading: boolean
@@ -96,18 +96,40 @@ const submit = () => {
       return;
     }
 
-    message.success('提交成功');
-    emit('complete', formData);
-
-    // apis.sampleOrderRemark({
-    //   ...(props.params || {}),
-    //   ...formData
-    // }).then((res) => {
-    //   if (res) {
-    //     message.success('提交成功');
-    //     emit('complete', formData);
-    //   }
-    // });
+    if (props.action === 'deleteAll') {
+      /** 删除采样单汇总项 */
+      apis.deleteSampleOrderSummaryItem({
+        ...formData,
+        ...props.params
+      }).then((res) => {
+        if (res) {
+          message.success('释放成功');
+          emit('complete', formData);
+        }
+      });
+    } else if (props.action === 'deleteTemp') {
+      /** 释放采样单数据 */
+      apis.deleteSampleTempDataBySummaryItem({
+        ...formData,
+        ...props.params
+      }).then((res) => {
+        if (res) {
+          message.success('释放成功');
+          emit('complete', formData);
+        }
+      });
+    } else if (props.action === 'deleteTableItem') {
+      /** 释放采样单样品数据 */
+      apis.deleteSampleDataBySummaryItem({
+        ...formData,
+        ...props.params
+      }).then((res) => {
+        if (res) {
+          message.success('释放成功');
+          emit('complete', formData);
+        }
+      });
+    }
   });
 }
 

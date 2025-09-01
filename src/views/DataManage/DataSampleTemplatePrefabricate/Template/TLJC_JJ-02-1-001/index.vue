@@ -246,7 +246,12 @@ const onGetFormData = () => {
                     ...cloneDeep(formData.value),
                     samplingDate: samplingDate ? dayjs(samplingDate).format('YYYY-MM-DD') : '',
                 });
-                const items = await TableFormRenderRef.value.onGetFormData();
+
+                let items = [];
+                if (TableFormRenderRef?.value) {
+                    items = await TableFormRenderRef.value.onGetFormData();
+                }
+                
                 resolve({ common, items });
             }
         });

@@ -12,8 +12,8 @@
                     </el-tag>
                 </template>
             </div>
-            <div class="templateOperation">
-                <el-tag class="elTagOperation" size="small" type="primary" @click="handleTempAction('signTemp')">签名</el-tag>
+            <div class="templateOperation" v-if="templateList.length > 0">
+                <el-tag class="elTagOperation" size="small" type="primary" @click="handleSignAction('show')">签名</el-tag>
                 <el-tag class="elTagOperation" size="small" type="success" @click="handleTempAction('saveTemp')">保存</el-tag>
                 <el-tag class="elTagOperation" size="small" type="danger" @click="handleTempAction('deleteTemp')">删除</el-tag>
             </div>
@@ -41,6 +41,15 @@
                 @complete="handleReleaseAction('complete')"
             />
         </template>
+
+        <template v-if="signSampleProps.show">
+            <SignSample 
+                title="签名"
+                :params="signSampleProps.params"
+                @close="handleSignAction('close')"
+                @complete="handleSignAction('complete')"
+            />
+        </template>
     </div>
 </template>
 <script lang="ts" setup>
@@ -51,6 +60,7 @@ import type { IValue } from '@/views/DataManage/DataSampleTemplatePrefabricate/i
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { cloneDeep, pick } from 'lodash-es';
 import ReleaseDialog from '../ReleaseDialog/index.vue';
+import SignSample from '../SignSample/index.vue';
 
 const message = useMessage();
 
@@ -71,7 +81,13 @@ const releaseDialogProps = ref<{
     show: boolean
     params: any
     action: string
-}>({ show: false, params: {}, action: '' })
+}>({ show: false, params: {}, action: '' });
+
+/** 签名弹窗 */
+const signSampleProps = ref<{
+    show: boolean
+    params: any
+}>({ show: false, params: {}, });
 
 /** 表单数据 */
 const loading = ref(false);
@@ -144,12 +160,29 @@ const handleTempAction = async (
         message.success('保存成功');
     } else if (action === 'deleteTemp') {
         /** 删除当前的采样模版 */
-        handleReleaseAction('show', 'deleteTemp');
-    } else if (action === 'signTemp') {
-        /** 签名 */
+        handleReleaseAction('deleteTemp');
     } else if (action === 'deleteTableItem') {
         /** 删除当前采样模版下的列表项 */
-        handleReleaseAction('show', 'deleteTableItem');
+        handleReleaseAction('deleteTableItem');
+    }
+}
+
+/**
+ * @function
+ * @desc 签名操作
+ */
+const handleSignAction = (
+    action: 'show' | 'close' | 'complete', 
+) => {
+    if (action === 'show') {
+        signSampleProps.value = {
+            show: true,
+            params: { id: activeTemplate.value?.id }
+        };
+    } else if (action === 'close') {
+        signSampleProps.value.show = false;
+    } else if (action === 'complete') {
+        signSampleProps.value.show = false;
     }
 }
 
@@ -157,13 +190,21 @@ const handleTempAction = async (
  * @function
  * @desc 释放操作
  */
-const handleReleaseAction = (action: 'show' | 'close' | 'complete', record?: any) => {
-    if (action === 'show') {
+const handleReleaseAction = (
+    action: 'deleteTemp' | 'deleteTableItem' | 'close' | 'complete', 
+    record?: any
+) => {
+    if (action === 'deleteTemp') {
         releaseDialogProps.value = {
             show: true,
-            params: {},
-            action: record,
-            //subTitle: record === 'deleteTemp' ? '是否确认释放当前采样模版吗?' : '是否确认释放当前测点吗?'
+            params: { id: activeTemplate.value?.id },
+            action,
+        };
+    } else if (action === 'deleteTableItem') {
+        releaseDialogProps.value = {
+            show: true,
+            params: { id: record?.id },
+            action,
         };
     } else if (action === 'close') {
         releaseDialogProps.value.show = false;
