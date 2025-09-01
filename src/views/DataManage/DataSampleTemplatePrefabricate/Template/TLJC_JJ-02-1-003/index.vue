@@ -10,12 +10,12 @@
                 <el-row :gutter="24" class="baseFormRow">
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="项目名称" 
-                            prop="projectName"
+                            label="项目性质" 
+                            prop="projectType"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
                             <el-input 
-                                v-model="formData.projectName"
+                                v-model="formData.projectType"
                                 placeholder="请输入"
                                 clearable
                             />
@@ -37,16 +37,20 @@
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
                             label="水域功能类别" 
-                            prop="category"
+                            prop="waterAreaType"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
-                            1
+                            <el-input 
+                                v-model="formData.waterAreaType"
+                                placeholder="请输入"
+                                clearable
+                            />
                         </el-form-item>
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
                             label="采样日期" 
-                            prop="sampleDate"
+                            prop="planSamplingDate"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
                             <el-date-picker
@@ -61,20 +65,11 @@
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
                             label="采样工具" 
-                            prop="tool"
-                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
-                        >
-                            1
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="8" class="baseFormCol">
-                        <el-form-item 
-                            label="采样位置及层次" 
-                            prop="location"
+                            prop="sampleTool"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
                             <el-input 
-                                v-model="formData.location"
+                                v-model="formData.sampleTool"
                                 placeholder="请输入"
                                 clearable
                             />
@@ -82,11 +77,15 @@
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="水域功能类别" 
-                            prop="category"
+                            label="采样位置及层次" 
+                            prop="sampleLocation"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
-                            1
+                            <el-input 
+                                v-model="formData.sampleLocation"
+                                placeholder="请输入"
+                                clearable
+                            />
                         </el-form-item>
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
@@ -132,7 +131,7 @@
                             </el-input-number>
                         </el-form-item>
                     </el-col>
-                    <el-col :span="24" class="baseFormCol">
+                    <el-col :span="16" class="baseFormCol">
                         <el-form-item 
                             label="采样和分析方法及来源" 
                             prop="sampleMetod"
@@ -140,6 +139,19 @@
                         >
                             <el-input 
                                 v-model="formData.sampleMetod"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="前处理" 
+                            prop="preTreatment"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.preTreatment"
                                 placeholder="请输入"
                                 clearable
                             />

@@ -63,7 +63,7 @@
           "label": "水域功能类别"
         },
         {
-          "prop": "samplingDate",
+          "prop": "planSamplingDate",
           "type": "timePicker",
           "label": "采样日期"
         },
