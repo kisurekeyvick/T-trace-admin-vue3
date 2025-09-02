@@ -274,10 +274,9 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { detectionFactor, isSubContractFactor } = item;
+    const { isSubContractFactor } = item;
 
     return {
-      ...detectionFactor,
       ...item,
       isSubContractFactorFormat: getSubContractFactorFormat(isSubContractFactor)
     }

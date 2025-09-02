@@ -282,13 +282,12 @@ const getList = async () => {
   });
 
   list.value = dataList.map((item, index) => {
-    const { detectionFactor, isSubContractFactor } = item;
+    const { isSubContractFactor } = item;
     if (selectedFactor.value && selectedFactor.value.id === item.id) {
       radio.value = index;
     }
 
     return {
-      ...detectionFactor,
       ...item,
       isSubContractFactorFormat: getSubContractFactorFormat(isSubContractFactor)
     }

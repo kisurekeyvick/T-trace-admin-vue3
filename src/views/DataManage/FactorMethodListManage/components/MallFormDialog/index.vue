@@ -20,7 +20,7 @@
             :data="detectionFactorList"
             border
           >
-            <el-table-column align="left" width="200" label="关联检测因子" prop="factor">
+            <el-table-column align="left" width="250" label="关联检测因子" prop="factor">
               <template #default="scope">
                 <div>
                   <template v-if="scope?.row?.factor">
@@ -66,7 +66,7 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column align="left" width="300" label="关联采样模版" prop="method">
+            <el-table-column align="left" width="250" label="关联采样模版" prop="method">
               <template #default="scope">
                 <div class="">
                   <template v-if="scope.row?.template?.name">
@@ -285,35 +285,32 @@ const loadDetail = () => {
       //@ts-ignore
       formData.value = {
         ...pick(res, [
-          'name', 'description', 'detectionFactor',
+          'name', 'description',
           'price', 'type', 
-          // 'duration', 'instrumentMiddleCategories', 'mediums', 
           'isSubContractFactor', 'sampleTypeId'
         ]),
       };
 
+      const { detectionMethodId, detectionMethodName } = res;
+      const factor = {
+        ...pick(res, [
+          'detectionId', 'detectionName',
+        ]),
+        id: res.detectionId,
+        name: res.detectionName
+      };
+      const method = {
+        id: Number(detectionMethodId),
+        name: detectionMethodName
+      };
+      const template = {
+        id: res['templateMetaId'],
+        name: res['templateMetaName']
+      };
 
-      detectionFactorList.value = [res.detectionFactor].map(item => {
-        const originFactor = item;
-        const { detectionMethodId, detectionMethodName } = originFactor;
-        const factor = {
-          originId: originFactor.id,
-          ...pick(originFactor, [
-            'detectionId', 'detectionName',
-          ]),
-          id: originFactor.detectionId,
-          name: originFactor.detectionName
-        };
-        const method = {
-          id: Number(detectionMethodId),
-          name: detectionMethodName
-        };
-        const template = {
-          id: res['templateMetaId'],
-          name: res['templateMetaName']
-        };
-        return { factor, method, template, uuid: generateUUID };
-      });
+      detectionFactorList.value = [{
+        factor, method, template, uuid: generateUUID()
+      }];
     }
   });
 }
@@ -466,7 +463,6 @@ const submit = () => {
     }
 
     formProps.value.loading = true;
-    /** Warning: 目前只会存在一个检测因子，以后可能会拓展出来 */
     const [ detectionFactor ] = detectionFactorList.value;
     // const name = detectionFactor.factor.name;
     const { template } = detectionFactor;
@@ -479,15 +475,7 @@ const submit = () => {
       });
     }
 
-    const payload = {
-      ...pick(formData.value, [
-        'type', 'sampleTypeId', 'isSubContractFactor','price', 
-        'description', 
-        // 'mediums', 'instrumentMiddleCategories', 'duration', 
-      ]),
-      name: formData.value.name,
-      ...templateInfo,
-      detectionFactor: detectionFactorList.value.map(item => {
+    const finalDetectionFactor = detectionFactorList.value.map(item => {
         const { factor, method } = item;
         return {
           ...item.originId && {
@@ -500,7 +488,17 @@ const submit = () => {
           detectionMethodName: method.name,
           count: 1
         }
-      })[0]
+    })[0];
+
+    const payload = {
+      ...pick(formData.value, [
+        'type', 'sampleTypeId', 'isSubContractFactor','price', 
+        'description', 
+        // 'mediums', 'instrumentMiddleCategories', 'duration', 
+      ]),
+      name: formData.value.name,
+      ...templateInfo,
+      ...finalDetectionFactor
     };
     debugger
     const useApiFunc = props.action === 'edit' ? apis.updateMall({
