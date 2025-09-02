@@ -67,6 +67,7 @@
                   class="table-head_tagItem"
                   closable
                   @close="handleClearFactor(index)"
+                  v-if="selectedItem?.detectionName"
                 >{{ selectedItem?.detectionName }}</el-tag>
             </template>
           </template>
@@ -82,6 +83,7 @@
               class="table-head_tagItem"
               closable
               @close="handleClearFactor(-1)"
+              v-if="selectedFactor?.detectionName"
             >{{ selectedFactor?.detectionName }}</el-tag>
           </template>
           <template v-else>
@@ -102,9 +104,9 @@
         >
           <el-table-column align="left" fixed type="selection" :selectable="selecMultipleTable" width="55" />
           <el-table-column align="left" fixed min-width="350" show-overflow-tooltip label="方法因子" prop="name" />
-          <el-table-column align="left" fixed min-width="200" label="关联检测因子" show-overflow-tooltip prop="detectionName">
+          <el-table-column align="left" min-width="200" label="关联检测因子" show-overflow-tooltip prop="detectionName">
             <template #default="scope">
-              <el-tag class="elTag" type="primary">{{ scope.row.detectionName }}</el-tag>
+              <el-tag class="elTag" type="primary" v-if="scope.row.detectionName">{{ scope.row.detectionName }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column align="left" min-width="200" label="关联采样模版" show-overflow-tooltip prop="templateMetaName">
@@ -145,9 +147,9 @@
             </template>
           </el-table-column>
           <el-table-column align="left" fixed min-width="350" show-overflow-tooltip label="方法因子" prop="name" />
-          <el-table-column align="left" fixed min-width="200" label="关联检测因子" show-overflow-tooltip prop="detectionName">
+          <el-table-column align="left" min-width="200" label="关联检测因子" show-overflow-tooltip prop="detectionName">
             <template #default="scope">
-              <el-tag class="elTag" type="primary">{{ scope.row.detectionName }}</el-tag>
+              <el-tag class="elTag" type="primary" v-if="scope.row.detectionName">{{ scope.row.detectionName }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column align="left" min-width="200" label="关联采样模版" show-overflow-tooltip prop="templateMetaName">
@@ -155,7 +157,7 @@
               <el-tag class="elTag" type="primary" v-if="scope.row.templateMetaName">{{ scope.row.templateMetaName }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column align="left" fixed min-width="400" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
+          <el-table-column align="left" min-width="400" label="检测方法" show-overflow-tooltip prop="detectionMethodName" />
           <el-table-column align="left" min-width="100" label="是否分包" show-overflow-tooltip prop="isSubContractFactorFormat">
             <template #default="scope">
               <template v-if="scope.row.isSubContractFactorFormat">
