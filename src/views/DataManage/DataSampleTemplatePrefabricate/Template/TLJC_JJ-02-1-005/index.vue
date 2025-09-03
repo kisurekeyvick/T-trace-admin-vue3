@@ -5,7 +5,7 @@
             <el-form
                 ref="formRef"
                 :model="formData"
-                label-width="160px"
+                label-width="110px"
             >
                 <el-row :gutter="24" class="baseFormRow">
                     <el-col :span="8" class="baseFormCol">
@@ -40,7 +40,11 @@
                             prop="category"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
-                            1
+                            <el-input 
+                                v-model="formData.category"
+                                placeholder="请输入"
+                                clearable
+                            />
                         </el-form-item>
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
@@ -64,7 +68,11 @@
                             prop="tool"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
-                            1
+                            <el-input 
+                                v-model="formData.tool"
+                                placeholder="请输入"
+                                clearable
+                            />
                         </el-form-item>
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
@@ -78,15 +86,6 @@
                                 placeholder="请输入"
                                 clearable
                             />
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="8" class="baseFormCol">
-                        <el-form-item 
-                            label="水域功能类别" 
-                            prop="category"
-                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
-                        >
-                            1
                         </el-form-item>
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
@@ -136,6 +135,7 @@
                         <el-form-item 
                             label="采样和分析方法及来源" 
                             prop="sampleMetod"
+                            label-width="160px"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
                             <el-input 
@@ -145,7 +145,7 @@
                             />
                         </el-form-item>
                     </el-col>
-                    <el-col :span="24" class="baseFormCol">
+                    <el-col :span="12" class="baseFormCol">
                         <el-form-item 
                             label="前处理" 
                             prop="preDealWidth"
@@ -158,9 +158,23 @@
                             />
                         </el-form-item>
                     </el-col>
+                    <el-col :span="12" class="baseFormCol">
+                        <el-form-item 
+                            label="抽滤" 
+                            prop="suctionFiltration"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.suctionFiltration"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
                 </el-row>
             </el-form>
         </div>
+
         <div class="TableFormRender" v-if="!activeTemplate.global && formJson">
             <TableFormRender 
                 :formJson="formJson"
@@ -169,6 +183,61 @@
                 @change="handleTableFormChange"
                 ref="BaseFormRef"
             />
+        </div>
+
+        <div class="BaseFormRender">
+            <el-form
+                ref="formRef"
+                :model="formData"
+                label-width="110px"
+                label-position="right"
+            >
+                <el-row :gutter="24" class="baseFormRow">
+                    <el-col :span="24" class="baseFormCol">
+                        <el-form-item 
+                            label="样品内可能含有的干扰物" 
+                            label-width="170"
+                            prop="interfering"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.interfering"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="24" class="baseFormCol">
+                        <el-form-item 
+                            label-width="240"
+                            label="现场检测仪器设备名称、型号及编号" 
+                            prop="instrumentModel"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.instrumentModel"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="24" class="baseFormCol">
+                        <el-form-item 
+                            label="备注" 
+                            prop="remark"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                type="textarea"
+                                :rows="3"
+                                v-model="formData.remark"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+            </el-form>
         </div>
     </div>
 </template>

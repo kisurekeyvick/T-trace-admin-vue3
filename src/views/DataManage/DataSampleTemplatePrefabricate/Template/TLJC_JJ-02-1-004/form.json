@@ -1,0 +1,144 @@
+{
+    "meta": {
+        "itemFields": [
+            {
+                "prop": "samplingCode",
+                "type": "text",
+                "label": "样品编号"
+            },
+            {
+                "prop": "detectionName",
+                "type": "text",
+                "label": "测点"
+            },
+            {
+                "prop": "frequency",
+                "type": "text",
+                "label": "频次"
+            },
+            {
+                "prop": "detectionTime",
+                "type": "date-picker",
+                "label": "采样时间",
+                "formControlConfig": {
+                  "type": "date"
+                }
+            },
+            {
+                "prop": "detectionProjectName",
+                "type": "input",
+                "label": ["样品性状", "监测项目"],
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "permanganate",
+                "type": "input",
+                "label": "高猛酸盐指数",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "chlorine",
+                "type": "input",
+                "label": "1,1,2-三氯-1,2,2-三氟乙烷",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "wastewaterFlow",
+                "type": "input",
+                "label": "废水流量",
+                "header": {
+                  "sameValueBtn": true
+                }
+            }
+        ],
+        "commonFields": [
+            {
+                "prop": "projectType",
+                "type": "text",
+                "label": "项目性质",
+                "required": true
+            },
+            {
+                "prop": "organization",
+                "type": "custom",
+                "label": "被测单位名称",
+                "required": true
+            },
+            {
+                "prop": "planSamplingDate",
+                "type": "timePicker",
+                "label": "采样日期"
+            },
+            {
+                "prop": "sampleMethod",
+                "type": "input",
+                "label": "采样方式"
+            },
+            {
+                "prop": "emissionMethod",
+                "type": "number",
+                "label": "排放方式"
+            },
+            {
+                "prop": "period",
+                "type": "number",
+                "label": "采样周期"
+            },
+            {
+                "prop": "weather",
+                "type": "input",
+                "label": "天气"
+            },
+            {
+                "prop": "temperature",
+                "type": "input",
+                "label": "气温(℃)"
+            },
+            {
+                "prop": "signature",
+                "type": "custom",
+                "label": "企业当事人签字"
+            },
+            {
+                "prop": "methodSource",
+                "type": "input",
+                "label": "采样和分析方法及来源"
+            },
+
+            {
+                "prop": "interfering",
+                "type": "input",
+                "label": "样品内可能含有的干扰物"
+            },
+            {
+                "prop": "operationStatus",
+                "type": "input",
+                "label": "设施运转情况"
+            },
+            {
+                "prop": "instrumentModel",
+                "type": "input",
+                "label": "现场检测仪器设备名称、型号及编号"
+            },
+            {
+                "prop": "productionLoad",
+                "type": "input",
+                "label": "生产负荷"
+            },
+            {
+                "prop": "remark",
+                "type": "input",
+                "label": "备注"
+            }
+        ]
+    },
+    "name": "集中或分散饮用水采样记录",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}

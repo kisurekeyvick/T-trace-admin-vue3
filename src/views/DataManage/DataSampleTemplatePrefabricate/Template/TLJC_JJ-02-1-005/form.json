@@ -1,0 +1,211 @@
+{
+    "meta": {
+        "itemFields": [
+            {
+                "prop": "samplingCode",
+                "type": "text",
+                "label": "样品编号"
+            },
+            {
+                "prop": "detectionName",
+                "type": "text",
+                "label": "测点"
+            },
+            {
+                "prop": "detectionTime",
+                "type": "date-picker",
+                "label": "采样时间",
+                "formControlConfig": {
+                  "type": "date"
+                }
+            },
+            {
+                "prop": "detectionFactorName",
+                "type": "input",
+                "label": ["样品性状", "检测因子"],
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "salinity",
+                "type": "input",
+                "label": "盐度",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "methyl",
+                "type": "input",
+                "label": "2-(1-甲基-正丙基)-4,6-二硝基酚",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "ph",
+                "type": "input",
+                "label": "PH",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+
+            {
+                "prop": "dissolvedOxygen",
+                "type": "input",
+                "label": "溶解氧",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "riverFlow",
+                "type": "input",
+                "label": "河水流量",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "deepWater",
+                "type": "input",
+                "label": "水深m",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "waterLevel",
+                "type": "input",
+                "label": "水位m",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "sectionWidth",
+                "type": "input",
+                "label": "断面宽m",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "tide",
+                "type": "input",
+                "label": "潮水",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "transparency",
+                "type": "input",
+                "label": "透明度",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "REDOXPotential",
+                "type": "input",
+                "label": "氧化还原电位",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "flowDirection",
+                "type": "input",
+                "label": "流向",
+                "header": {
+                  "sameValueBtn": true
+                }
+            }
+        ],
+        "commonFields": [
+            {
+                "prop": "projectType",
+                "type": "text",
+                "label": "项目性质",
+                "required": true
+            },
+            {
+                "prop": "waterArea",
+                "type": "input",
+                "label": "水域名称",
+                "required": true
+            },
+            {
+                "prop": "waterAreaType",
+                "type": "input",
+                "label": "水域功能类别"
+            },
+            {
+                "prop": "planSamplingDate",
+                "type": "timePicker",
+                "label": "采样日期"
+            },
+            {
+                "prop": "sampleTool",
+                "type": "input",
+                "label": "采样工具"
+            },
+            {
+                "prop": "sampleLocation",
+                "type": "input",
+                "label": "采样位置及层次"
+            },
+            {
+              "prop": "period",
+              "type": "number",
+              "label": "采样周期"
+            },
+            {
+                "prop": "weather",
+                "type": "input",
+                "label": "天气"
+            },
+            {
+              "prop": "temperature",
+              "type": "input",
+              "label": "气温(℃)"
+            },
+            {
+              "prop": "methodSource",
+              "type": "input",
+              "label": "采样和分析方法及来源"
+            },
+            {
+                "prop": "preTreatment",
+                "type": "input",
+                "label": "前处理"
+            },
+            {
+                "prop": "suctionFiltration",
+                "type": "input",
+                "label": "抽滤"
+            },
+            {
+                "prop": "interfering",
+                "type": "input",
+                "label": "样品内可能含有的干扰物"
+            },
+            {
+                "prop": "instrumentModel",
+                "type": "input",
+                "label": "现场检测仪器设备名称、型号及编号"
+            },
+            {
+                "prop": "remark",
+                "type": "input",
+                "label": "备注"
+            }
+        ]
+    },
+    "name": "环境类饮用水采样记录",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}
