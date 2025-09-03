@@ -37,7 +37,7 @@ const FormComponent = ref<any>(null)
 const FormRef = ref();
 
 watch(() => props.activeTemplate, (activeTemplate: any) => {
-  if (activeTemplate.componentPath) {
+  if (activeTemplate && activeTemplate.componentPath) {
     const { componentPath } = activeTemplate;
     FormComponent.value = registerComponent(getTempFilePathByKey(componentPath));
   }

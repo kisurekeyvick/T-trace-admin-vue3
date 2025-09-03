@@ -164,8 +164,10 @@
         <template v-if="activeTab === 'templatePreview'">
           <TemplateRender 
             :value="{}"
-            :componentPath="formData.componentPath"
-            :schemaMeta="schemaMetaRaw"
+            :activeTemplate="{ 
+              componentPath: formData.componentPath,
+              schemaMeta: schemaMetaRaw
+            }"
             :canRelease="true"
           />
         </template>

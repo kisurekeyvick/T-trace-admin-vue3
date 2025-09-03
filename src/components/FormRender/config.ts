@@ -61,6 +61,10 @@ export const formatTableFormData = () => {
  * @desc 解析表单json
  */
 export const parseTableFromJson = (jsonStr: string) => {
+    if (!jsonStr) {
+        return []
+    }
+
     const data = JSON.parse(jsonStr);
     const { itemFields } = data.meta
     return itemFields;
