@@ -148,10 +148,10 @@
                 </el-row>
             </el-form>
         </div>
-        <div class="TableFormRender" v-if="!activeTemplate.global">
+        <div class="TableFormRender" v-if="!activeTemplate.global && formJson">
             <TableFormRender 
                 :formJson="formJson"
-                :value="formData.common"
+                :value="tableListData"
                 :canRelease="canRelease"
                 @change="handleTableFormChange"
                 ref="BaseFormRef"
@@ -184,21 +184,20 @@ const emit = defineEmits(['change', 'release']);
 const formRef = ref<FormInstance>();
 const TableFormRenderRef = ref<any>();
 const formData = ref<any>({});
-const formItems = ref<any[]>([]);
+const tableListData = ref<any[]>([]);
 
 /**
  * @function
  * @desc 预览状态下，如果没有数据，这默认创建一些无值数据
  */
- const initTableData = (formJson: string) => {
+const initTableData = (formJson: string) => {
     const { meta: { itemFields } } = JSON.parse(formJson);
     if (Array.isArray(itemFields)) {
         const resultObj = {};
         itemFields.forEach(i => {
-            Object.assign(resultObj, { [i]: undefined });
+            Object.assign(resultObj, { [i.prop]: undefined });
         });
-
-        formItems.value = Array(3).fill('').map(() => ({
+        tableListData.value = Array(3).fill('').map(() => ({
             uuid: generateUUID(),
             ...resultObj
         }));
@@ -209,9 +208,6 @@ watch(() => [props.formJson, props.value], ([formJson, value]) => {
     if (formJson && value && Object.keys(value).length === 0) {
         /** 纯预览下 */
         initTableData(formJson as string);
-        // const { nextFormData, nextFormConfigList } = parseBaseFormJson(formJson, props.value);
-        // formData.value = nextFormData;
-        // formConfigList.value = nextFormConfigList;
     } else if (formJson && value && Object.keys(value).length > 0) {
         /** 如果存在数据 */
         const { common, items } = value as IValue;
@@ -220,7 +216,7 @@ watch(() => [props.formJson, props.value], ([formJson, value]) => {
         // if (methodSource) {
         //     factorMethodInfo.value.name = methodSource;
         // }
-        formItems.value = items || [];
+        tableListData.value = items || [];
     }
 }, { immediate: true });
 
