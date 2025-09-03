@@ -5,7 +5,8 @@
             <el-form
                 ref="formRef"
                 :model="formData"
-                label-width="160px"
+                label-width="110px"
+                label-position="right"
             >
                 <el-row :gutter="24" class="baseFormRow">
                     <el-col :span="8" class="baseFormCol">
@@ -26,7 +27,24 @@
                             label="被测单位名称"
                             required
                         >
-                           1
+                            <template v-if="customerRef">
+                                <el-tag 
+                                class="elTagTaskItem"
+                                type="success"
+                                closable
+                                @close="handleCustomerAction('clear')"
+                                >{{ customerRef?.name }}</el-tag>
+                            </template>
+
+                            <el-button 
+                                class="elTagTaskItem-editBtn"
+                                type="primary" 
+                                plain
+                                size="small"
+                                :icon="EditPen"  
+                                circle
+                                @click="handleCustomerAction('choose')"
+                            />
                         </el-form-item>
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
@@ -114,12 +132,17 @@
                         </el-form-item>
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
+                        <span></span>
+                    </el-col>
+                    <el-col :span="24" class="baseFormCol">
                         <el-form-item 
                             label="企业当事人签字" 
                             prop="signature"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
-                            1
+                            <SignaturePad 
+                                v-model="formData.signature"
+                            />
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -134,12 +157,24 @@
                 ref="BaseFormRef"
             />
         </div>
+
+        <template v-if="chooseCustomerProps.show">
+            <ChooseCustomerDialog 
+                :title="chooseCustomerProps.title"
+                :canAddCustomer="true"
+                :choosedCustomer="chooseCustomerProps.choosedCustomer"
+                @close="handleCustomerAction('close')"
+                @complete="handleCustomerAction('complete', $event)"
+            />
+        </template>
     </div>
 </template>
 <script lang="ts" setup>
 import { Plus, Delete, Flag, EditPen, Link } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import { TableFormRender } from '@/components/FormRender/index';
+import SignaturePad from '@/components/SignaturePad/index.vue';
+import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 // import ChooseFactorMethodDialog from '@/views/DataManage/FactorMethodListManage/components/ChooseFactorMethodDialog/index.vue';
 import { cloneDeep } from 'lodash-es';
 import { generateUUID } from '@/utils';
@@ -162,6 +197,42 @@ const formRef = ref<FormInstance>();
 const TableFormRenderRef = ref<any>();
 const formData = ref<any>({});
 const tableListData = ref<any[]>([]);
+
+/** 选择客户弹窗 */
+const customerRef = ref<any>(null);
+const chooseCustomerProps = ref<{
+  show: boolean
+  title: string
+  choosedCustomer: any,
+}>({
+  show: false,
+  title: '',
+  choosedCustomer: null,
+})
+
+/**
+ * @function
+ * @desc 针对选择客户的操作
+ */
+ const handleCustomerAction = (action: 'clear' | 'choose' | 'close' | 'complete', record: any) => {
+  if (action === 'clear') {
+    /** 清空选择的客户 */
+    customerRef.value = null;
+  } else if (action === 'choose') {
+    /** 选择的客户 */
+    chooseCustomerProps.value = {
+      show: true,
+      title: '被测单位选择',
+      choosedCustomer: cloneDeep(customerRef.value || null)
+    };
+  } else if (action === 'close') {
+    /** 关闭选择客户 */
+    chooseCustomerProps.value.show = false;
+  } else if (action === 'complete') {
+    chooseCustomerProps.value.show = false;
+    customerRef.value = record;
+  }
+}
 
 /**
  * @function

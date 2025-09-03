@@ -1,9 +1,12 @@
 <template>
-  <div class="SignaturePad">
+  <div 
+    class="SignaturePad"
+    :style="styles"  
+  >
     <el-image
       ref="imageRef"
       :src="signaturePicture"
-      style="width: 150px; height: 150px"
+      :style="styles"
       class="imgBox"
       fit="cover"
       :preview-src-list="srcList"
@@ -51,6 +54,10 @@ const props = defineProps({
     type: String,
     default: () => "",
   },
+  styles: {
+    type: String,
+    default: () => "width: 150px; height: 150px",
+  }
 });
 
 /** emit事件 */
