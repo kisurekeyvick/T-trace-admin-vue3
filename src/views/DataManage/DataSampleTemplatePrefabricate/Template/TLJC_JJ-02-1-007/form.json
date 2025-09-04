@@ -1,0 +1,186 @@
+{
+    "meta": {
+        "itemFields": [
+            {
+                "prop": "flowVelocity",
+                "type": "input",
+                "label": "出水流速（L/min）",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "waterVolume",
+                "type": "input",
+                "label": "洗出水量（L）",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "wellWashesCount",
+                "type": "input",
+                "label": "洗井次数"
+            },
+            {
+                "prop": "ph",
+                "type": "number",
+                "label": "PH值",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "conductivity",
+                "type": "number",
+                "label": "电导率（us/cm）",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "temperature",
+                "type": "number",
+                "label": "温度（℃）",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "dissolvedOxygen",
+                "type": "number",
+                "label": "溶解氧（mg/L）",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "REDOXPotential",
+                "type": "number",
+                "label": "氧化还原电位（mV）",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "ntu",
+                "type": "input",
+                "label": "浊度（NTU）",
+                "header": {
+                  "sameValueBtn": true
+                }
+            }
+        ],
+        "commonFields": [
+            {
+                "prop": "plotName",
+                "type": "input",
+                "label": "地块名称",
+                "required": true
+            },
+            {
+                "prop": "monitoringWellNumber",
+                "type": "input",
+                "label": "监测井编号"
+            },
+            {
+                "prop": "wellFlushingDate",
+                "type": "timePicker",
+                "label": "洗井日期"
+            },
+            {
+                "prop": "weatherConditions",
+                "type": "checkboxGroup",
+                "label": "天气情况"
+            },
+            {
+                "prop": "wellFlushingType",
+                "type": "checkboxGroup",
+                "label": "监测井类型"
+            },
+            {
+                "prop": "wellFlushingIntact",
+                "type": "checkboxGroup",
+                "label": "监测井井盖是否完整"
+            },
+            {
+                "prop": "heavyRainfall",
+                "type": "checkboxGroup",
+                "label": "48小时内是否强降雨"
+            },
+            {
+                "prop": "waterlogging",
+                "type": "checkboxGroup",
+                "label": "相邻地面是否积水"
+            },
+            {
+                "prop": "wellWashingEquipment",
+                "type": "checkboxGroup",
+                "label": "洗井设备"
+            },
+            {
+                "prop": "wellheadHeight",
+                "type": "number",
+                "label": "水位面至井口高度"
+            },
+            {
+                "prop": "groundHeight",
+                "type": "number",
+                "label": "水位面至地面高度"
+            },
+            {
+                "prop": "wellWaterDepth",
+                "type": "number",
+                "label": "井水深度"
+            },
+            {
+                "prop": "wellPIDPPM",
+                "type": "number",
+                "label": "井口PID读数"
+            },
+            {
+                "prop": "wellWaterVolume",
+                "type": "number",
+                "label": "井水体积"
+            },
+            {
+                "prop": "nonAqueousLiquid",
+                "type": "checkboxGroup",
+                "label": "是否发现非水相液体"
+            },
+            {
+                "prop": "otherAbnormal",
+                "type": "checkboxGroup",
+                "label": "其他异常情况"
+            },
+            {
+                "prop": "samplingConditions",
+                "type": "input",
+                "label": "是否达到采样条件"
+            },
+            {
+                "prop": "samplingDate",
+                "type": "input",
+                "label": "采样时间"
+            },
+            {
+                "prop": "samplingDepth",
+                "type": "input",
+                "label": "采样深度"
+            },
+            {
+                "prop": "samplingType",
+                "type": "input",
+                "label": "采样类型"
+            },
+            {
+                "prop": "remark",
+                "type": "input",
+                "label": "备注"
+            }
+        ]
+    },
+    "name": "地下水监测井成井洗井记录表",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}

@@ -51,7 +51,6 @@
                   "sameValueBtn": true
                 }
             },
-
             {
                 "prop": "dissolvedOxygen",
                 "type": "input",
@@ -128,7 +127,7 @@
         "commonFields": [
             {
                 "prop": "projectType",
-                "type": "text",
+                "type": "input",
                 "label": "项目性质",
                 "required": true
             },
