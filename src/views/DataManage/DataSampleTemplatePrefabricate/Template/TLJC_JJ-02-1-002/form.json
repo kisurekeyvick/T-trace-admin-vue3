@@ -72,7 +72,7 @@
             },
             {
                 "prop": "planSamplingDate",
-                "type": "timePicker",
+                "type": "datePicker",
                 "label": "采样日期"
             },
             {

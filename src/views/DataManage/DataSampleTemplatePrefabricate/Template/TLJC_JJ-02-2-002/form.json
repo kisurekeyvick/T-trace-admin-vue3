@@ -1,0 +1,91 @@
+{
+    "meta": {
+        "itemFields": [],
+        "commonFields": [
+            {
+                "prop": "organization",
+                "type": "input",
+                "label": "被测单位名称",
+                "required": true
+            },
+            {
+                "prop": "address",
+                "type": "text",
+                "label": "地址"
+            },
+            {
+                "prop": "contacts",
+                "type": "text",
+                "label": "联系人"
+            },
+            {
+                "prop": "contacts",
+                "type": "text",
+                "label": "联系人"
+            },
+            {
+                "prop": "phone",
+                "type": "text",
+                "label": "联系人电话"
+            },
+            {
+                "prop": "fillFormDate",
+                "type": "datePicker",
+                "label": "填表日期"
+            },
+            {
+                "prop": "signature",
+                "type": "custom",
+                "label": "企业当事人签字"
+            },
+            {
+                "prop": "detectionName",
+                "type": "input",
+                "label": "测点名称"
+            },
+            {
+                "prop": "attribute",
+                "type": "input",
+                "label": "属性"
+            },
+            {
+                "prop": "productionEquipmentModel",
+                "type": "input",
+                "label": "名称与型号"
+            },
+            {
+                "prop": "productionEquipmentNumber",
+                "type": "input",
+                "label": "设备编号"
+            },
+            {
+                "prop": "productionVolume",
+                "type": "number",
+                "label": "额定生产量/蒸发量"
+            },
+            {
+                "prop": "purificationEquipmentNumber",
+                "type": "input",
+                "label": "名称与型号"
+            },
+            {
+                "prop": "exhaustPipeHeight",
+                "type": "number",
+                "label": "高度"
+            },
+            {
+                "prop": "exhaustPipeDiameter",
+                "type": "number",
+                "label": "出口管径"
+            },
+            {
+                "prop": "remark",
+                "type": "input",
+                "label": "备注"
+            }
+        ]
+    },
+    "name": "炉窑情况登记表",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}
