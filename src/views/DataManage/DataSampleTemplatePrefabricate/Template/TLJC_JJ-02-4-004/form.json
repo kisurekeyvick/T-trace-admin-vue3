@@ -20,7 +20,7 @@
             {
                 "prop": "sampleStartTime",
                 "type": "date-picker",
-                "label": "起始时间",
+                "label": "采样起始时间",
                 "formControlConfig": {
                     "type": "date"
                 }
@@ -28,7 +28,7 @@
             {
                 "prop": "sampleEndTime",
                 "type": "date-picker",
-                "label": "终止时间",
+                "label": "采样终止时间",
                 "formControlConfig": {
                     "type": "date"
                 }

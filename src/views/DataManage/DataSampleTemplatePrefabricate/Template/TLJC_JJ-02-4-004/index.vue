@@ -206,7 +206,7 @@
                 </el-row>
             </el-form>
         </div>
-        <div class="TableFormRender" v-if="!activeTemplate.global">
+        <div class="TableFormRender" v-if="!activeTemplate.global && formJson && tableListData.length">
             <TableFormRender 
                 :formJson="formJson"
                 :value="tableListData"
@@ -339,7 +339,7 @@ const handleFactorMethodAction = (action: 'clear' | 'choose' | 'close' | 'comple
  */
  const initTableData = (formJson: string) => {
     const { meta: { itemFields } } = JSON.parse(formJson);
-    if (Array.isArray(itemFields)) {
+    if (Array.isArray(itemFields) && itemFields.length > 0) {
         const resultObj = {};
         itemFields.forEach(i => {
             Object.assign(resultObj, { [i.prop]: undefined });
