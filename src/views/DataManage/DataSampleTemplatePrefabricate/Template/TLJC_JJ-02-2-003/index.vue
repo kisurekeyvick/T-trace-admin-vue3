@@ -197,7 +197,7 @@
                     </el-col>
                     <el-col :span="12" class="baseFormCol">
                         <el-form-item 
-                            label="额定风量（m3）" 
+                            label="额定风量" 
                             prop="ratedAirVolume"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >

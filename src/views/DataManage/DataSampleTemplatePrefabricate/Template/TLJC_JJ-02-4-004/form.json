@@ -1,0 +1,108 @@
+{
+    "meta": {
+        "itemFields": [
+            {
+                "prop": "samplingCode",
+                "type": "text",
+                "label": "样品编号",
+                "required": true
+            },
+            {
+                "prop": "detectionName",
+                "type": "input",
+                "label": "检测因子"
+            },
+            {
+                "prop": "samplingVolume",
+                "type": "input",
+                "label": "采样体积(L)"
+            },
+            {
+                "prop": "sampleStartTime",
+                "type": "date-picker",
+                "label": "起始时间",
+                "formControlConfig": {
+                    "type": "date"
+                }
+            },
+            {
+                "prop": "sampleEndTime",
+                "type": "date-picker",
+                "label": "终止时间",
+                "formControlConfig": {
+                    "type": "date"
+                }
+            },
+            {
+                "prop": "odorIntensity",
+                "type": "input",
+                "label": "气味强度"
+            },
+            {
+                "prop": "peculiarSmellDesc",
+                "type": "input",
+                "label": "异味特征描述"
+            }
+        ],
+        "commonFields": [
+            {
+                "prop": "projectName",
+                "type": "input",
+                "label": "项目名称"
+            },
+            {
+                "prop": "customerName",
+                "type": "input",
+                "label": "被测单位名称"
+            },
+            {
+                "prop": "processDevice",
+                "type": "input",
+                "label": "工艺设备名称及型号"
+            },
+            {
+                "prop": "location",
+                "type": "input",
+                "label": "采样位置"
+            },
+            {
+                "prop": "attribute",
+                "type": "input",
+                "label": "属性"
+            },
+            {
+                "prop": "workingConditionLoad",
+                "type": "input",
+                "label": "工况负荷"
+            },
+            {
+                "prop": "cycle",
+                "type": "input",
+                "label": "测试周期"
+            },
+            {
+                "prop": "temperature",
+                "type": "number",
+                "label": "环境温度"
+            },
+            {
+                "prop": "atmosphericPressure",
+                "type": "number",
+                "label": "大气压"
+            },
+            {
+                "prop": "sampleDate",
+                "type": "number",
+                "label": "采样日期"
+            },
+            {
+                "prop": "methodSource",
+                "type": "number",
+                "label": "采样方法及来源"
+            }
+        ]
+    },
+    "name": "污染源无组织排放（大气环境）采样",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}

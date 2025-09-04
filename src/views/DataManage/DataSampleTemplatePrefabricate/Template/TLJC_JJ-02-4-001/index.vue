@@ -203,7 +203,7 @@
                     :multiple="true"
                     :range="{ min: 1, max: 10 }"
                     @close="handleFactorMethodAction('close')"
-                    @complete="handleCompleteFactorMethodChoose"
+                    @complete="handleFactorMethodAction('complete', $event)"
                 />
             </template>
         </div>
@@ -252,7 +252,7 @@ const factorMethodChooseProps = ref<{
     choosedFactor: null
 });
 
-const handleFactorMethodAction = (action: 'clear' | 'choose' | 'close', index?: number) => {
+const handleFactorMethodAction = (action: 'clear' | 'choose' | 'close' | 'complete', record?: number) => {
   if (action === 'clear') {
     factorMethodInfo.value.name = '';
   } else if (action === 'choose') {
@@ -260,19 +260,18 @@ const handleFactorMethodAction = (action: 'clear' | 'choose' | 'close', index?: 
       show: true,
       title: '选择方法因子',
       choosedFactor: []
-    }
-  } else if (action === 'close') {
-    factorMethodChooseProps.value.show = false
-  }
-}
-
-const handleCompleteFactorMethodChoose = (choosedFactorMethod: any[]) => {
-  handleFactorMethodAction('close');
-  if (Array.isArray(choosedFactorMethod)) {
-    const nextName= choosedFactorMethod.map(i => i.name).join(',');
-    factorMethodInfo.value = {
-        name: `${factorMethodInfo.value.name}${factorMethodInfo.value.name ? ',' : ''}${nextName}`
     };
+  } else if (action === 'close') {
+    factorMethodChooseProps.value.show = false;
+  } else if (action === 'complete') {
+    factorMethodChooseProps.value.show = false;
+    const choosedFactorMethod = record;
+    if (Array.isArray(choosedFactorMethod)) {
+        const nextName= choosedFactorMethod.map(i => i.name).join(',');
+        factorMethodInfo.value = {
+            name: `${factorMethodInfo.value.name}${factorMethodInfo.value.name ? ',' : ''}${nextName}`
+        };
+    }
   }
 }
 

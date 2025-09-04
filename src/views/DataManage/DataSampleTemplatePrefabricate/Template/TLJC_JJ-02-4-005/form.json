@@ -1,0 +1,135 @@
+{
+    "meta": {
+        "itemFields": [
+            {
+                "prop": "samplingCode",
+                "type": "text",
+                "label": "样品编号",
+                "required": true
+            },
+            {
+                "prop": "gasCylinderCode",
+                "type": "input",
+                "label": "气瓶编号"
+            },
+            {
+                "prop": "measuringPoint",
+                "type": "input",
+                "label": "测点"
+            },
+            {
+                "prop": "detectionName",
+                "type": "input",
+                "label": "检测因子"
+            },
+            {
+                "prop": "frequency",
+                "type": "input",
+                "label": "频次"
+            },
+            {
+                "label": "采样起止时间",
+                "type": "sampleTime",
+                "children": [
+                    {
+                        "prop": "sampleStartTime",
+                        "type": "date-picker",
+                        "label": "起始时间",
+                        "formControlConfig": {
+                            "type": "date"
+                        }
+                    },
+                    {
+                        "prop": "sampleEndTime",
+                        "type": "date-picker",
+                        "label": "终止时间",
+                        "formControlConfig": {
+                            "type": "date"
+                        }
+                    }
+                ]
+            },
+            {
+                "prop": "samplingVolume",
+                "type": "number",
+                "label": "采样体积(L)"
+            },
+            {
+                "prop": "standardStateVolume",
+                "type": "input",
+                "label": "气味强度"
+            },
+            {
+                "prop": "peculiarSmellDesc",
+                "type": "input",
+                "label": "异味特征描述"
+            },
+            {
+                "label": "采样期间气象条件",
+                "prop": "conditions",
+                "children": [
+                    {
+                        "prop": "windDirection",
+                        "type": "input",
+                        "label": "风向"
+                    },
+                    {
+                        "prop": "windSpeed",
+                        "type": "input",
+                        "label": "风速(m/s)"
+                    },
+                    {
+                        "prop": "temperature",
+                        "type": "input",
+                        "label": "气温(℃)"
+                    },
+                    {
+                        "prop": "airPressure",
+                        "type": "input",
+                        "label": "气压(kPa)"
+                    },
+                    {
+                        "prop": "weatherConditions",
+                        "type": "input",
+                        "label": "天气情况"
+                    }
+                ]
+            }
+        ],
+        "commonFields": [
+            {
+                "prop": "projectType",
+                "type": "input",
+                "label": "项目性质"
+            },
+            {
+                "prop": "customerName",
+                "type": "input",
+                "label": "被测单位/采样地点"
+            },
+            {
+                "prop": "cycle",
+                "type": "input",
+                "label": "采样周期"
+            },
+            {
+                "prop": "samplingInstrument",
+                "type": "input",
+                "label": "采样仪器名称及编号"
+            },
+            {
+                "prop": "methodSource",
+                "type": "custom",
+                "label": "采样方法及来源"
+            },
+            {
+                "prop": "malodorousPollutionSource",
+                "type": "input",
+                "label": "恶臭污染源"
+            }
+        ]
+    },
+    "name": "环境空气无组织臭气采样记录",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}
