@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <!-- CSS -->
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.2/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+    <!-- jQuery and JavaScript Bundle with Popper -->
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.5.1/jquery.slim.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.2/js/bootstrap.bundle.min.js"  crossorigin="anonymous"></script>
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/6.0.0/echarts.min.js" integrity="sha512-4/g9GAdOdTpUP2mKClpKsEzaK7FQNgMjq+No0rX8XZlfrCGtbi4r+T/p5fnacsEC3zIAmHKLJUL7sh3/yVA4OQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.6.0/echarts.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script type="text/javascript" src="https://cdn.bootcss.com/jquery/3.2.1/jquery.min.js"></script>
+    <style>
+        .formBox {
+            padding: 24px;
+        }
+
+        .formBox-btnList {
+            text-align: center;
+        }
+        
+        .chartBox {
+            padding: 24px;
+        }
+
+        .chartControlItem {
+            width: 100vw;
+            min-height: 450px;
+        }
+    </style>
+</head>
+<body>
+    <div class="formBox">
+        <form>
+            <div class="form-group">
+                <label for="dataSource">数据源：</label>
+                <textarea class="form-control" id="dataSource" rows="5" placeholder="请复制数据源......"></textarea>
+            </div>
+        </form>
+
+        <div class="formBox-btnList">
+            <button type="button" class="btn btn-primary" id="buildChart">生成图表</button>
+        </div>
+    </div>
+
+    <div class="modal-body fade" id="warnModal" tabindex="-1" aria-hidden="true">
+        <p>请输入内容</p>
+    </div>
+
+    <div class="chartBox">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item active" aria-current="page">基础柱状图</li>
+            </ol>
+        </nav>
+
+        <div class="chartItem">
+            <div class="alert alert-primary" role="alert">
+                注意：悬浮至鼠标滚轮滚动，可支持X轴放大缩小
+            </div>
+
+            <div class="chartControlItem" id="LINE_CHART"></div>
+        </div>
+
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item active" aria-current="page">饼图占比图</li>
+            </ol>
+        </nav>
+
+        <div class="chartItem">
+            <div class="chartControlItem" id="PIE_CHART"></div>
+        </div>
+    </div>
+</body>
+</html>
+<!-- <script type="text/javascript" src="./demo.js"></script> -->
+<script>
+    function parseSourceData(text) {
+    // 1. 按行分割文本
+    const lines = text.trim().split('\n');
+    
+    // 2. 解析每行数据
+    return lines.map(line => {
+      // 使用正则表达式匹配房号和超出面积
+      // 匹配模式: 数字-数字 超X.XX
+      const match = line.match(/(\d+[-－]\d+)[^\d]*超\s*([\d.]+)/);
+      
+      if (match) {
+        let roomNumber = match[1];
+        const area = match[2];
+        
+        // 清理房号中的非标准字符（如中文名、表情符号等）
+        // 移除房号前的非数字字符（如"小艾 "）
+        roomNumber = roomNumber.replace(/[^\d－-]/g, '');
+        // 将中文破折号统一为英文连字符
+        roomNumber = roomNumber.replace(/－/g, '-');
+        
+        return {
+          label: roomNumber,
+          value: area
+        };
+      }
+      
+      // 对于无法匹配的行，尝试提取可能的房号（如第84条）
+      const roomMatch = line.match(/(\d+[-－]\d+)/);
+      if (roomMatch) {
+        let roomNumber = roomMatch[1].replace(/[^\d－-]/g, '').replace(/－/g, '-');
+        return {
+          label: roomNumber,
+          value: "" // 没有找到面积数据，设为空字符串
+        };
+      }
+      
+      // 完全无法解析的行返回null，后续过滤掉
+      return null;
+    }).filter(item => item !== null); // 过滤掉null值
+}
+
+/**
+ * Array<{ label: string; value: string }>
+ * @param {*} param0 
+ */
+const renderLineChart = ({
+    containerId, sourceData
+}) => {
+    const chartDom = document.getElementById(containerId);
+    const chart = echarts.init(chartDom); 
+    const xAxisData = sourceData.map(i => i.label);
+    const seriesData = sourceData.map(i => i.value);
+    const option = {
+        timeline: {
+            show: false,
+            axisType: 'category',
+            // autoPlay: true,
+            // playInterval: 1000,
+            /** 底部进度条 */
+            data: [
+
+            ],
+            /** 配套data数据，底部的进度条圆点label展示 */
+            // label: {
+            //     formatter: function (s: any) {
+            //         debugger
+            //         return new Date(s).getFullYear();
+            //     }
+            // }
+        },
+        toolbox: {
+            show: true,
+            orient: 'vertical',
+            left: 'left',
+            top: 'center',
+            feature: {
+              saveAsImage: { show: true, title: '导出图片', name: '柱状图' }
+            }
+        },
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+                type: 'shadow',
+            },
+            formatter: '住户：{b}<br/>超：{c}'
+        },
+        xAxis: {
+          type: 'category',
+          data: xAxisData,
+          axisLabel: {
+            rotate: '45'
+          }
+        },
+        yAxis: {
+          type: 'value'
+        },
+        series: [
+          {
+            data: seriesData,
+            type: 'bar'
+          }
+        ],
+        dataZoom: [
+            {
+                type: 'inside',
+                xAxisIndex: 0,
+                start: 0, 
+                end: 100,
+            },
+        ]
+    };
+    option && chart.setOption(option);
+}
+
+const renderPieChart = ({
+    containerId, sourceData
+}) => {
+    const chartDom = document.getElementById(containerId);
+    const chart = echarts.init(chartDom); 
+    const numberList = [...new Set(...new Array(sourceData.map(i => Number(i.value))))].filter(i => i)
+    const numberObj = {};
+    numberList.forEach(i => {
+        Object.assign(numberObj, {
+            [i]: {
+                value: 0,
+                name: `${i}`
+            }
+        })
+    });
+
+    sourceData.forEach(i => {
+        const val = i['value'];
+        if (numberObj[val]) {
+            const { value } = numberObj[val];
+            numberObj[val]['value'] = value + 1;
+        }
+    });
+
+    const data = Object.keys(numberObj).map(key => {
+        const v = numberObj[key]['value']
+        return {
+            label: numberObj[key]['name'],
+            value: v,
+        }
+    })
+    
+    const option = {
+        tooltip: {
+            trigger: 'item',
+            formatter: (parmas) => {
+                const { data: { label, value } } = parmas;
+                const list = sourceData.filter(i => Number(i.value) === Number(label))
+                return `
+                    <div>
+                        <p>涉及超面积${label}，一共${value}户，具体住户如下：</p>
+                        ${list.map(i => `<span>${i.label}</span>`).join('、')}
+                    </div>
+                `
+            }
+        },
+        legend: {
+            top: '5%',
+            left: 'center'
+        },
+        toolbox: {
+            show: true,
+            orient: 'vertical',
+            left: 'left',
+            top: 'center',
+            feature: {
+              saveAsImage: { show: true, title: '导出图片', name: '占比图' }
+            }
+        },
+        series: [
+            {
+                type: 'pie',
+                radius: ['40%', '70%'],
+                avoidLabelOverlap: false,
+                padAngle: 5,
+                itemStyle: {
+                  borderRadius: 10
+                },
+                "label": {
+                    formatter(param) {
+                        return `超${param.data.label}占比为:${param.percent}%`;
+                    },
+                    "emphasis": {
+                        "show": true
+                    },
+                },
+                "labelLine": {
+                    "normal": {
+                        "show": true,
+                        "smooth": false,
+                        "length": 10,
+                        "length2": 10
+                    },
+                    "emphasis": {
+                        "show": true
+                    }
+                },
+                emphasis: {
+                  label: {
+                    show: true,
+                    fontSize: 40,
+                    fontWeight: 'bold'
+                  }
+                },
+                data
+            }
+        ]
+    };
+    option && chart.setOption(option);
+}
+</script>
+<script>
+    document.getElementById('buildChart').addEventListener('click', function() {
+        const sourceInput = document.querySelector('#dataSource');
+        if (!sourceInput.value) {
+            alert('请输入数据源')
+            return;
+        }
+
+        const sourceData = parseSourceData(sourceInput.value);
+
+        renderLineChart({
+            containerId: 'LINE_CHART',
+            sourceData
+        });
+
+        renderPieChart({
+            containerId: 'PIE_CHART',
+            sourceData
+        });
+    });
+</script>
+
