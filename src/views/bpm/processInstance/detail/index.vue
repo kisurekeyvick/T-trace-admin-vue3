@@ -38,6 +38,7 @@
 
         <el-tabs v-model="activeTab">
           <template v-if="customBpmnAuditDetailViewInfo.show">
+            111
             <el-tab-pane label="审批详情" name="detail">
               <BpmnAuditDetailView 
                 :queryInfo="queryInfo"
@@ -257,7 +258,6 @@ const updateCustomBpmnAuditViewShow = (backupProcessDetail: any) => {
     backupProcessDetail,
     show: bool
   };
-
   activeTab.value = bool ? 'detail' : 'form';
 }
 
@@ -323,12 +323,14 @@ const getApprovalDetail = async () => {
       // BusinessFormComponent.value = registerComponent(data.processDefinition.formCustomViewPath)
     }
 
-    if (data.processDefinition.formCustomViewPath) {
+    if (
+      data?.processDefinition?.formCustomViewPath &&
+      data?.processDefinition?.formCustomViewPath.length > 5
+    ) {
       BusinessFormComponent.value = registerComponent(data.processDefinition.formCustomViewPath);
 
       console.log('BusinessFormComponent.value', BusinessFormComponent.value)
       console.log('data.processDefinition', data.processDefinition)
-
 
       canShowBusinessFormComponent.value = true;
     } else {
