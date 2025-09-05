@@ -23,12 +23,11 @@ export const getSubContractFactorFormat = (bool: any) => {
 
 export const formatFactorMethodList = (dataList: any[]): any[] => {
   const result = cloneDeep(dataList).map(item => {
-    const { detectionFactor, isSubContractFactor } = item;
+    const { isSubContractFactor } = item;
 
     return {
       ...item,
-      ...detectionFactor,
-      detectionFactorId: detectionFactor['detectionId'],
+      detectionFactorId: item['detectionId'],
       isSubContractFactorFormat: getSubContractFactorFormat(isSubContractFactor),
     }
   });

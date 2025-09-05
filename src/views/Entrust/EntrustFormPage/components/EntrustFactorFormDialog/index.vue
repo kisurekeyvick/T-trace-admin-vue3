@@ -312,21 +312,20 @@ const handleCompleteFactorMethod = (choosedFactorMethod) => {
     const repeatList: string[] = [];
     const oldIdList = formData.factorMethodList.map(i => i.id);
     const newList = choosedFactorMethod.map(item => {
-      const detection = item['detectionFactor'];
       const { sampleTypeId, isSubContractFactor } = item;
 
       if (oldIdList.includes(item.id)) {
-        repeatList.unshift(detection['detectionName']);
+        repeatList.unshift(item['detectionName']);
         return null;
       }
 
       return {
         id: item.id,
         name: item.name,
-        detectionFactorId: detection['detectionId'],
-        detectionFactorName: detection['detectionName'],
-        detectionMethodId: detection['detectionMethodId'],
-        detectionMethodName: detection['detectionMethodName'],
+        detectionFactorId: item['detectionId'],
+        detectionFactorName: item['detectionName'],
+        detectionMethodId: item['detectionMethodId'],
+        detectionMethodName: item['detectionMethodName'],
         sampleTypeId,
         subcontractingStatus: isSubContractFactor ? '是' : '否',
         analysis: true,
