@@ -147,13 +147,13 @@ export const formatDetectionSampleTmpList = ({
         'attribute'
       ])
     };
+
     const productList = products.map((product: any) => {
-      const { detectionFactor } = product;
       return {
         ...otherData,
         product: {
-          detectionId: detectionFactor['detectionId'],
-          detectionName: detectionFactor['detectionName'],
+          detectionId: product['detectionId'],
+          detectionName: product['detectionName'],
           productID: product['id'],
           productName: product['name']
         }
@@ -167,8 +167,7 @@ export const formatDetectionSampleTmpList = ({
   /** 基于模版，将 sampleList 进行合并；若 templateMetaId 为空则拆开 */
   const formatList: ISampleTmpListItem[] = [];
   res.forEach((item: any) => {
-    const { templateMetaId, templateMetaName, id: productID, detectionFactor } = item;
-    const detectionId = detectionFactor?.detectionId;
+    const { templateMetaId, templateMetaName, id: productID, detectionId } = item;
 
     const targetSampleList = sampleList.filter(s => {
       return s.product.detectionId === detectionId && s.product.productID === productID;

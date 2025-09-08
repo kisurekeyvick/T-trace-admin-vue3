@@ -262,6 +262,7 @@ const handleCompleteFactorMethodChoose = (choosedFactorMethod: any[]) => {
   handleFactorMethodAction('close')
   if (choosedFactorMethod.length > 0) {
     factorMethodInfo.value = cloneDeep(choosedFactorMethod).map(item => {
+      debugger
       const { detectionFactor, id } = item
       return { id, detectionName: detectionFactor['detectionName'] }
     })

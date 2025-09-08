@@ -181,14 +181,11 @@ const upateFactorOptions = () => {
   if (props.action === 'add') {
     /** 新增 */
     factorOptions.value = props.record.products.map(item => {
-      const { detectionFactor } = item;
-      const { detectionName, id } = detectionFactor;
+      const { detectionName, id } = item;
       return {
         label: detectionName, value: Number(id)
       }
     });
-
-    console.log('factorOptions.value', factorOptions.value)
   } else {
     /** 编辑 */
     /** TODO: 等待接口联调，获取products */
