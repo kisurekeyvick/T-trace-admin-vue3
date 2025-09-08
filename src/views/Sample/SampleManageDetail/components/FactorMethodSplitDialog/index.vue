@@ -14,9 +14,9 @@
                 <template v-for="(item, index) in factorMethodList" :key="index">
                     <el-tag 
                         class="elTag"
-                        @click="toggleSelectFactorMethod(item)"
+                        @click="toggleSelectFactorMethod(item, index)"
                         effect="dark"
-                        :type="isFactorMethodSelect(item) ? 'primary' : 'info'"
+                        :type="activeIndex === index ? 'primary' : 'info'"
                     >
                         <span>{{ item.product.detectionName }}</span>
                         <el-divider direction="vertical" />
@@ -51,6 +51,7 @@ const dialogVisible = ref<boolean>(true);
 
 const factorMethodList = ref<ISampleItem[]>([]);
 const checkedFactorMethodList = ref<ISampleItem[]>([]);
+const activeIndex = ref<number>(-1);
 
 watch(() => props.record, (record: ISampleTmpListItem) => {
     if (record.sampleList) {
@@ -72,22 +73,10 @@ const cancel = () => {
 
 /**
  * @function
- * @desc 方法因子是否被选中
- */
-const isFactorMethodSelect = (factorMethodItem: ISampleItem) => {
-    const curProduct = factorMethodItem.product;
-    return checkedFactorMethodList.value.some(i => {
-        const { detectionId, productID } = i.product;
-        debugger
-        return curProduct.detectionId === detectionId && curProduct.productID === productID;
-    });
-}
-
-/**
- * @function
  * @desc toogle 选择拆分方法因子
  */
-const toggleSelectFactorMethod = (factorMethodItem: ISampleItem) => {
+const toggleSelectFactorMethod = (factorMethodItem: ISampleItem, _index: number) => {
+    activeIndex.value = _index;
     const curProduct = factorMethodItem.product;
     const index = checkedFactorMethodList.value.findIndex(i => {
         const { detectionId, productID } = i.product;

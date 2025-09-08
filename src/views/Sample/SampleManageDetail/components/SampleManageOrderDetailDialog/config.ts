@@ -257,8 +257,15 @@ export const formatRequestData = ({
   }
 
   const sampleOrderTemplates = detectionSampleTmpList.map(item => {
-    const { templateMetaId, templateMetaName, sampleList } = item;
-    const detailVOS = sampleList.map(s => {
+    const { templateMetaId, templateMetaName, sampleList, otherInfo } = item;
+
+    let nextSampleList: any[] = sampleList as any[];
+    if (otherInfo?.global) {
+      const list = detectionSampleTmpList.filter(i => i.isAll !== true).map(i => i.sampleList);
+      nextSampleList = list.flat();
+    }
+
+    const detailVOS = nextSampleList.map(s => {
       return {
         sampleCode: s.detectionSampleCode,
         productId: s.product.productID,
@@ -268,7 +275,7 @@ export const formatRequestData = ({
         ...pick(s, ['frequency', 'cycle', 'attribute']),
       }
     });
-    
+
     return {
       samplingOrderId: '', // TODO
       templateId: templateMetaId,
@@ -277,6 +284,7 @@ export const formatRequestData = ({
       detailVOS: contractVOS(detailVOS)
     }
   });
+  debugger
   const sampleTypeTarget = flatSampleTypeOptions.find(samp => samp.value === sampleTypeId);
   const { samplingDate, remark } = formData;
 
