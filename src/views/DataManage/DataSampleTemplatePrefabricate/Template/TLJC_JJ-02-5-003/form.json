@@ -1,0 +1,106 @@
+{
+    "meta": {
+        "itemFields": [
+            {
+                "prop": "samplingCode",
+                "type": "text",
+                "label": "样品编号",
+                "required": true
+            },
+            {
+                "prop": "detectionName",
+                "type": "input",
+                "label": "检测因子"
+            },
+            {
+                "prop": "measuringPoint",
+                "type": "input",
+                "label": "测点"
+            },
+            {
+                "prop": "frequency",
+                "type": "input",
+                "label": "频次"
+            },
+            {
+                "prop": "detectionTime",
+                "type": "date-picker",
+                "label": "采样时间",
+                "formControlConfig": {
+                  "type": "date"
+                }
+            },
+            {
+                "prop": "testResults",
+                "type": "input",
+                "label": "测试结果"
+            },
+            {
+                "label": "测试期间气象条件",
+                "prop": "conditions",
+                "children": [
+                    {
+                        "prop": "windDirection",
+                        "type": "input",
+                        "label": "风向"
+                    },
+                    {
+                        "prop": "windSpeed",
+                        "type": "input",
+                        "label": "风速(m/s)"
+                    },
+                    {
+                        "prop": "temperature",
+                        "type": "input",
+                        "label": "气温(℃)"
+                    },
+                    {
+                        "prop": "airPressure",
+                        "type": "input",
+                        "label": "气压(kPa)"
+                    },
+                    {
+                        "prop": "airPressure",
+                        "type": "input",
+                        "label": "湿度(%)"
+                    },
+                    {
+                        "prop": "weatherConditions",
+                        "type": "input",
+                        "label": "天气情况"
+                    }
+                ]
+            }
+        ],
+        "commonFields": [
+            {
+                "prop": "projectType",
+                "type": "input",
+                "label": "项目性质"
+            },
+            {
+                "prop": "customerName",
+                "type": "input",
+                "label": "被测单位/采样地点"
+            },
+            {
+                "prop": "cycle",
+                "type": "input",
+                "label": "采样周期"
+            },
+            {
+                "prop": "samplingInstrument",
+                "type": "input",
+                "label": "采样仪器名称及编号"
+            },
+            {
+                "prop": "methodSource",
+                "type": "custom",
+                "label": "采样和分析方法及来源"
+            }
+        ]
+    },
+    "name": "染源无组织排放（大气环境）测试记录",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}

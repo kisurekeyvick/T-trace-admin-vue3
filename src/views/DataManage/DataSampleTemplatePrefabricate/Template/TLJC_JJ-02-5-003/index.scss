@@ -1,1 +1,7 @@
 @import '@/views/DataManage/DataSampleTemplatePrefabricate/common/common.scss';
+@import '@/styles/common/common.scss';
+
+.elTagTaskItem{
+    @include elTagTaskItemStyle(300px); 
+}
+

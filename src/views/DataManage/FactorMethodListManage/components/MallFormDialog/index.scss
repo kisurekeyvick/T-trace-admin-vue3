@@ -38,10 +38,10 @@
 
 .elTagTaskItem {
   margin-right: 8px;
-  @include elTagTaskItem; 
+  @include elTagTaskItemStyle; 
 }
 
 .elTagTaskMethodItem {
   margin-right: 8px;
-  @include elTagTaskItem(300px);
+  @include elTagTaskItemStyle(300px);
 }

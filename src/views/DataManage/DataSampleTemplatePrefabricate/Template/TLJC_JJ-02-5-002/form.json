@@ -1,0 +1,173 @@
+{
+    "meta": {
+        "itemFields": [
+            {
+                "prop": "time",
+                "type": "input",
+                "label": "时间",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "zeroTime",
+                "type": "input",
+                "label": "0s",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "fifteenTime",
+                "type": "input",
+                "label": "15s",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "thirtyTime",
+                "type": "input",
+                "label": "30s",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "fortyFiveTime",
+                "type": "input",
+                "label": "45s",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+
+            {
+                "prop": "timeTwo",
+                "type": "input",
+                "label": "时间",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "zeroTimeTwo",
+                "type": "input",
+                "label": "0s",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "fifteenTimeTwo",
+                "type": "input",
+                "label": "15s",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "thirtyTimeTwo",
+                "type": "input",
+                "label": "30s",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "fortyFiveTimeTwo",
+                "type": "input",
+                "label": "45s",
+                "header": {
+                  "sameValueBtn": true
+                }
+            }
+        ],
+        "commonFields": [
+            {
+                "prop": "projectType",
+                "type": "text",
+                "label": "项目性质",
+                "required": true
+            },
+            {
+                "prop": "organization",
+                "type": "custom",
+                "label": "被测单位名称"
+            },
+            {
+                "prop": "processEquipmentName",
+                "type": "input",
+                "label": "工艺设备名称"
+            },
+            {
+                "prop": "height",
+                "type": "number",
+                "label": "排气筒高度(m)"
+            },
+            {
+                "prop": "testDate",
+                "type": "datePicker",
+                "label": "测试日期"
+            },
+            {
+                "prop": "emissionSource",
+                "type": "input",
+                "label": "排放源与测试者的相对位置"
+            },
+            {
+                "prop": "relativeDistance",
+                "type": "number",
+                "label": "相对距离(m)"
+            },
+            {
+                "prop": "period",
+                "type": "number",
+                "label": "测试周期"
+            },
+            {
+                "prop": "windDirection",
+                "type": "input",
+                "label": "风向"
+            },
+            {
+                "prop": "windSpeed",
+                "type": "number",
+                "label": "风速（m/s）"
+            },
+            {
+                "prop": "temperature",
+                "type": "number",
+                "label": "气温(℃)"
+            },
+            {
+                "prop": "humidity",
+                "type": "number",
+                "label": "湿度(％)"
+            },
+            {
+                "prop": "weatherConditions",
+                "type": "input",
+                "label": "天气情况"
+            },
+            {
+                "prop": "background",
+                "type": "input",
+                "label": "烟羽背景"
+            },
+            {
+                "prop": "testInstrument",
+                "type": "input",
+                "label": "测试仪器名称及编号"
+            },
+            {
+                "prop": "sampleMethod",
+                "type": "input",
+                "label": "测试方法及来源"
+            }
+        ]
+    },
+    "name": "烟气黑度原始记录",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}
