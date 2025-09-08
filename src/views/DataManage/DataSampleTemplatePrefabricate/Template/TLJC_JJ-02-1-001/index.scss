@@ -1,1 +1,9 @@
 @import '@/views/DataManage/DataSampleTemplatePrefabricate/common/common.scss';
+
+::v-deep {
+    .TableFormRender {
+        .sameValue {
+            bottom: -6px !important;
+        }
+    }
+}

@@ -28,6 +28,7 @@ import JJ025004 from './Template/TLJC_JJ-02-5-004/index.vue';
 import JJ025005 from './Template/TLJC_JJ-02-5-005/index.vue';
 import JJ025006 from './Template/TLJC_JJ-02-5-006/index.vue';
 import JJ025007 from './Template/TLJC_JJ-02-5-007/index.vue';
+import JJ025008 from './Template/TLJC_JJ-02-5-008/index.vue';
 /** ====================================================== */
 import JJ026001 from './Template/TLJC_JJ-02-6-001/index.vue';
 import JJ026002 from './Template/TLJC_JJ-02-6-002/index.vue';
@@ -87,6 +88,7 @@ export const enum TemplateEnum {
     TLJCJJ025005 = 'TLJCJJ025005',
     TLJCJJ025006 = 'TLJCJJ025006',
     TLJCJJ025007 = 'TLJCJJ025007',
+    TLJCJJ025008 = 'TLJCJJ025008',
     /** ======================= */
     TLJCJJ026001 = 'TLJCJJ026001',
     TLJCJJ026002 = 'TLJCJJ026002',
@@ -279,6 +281,12 @@ export const mapFileList: {
         key: TemplateEnum.TLJCJJ025007,
         filePath: `${filePreifx}/TLJC_JJ-02-5-007/index.vue`,
         component: JJ025007,
+    },
+    [TemplateEnum.TLJCJJ025008]: {
+        label: 'TLJC JJ-02-5-008烟气中二氧化碳测试记录',
+        key: TemplateEnum.TLJCJJ025008,
+        filePath: `${filePreifx}/TLJC_JJ-02-5-008/index.vue`,
+        component: JJ025008,
     },
     /** ======================= */
     [TemplateEnum.TLJCJJ026001]: {
