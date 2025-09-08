@@ -522,11 +522,9 @@ const loadMallList = (detectionName: string) => {
   }).then((res) => {
     if (res) {
       factorMethodTableList.value = (res || []).map(item => {
-        const { detectionFactor } = item;
         return {
-          ...detectionFactor,
           ...item,
-          detectionFactorName: detectionFactor['detectionName']
+          detectionFactorName: item['detectionName']
         };
       });
     }

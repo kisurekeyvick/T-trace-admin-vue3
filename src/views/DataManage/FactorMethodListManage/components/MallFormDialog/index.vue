@@ -500,7 +500,7 @@ const submit = () => {
       ...templateInfo,
       ...finalDetectionFactor
     };
-    debugger
+    
     const useApiFunc = props.action === 'edit' ? apis.updateMall({
       id: props.record?.id,
       ...payload,

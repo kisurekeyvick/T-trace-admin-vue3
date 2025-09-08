@@ -4,12 +4,6 @@ export interface IFormData {
   name: string
   price: number
   description: string
-  detectionFactor: {
-    label: string
-    detectionId: number
-    count: number
-    [key: string]: any
-  } | {}
   sampleTypeId: string
   [key:string]: any
 }
@@ -24,7 +18,6 @@ export const getInitFormData = (): IFormData => {
     type: goodTypeEnum.COMMON,
     price: 0,
     description: '',
-    detectionFactor: {},
     sampleTypeId: '',
   }
 }
