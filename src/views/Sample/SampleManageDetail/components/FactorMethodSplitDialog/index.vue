@@ -55,6 +55,7 @@ const checkedFactorMethodList = ref<ISampleItem[]>([]);
 watch(() => props.record, (record: ISampleTmpListItem) => {
     if (record.sampleList) {
         factorMethodList.value = cloneDeep(record.sampleList);
+        debugger
     }
 }, { immediate: true });
 
@@ -77,6 +78,7 @@ const isFactorMethodSelect = (factorMethodItem: ISampleItem) => {
     const curProduct = factorMethodItem.product;
     return checkedFactorMethodList.value.some(i => {
         const { detectionId, productID } = i.product;
+        debugger
         return curProduct.detectionId === detectionId && curProduct.productID === productID;
     });
 }
