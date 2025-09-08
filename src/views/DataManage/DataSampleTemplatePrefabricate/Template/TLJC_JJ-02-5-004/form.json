@@ -1,0 +1,110 @@
+{
+    "meta": {
+        "itemFields": [
+            {
+                "prop": "testTime",
+                "type": "date-picker",
+                "label": "测试时间",
+                "formControlConfig": {
+                    "type": "date"
+                },
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "ammonia",
+                "type": "number",
+                "label": "氨(mg/m3)",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "testTimeV2",
+                "type": "date-picker",
+                "label": "测试时间",
+                "formControlConfig": {
+                    "type": "date"
+                },
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "ammoniaV2",
+                "type": "number",
+                "label": "氨(mg/m3)",
+                "header": {
+                  "sameValueBtn": true
+                }
+            }
+        ],
+        "commonFields": [
+            {
+                "prop": "projectType",
+                "type": "text",
+                "label": "项目性质",
+                "required": true
+            },
+            {
+                "prop": "organization",
+                "type": "custom",
+                "label": "被测单位名称"
+            },
+            {
+                "prop": "processEquipmentName",
+                "type": "input",
+                "label": "工艺设备名称及型号"
+            },
+            {
+                "prop": "purifierEquipmentName",
+                "type": "input",
+                "label": "净化器名称及型号"
+            },
+            {
+                "prop": "samplingPosition",
+                "type": "input",
+                "label": "采样位置"
+            },
+            {
+                "prop": "attribute",
+                "type": "input",
+                "label": "属性"
+            },
+            {
+                "prop": "testPeriod",
+                "type": "number",
+                "label": "测试周期"
+            },
+            {
+                "prop": "pressure",
+                "type": "number",
+                "label": "大气压(Kpa)"
+            },
+            {
+                "prop": "temperature",
+                "type": "input",
+                "label": "气温(℃)"
+            },
+            {
+                "prop": "planSamplingDate",
+                "type": "timePicker",
+                "label": "采样日期"
+            },
+            {
+                "prop": "testInstrument",
+                "type": "input",
+                "label": "测试仪器名称及编号"
+            },
+            {
+                "prop": "sampleMethod",
+                "type": "input",
+                "label": "测试方法及来源"
+            }
+        ]
+    },
+    "name": "烟气中氨测试记录(新增)",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}

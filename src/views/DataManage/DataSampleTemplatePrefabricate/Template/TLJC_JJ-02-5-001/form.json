@@ -2,10 +2,15 @@
     "meta": {
         "itemFields": [
             {
-                "prop": "samplingCode",
-                "type": "text",
+                "prop": "testTime",
+                "type": "date-picker",
                 "label": "测试时间",
-                "required": true
+                "formControlConfig": {
+                    "type": "date"
+                },
+                "header": {
+                  "sameValueBtn": true
+                }
             },
             {
                 "prop": "detectionName",

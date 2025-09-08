@@ -38,7 +38,6 @@
 
         <el-tabs v-model="activeTab">
           <template v-if="customBpmnAuditDetailViewInfo.show">
-            111
             <el-tab-pane label="审批详情" name="detail">
               <BpmnAuditDetailView 
                 :queryInfo="queryInfo"
