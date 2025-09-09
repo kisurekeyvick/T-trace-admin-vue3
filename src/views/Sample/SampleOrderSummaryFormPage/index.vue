@@ -1,35 +1,41 @@
 <template>
-  <ContentWrap>
-    <div class="SampleOrderFormPage">
-      <el-tabs v-model="activeTab" type="card">
-        <el-tab-pane label="采样单" name="baseDetail">
-          <SampleForm 
-            :templateList="templateList"
-          />
-        </el-tab-pane>
-        <el-tab-pane label="仪器使用记录" name="useRecord">
-          <DevelopingResult />
-        </el-tab-pane>
-        <el-tab-pane label="仪器校准记录" name="calibrationRecord">
-          <DevelopingResult />
-        </el-tab-pane>
-      </el-tabs>
+  <div class="SampleOrderFormPage">
+    <div class="content">
+      <ContentWrap>
+        <el-tabs v-model="activeTab" type="card">
+          <el-tab-pane label="采样单" name="baseDetail">
+            <SampleForm 
+              :templateList="templateList"
+            />
+          </el-tab-pane>
+          <el-tab-pane label="仪器使用记录" name="useRecord">
+            <DevelopingResult />
+          </el-tab-pane>
+          <el-tab-pane label="仪器校准记录" name="calibrationRecord">
+            <DevelopingResult />
+          </el-tab-pane>
+        </el-tabs>
 
-      <div class="SampleOrderFormPage-operation" v-if="activeTab === 'baseDetail'">
-        <el-tag class="elTagOperation" size="small" type="danger" @click="handleTempAction('deleteAll')">释放</el-tag>
-      </div>
+        <div class="SampleOrderFormPage-operation" v-if="activeTab === 'baseDetail'">
+          <el-tag class="elTagOperation" size="small" type="danger" @click="handleTempAction('deleteAll')">释放</el-tag>
+        </div>
+
+        <template v-if="releaseDialogProps.show">
+            <ReleaseDialog 
+                title="释放采样单"
+                :params="releaseDialogProps.params"
+                :action="releaseDialogProps.action"
+                @close="handleReleaseAction('close')"
+                @complete="handleReleaseAction('complete')"
+            />
+        </template>
+      </ContentWrap>
     </div>
 
-    <template v-if="releaseDialogProps.show">
-        <ReleaseDialog 
-            title="释放采样单"
-            :params="releaseDialogProps.params"
-            :action="releaseDialogProps.action"
-            @close="handleReleaseAction('close')"
-            @complete="handleReleaseAction('complete')"
-        />
-    </template>
-  </ContentWrap>
+    <div class="footer">
+      <el-button class="big-btn" @click="handleCancel">返回</el-button>
+    </div>
+  </div>
 </template>
 <script lang="ts" setup>
 import DevelopingResult from '@/components/DevelopingResult/index.vue';
@@ -78,7 +84,7 @@ const handleTempAction = (action: 'deleteAll') => {
  * @function
  * @desc 释放操作
  */
- const handleReleaseAction = (action: 'close' | 'complete', record?: any) => {
+const handleReleaseAction = (action: 'close' | 'complete', record?: any) => {
   if (action === 'close') {
     releaseDialogProps.value.show = false;
   } else if (action === 'complete') {
@@ -109,6 +115,14 @@ const loadDetail = () => {
       console.log('templateList', templateList.value)
     }
   });
+}
+
+/**
+ * @function
+ * @desc 取消
+ */
+const handleCancel = () => {
+  history.go(-1);
 }
 
 onMounted(() => {
