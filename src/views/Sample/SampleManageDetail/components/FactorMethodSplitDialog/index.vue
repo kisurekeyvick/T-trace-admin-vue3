@@ -14,9 +14,9 @@
                 <template v-for="(item, index) in factorMethodList" :key="index">
                     <el-tag 
                         class="elTag"
-                        @click="toggleSelectFactorMethod(item)"
+                        @click="toggleSelectFactorMethod(item, index)"
                         effect="dark"
-                        :type="isFactorMethodSelect(item) ? 'primary' : 'info'"
+                        :type="activeIndexList.includes(index) ? 'primary' : 'info'"
                     >
                         <span>{{ item.product.detectionName }}</span>
                         <el-divider direction="vertical" />
@@ -50,7 +50,7 @@ const props = defineProps<{
 const dialogVisible = ref<boolean>(true);
 
 const factorMethodList = ref<ISampleItem[]>([]);
-const checkedFactorMethodList = ref<ISampleItem[]>([]);
+const activeIndexList = ref<number[]>([]);
 
 watch(() => props.record, (record: ISampleTmpListItem) => {
     if (record.sampleList) {
@@ -71,30 +71,14 @@ const cancel = () => {
 
 /**
  * @function
- * @desc 方法因子是否被选中
- */
-const isFactorMethodSelect = (factorMethodItem: ISampleItem) => {
-    const curProduct = factorMethodItem.product;
-    return checkedFactorMethodList.value.some(i => {
-        const { detectionId, productID } = i.product;
-        return curProduct.detectionId === detectionId && curProduct.productID === productID;
-    });
-}
-
-/**
- * @function
  * @desc toogle 选择拆分方法因子
  */
-const toggleSelectFactorMethod = (factorMethodItem: ISampleItem) => {
-    const curProduct = factorMethodItem.product;
-    const index = checkedFactorMethodList.value.findIndex(i => {
-        const { detectionId, productID } = i.product;
-        return curProduct.detectionId === detectionId && curProduct.productID === productID;
-    });
-    if (index > -1) {
-        checkedFactorMethodList.value.splice(index, 1);
+const toggleSelectFactorMethod = (factorMethodItem: ISampleItem, index: number) => {
+    const exitIndex = activeIndexList.value.findIndex(i => i === index);
+    if (exitIndex > -1) {
+        activeIndexList.value.splice(exitIndex, 1);
     } else {
-        checkedFactorMethodList.value.unshift(factorMethodItem);
+        activeIndexList.value.unshift(index);
     }
 }
 
@@ -103,28 +87,30 @@ const toggleSelectFactorMethod = (factorMethodItem: ISampleItem) => {
  * @desc 提交
  */
 const submit = () => {
-    if (checkedFactorMethodList.value.length === 0) {
+    const activeLength = activeIndexList.value.length;
+    if (
+        activeLength === 0 ||
+        activeLength === factorMethodList.value.length
+    ) {
         cancel();
     } else {
+        const checkedFactorMethodList = factorMethodList.value.filter((item, i) => activeIndexList.value.includes(i));
+        const unCheckedFactorMethodList = factorMethodList.value.filter((item, i) => !activeIndexList.value.includes(i));
         const selectItem = {
             ...pick(props.record, [
                 'templateMetaId', 'templateMetaName'
             ]),
-            sampleList: checkedFactorMethodList.value,
+            sampleList: checkedFactorMethodList,
             uuid: generateUUID()
         };
 
-        const selectKeyList = checkedFactorMethodList.value.map(i => `${i.product.productID}-${i.product.detectionId}`);
         const unSelectItem = {
             ...pick(props.record, [
                 'templateMetaId', 'templateMetaName', 'uuid',
             ]),
-            sampleList: factorMethodList.value.filter((i) => {
-                const key = `${i.product.productID}-${i.product.detectionId}`;
-                return !selectKeyList.includes(key);
-            })
+            sampleList: unCheckedFactorMethodList
         };
-        
+
         emit('complete', {
             selectItem, unSelectItem
         });
