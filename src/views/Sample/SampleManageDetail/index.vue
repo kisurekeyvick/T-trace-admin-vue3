@@ -252,6 +252,7 @@ const handleQuery = () => {
 /** 重置按钮操作 */
 const resetQuery = () => {
   queryFormRef?.value?.resetFields();
+  updateTabInfoByRouteQuery();
   getList();
 }
 
