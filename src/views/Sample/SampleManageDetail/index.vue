@@ -36,9 +36,9 @@
             placeholder="请输入周期"
           />
         </el-form-item>
-        <el-form-item label="数据状态" prop="sampled">
+        <el-form-item label="数据状态" prop="status">
           <el-select 
-            v-model="queryParams.sampled" 
+            v-model="queryParams.status" 
             filterable
             clearable class="!w-240px" 
             placeholder="请选择"
@@ -185,7 +185,7 @@ const queryParams = reactive<any>({
   /** 样品种类 */
   sampleTypeId: '',
   /** 数据状态 */
-  sampled: '',
+  status: '',
   /** 周期 */
   cycle: undefined,
   /** 委托单ID */

@@ -284,7 +284,7 @@ export const formatRequestData = ({
       detailVOS: contractVOS(detailVOS)
     }
   });
-  debugger
+  
   const sampleTypeTarget = flatSampleTypeOptions.find(samp => samp.value === sampleTypeId);
   const { samplingDate, remark } = formData;
 
