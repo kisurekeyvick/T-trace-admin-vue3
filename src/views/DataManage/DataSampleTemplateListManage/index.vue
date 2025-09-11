@@ -95,6 +95,14 @@
                 </template>
             </el-table-column>
         </el-table>
+
+        <!-- 分页 -->
+        <Pagination
+            v-model:limit="queryParams.pageSize"
+            v-model:page="queryParams.pageNo"
+            :total="total"
+            @pagination="getList"
+        />
     </ContentWrap>
 </template>
 <script lang="ts" setup>
