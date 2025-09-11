@@ -99,6 +99,7 @@
               :rows="20"
               :spellcheck="false"
               class="schema-editor monospace"
+              :disabled="actionRef === 'view'"
               @input="onSchemaInputChange"
             />
             <div class="mt-3 flex gap-2 items-center">
@@ -176,7 +177,9 @@
 
     <div class="footer">
       <el-button :class="[ disable ? 'big-btn' : '' ]" @click="handleCancel">{{ disable ? '返回' : '取消' }}</el-button>
-      <el-button type="primary" class="big-btn" @click="handleSave()">保存</el-button>
+      <template v-if="actionRef !== 'view'">
+        <el-button type="primary" class="big-btn" @click="handleSave()">保存</el-button>
+      </template>
     </div>
   </div>
 </template>
@@ -262,7 +265,6 @@ const handleCompleteFactorMethodChoose = (choosedFactorMethod: any[]) => {
   handleFactorMethodAction('close')
   if (choosedFactorMethod.length > 0) {
     factorMethodInfo.value = cloneDeep(choosedFactorMethod).map(item => {
-      debugger
       const { detectionFactor, id } = item
       return { id, detectionName: detectionFactor['detectionName'] }
     })

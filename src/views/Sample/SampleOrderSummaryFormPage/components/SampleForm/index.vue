@@ -8,6 +8,7 @@
                         :type="activeTemplate?.id === templateItem.id ? 'primary' : 'info'"
                         @click="handleSelectTemp(templateItem, { shouldAsk: activeTemplateChanged })"
                     >
+                        <el-icon @click.stop="handleViewTemp(templateItem)"><Link /></el-icon>
                         {{ templateItem.templateName }}
                     </el-tag>
                 </template>
@@ -53,6 +54,7 @@
     </div>
 </template>
 <script lang="ts" setup>
+import { Link } from '@element-plus/icons-vue';
 import * as apis from '@/api/sample/order/index';
 import TemplateRender from '@/views/DataManage/DataSampleTemplatePrefabricate/TemplateRender/index.vue';
 import type { ITemplateDataItem } from '@/views/Sample/SampleOrderSummaryFormPage/config';
@@ -63,6 +65,7 @@ import ReleaseDialog from '../ReleaseDialog/index.vue';
 import SignSample from '../SignSample/index.vue';
 
 const message = useMessage();
+const router = useRouter();
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -244,6 +247,16 @@ const loadTempDetail = (templateItem: ITemplateDataItem) => {
     }).finally(() => {
         loading.value = false;
     });
+}
+
+const handleViewTemp = (templateItem: ITemplateDataItem) => {
+    /** 跳转到订单详情 */
+    const path = router.resolve({ name: 'DataSampleTemplateFormPage', query: {
+      action: 'view',
+      formId: templateItem.id
+    } }).href;
+
+    window.open(path, '_blank');
 }
 
 /**
