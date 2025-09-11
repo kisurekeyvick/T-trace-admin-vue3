@@ -240,21 +240,21 @@ export const formatRequestData = ({
   flatSampleTypeOptions: any[]
   entrustData: any
 }) => {
-  const contractVOS = (list: any[]) => {
-    if (Array.isArray(list) && list.length > 0) {
-      const productId = list.map(i => i.productId);
-      const productName = list.map(i => i.productName);
-      const item = list[0];
-      return [
-        {
-          ...omit(item, ['productId', 'productName']),
-          productId, productName
-        }
-      ]
-    }
+  // const contractVOS = (list: any[]) => {
+  //   if (Array.isArray(list) && list.length > 0) {
+  //     const productId = list.map(i => i.productId);
+  //     const productName = list.map(i => i.productName);
+  //     const item = list[0];
+  //     return [
+  //       {
+  //         ...omit(item, ['productId', 'productName']),
+  //         productId, productName
+  //       }
+  //     ]
+  //   }
 
-    return list;
-  }
+  //   return list;
+  // }
 
   const sampleOrderTemplates = detectionSampleTmpList.map(item => {
     const { templateMetaId, templateMetaName, sampleList, otherInfo } = item;
@@ -268,8 +268,8 @@ export const formatRequestData = ({
     const detailVOS = nextSampleList.map(s => {
       return {
         sampleCode: s.detectionSampleCode,
-        productId: s.product.productID,
-        productName: s.product.productName,
+        productId: [s.product.productID],
+        productName: [s.product.productName],
         detectionId: s.product.detectionId,
         detectionName: s.product.detectionName,
         ...pick(s, ['frequency', 'cycle', 'attribute']),
@@ -281,7 +281,7 @@ export const formatRequestData = ({
       templateId: templateMetaId,
       templateName: templateMetaName,
       data: '{}',
-      detailVOS: contractVOS(detailVOS)
+      detailVOS
     }
   });
   
