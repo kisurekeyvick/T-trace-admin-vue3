@@ -105,12 +105,12 @@
             {
                 "prop": "projectType",
                 "type": "input",
-                "label": "项目名称"
+                "label": "项目性质"
             },
             {
-                "prop": "customerName",
+                "prop": "organization",
                 "type": "input",
-                "label": "被测单位名称"
+                "label": "被测单位/采样地点"
             },
             {
                 "prop": "cycle",

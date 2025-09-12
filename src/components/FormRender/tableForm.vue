@@ -104,37 +104,22 @@
       </div>
     </DefineHeadTemplate>
 
-    <el-table
-      v-loading="loading"
-      :data="formDataList"
-      :width="1400"
-      border
-    >
-      <template v-for="(columnItem) in formColumn" :key="columnItem.uuid">
-        <template v-if="Array.isArray(columnItem.children) && columnItem.children.length > 0">
-          <el-table-column 
-            align="center" 
-            :min-width="columnItem.minWidth || 200" 
-          >
-            <template #header>
-              <ReuseHeadTemplate :columnItem="columnItem" />
-            </template>
+    <DefineTableLoopTemplate v-slot="{ columnItem }">
+      <template v-if="Array.isArray(columnItem.children) && columnItem.children.length > 0">
+        <el-table-column 
+          align="center" 
+          :min-width="columnItem.minWidth || 200" 
+        >
+          <template #header>
+            <ReuseHeadTemplate :columnItem="columnItem" />
+          </template>
 
-            <template v-for="(child, index) in columnItem.children" :key="index">
-                <el-table-column 
-                  align="center" 
-                  :min-width="child.minWidth || 200" 
-                  :label="child.label" 
-                  :prop="child.prop"
-                >
-                  <template #default="scope">
-                    <ReuseTemplate :columnItem="child" :scope="scope" />
-                  </template>
-                </el-table-column>
-            </template>
-          </el-table-column>
-        </template>
-        <template v-else>
+          <template v-for="(child, index) in columnItem.children" :key="index">
+            <ReuseTableLoopTemplate :columnItem="child" />
+          </template>
+        </el-table-column>
+      </template>
+      <template v-else>
           <el-table-column 
             align="center" 
             :min-width="columnItem.minWidth || 200"
@@ -149,8 +134,18 @@
             </template>
           </el-table-column>
         </template>
-      </template>
+    </DefineTableLoopTemplate>
 
+    <el-table
+      v-loading="loading"
+      :data="formDataList"
+      :width="1400"
+      border
+    >
+      <template v-for="(columnItem) in formColumn" :key="columnItem.uuid">
+        <ReuseTableLoopTemplate :columnItem="columnItem" />
+      </template>
+      
       <el-table-column 
         fixed="right" 
         label="操作" 
@@ -193,6 +188,11 @@
   }>();
 
   const [DefineHeadTemplate, ReuseHeadTemplate] = useReusableTemplate<{ 
+    columnItem: IFormColumn; 
+    scope: any
+  }>();
+
+  const [DefineTableLoopTemplate, ReuseTableLoopTemplate] = useReusableTemplate<{ 
     columnItem: IFormColumn; 
     scope: any
   }>();
