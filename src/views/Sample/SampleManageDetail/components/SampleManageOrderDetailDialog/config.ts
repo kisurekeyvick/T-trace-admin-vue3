@@ -306,7 +306,7 @@ export const formatRequestData = ({
     /** 模板列表详情 */
     sampleOrderTemplates,
     /** 采样时间 */
-    samplingDate: dayjs(samplingDate).format('YYYY-MM-DD HH:mm:ss'),
+    samplingDate: dayjs(samplingDate).valueOf(),
     /** 备注 */
     remark,
     /** 采样人 */
