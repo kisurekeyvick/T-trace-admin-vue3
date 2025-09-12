@@ -15,7 +15,7 @@
             <el-row :gutter="24">
               <el-col :span="24">
                 <el-form-item label="模版名称:" prop="name">
-                  <el-input v-model="formData.name" class="!w-240px" clearable placeholder="请输入" />
+                  <el-input v-model="formData.name" class="!w-350px" clearable placeholder="请输入" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
@@ -27,7 +27,8 @@
                     clearable
                     filterable
                     :render-after-expand="false"
-                    class="!w-240px"
+                    class="!w-350px"
+                    style="{width: '350px'}"
                   />
                 </el-form-item>
               </el-col>
@@ -66,7 +67,7 @@
                       :value="dict.value"
                     />
                   </el-select>
-                  <!-- <el-input v-model="formData.componentPath" class="!w-240px" clearable placeholder="请输入" /> -->
+                  <!-- <el-input v-model="formData.componentPath" class="!w-350px" clearable placeholder="请输入" /> -->
                 </el-form-item>
               </el-col>
               <el-col :span="24">

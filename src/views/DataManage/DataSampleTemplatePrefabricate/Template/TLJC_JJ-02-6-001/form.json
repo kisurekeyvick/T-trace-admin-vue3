@@ -23,7 +23,7 @@
                 "children": [
                     {
                         "type": "input",
-                        "label": "白天",
+                        "label": "昼间",
                         "children": [
                             {
                                 "prop": "dayTime",
