@@ -19,11 +19,6 @@
                 "label": "联系人"
             },
             {
-                "prop": "contacts",
-                "type": "text",
-                "label": "联系人"
-            },
-            {
                 "prop": "phone",
                 "type": "text",
                 "label": "联系人电话"
