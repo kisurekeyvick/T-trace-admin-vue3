@@ -133,7 +133,7 @@
             {
                 "prop": "windSpeed",
                 "type": "number",
-                "label": "风速（m/s）"
+                "label": "风速(m/s)"
             },
             {
                 "prop": "temperature",

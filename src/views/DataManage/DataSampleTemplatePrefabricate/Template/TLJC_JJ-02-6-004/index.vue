@@ -180,7 +180,7 @@
             />
         </div>
 
-        <p class="tableTitle">结构传播敏感建筑物室内噪声监测原始记录（附页）</p>
+        <p class="tableSubTitle">结构传播敏感建筑物室内噪声监测原始记录（附页）</p>
 
         <div class="TableFormRender" v-if="!activeTemplate.global && tableTwoFormJson">
             <TableFormRender 

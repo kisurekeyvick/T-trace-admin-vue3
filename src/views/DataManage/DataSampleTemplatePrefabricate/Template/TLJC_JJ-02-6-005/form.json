@@ -1,0 +1,296 @@
+{
+    "meta": {
+        "itemFields": [
+            {
+                "prop": "measurementPointCode",
+                "type": "input",
+                "label": "测点编号",
+                "required": true
+            },
+            {
+                "prop": "measurementPointLocation",
+                "type": "input",
+                "label": "测点位置",
+                "required": true
+            },
+            {
+                "type": "input",
+                "label": "等效声级dB（A）",
+                "children": [
+                    {
+                        "type": "input",
+                        "label": "昼间Lmax dB(A)",
+                        "children": [
+                            {
+                                "prop": "dayTime",
+                                "type": "date-picker",
+                                "label": "测试时间",
+                                "formControlConfig": {
+                                    "type": "date"
+                                },
+                                "header": {
+                                    "sameValueBtn": true
+                                }
+                            },
+                            {
+                                "prop": "dayLeq",
+                                "type": "input",
+                                "label": "Leq",
+                                "header": {
+                                    "sameValueBtn": true
+                                }
+                            },
+                            {
+                                "prop": "dayL10",
+                                "type": "input",
+                                "label": "L10",
+                                "header": {
+                                    "sameValueBtn": true
+                                }
+                            },
+                            {
+                                "prop": "dayL50",
+                                "type": "input",
+                                "label": "L50",
+                                "header": {
+                                    "sameValueBtn": true
+                                }
+                            },
+                            {
+                                "prop": "dayL90",
+                                "type": "input",
+                                "label": "L90",
+                                "header": {
+                                    "sameValueBtn": true
+                                }
+                            },
+                            {
+                                "prop": "dayLmax",
+                                "type": "input",
+                                "label": "Lmax",
+                                "header": {
+                                    "sameValueBtn": true
+                                }
+                            },
+                            {
+                                "prop": "dayLmin",
+                                "type": "input",
+                                "label": "Lmin",
+                                "header": {
+                                    "sameValueBtn": true
+                                }
+                            },
+                            {
+                                
+                                "prop": "daySigma",
+                                "type": "input",
+                                "label": "σ",
+                                "header": {
+                                    "sameValueBtn": true
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "type": "input",
+                        "label": "夜间",
+                        "children": [
+                            {
+                                "prop": "nightTime",
+                                "type": "date-picker",
+                                "label": "测试时间",
+                                "formControlConfig": {
+                                    "type": "date"
+                                },
+                                "header": {
+                                    "sameValueBtn": true
+                                }
+                            },
+                            {
+                                "prop": "nightLeq",
+                                "type": "input",
+                                "label": "Leq",
+                                "header": {
+                                    "sameValueBtn": true
+                                }
+                            },
+                            {
+                                "prop": "nightL10",
+                                "type": "input",
+                                "label": "L10",
+                                "header": {
+                                    "sameValueBtn": true
+                                }
+                            },
+                            {
+                                "prop": "nightL50",
+                                "type": "input",
+                                "label": "L50",
+                                "header": {
+                                    "sameValueBtn": true
+                                }
+                            },
+                            {
+                                "prop": "nightL90",
+                                "type": "input",
+                                "label": "L90",
+                                "header": {
+                                    "sameValueBtn": true
+                                }
+                            },
+                            {
+                                "prop": "nightLmax",
+                                "type": "input",
+                                "label": "Lmax",
+                                "header": {
+                                    "sameValueBtn": true
+                                }
+                            },
+                            {
+                                "prop": "nightLmin",
+                                "type": "input",
+                                "label": "Lmin",
+                                "header": {
+                                    "sameValueBtn": true
+                                }
+                            },
+                            {
+                                
+                                "prop": "nightSigma",
+                                "type": "input",
+                                "label": "σ",
+                                "header": {
+                                    "sameValueBtn": true
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "itemFieldsAttached": [
+            {
+                "prop": "measurementPointCode",
+                "type": "input",
+                "label": "测点编号",
+                "required": true
+            },
+            {
+                "prop": "measurementPointLocation",
+                "type": "input",
+                "label": "测点位置",
+                "required": true
+            },
+            {
+                "prop": "groundCondition",
+                "type": "input",
+                "label": "测点与轨道间地面状况",
+                "required": true
+            },
+            {
+                "prop": "linesCount",
+                "type": "number",
+                "label": "线路股数",
+                "required": true
+            },
+            {
+                "prop": "relativeHeight",
+                "type": "number",
+                "label": "测点距轨面相对高度(m) ",
+                "required": true
+            },
+            {
+                "prop": "relativeDistance",
+                "type": "number",
+                "label": "测点距轨面相对距离(m)",
+                "required": true
+            },
+            {
+                "prop": "dayTrafficFlowDensity",
+                "type": "number",
+                "label": "昼间车流密度(辆/小时)",
+                "required": true
+            },
+            {
+                "prop": "dayNoiseSoundLevel",
+                "type": "input",
+                "label": "昼间背景噪声声级dB(A)",
+                "required": true
+            },
+            {
+                "prop": "nightTrafficFlowDensity",
+                "type": "number",
+                "label": "夜间车流密度(辆/小时)",
+                "required": true
+            },
+            {
+                "prop": "nightNoiseSoundLevel",
+                "type": "input",
+                "label": "夜间背景噪声声级dB(A)",
+                "required": true
+            },
+            {
+                "prop": "remark",
+                "type": "input",
+                "label": "备注（机车鸣笛情况、线路状况）",
+                "required": true
+            }
+        ],
+        "commonFields": [
+            {
+                "prop": "projectType",
+                "type": "text",
+                "label": "项目性质",
+                "required": true
+            },
+            {
+                "prop": "sampleLocation",
+                "type": "input",
+                "label": "采样地点"
+            },
+            {
+                "prop": "testDate",
+                "type": "timePicker",
+                "label": "测试日期"
+            },
+            {
+                "prop": "functionType",
+                "type": "input",
+                "label": "功能类型"
+            },
+            {
+                "prop": "testPeriod",
+                "type": "number",
+                "label": "测试周期"
+            },
+            {
+                "prop": "windSpeed",
+                "type": "number",
+                "label": "风速(m/s)"
+            },
+            {
+                "prop": "weatherConditions",
+                "type": "input",
+                "label": "天气状况"
+            },
+            {
+                "prop": "sampleMethod",
+                "type": "input",
+                "label": "测试方法及来源"
+            },
+            {
+                "prop": "testInstrument",
+                "type": "input",
+                "label": "测试仪器名称及编号"
+            },
+            {
+                "prop": "calibrationInstrument",
+                "type": "input",
+                "label": "校准器名称及编号"
+            }
+        ]
+    },
+    "name": "铁路噪声监测原始记录",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}

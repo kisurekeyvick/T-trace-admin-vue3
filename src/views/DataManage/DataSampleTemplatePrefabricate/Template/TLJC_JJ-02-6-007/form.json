@@ -1,0 +1,96 @@
+{
+    "meta": {
+        "itemFields": [
+            {
+                "prop": "measurementPointCode",
+                "type": "input",
+                "label": "网格代码",
+                "required": true
+            },
+            {
+                "prop": "measurementPointLocation",
+                "type": "input",
+                "label": "测点名称",
+                "required": true
+            },
+            {
+                "prop": "testLongitude",
+                "type": "input",
+                "label": "测点经度",
+                "header": {
+                    "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "testLatitude",
+                "type": "input",
+                "label": "测点纬度",
+                "header": {
+                    "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "testReferenceSubstance",
+                "type": "input",
+                "label": "测点参照物",
+                "header": {
+                    "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "gridCoveredPopulation",
+                "type": "number",
+                "label": "网格覆盖人口(万人)",
+                "header": {
+                    "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "ribbonCode",
+                "type": "input",
+                "label": "功能区代码",
+                "header": {
+                    "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "remark",
+                "type": "input",
+                "label": "备注",
+                "header": {
+                    "sameValueBtn": true
+                }
+            }
+        ],
+        "commonFields": [
+            {
+                "prop": "annual",
+                "type": "input",
+                "label": "年度"
+            },
+            {
+                "prop": "cityCode",
+                "type": "input",
+                "label": "城市代码"
+            },
+            {
+                "prop": "monitoringStationName",
+                "type": "input",
+                "label": "监测站名"
+            },
+            {
+                "prop": "gridEdgeLength",
+                "type": "number",
+                "label": "网格边长"
+            },
+            {
+                "prop": "builtUpArea",
+                "type": "number",
+                "label": "建成区面积"
+            }
+        ]
+    },
+    "name": "区域声环境监测点位基础信息表",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}
