@@ -1,0 +1,120 @@
+{
+    "meta": {
+        "itemFields": [
+            {
+                "prop": "measurementPointCode",
+                "type": "input",
+                "label": "测点编号",
+                "required": true
+            },
+            {
+                "prop": "measurementPointLocation",
+                "type": "input",
+                "label": "测点位置",
+                "required": true
+            },
+            {
+                "prop": "testTime",
+                "type": "date-picker",
+                "label": "测试时间",
+                "formControlConfig": {
+                    "type": "date"
+                },
+                "header": {
+                    "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "groundCondition",
+                "type": "input",
+                "label": "地面状况",
+                "required": true
+            },
+            {
+                "type": "input",
+                "label": "测试结果db",
+                "children": [
+                    {
+                        "prop": "VLZeq",
+                        "type": "input",
+                        "label": "VLZeq",
+                        "header": {
+                            "sameValueBtn": true
+                        }
+                    },
+                    {
+                        "prop": "VLZ10",
+                        "type": "input",
+                        "label": "VLZ10",
+                        "header": {
+                            "sameValueBtn": true
+                        }
+                    },
+                    {
+                        "prop": "VLZ50",
+                        "type": "input",
+                        "label": "VLZ50",
+                        "header": {
+                            "sameValueBtn": true
+                        }
+                    },
+                    {
+                        "prop": "VLZ90",
+                        "type": "input",
+                        "label": "VLZ90",
+                        "header": {
+                            "sameValueBtn": true
+                        }
+                    },
+                    {
+                        "prop": "VLZmax",
+                        "type": "input",
+                        "label": "VLZmax",
+                        "header": {
+                            "sameValueBtn": true
+                        }
+                    },
+                    {
+                        "prop": "VLZmin",
+                        "type": "input",
+                        "label": "VLZmin",
+                        "header": {
+                            "sameValueBtn": true
+                        }
+                    }
+                ]
+            }
+        ],
+        "commonFields": [
+            {
+                "prop": "projectType",
+                "type": "input",
+                "label": "项目性质",
+                "required": true
+            },
+            {
+                "prop": "organization",
+                "type": "input",
+                "label": "被测单位/采样地点"
+            },
+            {
+                "prop": "testInstrument",
+                "type": "input",
+                "label": "测试仪器及编号"
+            },
+            {
+                "prop": "testDate",
+                "type": "timePicker",
+                "label": "测试日期"
+            },
+            {
+                "prop": "sampleMethod",
+                "type": "input",
+                "label": "测试方法及来源"
+            }
+        ]
+    },
+    "name": "环境振动测试原始记录",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}

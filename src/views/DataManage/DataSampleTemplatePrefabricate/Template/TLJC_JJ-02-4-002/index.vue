@@ -23,14 +23,26 @@
                     </el-col>
                     <el-col :span="12" class="baseFormCol">
                         <el-form-item 
-                            label="被测单位/采样地点" 
-                            prop="customerName"
-                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                            label="被测单位/采样地点"
+                            required
                         >
-                            <el-input 
-                                v-model="formData.customerName"
-                                placeholder="请输入"
-                                clearable
+                            <template v-if="customerRef">
+                                <el-tag 
+                                class="elTagTaskItem"
+                                type="success"
+                                closable
+                                @close="handleCustomerAction('clear')"
+                                >{{ customerRef?.name }}</el-tag>
+                            </template>
+
+                            <el-button 
+                                class="elTagTaskItem-editBtn"
+                                type="primary" 
+                                plain
+                                size="small"
+                                :icon="EditPen"  
+                                circle
+                                @click="handleCustomerAction('choose')"
                             />
                         </el-form-item>
                     </el-col>
@@ -125,6 +137,16 @@
                 @complete="handleFactorMethodAction('complete', $event)"
             />
         </template>
+
+        <template v-if="chooseCustomerProps.show">
+            <ChooseCustomerDialog 
+                :title="chooseCustomerProps.title"
+                :canAddCustomer="true"
+                :choosedCustomer="chooseCustomerProps.choosedCustomer"
+                @close="handleCustomerAction('close')"
+                @complete="handleCustomerAction('complete', $event)"
+            />
+        </template>
     </div>
 </template>
 <script lang="ts" setup>
@@ -132,6 +154,7 @@ import { Plus, Delete, Flag, EditPen, Link } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import { TableFormRender } from '@/components/FormRender/index';
 import ChooseFactorMethodDialog from '@/views/DataManage/FactorMethodListManage/components/ChooseFactorMethodDialog/index.vue';
+import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import { cloneDeep } from 'lodash-es';
 import { generateUUID } from '@/utils';
 import dayjs from 'dayjs';
@@ -182,6 +205,42 @@ const handleFactorMethodAction = (action: 'clear' | 'choose' | 'close' | 'comple
             name: `${factorMethodInfo.value.name}${factorMethodInfo.value.name ? ',' : ''}${nextName}`
         };
     }
+  }
+}
+
+/** 选择客户弹窗 */
+const customerRef = ref<any>(null);
+const chooseCustomerProps = ref<{
+  show: boolean
+  title: string
+  choosedCustomer: any,
+}>({
+  show: false,
+  title: '',
+  choosedCustomer: null,
+})
+
+/**
+ * @function
+ * @desc 针对选择客户的操作
+ */
+ const handleCustomerAction = (action: 'clear' | 'choose' | 'close' | 'complete', record: any) => {
+  if (action === 'clear') {
+    /** 清空选择的客户 */
+    customerRef.value = null;
+  } else if (action === 'choose') {
+    /** 选择的客户 */
+    chooseCustomerProps.value = {
+      show: true,
+      title: '被测单位选择',
+      choosedCustomer: cloneDeep(customerRef.value || null)
+    };
+  } else if (action === 'close') {
+    /** 关闭选择客户 */
+    chooseCustomerProps.value.show = false;
+  } else if (action === 'complete') {
+    chooseCustomerProps.value.show = false;
+    customerRef.value = record;
   }
 }
 

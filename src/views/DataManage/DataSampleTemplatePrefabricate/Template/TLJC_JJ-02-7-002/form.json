@@ -1,0 +1,137 @@
+{
+    "meta": {
+        "itemFields": [
+            {
+                "prop": "measureLocationDesc",
+                "type": "input",
+                "label": "测点位置描述",
+                "required": true
+            },
+            {
+                "prop": "measureDistance",
+                "type": "number",
+                "label": "测点距源距离(m)"
+            },
+            {
+                "type": "input",
+                "label": "工频电场（V/m） /  工频磁场（μT）",
+                "children": [
+                    {
+                        "prop": "one",
+                        "type": "input",
+                        "label": "1",
+                        "header": {
+                            "sameValueBtn": true
+                        }
+                    },
+                    {
+                        "prop": "two",
+                        "type": "input",
+                        "label": "2",
+                        "header": {
+                            "sameValueBtn": true
+                        }
+                    },
+                    {
+                        "prop": "three",
+                        "type": "input",
+                        "label": "3",
+                        "header": {
+                            "sameValueBtn": true
+                        }
+                    },
+                    {
+                        "prop": "four",
+                        "type": "input",
+                        "label": "4",
+                        "header": {
+                            "sameValueBtn": true
+                        }
+                    },
+                    {
+                        "prop": "five",
+                        "type": "input",
+                        "label": "5",
+                        "header": {
+                            "sameValueBtn": true
+                        }
+                    },
+                    {
+                        "prop": "average",
+                        "type": "input",
+                        "label": "平均",
+                        "header": {
+                            "sameValueBtn": true
+                        }
+                    }
+                ]
+            },
+            {
+                "prop": "testHeight",
+                "type": "number",
+                "label": "测量高度(m)"
+            }
+        ],
+        "commonFields": [
+            {
+                "prop": "projectCode",
+                "type": "input",
+                "label": "项目编号",
+                "required": true
+            },
+            {
+                "prop": "projectName",
+                "type": "input",
+                "label": "项目名称"
+            },
+            {
+                "prop": "testMethod",
+                "type": "input",
+                "label": "检测依据"
+            },
+            {
+                "prop": "testDate",
+                "type": "timePicker",
+                "label": "测量日期及时间"
+            },
+            {
+                "prop": "instrument",
+                "type": "input",
+                "label": "仪器名称及编号"
+            },
+            {
+                "prop": "weatherConditions",
+                "type": "input",
+                "label": "天气状况"
+            },
+            {
+                "prop": "temperature",
+                "type": "number",
+                "label": "温度"
+            },
+            {
+                "prop": "humidity",
+                "type": "number",
+                "label": "湿度"
+            },
+            {
+                "prop": "testInstrument",
+                "type": "input",
+                "label": "测试仪器编号"
+            },
+            {
+                "prop": "underTestInstrument",
+                "type": "input",
+                "label": "被测设备型号"
+            },
+            {
+                "prop": "underTestInstrumentKW",
+                "type": "input",
+                "label": "被测设备频率KW"
+            }
+        ]
+    },
+    "name": "电磁辐射工频场强",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}
