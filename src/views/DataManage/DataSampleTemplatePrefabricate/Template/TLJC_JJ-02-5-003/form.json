@@ -60,7 +60,7 @@
                         "label": "气压(kPa)"
                     },
                     {
-                        "prop": "airPressure",
+                        "prop": "humidity",
                         "type": "input",
                         "label": "湿度(%)"
                     },

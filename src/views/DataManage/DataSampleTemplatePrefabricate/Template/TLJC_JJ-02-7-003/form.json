@@ -1,0 +1,120 @@
+{
+    "meta": {
+        "itemFields": [],
+        "commonFields": [
+            {
+                "prop": "baseStationName",
+                "type": "input",
+                "label": "基站名称",
+                "required": true
+            },
+            {
+                "prop": "operatingUnit",
+                "type": "input",
+                "label": "运营单位",
+                "required": true
+            },
+            {
+                "prop": "constructionSite",
+                "type": "input",
+                "label": "建设地点",
+                "required": true
+            },
+            {
+                "prop": "frequencyRange",
+                "type": "input",
+                "label": "发射频率范围",
+                "required": true
+            },
+            {
+                "prop": "heightFromGround",
+                "type": "input",
+                "label": "天线离地高度",
+                "required": true
+            },
+            {
+                "prop": "antennaBracket",
+                "type": "input",
+                "label": "天线支架类型",
+                "required": true
+            },
+            {
+                "prop": "antennasCount",
+                "type": "input",
+                "label": "天线数量",
+                "required": true
+            },
+            {
+                "prop": "projectCode",
+                "type": "input",
+                "label": "运行状态",
+                "required": true
+            },
+
+
+            {
+                "prop": "detectionTime",
+                "type": "input",
+                "label": "监测日期及时间",
+                "required": true
+            },
+            {
+                "prop": "instrumentmodel",
+                "type": "input",
+                "label": "监测仪器型号",
+                "required": true
+            },
+            {
+                "prop": "projectCode",
+                "type": "input",
+                "label": "天气状况",
+                "required": true
+            },
+            {
+                "prop": "instrumentCode",
+                "type": "input",
+                "label": "监测仪器编号",
+                "required": true
+            },
+            {
+                "prop": "temperature",
+                "type": "number",
+                "label": "环境温度",
+                "required": true
+            },
+            {
+                "prop": "antennaModel",
+                "type": "input",
+                "label": "探头（天线）型号",
+                "required": true
+            },
+            {
+                "prop": "humidity",
+                "type": "input",
+                "label": "相对湿度",
+                "required": true
+            },
+            {
+                "prop": "antennaCode",
+                "type": "input",
+                "label": "探头（天线）编号",
+                "required": true
+            },
+            {
+                "prop": "detectFrequencyRange",
+                "type": "input",
+                "label": "监测频率范围",
+                "required": true
+            },
+            {
+                "prop": "report",
+                "type": "input",
+                "label": "监测仪器及探头（天线）校准/检定证书（报告）编号",
+                "required": true
+            }
+        ]
+    },
+    "name": "5G移动通信 基站电磁辐 射环境监测",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}
