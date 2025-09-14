@@ -5,52 +5,17 @@
             <el-form
                 ref="formRef"
                 :model="formData"
-                label-width="160px"
+                label-width="110px"
             >
                 <el-row :gutter="24" class="baseFormRow">
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="项目名称" 
-                            prop="projectName"
-                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
-                        >
-                            <el-input 
-                                v-model="formData.projectName"
-                                placeholder="请输入"
-                                clearable
-                            />
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="8" class="baseFormCol">
-                        <el-form-item 
-                            label="水域名称" 
-                            prop="waterArea"
-                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
-                        >
-                            <el-input 
-                                v-model="formData.waterArea"
-                                placeholder="请输入"
-                                clearable
-                            />
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="8" class="baseFormCol">
-                        <el-form-item 
-                            label="水域功能类别" 
-                            prop="category"
-                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
-                        >
-                            1
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="8" class="baseFormCol">
-                        <el-form-item 
-                            label="采样日期" 
-                            prop="sampleDate"
+                            label="测量日期" 
+                            prop="testDate"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
                             <el-date-picker
-                                v-model="formData.planSamplingDate"
+                                v-model="formData.testDate"
                                 type="datetime"
                                 class="!w-350px"
                                 placeholder="请选择时间"
@@ -60,21 +25,12 @@
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="采样工具" 
-                            prop="tool"
-                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
-                        >
-                            1
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="8" class="baseFormCol">
-                        <el-form-item 
-                            label="采样位置及层次" 
-                            prop="location"
+                            label="测量地点" 
+                            prop="testLocation"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
                             <el-input 
-                                v-model="formData.location"
+                                v-model="formData.testLocation"
                                 placeholder="请输入"
                                 clearable
                             />
@@ -82,34 +38,12 @@
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="水域功能类别" 
-                            prop="category"
-                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
-                        >
-                            1
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="8" class="baseFormCol">
-                        <el-form-item 
-                            label="采样周期" 
-                            prop="cycle"
-                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
-                        >
-                            <el-input-number 
-                                v-model="formData.cycle" 
-                                controls-position="right" 
-                                clearable
-                            />
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="8" class="baseFormCol">
-                        <el-form-item 
-                            label="天气" 
-                            prop="weather"
+                            label="测量仪器" 
+                            prop="testInstrument"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
                             <el-input 
-                                v-model="formData.weather"
+                                v-model="formData.testInstrument"
                                 placeholder="请输入"
                                 clearable
                             />
@@ -117,29 +51,103 @@
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="气温" 
-                            prop="temperature"
+                            label="测量人员" 
+                            prop="testPerson"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
-                            <el-input-number 
-                                v-model="formData.temperature" 
-                                controls-position="right" 
+                            <template v-if="userRef">
+                                <el-tag 
+                                    class="elTagTaskItem"
+                                    type="success"
+                                    closable
+                                    @close="handleUserAction('clear')"
+                                >{{ userRef?.nickname }}</el-tag>
+                            </template>
+
+                            <el-button 
+                                class="elTagTaskItem-editBtn"
+                                type="primary" 
+                                plain
+                                size="small"
+                                :icon="EditPen"  
+                                circle
+                                @click="handleUserAction('choose')"
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="线路条件" 
+                            prop="lineConditions"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.lineConditions"
+                                placeholder="请输入"
                                 clearable
-                            >
-                                <template #suffix>
-                                    <span>℃</span>
-                                </template>
-                            </el-input-number>
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="地质情况" 
+                            prop="geologicalConditions"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.geologicalConditions"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="建筑物类型" 
+                            prop="buildingType"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.buildingType"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="车辆类型及编组" 
+                            prop="vehicleType"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.vehicleType"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="列车运行速度" 
+                            prop="trainRunningSpeed"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.trainRunningSpeed"
+                                placeholder="请输入"
+                                clearable
+                            />
                         </el-form-item>
                     </el-col>
                     <el-col :span="24" class="baseFormCol">
                         <el-form-item 
-                            label="采样和分析方法及来源" 
-                            prop="sampleMetod"
+                            label="备注" 
+                            prop="remark"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
                             <el-input 
-                                v-model="formData.sampleMetod"
+                                v-model="formData.remark"
                                 placeholder="请输入"
                                 clearable
                             />
@@ -148,6 +156,7 @@
                 </el-row>
             </el-form>
         </div>
+
         <div class="TableFormRender" v-if="!activeTemplate.global && formJson">
             <TableFormRender 
                 :formJson="formJson"
@@ -157,12 +166,48 @@
                 ref="BaseFormRef"
             />
         </div>
+
+        <div class="BaseFormRender">
+            <el-form
+                ref="formRef"
+                :model="formData"
+                label-width="110px"
+            >
+                <el-row :gutter="24" class="baseFormRow">
+                    <el-col :span="24" class="baseFormCol">
+                        <el-form-item 
+                            label="处理结果" 
+                            prop="result"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.result"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+            </el-form>
+        </div>
+
+        <template v-if="chooseUserProps.show">
+            <ChooseUserDialog 
+                :title="chooseUserProps.title"
+                :choosedPerson="chooseUserProps.choosedPerson"
+                :multiple="true"
+                :range="{ min: 1, max: 1 }"
+                @close="handleUserAction('close')"
+                @complete="handleUserAction('complete', $event)"
+            />
+        </template>
     </div>
 </template>
 <script lang="ts" setup>
 import { Plus, Delete, Flag, EditPen, Link } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import { TableFormRender } from '@/components/FormRender/index';
+import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 // import ChooseFactorMethodDialog from '@/views/DataManage/FactorMethodListManage/components/ChooseFactorMethodDialog/index.vue';
 import { cloneDeep } from 'lodash-es';
 import { generateUUID } from '@/utils';
@@ -185,6 +230,48 @@ const formRef = ref<FormInstance>();
 const TableFormRenderRef = ref<any>();
 const formData = ref<any>({});
 const tableListData = ref<any[]>([]);
+
+/** 人员选择 */
+const userRef = ref<any>(null);
+const chooseUserProps = ref<{
+  show: boolean
+  title: string
+  choosedPerson: any[],
+}>({
+  show: false,
+  title: '',
+  choosedPerson: [],
+});
+
+/**
+ * @function
+ * @desc 针对保管人员选择
+ */
+ const handleUserAction = (action: 'clear' | 'choose' | 'close' | 'complete', record?: any) => {
+  if (action === 'clear') {
+    /** 清空选择的人员 */
+    userRef.value = null;
+  } else if (action === 'choose') {
+    /** 人员选择 */
+    chooseUserProps.value = {
+      show: true,
+      title: '保管人员选择',
+      choosedPerson: userRef.value ? [userRef.value] : [],
+    };
+  } else if (action === 'close') {
+    /** 关闭人员选择 */
+    chooseUserProps.value.show = false;
+  } else if (action === 'complete') {
+    chooseUserProps.value.show = false;
+    const target = record[0];
+    userRef.value = {
+        ...target,
+        useDepartment: target.deptId,
+        useDepartmentName: target.deptName,
+        custodianUserIds: target.id
+    };
+  }
+}
 
 /**
  * @function

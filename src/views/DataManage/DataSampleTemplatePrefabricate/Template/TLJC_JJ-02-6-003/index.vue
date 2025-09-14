@@ -174,6 +174,7 @@
                 </el-row>
             </el-form>
         </div>
+        
         <div class="TableFormRender" v-if="!activeTemplate.global && formJson">
             <TableFormRender 
                 :formJson="formJson"
@@ -183,6 +184,16 @@
                 ref="BaseFormRef"
             />
         </div>
+
+        <template v-if="chooseCustomerProps.show">
+            <ChooseCustomerDialog 
+                :title="chooseCustomerProps.title"
+                :canAddCustomer="true"
+                :choosedCustomer="chooseCustomerProps.choosedCustomer"
+                @close="handleCustomerAction('close')"
+                @complete="handleCustomerAction('complete', $event)"
+            />
+        </template>
     </div>
 </template>
 <script lang="ts" setup>

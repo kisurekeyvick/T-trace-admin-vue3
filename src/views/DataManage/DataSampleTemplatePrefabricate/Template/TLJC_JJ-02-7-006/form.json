@@ -1,0 +1,109 @@
+{
+    "meta": {
+        "itemFields": [
+            {
+                "prop": "time",
+                "type": "date-picker",
+                "label": "时间",
+                "formControlConfig": {
+                    "type": "date"
+                },
+                "header": {
+                    "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "groupFormation",
+                "type": "input",
+                "label": "编组",
+                "header": {
+                    "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "nearFarRail",
+                "type": "input",
+                "label": "近/远轨",
+                "header": {
+                    "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "Vlx",
+                "type": "input",
+                "label": "VLx(dB)",
+                "header": {
+                    "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "remark",
+                "type": "input",
+                "label": "备注",
+                "header": {
+                    "sameValueBtn": true
+                }
+            }
+        ],
+        "commonFields": [
+            {
+                "prop": "testDate",
+                "type": "datePicker",
+                "label": "测量日期"
+            },
+            {
+                "prop": "testLocation",
+                "type": "input",
+                "label": "测量地点"
+            },
+            {
+                "prop": "testInstrument",
+                "type": "input",
+                "label": "测量仪器"
+            },
+            {
+                "prop": "testPerson",
+                "type": "input",
+                "label": "测量人员"
+            },
+            {
+                "prop": "lineConditions",
+                "type": "input",
+                "label": "线路条件"
+            },
+            {
+                "prop": "geologicalConditions",
+                "type": "input",
+                "label": "地质情况"
+            },
+            {
+                "prop": "buildingType",
+                "type": "input",
+                "label": "建筑物类型"
+            },
+            {
+                "prop": "vehicleType",
+                "type": "input",
+                "label": "车辆类型及编组"
+            },
+            {
+                "prop": "trainRunningSpeed",
+                "type": "input",
+                "label": "列车运行速度"
+            },
+            {
+                "prop": "remark",
+                "type": "input",
+                "label": "备注"
+            },
+            {
+                "prop": "result",
+                "type": "input",
+                "label": "处理结果"
+            }
+        ]
+    },
+    "name": "城市轨道交通沿线建筑物振动测量记录表",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}
