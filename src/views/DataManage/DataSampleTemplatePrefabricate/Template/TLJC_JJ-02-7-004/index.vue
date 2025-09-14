@@ -5,17 +5,17 @@
             <el-form
                 ref="formRef"
                 :model="formData"
-                label-width="160px"
+                label-width="110px"
             >
                 <el-row :gutter="24" class="baseFormRow">
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="项目名称" 
-                            prop="projectName"
+                            label="测点位置" 
+                            prop="measurePointLocation"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
                             <el-input 
-                                v-model="formData.projectName"
+                                v-model="formData.measurePointLocation"
                                 placeholder="请输入"
                                 clearable
                             />
@@ -23,34 +23,12 @@
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="水域名称" 
-                            prop="waterArea"
-                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
-                        >
-                            <el-input 
-                                v-model="formData.waterArea"
-                                placeholder="请输入"
-                                clearable
-                            />
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="8" class="baseFormCol">
-                        <el-form-item 
-                            label="水域功能类别" 
-                            prop="category"
-                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
-                        >
-                            1
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="8" class="baseFormCol">
-                        <el-form-item 
-                            label="采样日期" 
-                            prop="sampleDate"
+                            label="测量日期及时间" 
+                            prop="testDate"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
                             <el-date-picker
-                                v-model="formData.planSamplingDate"
+                                v-model="formData.testDate"
                                 type="datetime"
                                 class="!w-350px"
                                 placeholder="请选择时间"
@@ -60,45 +38,16 @@
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="采样工具" 
-                            prop="tool"
+                            label="测量时段" 
+                            prop="testTimePeriod"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
-                            1
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="8" class="baseFormCol">
-                        <el-form-item 
-                            label="采样位置及层次" 
-                            prop="location"
-                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
-                        >
-                            <el-input 
-                                v-model="formData.location"
-                                placeholder="请输入"
-                                clearable
-                            />
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="8" class="baseFormCol">
-                        <el-form-item 
-                            label="水域功能类别" 
-                            prop="category"
-                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
-                        >
-                            1
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="8" class="baseFormCol">
-                        <el-form-item 
-                            label="采样周期" 
-                            prop="cycle"
-                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
-                        >
-                            <el-input-number 
-                                v-model="formData.cycle" 
-                                controls-position="right" 
-                                clearable
+                            <el-date-picker
+                                v-model="formData.testTimePeriod"
+                                type="datetimerange"
+                                class="!w-350px"
+                                placeholder="请选择时间"
+                                format="YYYY-MM-DD HH:mm:ss"
                             />
                         </el-form-item>
                     </el-col>
@@ -117,29 +66,177 @@
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
-                            label="气温" 
-                            prop="temperature"
-                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
-                        >
-                            <el-input-number 
-                                v-model="formData.temperature" 
-                                controls-position="right" 
-                                clearable
-                            >
-                                <template #suffix>
-                                    <span>℃</span>
-                                </template>
-                            </el-input-number>
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="24" class="baseFormCol">
-                        <el-form-item 
-                            label="采样和分析方法及来源" 
-                            prop="sampleMetod"
+                            label="仪器名称型号" 
+                            prop="instrumentModel"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
                             <el-input 
-                                v-model="formData.sampleMetod"
+                                v-model="formData.instrumentModel"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="仪器编号" 
+                            prop="instrumentCode"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.instrumentCode"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="仪器精度等级" 
+                            prop="instrumentAccuracyGrade"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.instrumentAccuracyGrade"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="仪器检定日期" 
+                            prop="instrumentVerifyDate"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-date-picker
+                                v-model="formData.instrumentVerifyDate"
+                                type="datetime"
+                                class="!w-350px"
+                                placeholder="请选择时间"
+                                format="YYYY-MM-DD HH:mm:ss"
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="钢轨类型" 
+                            prop="railType"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.railType"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="扣件类型" 
+                            prop="fastenerType"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.fastenerType"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="轨枕类型" 
+                            prop="sleeperType"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.sleeperType"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="道床类型" 
+                            prop="ballastBedType"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.ballastBedType"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="线路半径" 
+                            prop="lineRadius"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.lineRadius"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="线路轨顶埋深" 
+                            prop="trackDepth"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.trackDepth"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="距线路中心线距离" 
+                            prop="centerDistance"
+                            label-width="130px"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.centerDistance"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <el-form-item 
+                            label="隧道结构形式" 
+                            prop="tunnelStructure"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.tunnelStructure"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <span></span>
+                    </el-col>
+                    <el-col :span="8" class="baseFormCol">
+                        <span></span>
+                    </el-col>
+                    <el-col :span="24" class="baseFormCol">
+                        <el-form-item 
+                            label="建筑物类型描述" 
+                            prop="buildingTypesDesc"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.buildingTypesDesc"
                                 placeholder="请输入"
                                 clearable
                             />
@@ -148,6 +245,7 @@
                 </el-row>
             </el-form>
         </div>
+
         <div class="TableFormRender" v-if="!activeTemplate.global && formJson">
             <TableFormRender 
                 :formJson="formJson"
@@ -156,6 +254,42 @@
                 @change="handleTableFormChange"
                 ref="BaseFormRef"
             />
+        </div>
+
+        <div class="BaseFormRender">
+            <el-form
+                :model="formData"
+                label-width="190px"
+            >
+                <el-row :gutter="24" class="baseFormRow">
+                    <el-col :span="24" class="baseFormCol">
+                        <el-form-item 
+                            label="测量时段内等效声压级dB(A)" 
+                            prop="soundPressureLevel"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.soundPressureLevel"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="24" class="baseFormCol">
+                        <el-form-item 
+                            label="背景噪声声压级dB(A)" 
+                            prop="noisePressureLevel"
+                            :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
+                        >
+                            <el-input 
+                                v-model="formData.noisePressureLevel"
+                                placeholder="请输入"
+                                clearable
+                            />
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+            </el-form>
         </div>
     </div>
 </template>

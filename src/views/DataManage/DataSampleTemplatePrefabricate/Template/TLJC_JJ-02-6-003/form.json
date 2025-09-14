@@ -2,13 +2,13 @@
     "meta": {
         "itemFields": [
             {
-                "prop": "measurementPointCode",
+                "prop": "measurePointCode",
                 "type": "input",
                 "label": "测点编号",
                 "required": true
             },
             {
-                "prop": "measurementPointLocation",
+                "prop": "measurePointLocation",
                 "type": "input",
                 "label": "测点位置"
             },
