@@ -1,0 +1,110 @@
+{
+    "meta": {
+        "itemFields": [
+            {
+                "prop": "samplingCode",
+                "type": "text",
+                "label": "样品编号"
+            },
+            {
+                "prop": "measurePointLocation",
+                "type": "text",
+                "label": "测点名称"
+            },
+            {
+                "prop": "detectionTime",
+                "type": "date-picker",
+                "label": "采样时间",
+                "formControlConfig": {
+                  "type": "date"
+                },
+                "header": {
+                    "sameValueBtn": true
+                }
+            },
+            {
+                "type": "input",
+                "label": "经纬度",
+                "children": [
+                    {
+                        "prop": "longitude",
+                        "type": "input",
+                        "label": "经度",
+                        "header": {
+                            "sameValueBtn": true
+                        }
+                    },
+                    {
+                        "prop": "latitude",
+                        "type": "input",
+                        "label": "纬度",
+                        "header": {
+                            "sameValueBtn": true
+                        }
+                    }
+                ]
+            },
+            {
+                "prop": "sampleProperties",
+                "type": "input",
+                "label": "样品性状",
+                "header": {
+                  "sameValueBtn": true
+                }
+            },
+            {
+                "prop": "detectionName",
+                "type": "input",
+                "label": "检测因子",
+                "header": {
+                  "sameValueBtn": true
+                }
+            }
+        ],
+        "commonFields": [
+            {
+                "prop": "projectType",
+                "type": "input",
+                "label": "项目性质"
+            },
+            {
+                "prop": "location",
+                "type": "input",
+                "label": "采样地点"
+            },
+            {
+                "prop": "sampleTool",
+                "type": "input",
+                "label": "采样工具"
+            },
+            {
+                "prop": "contacts",
+                "type": "input",
+                "label": "联系人"
+            },
+            {
+                "prop": "phone",
+                "type": "input",
+                "label": "联系人电话"
+            },
+            {
+                "prop": "weatherConditions",
+                "type": "input",
+                "label": "天气状况"
+            },
+            {
+                "prop": "planSamplingDate",
+                "type": "timePicker",
+                "label": "采样日期"
+            },
+            {
+                "prop": "methodSource",
+                "type": "custom",
+                "label": "采样方法及来源"
+            }
+        ]
+    },
+    "name": "TLJC JJ-02-8-003底质（底泥、沉积物）采样记录",
+    "version": "1.1.0",
+    "templateCode": "SAMPLE_SHEET_POLLUTANTS"
+}
