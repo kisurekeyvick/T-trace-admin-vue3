@@ -39,7 +39,7 @@
                 "label": "行业类型"
             },
             {
-                "prop": "detectionName",
+                "prop": "measurePointLocation",
                 "type": "input",
                 "label": "测点名称"
             },

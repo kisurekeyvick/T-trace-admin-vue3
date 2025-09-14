@@ -102,11 +102,11 @@
                     <el-col :span="8" class="baseFormCol">
                         <el-form-item 
                             label="测点名称" 
-                            prop="detectionName"
+                            prop="measurePointLocation"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
                             <el-input 
-                                v-model="formData.detectionName"
+                                v-model="formData.measurePointLocation"
                                 placeholder="请输入"
                                 clearable
                             />

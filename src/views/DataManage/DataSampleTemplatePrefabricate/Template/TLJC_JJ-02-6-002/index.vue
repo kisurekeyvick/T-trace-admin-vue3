@@ -98,11 +98,11 @@
                             prop="weatherConditions"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
-                            <el-input 
-                                v-model="formData.weatherConditions"
-                                placeholder="请输入"
-                                clearable
-                            />
+                            <el-checkbox-group v-model="formData.weatherConditions">
+                                <el-checkbox label="晴" value="晴" />
+                                <el-checkbox label="阴" value="阴" />
+                                <el-checkbox label="雨" value="雨" />
+                            </el-checkbox-group>
                         </el-form-item>
                     </el-col>
                     <el-col :span="8" class="baseFormCol">
@@ -111,11 +111,11 @@
                             prop="weatherConditions"
                             :rules="[{ required: false, message: '必填项不能为空', trigger: ['blur', 'change'] }]"
                         >
-                            <el-input 
-                                v-model="formData.weatherConditions"
-                                placeholder="请输入"
-                                clearable
-                            />
+                            <el-checkbox-group v-model="formData.weatherConditions">
+                                <el-checkbox label="晴" value="晴" />
+                                <el-checkbox label="阴" value="阴" />
+                                <el-checkbox label="雨" value="雨" />
+                            </el-checkbox-group>
                         </el-form-item>
                     </el-col>
                     <el-col :span="8" class="baseFormCol">

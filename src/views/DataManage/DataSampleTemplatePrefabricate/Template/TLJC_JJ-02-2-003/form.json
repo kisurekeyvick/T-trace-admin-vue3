@@ -39,7 +39,7 @@
                 "label": "企业当事人签字"
             },
             {
-                "prop": "detectionName",
+                "prop": "measurePointLocation",
                 "type": "input",
                 "label": "测点名称"
             },
