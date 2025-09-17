@@ -1,0 +1,16 @@
+.releateFactorMethodList {
+    &.noData {
+        text-align: center;
+        width: 100%;
+    }
+
+    .addFactorBtn {
+        margin-bottom: 12px;
+    }
+}
+
+.link {
+    cursor: pointer;
+    margin-left: 4px;
+    color: var(--el-color-primary);
+}
