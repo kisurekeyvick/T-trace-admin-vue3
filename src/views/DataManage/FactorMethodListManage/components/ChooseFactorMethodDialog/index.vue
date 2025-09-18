@@ -37,6 +37,7 @@ const props = defineProps<{
     max: number
     min: number
   },
+  disableIdList?: string[]
 }>();
 
 /** emit事件 */
