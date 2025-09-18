@@ -140,6 +140,17 @@
                           placeholder="请选择"
                         />
                       </span>
+                      <!-- 价格 price -->
+                      <span class="formItemInputNumberBox">
+                        <el-input-number
+                          class="formItemInputNumber"
+                          v-model="tableFormItem.price"
+                          :min="1"
+                          controls-position="right"
+                          size="small"
+                          :readonly="readable"
+                        />
+                      </span>
                       <!-- 分包项目 -->
                       <span class="formItemInputTxtBox">
                         <el-input
@@ -401,7 +412,7 @@ const tableData = ref<{
   tableHead: string[]
   formList: any[]
 }>({
-  tableHead: ['样品编号', '样品名称', '样品数量', '采样/送样日期', '分包项目', '分包方名称'],
+  tableHead: ['样品编号', '样品名称', '样品数量', '采样/送样日期', '价格(元)', '分包项目', '分包方名称'],
   formList: buildInitFormListData()
 });
 

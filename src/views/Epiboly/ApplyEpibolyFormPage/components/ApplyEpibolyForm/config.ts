@@ -9,6 +9,7 @@ export const buildTrData = () => {
     name: '',
     count: 0,
     date: '',
+    price: 1,
     epibolyName: '',
     empibolyProvider: null
   }

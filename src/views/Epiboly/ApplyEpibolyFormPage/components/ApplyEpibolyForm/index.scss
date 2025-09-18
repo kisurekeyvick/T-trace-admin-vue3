@@ -93,7 +93,7 @@
     .tableHead {
       border: 1px solid #f0f0f0;
       display: grid;
-      grid-template-columns: 1fr 1fr 150px 200px 1fr 200px;
+      grid-template-columns: 1fr 1fr 100px 150px 100px 1fr 150px;
 
       span {
         padding: 10px;
@@ -109,7 +109,7 @@
     .tableBody {
       &-item {
         display: grid;
-        grid-template-columns: 1fr 1fr 150px 200px 1fr 200px;
+        grid-template-columns: 1fr 1fr 100px 150px 100px 1fr 150px;
         border-right: 1px solid #f0f0f0;
         cursor: pointer;
         position: relative;
@@ -173,7 +173,7 @@
 
         .tableBody-operation {
           position: absolute;
-          left: -70px;
+          left: -64px;
           width: 60px;
           top: 50%;
           transform: translate(0, -50%);
@@ -183,7 +183,7 @@
           justify-content: flex-end;
 
           button:not(:first-child) {
-            margin-left: 8px;
+            margin-left: 4px;
           }
         }
 
