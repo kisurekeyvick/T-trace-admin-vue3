@@ -224,6 +224,9 @@
           :choosedPerson="chooseSalesmanProps.choosedPerson"
           :multiple="true"
           :range="{ min: 1, max: 1 }"
+          :searchParams="{
+            deptId: userStore.getUser.deptId
+          }"
           @close="handleSalesmanAction('close')"
           @complete="handleCompleteChooseSalesman"
         />
@@ -746,7 +749,7 @@ import type { IBaseFormData, IChangePayload, activeTableItemInfo,
 } from './config';
 
 const message = useMessage();
-const userStore = useUserStore()
+const userStore = useUserStore();
 /** price Store */
 const priceStore = usePriceStore();
 

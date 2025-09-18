@@ -199,6 +199,9 @@
         :choosedPerson="chooseKeeperProps.choosedPerson"
         :multiple="true"
         :range="{ min: 1, max: 1 }"
+        :searchParams="{
+            deptId: userStore.getUser.deptId
+        }"
         @close="handleKeeperAction('close')"
         @complete="handleCompleteChooseKeeperDialog"
       />
@@ -229,6 +232,7 @@ import * as ClassifyApis from '@/api/apparatus/classify/index';
 import { Plus, EditPen } from '@element-plus/icons-vue';
 import { dayjs, FormInstance, FormRules } from 'element-plus';
 import * as apis from '@/api/apparatus/instrument/index';
+import { useUserStore } from '@/store/modules/user';
 import InstrumentClassifyChooseDialog from '@/views/Apparatus/InstrumentClassifyListManage/componnets/InstrumentClassifyChooseDialog/index.vue';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 import { getInitFormData } from './config';
@@ -236,6 +240,7 @@ import type { IFormData } from './config';
 import { cloneDeep, omit, pick } from 'lodash-es';
 
 const message = useMessage();
+const userStore = useUserStore();
 
 /** 传递的参数 */
 const props = defineProps<{

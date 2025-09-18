@@ -183,6 +183,9 @@
         :choosedPerson="chooseSealKeeperProps.choosedPerson"
         :multiple="true"
         :range="{ min: 1, max: 1 }"
+        :searchParams="{
+          deptId: userStore.getUser.deptId
+        }"
         @close="handleSealKeeperAction('close')"
         @complete="handleCompleteChooseUserDialog"
       />
@@ -214,10 +217,12 @@ import { cloneDeep, omit, pick } from 'lodash-es';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 import { useUpload } from '@/components/UploadFile/src/useUpload';
 import P12Certificate from '@/components/P12Certificate/index.vue';
+import { useUserStore } from '@/store/modules/user';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
 
 const message = useMessage();
+const userStore = useUserStore();
 const { httpRequest } = useUpload('seal-config');
 
 /** 传递的参数 */

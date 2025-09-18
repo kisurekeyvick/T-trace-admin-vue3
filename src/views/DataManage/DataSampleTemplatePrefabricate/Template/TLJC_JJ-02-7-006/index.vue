@@ -197,6 +197,9 @@
                 :choosedPerson="chooseUserProps.choosedPerson"
                 :multiple="true"
                 :range="{ min: 1, max: 1 }"
+                :searchParams="{
+                    deptId: userStore.getUser.deptId
+                }"
                 @close="handleUserAction('close')"
                 @complete="handleUserAction('complete', $event)"
             />
@@ -212,8 +215,10 @@ import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/in
 import { cloneDeep } from 'lodash-es';
 import { generateUUID } from '@/utils';
 import dayjs from 'dayjs';
+import { useUserStore } from '@/store/modules/user';
 import type { IValue, ITemplateData } from '@/views/DataManage/DataSampleTemplatePrefabricate/index';
 
+const userStore = useUserStore();
 
 /** 传递的参数 */
 const props = defineProps<{

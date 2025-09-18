@@ -224,6 +224,9 @@
         :choosedPerson="chooseInspectUserProps.choosedPerson"
         :multiple="true"
         :range="{ min: 1, max: 1 }"
+        :searchParams="{
+          deptId: userStore.getUser.deptId
+        }"
         @close="handleInspectUserAction('close')"
         @complete="handleCompleteChooseInspectUser"
       />

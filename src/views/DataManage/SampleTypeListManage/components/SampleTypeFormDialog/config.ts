@@ -1,5 +1,7 @@
 export interface IFormData {
   name: string
+  weight: string
+  remark: string
   [key:string]: any
 }
 
@@ -10,5 +12,7 @@ export interface IFormData {
 export const getInitFormData = (): IFormData => {
   return {
     name: '',
+    weight: '',
+    remark: ''
   }
 }

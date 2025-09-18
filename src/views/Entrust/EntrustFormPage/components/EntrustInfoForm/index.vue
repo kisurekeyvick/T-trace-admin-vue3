@@ -395,6 +395,9 @@
         :choosedPerson="chooseAcceptedUserProps.choosedPerson"
         :multiple="true"
         :range="{ min: 1, max: 1 }"
+        :searchParams="{
+          deptId: userStore.getUser.deptId
+        }"
         @close="handleAcceptedUserAction('close')"
         @complete="handleCompleteAcceptedUser"
       />
@@ -420,12 +423,14 @@ import * as apis from '@/api/entrust/entrustList/index';
 import { cloneDeep, omit } from 'lodash-es';
 import ContractChooseDialog from '@/views/Contract/ContractListManage/components/ContractChooseDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
+import { useUserStore } from '@/store/modules/user';
 import type { IOptions, IFormData } from './config';
 import { getInitFormData, getBoolOptions, formatResponseData,
   getQualityDemandOptions, formatRequestData, formatChoosedContract } from './config';
 
 const message = useMessage();
 const router = useRouter();
+const userStore = useUserStore();
 
 /** 传递的参数 */
 const props = defineProps<{

@@ -337,6 +337,9 @@
           :choosedPerson="chooseSalesmanProps.choosedPerson"
           :multiple="true"
           :range="{ min: 1, max: 1 }"
+          :searchParams="{
+            deptId: userStore.getUser.deptId
+          }"
           @close="handleSalesmanAction('close')"
           @complete="handleCompleteChooseUserDialog"
         />
@@ -364,6 +367,7 @@ import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 import ChooseSupplierDialog from '@/views/Custom/ProviderListManage/components/ChooseProviderDialog/index.vue';
 import { priceToChineseCurrency } from '@/utils/common';
+import { useUserStore } from '@/store/modules/user';
 import type { IFormData, IChangePayload } from './config';
 import { getInitFormData, formatResponeData, buildInitFormListData,
   buildTrData, getCalcluatorPriceInfo, payloadActionEnum
@@ -381,6 +385,7 @@ const emit = defineEmits(['change']);
 
 const router = useRouter();
 const message = useMessage();
+const userStore = useUserStore();
 
 /** 表单配置 */
 const formRef = ref<FormInstance>();

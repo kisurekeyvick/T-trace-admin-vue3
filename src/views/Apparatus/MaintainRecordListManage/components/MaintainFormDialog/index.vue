@@ -109,6 +109,9 @@
         :choosedPerson="chooseOperatorProps.choosedPerson"
         :multiple="true"
         :range="{ min: 1, max: 1 }"
+        :searchParams="{
+            deptId: userStore.getUser.deptId
+        }"
         @close="handleOperatorAction('close')"
         @complete="handleCompleteChooseUserDialog"
       />
@@ -130,10 +133,12 @@ import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/in
 import InstrumentChooseDialog from '@/views/Apparatus/ArchiveFile/InstrumentListManage/components/InstrumentChooseDialog/index.vue';
 import { Plus, Delete, Flag, EditPen } from '@element-plus/icons-vue';
 import { cloneDeep, omit, pick } from 'lodash-es';
+import { useUserStore } from '@/store/modules/user';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
 
 const message = useMessage();
+const userStore = useUserStore();
 
 /** 传递的参数 */
 const props = defineProps<{

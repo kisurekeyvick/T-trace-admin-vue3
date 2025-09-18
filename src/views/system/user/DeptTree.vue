@@ -12,10 +12,13 @@
       :data="deptList"
       :expand-on-click-node="false"
       :filter-node-method="filterNode"
-      :props="defaultProps"
       default-expand-all
       highlight-current
       node-key="id"
+      :props="{ 
+        ...defaultProps,
+        class: customNodeClass
+      }"
       @node-click="handleNodeClick"
     />
   </div>
@@ -31,6 +34,11 @@ defineOptions({ name: 'SystemUserDeptTree' })
 const deptName = ref('')
 const deptList = ref<Tree[]>([]) // 树形结构
 const treeRef = ref<InstanceType<typeof ElTree>>()
+
+/** 传递的参数 */
+const props = defineProps<{
+  checkedKeys?: number[]
+}>()
 
 /** 获得部门树 */
 const getTree = async () => {
@@ -56,11 +64,35 @@ watch(deptName, (val) => {
   treeRef.value!.filter(val)
 })
 
+const customNodeClass = (record: any) => {
+  const checkedKeys = props.checkedKeys
+  const bool = checkedKeys?.includes(record.id);
+  return bool ? 'customSelect' : '';
+}
+
 /** 初始化 */
 onMounted(async () => {
-  await getTree()
+  await getTree().then(() => {
+    const checkedKeys = props.checkedKeys;
+    nextTick(() => {
+      if (Array.isArray(checkedKeys) && checkedKeys.length > 0) {
+        treeRef.value?.setCheckedKeys(checkedKeys); 
+      }
+    });
+  })
 })
 </script>
 <script lang="ts">
 export default { name: 'DeptTree' };
 </script>
+<style lang="scss" scoped>
+.head-container {
+  ::v-deep {
+    .el-tree-node.is-checked.customSelect {
+      & > .el-tree-node__content {
+        background-color: var(--el-color-primary-light-9);
+      }
+    }
+  }
+}
+</style>

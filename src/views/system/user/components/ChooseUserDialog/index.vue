@@ -8,7 +8,9 @@
     <el-row :gutter="20">
       <el-col :span="6" :xs="24">
         <ContentWrap class="h-1/1">
-          <DeptTree @node-click="handleDeptNodeClick" />
+          <DeptTree 
+            :checkedKeys="defaultTreeDeptsChecked"  
+            @node-click="handleDeptNodeClick" />
         </ContentWrap>
       </el-col>
 
@@ -188,6 +190,7 @@ const queryParams = reactive({
 const queryFormRef = ref() // 搜索的表单
 
 /** 传递的参数 */
+const defaultTreeDeptsChecked = ref<number[]>([])
 const props = defineProps<{
   choosedPerson?: any
   title?: string
@@ -196,6 +199,7 @@ const props = defineProps<{
     max: number
     min: number
   }
+  searchParams?: any
 }>();
 
 /** emit事件 */
@@ -291,6 +295,21 @@ const handleClearSelectUser = (index: number) => {
   }
 }
 
+/**
+ * @function
+ * @desc 初始化查询参数
+ */
+const initQueryParams = () => {
+  if (props.searchParams) {
+    Object.assign(queryParams, {
+      ...props.searchParams
+    });
+
+    const { deptId } = props.searchParams;
+    defaultTreeDeptsChecked.value = [Number(deptId)];
+  }
+}
+
 watch(() => props.choosedPerson, (choosedPerson) => {
   if (choosedPerson && !props.multiple) {
     /** 单选 */
@@ -362,6 +381,7 @@ const submit = () => {
 
 /** 初始化 **/
 onMounted(() => {
+  initQueryParams();
   getList();
 })
 </script>

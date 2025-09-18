@@ -240,6 +240,9 @@
         :choosedPerson="chooseSalesmanProps.choosedPerson"
         :multiple="true"
         :range="{ min: 1, max: 1 }"
+        :searchParams="{
+          deptId: userStore.getUser.deptId
+        }"
         @close="handleSalesmanAction('close')"
         @complete="handleCompleteChooseUserDialog"
       />
@@ -264,6 +267,7 @@ import { type FormInstance, type FormRules } from 'element-plus';
 import { cloneDeep, omit, pick, debounce } from 'lodash-es';
 import { UploadFile } from '@/components/UploadFile';
 import { priceToChineseCurrency } from '@/utils/common';
+import { useUserStore } from '@/store/modules/user';
 import { Plus, Delete, EditPen, Warning } from '@element-plus/icons-vue';
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 import ChooseSupplierDialog from '@/views/Custom/ProviderListManage/components/ChooseProviderDialog/index.vue';
@@ -285,6 +289,7 @@ const emit = defineEmits(['change']);
 
 const router = useRouter();
 const message = useMessage();
+const userStore = useUserStore();
 
 /** 当前的Tab */
 const activeTab = ref('baseDetail')

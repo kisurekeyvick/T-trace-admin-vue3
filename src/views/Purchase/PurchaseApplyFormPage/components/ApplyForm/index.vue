@@ -294,6 +294,9 @@
         :choosedPerson="chooseSubmitUserProps.choosedPerson"
         :multiple="true"
         :range="{ min: 1, max: 1 }"
+        :searchParams="{
+          deptId: userStore.getUser.deptId
+        }"
         @close="handleSubmitUserAction('close')"
         @complete="handleCompleteSubmitUserUser"
       />

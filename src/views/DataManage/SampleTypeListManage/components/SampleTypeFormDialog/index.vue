@@ -9,11 +9,11 @@
       ref="formRef"
       :model="formData"
       :rules="formRule"
-      label-width="110px"
+      label-width="60px"
       v-loading="formProps.loading"
     >
       <template v-if="parentInfo?.name">
-        <el-form-item label="一级分类:">
+        <el-form-item label-width="80px" label="一级分类:">
           <span>{{ parentInfo?.name }}</span>
         </el-form-item>
       </template>
@@ -23,6 +23,16 @@
           v-model="formData.name"
           clearable
           placeholder="请输入种类名称"
+        />
+      </el-form-item>
+
+      <el-form-item label="权重:" prop="weight">
+        <el-input-number 
+          v-model="formData.weight" 
+          placeholder="请输入权重"
+          controls-position="right" 
+          :min="0"
+          class="!w-240px" 
         />
       </el-form-item>
 
@@ -85,7 +95,7 @@ watch(() => props.record, (record) => {
       //@ts-ignore
       formData.value = {
         ...pick(record, [
-          'name', 'remark'
+          'name', 'remark', 'weight'
         ])
       };
     }
