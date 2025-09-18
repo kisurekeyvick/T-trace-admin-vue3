@@ -12,6 +12,7 @@
         'businessKey': businessKey
       }"
       ref="formRef"
+      @change="handleFormChange"
     />
 
     <template v-if="businessKey">
@@ -26,6 +27,11 @@
             <el-button type="primary" class="big-btn" @click="handleSave('draft')">保存草稿</el-button>
             <el-button type="primary" class="big-btn" @click="handleSave('audit')">保存并发起审批</el-button>
           </template>
+
+          <div class="footer-price">
+            合计金额（元）：
+            <span class="price-value">{{ priceFormat(finalPrice) }}</span>
+          </div>
         </div>
     </template>
   </div>
@@ -36,6 +42,7 @@ import { useRouter } from 'vue-router';
 import ApplyEpibolyForm from '@/views/Epiboly/ApplyEpibolyFormPage/components/ApplyEpibolyForm/index.vue';
 import { buildTitle, getBpmnFormData, formUpdateEnum } from './config';
 import dayjs from 'dayjs';
+import { priceFormat } from '@/utils/common';
 
 const message = useMessage();
 const router = useRouter();
@@ -59,6 +66,9 @@ const disable = ref<boolean>(true);
 /** 实例 */
 const formRef = ref<any>(null);
 
+/** 最终金额 */
+const finalPrice = ref<number>(0);
+
 /**
  * 展示开关
  */
@@ -71,6 +81,14 @@ const visibleBlock = ref<any>({
 })
 
 const loading = ref<boolean>(false);
+
+/**
+ * @function
+ * @desc 表单价格发生变化
+ */
+const handleFormChange = (formList: any[]) => {
+  finalPrice.value = formList.map(i => i.price).reduce((pre, cur) => { pre += cur ; return pre }, 0);
+}
 
 /**
  * @function

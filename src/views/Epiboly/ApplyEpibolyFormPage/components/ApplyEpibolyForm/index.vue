@@ -149,6 +149,7 @@
                           controls-position="right"
                           size="small"
                           :readonly="readable"
+                          @change="formItemPriceChange"
                         />
                       </span>
                       <!-- 分包项目 -->
@@ -412,7 +413,7 @@ const tableData = ref<{
   tableHead: string[]
   formList: any[]
 }>({
-  tableHead: ['样品编号', '样品名称', '样品数量', '采样/送样日期', '价格(元)', '分包项目', '分包方名称'],
+  tableHead: ['样品编号', '样品名称', '样品数量', '采样/送样日期', '总价格(元)', '分包项目', '分包方名称'],
   formList: buildInitFormListData()
 });
 
@@ -602,6 +603,14 @@ const loadBpmnTasks = (id: string) => {
     processInstanceTaskListRef.value.onLoadTasks(id);
   }
 }
+
+/**
+ * @function
+ * @desc 重新计算价格
+ */
+const formItemPriceChange = debounce(() => {
+  emit('change', tableData.value.formList);
+}, 200);
 
 /**
  * @function

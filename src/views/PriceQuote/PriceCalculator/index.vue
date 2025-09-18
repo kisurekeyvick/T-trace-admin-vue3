@@ -101,9 +101,9 @@ import { cloneDeep, pick } from 'lodash-es';
 import LeftForm from './components/LeftForm/index.vue';
 import { panelNameEnum, payloadActionEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
+import { priceFormat } from '@/utils/common';
 import RightPanelForm from './components/RightPanelForm/index.vue';
 import ChooseFactorDialog from './components/ChooseFactorDialog/index.vue';
-import { priceFormat } from './config';
 
 const message = useMessage();
 const router = useRouter();

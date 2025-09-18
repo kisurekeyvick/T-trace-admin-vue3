@@ -369,3 +369,16 @@ export const getRandomHslColor = () => {
   const l = Math.floor(Math.random() * 30) + 50; // 保持中等亮度
   return `hsl(${h}, ${s}%, ${l}%)`;
 }
+
+/**
+ * @function
+ * @desc format 报价
+ */
+export const priceFormat = (record: number): string => {
+  return (record || 0)
+      .toString()
+      .split('.')[0]
+      .replace(/(\d)(?=(?:\d{3})+$)/g, '$1,') +
+    '.' +
+    ((record || 0).toString().split('.')[1] || 0)
+}
