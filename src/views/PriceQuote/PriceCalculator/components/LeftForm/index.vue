@@ -336,10 +336,10 @@
                         <el-input-number
                           class="formItemInputNumber"
                           v-model="factorItem.productPrice"
-                          :min="1"
+                          :min="limitProductPriceValue(factorItem)"
                           controls-position="right"
                           size="small"
-                          disabled
+                          :readonly="readable"
                         />
                       </span>
                       <span class="final-businessPrice">{{ factorItem.businessPrice }}</span>
@@ -419,99 +419,6 @@
           </div>
         </div>
       </div>
-
-      <!-- <el-col :span="24" v-if="!readable">
-        <el-form-item label="是否需要分包:">
-          <el-switch
-            v-model="epibolyFormData.isEpiboly"
-            active-text="需要"
-            inactive-text="不需要"
-          />
-        </el-form-item>
-      </el-col>
-
-      <template v-if="epibolyFormData.isEpiboly">
-        <el-divider content-position="left">
-          分包项
-        </el-divider>
-
-        <el-form
-          ref="epibolyFormRef"
-          :model="epibolyFormData"
-          :rules="epibolyFormRule"
-          :label-width="0"
-          @submit.prevent="formSubmitPrevent"
-        >
-          <div class="epibolyListBox">
-            <div class="epibolyHead">
-              <span>项目名称</span>
-              <span>检测费(元)</span>
-            </div>
-            <div class="epibolyBody">
-              <template v-for="(projectItem, index) in epibolyFormData.projects" :key="index">
-                <div class="epibolyBody-item">
-                  <span class="formItemInputNumberBox">
-                    <el-form-item 
-                      label=""
-                      :prop="`projects.${index}.name`"
-                      :rules="[{required: true, message: '请输入项目名称', trigger: ['blur', 'change'] }]"
-                    >
-                      <el-input 
-                        class="formItemInputNumber"
-                        v-model="projectItem.name" 
-                        :readonly="readable"
-                        clearable
-                      />
-                    </el-form-item>
-                  </span>
-                  <span class="formItemInputNumberBox noRightBorder">
-                    <el-form-item 
-                      label=""
-                      :prop="`projects.${index}.price`"  
-                      :rules="[{required: true, message: '请输入检测费', trigger: ['blur', 'change'] }]"
-                    >
-                      <el-input-number
-                        class="formItemInputNumber"
-                        v-model="projectItem.price"
-                        :min="0"
-                        :step="0.01"
-                        controls-position="right"
-                        size="small"
-                        :readonly="readable"
-                      />
-                    </el-form-item>
-                  </span>
-
-                  <span class="epibolyBody-rowOperation" v-if="!readable">
-                    <el-tooltip
-                      effect="dark"
-                      content="向下添加一行"
-                      placement="top-start"
-                    >
-                      <el-button
-                        type="success" size="small" :icon="Plus" circle 
-                        @click="handleEpibolyProjectAction('add', index)"
-                      />
-                    </el-tooltip>
-                    <template v-if="epibolyFormData.projects.length > 1">
-                      <el-tooltip
-                        effect="dark"
-                        content="删除当前一行"
-                        placement="top-start"
-                      >
-                        <el-button
-                          type="danger" size="small" :icon="Delete" circle 
-                          @click="handleEpibolyProjectAction('delete', index)"
-                        />
-                      </el-tooltip>
-                    </template>
-                  </span>
-                </div>
-              </template>
-            </div>
-          </div>
-        </el-form>
-      </template> -->
 
       <el-divider content-position="left">
         其他费用
@@ -837,6 +744,18 @@ const customerInfo = computed(() => {
 });
 
 const formSubmitPrevent = () => {}
+
+const limitProductPriceValue = (factorItem) => {
+  if (factorItem.productName) {
+    const { productPrice, productType } = factorItem;
+    if (productType === productTypeEnum.self) {
+      return productPrice || 1;
+    } else {
+      return 1;
+    }
+  }
+  return 1;
+}
 
 /**
  * table项点击，展开右侧panel
