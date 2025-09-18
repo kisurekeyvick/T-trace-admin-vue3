@@ -45,7 +45,7 @@
         <!-- 列表 -->
         <ContentWrap>
             <div class="table-head">
-                <span>当前选择方法因子：</span>
+                <span>当前选择方法因子套餐：</span>
 
                 <template v-if="multiple">
                     <!-- 多选 -->

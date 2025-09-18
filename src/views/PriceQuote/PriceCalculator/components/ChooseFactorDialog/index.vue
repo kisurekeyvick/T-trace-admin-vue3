@@ -5,12 +5,30 @@
     width="1350"
     @close="cancel()"
   >
-    <ChooseFactorMethodList 
-      :choosedFactor="selectFactor"
-      :multiple="false"
-      :disableIdList="[]"
-      ref="ChooseFactorMethodListRef"
-    />
+    <el-tabs v-model="activeTab" type="card">
+      <el-tab-pane label="方法因子库" name="factorLib">
+        <template v-if="activeTab === 'factorLib'">
+          <ChooseFactorMethodList 
+            :choosedFactor="selectFactor"
+            :multiple="true"
+            :range="{ min: 1, max: Infinity }"
+            :disableIdList="[]"
+            ref="ChooseFactorMethodListRef"
+          />
+        </template>
+      </el-tab-pane>
+      <el-tab-pane label="方法因子套餐库" name="factorPackageLib">
+        <template v-if="activeTab === 'factorPackageLib'">
+          <ChooseFactorMethodPackageList 
+            :choosedFactor="selectFactor"
+            :multiple="true"
+            :range="{ min: 1, max: Infinity }"
+            :disableIdList="[]"
+            ref="ChooseFactorMethodPackageListRef"
+          />
+        </template>
+      </el-tab-pane>
+    </el-tabs>
 
     <template #footer>
       <div class="dialog-footer">
@@ -22,13 +40,17 @@
 </template>
 <script lang="ts" setup>
 import ChooseFactorMethodList from '@/views/DataManage/FactorMethodListManage/components/ChooseFactorMethodList/index.vue';
+import ChooseFactorMethodPackageList from '@/views/DataManage/DataFactorMethodPackageManage/components/ChooseFactorMethodPackageList/index.vue';
 import ChooseSubcontractFactorList from '@/views/DataManage/DataSubcontractFactorListManage/components/ChooseSubcontractFactorList/index.vue';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import { 
   payloadActionEnum, productTypeEnum
 } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import { cloneDeep, omit } from 'lodash-es';
+import { ElMessageBox } from 'element-plus';
 import { pick } from 'min-dash';
+
+const message = useMessage();
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -38,7 +60,8 @@ const props = defineProps<{
 
 /** 表单数据 */
 const dialogVisible = ref<boolean>(true);
-
+/** 当前的Tab */
+const activeTab = ref<'factorLib' | 'factorPackageLib'>('factorLib');
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
 
@@ -46,6 +69,8 @@ const emit = defineEmits(['close', 'complete']);
 const choosedFactorActiveName = ref<productTypeEnum>(productTypeEnum.self);
 /** 自营因子列表选择 */
 const ChooseFactorMethodListRef = ref<any>(null);
+/** 方法因子套餐 */
+const ChooseFactorMethodPackageListRef = ref<any>(null);
 /** 分包因子列表选择 */
 // const ChooseSubcontractFactorListRef = ref<any>(null);
 
@@ -96,18 +121,28 @@ const cancel = () => {
  * @desc 获取选择的因子
  */
 const getChoosedFactor = () => {
-  const data = ChooseFactorMethodListRef?.value?.onSubmit();
-  if (data) {
-    const { isSubContractFactor } = data;
-    const factorValue = {
-      ...pick(data, ['id', 'price', 'name'])
+  if (activeTab.value === 'factorLib') {
+    /** 方法因子库 */
+    const data = ChooseFactorMethodListRef?.value?.onSubmit();
+    if (Array.isArray(data) && data.length > 0) {
+      const list = data.map(item => {
+        const { isSubContractFactor } = item;
+        const factorValue = {
+          ...pick(item, ['id', 'price', 'name'])
+        }
+        return {
+          factorValue,
+          productType: isSubContractFactor === false ? productTypeEnum.self : productTypeEnum.epiboly
+        }
+      });
+      return list;
     }
-    return {
-      factorValue,
-      productType: isSubContractFactor === false ? productTypeEnum.self : productTypeEnum.epiboly
-    };
+  } else if (activeTab.value === 'factorPackageLib') {
+    /** 套餐因子库 */
+    const data = ChooseFactorMethodPackageListRef?.value?.onSubmit();
+    debugger
   }
-
+  
   return null;
 }
 
@@ -115,19 +150,31 @@ const getChoosedFactor = () => {
  * @function
  * @desc 完成编辑
  */
-const handleComplete = () => {
+const handleComplete = async () => {
   const data = getChoosedFactor();
   if (data) {
-    const { factorValue, productType } = data;
-    const payload: IChangePayload = {
+    const result: IChangePayload = {
       action: payloadActionEnum.rightPanelFactorUpdate,
       payload: {
-        value: cloneDeep(factorValue),
-        productType
+        value: data,
+        action: 'replace'
       }
     };
     
-    emit('complete', payload);
+    if (data.length > 1) {
+      ElMessageBox.confirm(`是否覆盖原先记录`, '提示', {
+        confirmButtonText: '覆盖选中行',
+        cancelButtonText: '插入数据',
+        type: 'warning',
+      }).then(() => {
+        emit('complete', result);
+      }).catch(() => {
+        result.payload.action = 'insert';
+        emit('complete', result);
+      });
+    } else {
+      emit('complete', result);
+    }
   }
 }
 </script>

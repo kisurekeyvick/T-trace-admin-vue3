@@ -96,7 +96,7 @@ import { usePriceStore } from '@/store/modules/price';
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict';
 import * as apis from '@/api/quotedPrice/record/index';
 import * as QuotedPriceConfigApis from '@/api/quotedPrice/config/index';
-import { pick } from 'lodash-es';
+import { cloneDeep, pick } from 'lodash-es';
 import LeftForm from './components/LeftForm/index.vue';
 import { panelNameEnum, payloadActionEnum } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
 import type { IChangePayload } from '@/views/PriceQuote/PriceCalculator/components/LeftForm/config';
@@ -160,7 +160,7 @@ const handleLeftFormChange = (data: IChangePayload) => {
     action === payloadActionEnum.panelShow &&
     payload.panelName === panelNameEnum.factor) 
   {
-    /** 报价，走弹窗逻辑 */
+    /** 方法因子，走弹窗逻辑 */
     panelVisible.value = false;
     showPanelName.value = payload.panelName!;
     panelData.value = payload.panelData;
@@ -201,14 +201,12 @@ const handleRightPanelFormChange = (data: IChangePayload) => {
     });
   } else if (action === payloadActionEnum.rightPanelFactorUpdate) {
     showPanelName.value = null;
-
     /** 因子发生变化 */
     const nextData = {
       source: panelData.value,
       value: payload.value,
-      productType: payload.productType
+      action: payload.action
     };
-    
     LeftFormRef.value && LeftFormRef.value.onUpdateFactor(nextData);
     nextTick(() => {
       panelVisible.value = false;

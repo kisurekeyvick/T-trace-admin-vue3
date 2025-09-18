@@ -289,7 +289,7 @@
                       >
                         <template v-if="factorItem?.productType">
                           <p
-:class="[
+                            :class="[
                               'productType',
                               factorItem?.productType === productTypeEnum.epiboly ? 'epiboly' : 'self'
                             ]">
@@ -1083,22 +1083,45 @@ const onUpdateFactor = (payload: {
   value: IPositionFormData
   [key: string]: any
 }) => {
-  const { source, value } = payload;
+  const { source, value, action } = payload;
   const { index, fields, parentIndex } = source;
   const targetFormItem = tableData.value.formList[parentIndex];
 
   if (fields === 'factor' && targetFormItem) {
-    const { productType } = payload;
-    const { price, id, name } = value as any;
-    const source = targetFormItem['list'][index];
+    const newList = value.map(item => {
+      const { factorValue, productType } = item;
+      const { id, name, price } = factorValue;
 
-    Object.assign(source, {
-      'productId': id,
-      'productName': name,
-      'factor': value,
-      'productType': productType || productTypeEnum.self,
-      'productPrice': price
+      return {
+        ...buildTdData(),
+        'factor': factorValue,
+        'productId': id,
+        'productName': name,
+        'productType': productType || productTypeEnum.self,
+        'productPrice': price
+      }
     });
+
+    let finalList: any[] = [];
+    if (action === 'insert') {
+      const preList = index > 0 ? targetFormItem['list'].slice(0, index) : [];
+      const nextList = targetFormItem['list'].slice(index);
+      finalList = [
+        ...preList,
+        ...newList,
+        ...nextList
+      ];
+    } else if (action === 'replace') {
+      const preList = index > 0 ? targetFormItem['list'].slice(0, index) : [];
+      const nextList = targetFormItem['list'].slice(index + 1);
+      finalList = [
+        ...preList,
+        ...newList,
+        ...nextList
+      ];
+    }
+    
+    targetFormItem['list'] = finalList;
 
     nextTick(() => {
       launchCalcluatorPrice();
