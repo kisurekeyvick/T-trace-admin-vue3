@@ -851,6 +851,15 @@ const handleTableItemClick = (panelName: panelNameEnum, panelData: any) => {
     key: panelData.data.key,
     fields: panelData.fields
   };
+  
+  let searchParams = {}
+  if (panelName === panelNameEnum.factor) {
+    const source = tableData.value.formList[panelData.parentIndex];
+    const { categoryId } = source;
+    Object.assign(searchParams, {
+      sampleTypeId: categoryId
+    });
+  }
 
   const payload: IChangePayload = {
     action: payloadActionEnum.panelShow,
@@ -861,7 +870,8 @@ const handleTableItemClick = (panelName: panelNameEnum, panelData: any) => {
         ...panelName === panelNameEnum.position && {
           customInfo: baseFormData?.customerInfo || null
         }
-      }
+      },
+      searchParams
     }
   };
 

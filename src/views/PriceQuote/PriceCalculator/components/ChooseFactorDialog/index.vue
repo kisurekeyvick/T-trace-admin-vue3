@@ -13,6 +13,7 @@
             :multiple="true"
             :range="{ min: 1, max: Infinity }"
             :disableIdList="[]"
+            :searchParams="searchParams"
             ref="ChooseFactorMethodListRef"
           />
         </template>
@@ -24,6 +25,7 @@
             :multiple="true"
             :range="{ min: 1, max: Infinity }"
             :disableIdList="[]"
+            :searchParams="searchParams"
             ref="ChooseFactorMethodPackageListRef"
           />
         </template>
@@ -56,6 +58,7 @@ const message = useMessage();
 const props = defineProps<{
   title: string
   panelData: any
+  searchParams?: any
 }>();
 
 /** 表单数据 */
@@ -71,9 +74,6 @@ const choosedFactorActiveName = ref<productTypeEnum>(productTypeEnum.self);
 const ChooseFactorMethodListRef = ref<any>(null);
 /** 方法因子套餐 */
 const ChooseFactorMethodPackageListRef = ref<any>(null);
-/** 分包因子列表选择 */
-// const ChooseSubcontractFactorListRef = ref<any>(null);
-
 /** 选择的因子 */
 const selectFactor = ref<any>(null);
 

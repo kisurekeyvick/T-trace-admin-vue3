@@ -202,6 +202,7 @@ const props = defineProps<{
     min: number
   },
   disableIdList?: string[]
+  searchParams?: any
 }>();
 
 const loading = ref(false) // 列表的加载中
@@ -430,8 +431,21 @@ defineExpose({
   onReset: onReset
 })
 
+/**
+ * @function
+ * @desc 初始化查询参数
+ */
+const initSearchParams = () => {
+  if (props.searchParams) {
+    Object.assign(queryParams, {
+      ...props.searchParams
+    })
+  }
+}
+
 /** 初始化 **/
 onMounted(() => {
+  initSearchParams();
   loadDictData().then(() => {
     getList();
   });

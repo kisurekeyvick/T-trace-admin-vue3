@@ -46,6 +46,7 @@
           <ChooseFactorDialog 
             title="方法因子选择"
             :panelData="panelData"
+            :searchParams="factorSearchParams"
             @close="handleCloseFactorDialog"
             @complete="handleRightPanelFormChange"
           />
@@ -138,6 +139,10 @@ const projectTypeOptions = ref<any[]>([]);
  * 表单panel所需要的数据
  */
 const panelData = ref<any>(null);
+/**
+ * @desc 方法因子的查询条件
+ */
+const factorSearchParams = ref<any>({});
 
 /** 最终金额 */
 const finalPrice = ref<number>(0);
@@ -164,6 +169,7 @@ const handleLeftFormChange = (data: IChangePayload) => {
     panelVisible.value = false;
     showPanelName.value = payload.panelName!;
     panelData.value = payload.panelData;
+    factorSearchParams.value = payload.searchParams;
   } else if (action === payloadActionEnum.priceUpdate) {
     /** 报价发生变化 */
     finalPrice.value = payload.value || 0;

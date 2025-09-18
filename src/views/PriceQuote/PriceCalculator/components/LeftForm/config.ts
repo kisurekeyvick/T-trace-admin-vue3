@@ -157,6 +157,7 @@ export interface IChangePayload {
     panelName?: panelNameEnum | null
     panelData?: any
     value?: any
+    searchParams?: any
     [key: string]: any
   }
   [key: string]: any
