@@ -1,0 +1,16 @@
+.radioTableControl {
+    ::v-deep {
+      .el-radio__label {
+        display: none;
+      }
+    }
+}
+  
+.table-head {
+    margin-bottom: 12px;
+
+    &_tagItem {
+        margin-right: 8px;
+        margin-bottom: 8px;
+    }
+}
