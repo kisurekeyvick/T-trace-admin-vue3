@@ -427,231 +427,282 @@
         ref="otherFormRef"
         :model="otherFormData"
         :rules="otherFormRule"
-        :label-width="140"
+        :label-width="120"
         @submit.prevent="formSubmitPrevent"
       >
-        <el-form-item label="检测费:" prop="detectPrice">
-          <el-input-number
-            class="otheFormItemInputNumber"
-            v-model="otherFormData.detectPrice"
-            :min="0"
-            :step="0.01"
-            controls-position="right"
-            size="small"
-            readonly
-            @change="formItemPriceChange"
-          />
-        </el-form-item>
-        <el-form-item label="分包检测费:" prop="epibolyPrice">
-          <el-input-number
-            class="otheFormItemInputNumber"
-            v-model="otherFormData.epibolyPrice"
-            :min="0"
-            :step="0.01"
-            controls-position="right"
-            size="small"
-            readonly
-            @change="formItemPriceChange"
-          />
-        </el-form-item>
-        
-        <el-form-item label="折扣系数:" prop="discountPercent">
-          <el-input
-            class="otheFormItemInputNumber"
-            size="small"
-            :readonly="readable"
-            style="width: 120px"
-          >
-            <template #prefix>
+        <el-row :gutter="24">
+          <el-col :span="6">
+            <el-form-item label="检测费:" prop="detectPrice">
               <el-input-number
-                v-model="otherFormData.discountPercent"
+                class="otheFormItemInputNumber"
+                v-model="otherFormData.detectPrice"
                 :min="0"
-                :max="100"
                 :step="0.01"
-                :precision="2"
+                controls-position="right"
+                size="small"
+                readonly
+                @change="formItemPriceChange"
+              >
+                <template #suffix>
+                  <span>元</span>
+                </template>
+              </el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="分包检测费:" prop="epibolyPrice">
+              <el-input-number
+                class="otheFormItemInputNumber"
+                v-model="otherFormData.epibolyPrice"
+                :min="0"
+                :step="0.01"
+                controls-position="right"
+                size="small"
+                readonly
+                @change="formItemPriceChange"
+              >
+                <template #suffix>
+                  <span>元</span>
+                </template>
+              </el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="折扣系数:" prop="discountPercent">
+              <el-input
+                class="otheFormItemInputNumber"
+                size="small"
+                :readonly="readable"
+                style="width: 120px"
+              >
+                <template #prefix>
+                  <el-input-number
+                    v-model="otherFormData.discountPercent"
+                    :min="0"
+                    :max="100"
+                    :step="0.01"
+                    :precision="2"
+                    controls-position="right"
+                    size="small"
+                    :readonly="readable"
+                    @change="formItemPriceChange"
+                    style="width: 100px"
+                  />
+                </template>
+                <template #suffix>%</template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="其他附加费用:" prop="otherPrice">
+              <el-input-number
+                class="otheFormItemInputNumber"
+                v-model="otherFormData.otherPrice"
+                :min="0"
+                :step="0.01"
                 controls-position="right"
                 size="small"
                 :readonly="readable"
                 @change="formItemPriceChange"
-                style="width: 100px"
+              >
+                <template #suffix>
+                  <span>元</span>
+                </template>
+              </el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="优惠后检测费:" prop="discountsTestingCost">
+              <p class="yellow-weight">{{ otherFormData.discountsTestingCost }}元</p>
+            </el-form-item>
+          </el-col>
+
+          <el-col :span="24">
+            <el-form-item label="人工差旅费:" prop="travelPrice">
+              <el-input-number
+                class="otheFormItemInputNumber border"
+                v-model="otherFormData.travelUnitPrice"
+                placeholder=""
+                :min="0"
+                :step="0.01"
+                controls-position="right"
+                size="small"
+                :readonly="readable"
+                @change="calculateTravelPrice"
+              >
+                <template #prefix>
+                  <span>单价(元)</span>
+                </template>
+              </el-input-number>
+
+              <span>
+                <el-icon><Close /></el-icon>
+              </span>
+
+              <el-input-number
+                class="otheFormItemInputNumber border"
+                v-model="otherFormData.travelNumbers"
+                placeholder=""
+                :min="1"
+                :step="1"
+                controls-position="right"
+                size="small"
+                :readonly="readable"
+                @change="calculateTravelPrice"
+              >
+                <template #prefix>
+                  <span>人数</span>
+                </template>
+              </el-input-number>
+
+              <span>
+                <el-icon><Close /></el-icon>
+              </span>
+
+              <el-input-number
+                class="otheFormItemInputNumber border"
+                v-model="otherFormData.travelDays"
+                placeholder=""
+                :min="1"
+                :step="0.5"
+                controls-position="right"
+                size="small"
+                :readonly="readable"
+                @change="calculateTravelPrice"
+              >
+                <template #prefix>
+                  <span>天数</span>
+                </template>
+              </el-input-number>
+
+              <span>=</span>
+
+              <el-input-number
+                class="otheFormItemInputNumber border result"
+                v-model="otherFormData.travelPrice"
+                placeholder=""
+                :min="0"
+                :step="0.01"
+                controls-position="right"
+                size="small"
+                :readonly="readable"
+              >
+                <template #prefix>
+                  <span>合计</span>
+                </template>
+              </el-input-number>
+            </el-form-item>
+          </el-col>
+
+          <el-col :span="6">
+            <el-form-item label="专家评审费:" prop="expertReviewPrice">
+              <el-input-number
+                class="otheFormItemInputNumber"
+                v-model="otherFormData.expertReviewPrice"
+                :min="0"
+                :step="0.01"
+                controls-position="right"
+                size="small"
+                :readonly="readable"
+                @change="formItemPriceChange"
+              >
+                <template #suffix>
+                  <span>元</span>
+                </template>
+              </el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="打井费:" prop="wellDrillingPrice">
+              <el-input-number
+                class="otheFormItemInputNumber"
+                v-model="otherFormData.wellDrillingPrice"
+                :min="0"
+                :step="0.01"
+                controls-position="right"
+                size="small"
+                :readonly="readable"
+                @change="formItemPriceChange"
+              >
+                <template #suffix>
+                  <span>元</span>
+                </template>
+              </el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="报告编制费:" prop="reportCompilationPrice">
+              <el-input-number
+                class="otheFormItemInputNumber"
+                v-model="otherFormData.reportCompilationPrice"
+                :min="0"
+                :step="0.01"
+                controls-position="right"
+                size="small"
+                :readonly="readable"
+                @change="formItemPriceChange"
+              >
+                <template #suffix>
+                  <span>元</span>
+                </template>
+              </el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="税收管理费:" prop="vat">
+              <el-input
+                class="otheFormItemInputNumber"
+                size="small"
+                :readonly="readable"
+                style="width: 120px" 
+              >
+                <template #prefix>
+                  <el-input-number
+                    v-model="otherFormData.vat"
+                    :min="0"
+                    :max="100"
+                    :step="0.01"
+                    :precision="2"
+                    controls-position="right"
+                    size="small"
+                    :readonly="readable"
+                    @change="formItemPriceChange"
+                    style="width: 100px"
+                  />
+                </template>
+                <template #suffix>%</template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="优惠金额:" prop="reducedPrice">
+              <el-input-number
+                class="otheFormItemInputNumber"
+                v-model="otherFormData.reducedPrice"
+                :min="0"
+                :step="0.01"
+                controls-position="right"
+                size="small"
+                :readonly="readable"
+                @change="formItemPriceChange"
+              >
+                <template #suffix>
+                  <span>元</span>
+                </template>
+              </el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注:" prop="remark">
+              <el-input
+                type='textarea'
+                :rows="4"
+                v-model="otherFormData.remark"
+                :readonly="readable"
               />
-            </template>
-            <template #suffix>%</template>
-          </el-input>
-        </el-form-item>
-
-        <el-form-item label="其他附加费用(元):" prop="otherPrice">
-          <el-input-number
-            class="otheFormItemInputNumber"
-            v-model="otherFormData.otherPrice"
-            :min="0"
-            :step="0.01"
-            controls-position="right"
-            size="small"
-            :readonly="readable"
-            @change="formItemPriceChange"
-          />
-        </el-form-item>
-        <el-form-item label="优惠后检测费(元):" prop="discountsTestingCost">
-          <p class="yellow-weight">{{ otherFormData.discountsTestingCost }}</p>
-        </el-form-item>
-        <el-form-item label="人工差旅费(元):" prop="travelPrice">
-          <el-input-number
-            class="otheFormItemInputNumber border"
-            v-model="otherFormData.travelUnitPrice"
-            placeholder=""
-            :min="0"
-            :step="0.01"
-            controls-position="right"
-            size="small"
-            :readonly="readable"
-            @change="calculateTravelPrice"
-          >
-            <template #prefix>
-              <span>单价</span>
-            </template>
-          </el-input-number>
-
-          <span>
-            <el-icon><Close /></el-icon>
-          </span>
-
-          <el-input-number
-            class="otheFormItemInputNumber border"
-            v-model="otherFormData.travelNumbers"
-            placeholder=""
-            :min="1"
-            :step="1"
-            controls-position="right"
-            size="small"
-            :readonly="readable"
-            @change="calculateTravelPrice"
-          >
-            <template #prefix>
-              <span>人数</span>
-            </template>
-          </el-input-number>
-
-          <span>
-            <el-icon><Close /></el-icon>
-          </span>
-
-          <el-input-number
-            class="otheFormItemInputNumber border"
-            v-model="otherFormData.travelDays"
-            placeholder=""
-            :min="1"
-            :step="0.5"
-            controls-position="right"
-            size="small"
-            :readonly="readable"
-            @change="calculateTravelPrice"
-          >
-            <template #prefix>
-              <span>天数</span>
-            </template>
-          </el-input-number>
-
-          <span>=</span>
-
-          <el-input-number
-            class="otheFormItemInputNumber border result"
-            v-model="otherFormData.travelPrice"
-            placeholder=""
-            :min="0"
-            :step="0.01"
-            controls-position="right"
-            size="small"
-            :readonly="readable"
-          >
-            <template #prefix>
-              <span>合计</span>
-            </template>
-          </el-input-number>
-        </el-form-item>
-        <el-form-item label="专家评审费(元):" prop="expertReviewPrice">
-          <el-input-number
-            class="otheFormItemInputNumber"
-            v-model="otherFormData.expertReviewPrice"
-            :min="0"
-            :step="0.01"
-            controls-position="right"
-            size="small"
-            :readonly="readable"
-            @change="formItemPriceChange"
-          />
-        </el-form-item>
-        <el-form-item label="打井费(元):" prop="wellDrillingPrice">
-          <el-input-number
-            class="otheFormItemInputNumber"
-            v-model="otherFormData.wellDrillingPrice"
-            :min="0"
-            :step="0.01"
-            controls-position="right"
-            size="small"
-            :readonly="readable"
-            @change="formItemPriceChange"
-          />
-        </el-form-item>
-        <el-form-item label="报告编制费(元):" prop="reportCompilationPrice">
-          <el-input-number
-            class="otheFormItemInputNumber"
-            v-model="otherFormData.reportCompilationPrice"
-            :min="0"
-            :step="0.01"
-            controls-position="right"
-            size="small"
-            :readonly="readable"
-            @change="formItemPriceChange"
-          />
-        </el-form-item>
-
-      <el-form-item label="税收管理费:" prop="vat">
-        <el-input
-          class="otheFormItemInputNumber"
-          size="small"
-          :readonly="readable"
-          style="width: 120px" 
-        >
-          <template #prefix>
-            <el-input-number
-              v-model="otherFormData.vat"
-              :min="0"
-              :max="100"
-              :step="0.01"
-              :precision="2"
-              controls-position="right"
-              size="small"
-              :readonly="readable"
-              @change="formItemPriceChange"
-              style="width: 100px"
-            />
-          </template>
-          <template #suffix>%</template>
-        </el-input>
-      </el-form-item>
-      <el-form-item label="优惠金额(元):" prop="reducedPrice">
-          <el-input-number
-            class="otheFormItemInputNumber"
-            v-model="otherFormData.reducedPrice"
-            :min="0"
-            :step="0.01"
-            controls-position="right"
-            size="small"
-            :readonly="readable"
-            @change="formItemPriceChange"
-          />
-        </el-form-item>
-
-
-        <el-form-item label="备注:" prop="remark">
-          <el-input
-            type='textarea'
-            :rows="4"
-            v-model="otherFormData.remark"
-            :readonly="readable"
-          />
-        </el-form-item>
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
   </div>
 </template>
