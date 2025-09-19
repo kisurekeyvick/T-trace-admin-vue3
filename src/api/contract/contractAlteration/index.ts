@@ -19,6 +19,6 @@ export const createContractHostory = (data: any) => {
 }
 
 /** 【合同变更】下载合同  */
-export const exportContractHostoryList = (data: any) => {
-  return request.download({ url: 'trace/contract-history/export-excel', data,  })
+export const exportContractHostoryList = (params: any) => {
+  return request.download({ url: 'trace/contract-history/export-excel', params })
 }

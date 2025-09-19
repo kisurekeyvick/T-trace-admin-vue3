@@ -147,7 +147,7 @@
                 </el-row>
             </el-form>
         </div>
-        <div class="TableFormRender" v-if="!activeTemplate.global">
+        <div class="TableFormRender" v-if="formJson">
             <TableFormRender 
                 :formJson="formJson"
                 :value="formItems"

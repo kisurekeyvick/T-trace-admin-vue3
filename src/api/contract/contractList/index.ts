@@ -49,8 +49,8 @@ export const exportContractPDF = (params: any) => {
 }
 
 /** 【合同管理】下载合同  */
-export const exportContractList = (data: any) => {
-  return request.download({ url: 'trace/contract/export-excel', data,  })
+export const exportContractList = (params: any) => {
+  return request.download({ url: 'trace/contract/export-excel', params })
 }
 
 export const getImportTemplate = (params: any = {}) => {

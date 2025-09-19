@@ -117,7 +117,7 @@
             </el-form>
         </div>
 
-        <div class="TableFormRender" v-if="!activeTemplate.global && formJson && tableListData.length">
+        <div class="TableFormRender" v-if="formJson && tableListData.length">
             <TableFormRender 
                 :formJson="formJson"
                 :value="tableListData"

@@ -23,6 +23,6 @@ export const deleteRepair = (id: number) => {
 }
 
 /** 【仪器维修记录】导出 */
-export const exportRepair = (data: any) => {
-  return request.download({ url: 'trace/instrument-maintenance-record/export-excel', data })
+export const exportRepair = (params: any) => {
+  return request.download({ url: 'trace/instrument-maintenance-record/export-excel', params })
 }

@@ -137,7 +137,7 @@
             </el-form>
         </div>
 
-        <div class="TableFormRender" v-if="!activeTemplate.global && tableFormJson">
+        <div class="TableFormRender" v-if="tableFormJson">
             <TableFormRender 
                 :formJson="tableFormJson"
                 :value="tableListData"
@@ -149,7 +149,7 @@
 
         <p class="tableSubTitle">铁路噪声监测原始记录（附页）</p>
 
-        <div class="TableFormRender" v-if="!activeTemplate.global && tableTwoFormJson">
+        <div class="TableFormRender" v-if="tableTwoFormJson">
             <TableFormRender 
                 :formJson="tableTwoFormJson"
                 :value="tabletTwoListData"

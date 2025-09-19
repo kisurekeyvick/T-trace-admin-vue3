@@ -23,6 +23,6 @@ export const deleteInstrumentUse = (id: number) => {
 }
 
 /** 【采样仪使用记录】导出 */
-export const exportInstrumentUse = (data: any) => {
-  return request.download({ url: 'trace/instrument-use-record/export-excel', data })
+export const exportInstrumentUse = (params: any) => {
+  return request.download({ url: 'trace/instrument-use-record/export-excel', params })
 }

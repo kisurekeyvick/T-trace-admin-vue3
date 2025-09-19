@@ -43,18 +43,16 @@
         <el-table-column align="left" fixed min-width="180" label="样品编号" prop="detectionSampleCode" />
         <el-table-column align="left" width="200" show-overflow-tooltip label="测点名称" prop="detectionName" />
         <el-table-column align="left" min-width="120" label="频次" prop="frequencyFormat" />
-        <el-table-column align="left" min-width="150" label="属性" prop="attribute" />
+        <el-table-column align="left" min-width="100" label="属性" prop="attribute" />
         <el-table-column align="left" min-width="120" label="周期" prop="cycleFormat" />
         <el-table-column align="left" min-width="150" label="样品类别" prop="sampleTypeFormat">
           <template #default="scope">
             <el-tag>{{ scope.row.sampleTypeFormat }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column align="left" min-width="350" label="方法因子" prop="detectionFactorList">
+        <el-table-column align="left" min-width="400" show-overflow-tooltip label="方法因子" prop="detectionFactorFormat">
           <template #default="scope">
-            <template v-for="(detectionFactor, index) in scope.row.detectionFactorList" :key="index">
-              <el-tag class="elTag">{{ detectionFactor }}</el-tag>
-            </template>
+            <span>{{ scope.row.detectionFactorFormat }}</span>
           </template>
         </el-table-column>
         <el-table-column align="left" min-width="180" label="创建时间" prop="createTime" :formatter="dateFormatter" />
@@ -213,7 +211,7 @@ const getList = async () => {
         sampleTypeFormat: target?.label || sampleTypeId,
         cycleFormat: `第${cycle}周期`,
         frequencyFormat: `第${frequency}频次`,
-        detectionFactorList
+        detectionFactorFormat: `${products.length}项：${detectionFactorList.join(',')}`
       }
     });
 
