@@ -51,6 +51,7 @@ export interface IFormData {
   cycle: number
   frequency: number
   sampleTypeId: any
+  preFactorOptions: number[]
   [key:string]: any
 }
 
@@ -61,6 +62,7 @@ export const getInitFormData = (): IFormData => {
     sampleTypeId: '',
     detectionName: '',
     detectionId: '',
-    tasks: []
+    tasks: [],
+    preFactorOptions: []
   }
 }

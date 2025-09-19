@@ -2,12 +2,13 @@
   <Dialog 
     v-model="dialogVisible" 
     :title="title" 
-    width="1000"
+    width="1100"
     @close="cancel()"
   >
     <el-form
       ref="formRef"
       :model="formData"
+      label-position="top"
       label-width="95px"
       v-loading="formProps.loading"
     >
@@ -94,7 +95,23 @@
             </el-form-item>
           </el-col>
 
-          <el-col :sm="8">
+          <el-col :sm="24">
+            <el-form-item 
+              label="方法因子:" 
+              prop="preFactorOptions"
+              :rules="[{required: true, message: '请选择方法因子', trigger: 'blur'}]"  
+            >
+              <el-checkbox-group 
+                v-model="formData.preFactorOptions"
+              >
+                <template v-for="(option, index) in detectionFactorOptions" :key="index">
+                  <el-checkbox :label="option.label" :value="option.value" />
+                </template>
+              </el-checkbox-group>
+            </el-form-item>
+          </el-col>
+
+          <el-col :sm="24">
             <div class="formBox-operation">
               <el-button 
                 type="primary" 
@@ -106,18 +123,18 @@
         </el-row>
       </div>
 
-      <div class="formSampleList">
+      <div class="formSampleList" v-if="formData.tasks.length > 0">
         <el-table 
           :data="formData.tasks"
           border
           max-height="650"
         >
-          <el-table-column align="left" min-width="100" label="周期" prop="cycle">
+          <el-table-column align="left" min-width="80" label="周期" prop="cycle">
             <template #default="scope">
               <span>第{{ scope.row.cycle }}周期</span>
             </template>
           </el-table-column>
-          <el-table-column align="left" min-width="100" label="频次" prop="frequency">
+          <el-table-column align="left" min-width="80" label="频次" prop="frequency">
             <template #default="scope">
               <span>第{{ scope.row.frequency }}频次</span>
             </template>
@@ -147,7 +164,7 @@
               />
             </template>
           </el-table-column>
-          <el-table-column align="left" width="270" label="方法因子" prop="detectionFactorIds">
+          <el-table-column align="left" width="400" label="方法因子" prop="detectionFactorIds">
             <template #default="scope">
               <el-select  
                 v-model="scope.row.detectionFactorIds" 
@@ -155,10 +172,10 @@
                 collapse-tags
                 :max-collapse-tags="4"
                 clearable placeholder="请选择"
-                class="!w-240px"
+                class="!w-370px"
               >
                 <el-option
-                  v-for="dict in detectionFactorOptions"
+                  v-for="dict in preFactorOptionsRef"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
@@ -202,7 +219,9 @@
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="cancel()">取消</el-button>
-        <el-button :loading="formProps.loading" type="primary" @click="submit()">提交</el-button>
+        <template v-if="formData.tasks.length > 0">
+          <el-button :loading="formProps.loading" type="primary" @click="submit()">提交</el-button>
+        </template>
       </div>
     </template>
   </Dialog>
@@ -229,6 +248,8 @@ const props = defineProps<{
   detectionFactorOptions: IOptions
 }>();
 
+console.log('detectionFactorOptions', props.detectionFactorOptions)
+
 const dialogVisible = ref<boolean>(true);
 const formRef = ref<FormInstance>();
 const formData = reactive<IFormData>(getInitFormData());
@@ -237,6 +258,7 @@ const formProps = ref<{
 }>({
   loading: false
 });
+const preFactorOptionsRef = ref<IOptions>([]);
 
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
@@ -299,10 +321,12 @@ const cancel = () => {
  */
 const handleBuild = () => {
   formRef.value?.validateField().then(() => {
-    const { cycle, frequency, sampleTypeId, attribute } = formData;
+    const { cycle, frequency, sampleTypeId, attribute, preFactorOptions } = formData;
+    preFactorOptionsRef.value = props.detectionFactorOptions.filter(i => preFactorOptions.includes(i.value));
+
     formData.tasks = initSampleListItem({
       cycle, frequency, sampleTypeId, 
-      detectionFactorIds: props.detectionFactorOptions.map(i => i.value),
+      detectionFactorIds: preFactorOptionsRef.value.map(i => i.value),
       sampleTypeOptions: props.sampleTypeOptions, attribute
     });
   });
