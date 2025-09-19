@@ -581,6 +581,18 @@
             @change="formItemPriceChange"
           />
         </el-form-item>
+        <el-form-item label="打井费(元):" prop="wellDrillingPrice">
+          <el-input-number
+            class="otheFormItemInputNumber"
+            v-model="otherFormData.wellDrillingPrice"
+            :min="0"
+            :step="0.01"
+            controls-position="right"
+            size="small"
+            :readonly="readable"
+            @change="formItemPriceChange"
+          />
+        </el-form-item>
         <el-form-item label="报告编制费(元):" prop="reportCompilationPrice">
           <el-input-number
             class="otheFormItemInputNumber"
@@ -618,6 +630,18 @@
           <template #suffix>%</template>
         </el-input>
       </el-form-item>
+      <el-form-item label="优惠金额(元):" prop="reducedPrice">
+          <el-input-number
+            class="otheFormItemInputNumber"
+            v-model="otherFormData.reducedPrice"
+            :min="0"
+            :step="0.01"
+            controls-position="right"
+            size="small"
+            :readonly="readable"
+            @change="formItemPriceChange"
+          />
+        </el-form-item>
 
 
         <el-form-item label="备注:" prop="remark">

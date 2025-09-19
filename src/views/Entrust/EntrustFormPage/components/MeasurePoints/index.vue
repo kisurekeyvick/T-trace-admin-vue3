@@ -180,7 +180,6 @@ const sampleDetailFormProps = ref<{
 const updateFormInfoByEntrustRecord = () => {
   const { factorMethodInfo: { list: factorMethodList }, customerRecord } = props;
   detectionFactorOptions.value = getDetectionFactorByfactorMethod(factorMethodList);
-  debugger
   pointLocationOptions.value = getPointLocation(cloneDeep(customerRecord));
 }
 
