@@ -52,8 +52,8 @@ export interface IOtherFormData {
   travelNumbers: number
   travelDays: number
   expertReviewPrice: number
-  wellDrillingPrice: number
-  reducedPrice: number
+  wellDiggingPrice: number
+  discountPrice: number
   reportCompilationPrice: number
   otherPrice: number
   vat: number
@@ -76,9 +76,9 @@ export const getInitOtherFormData = (): IOtherFormData => {
     travelDays: 0,
     /** 打井费 */
     expertReviewPrice: 0,
-    wellDrillingPrice: 0,
+    wellDiggingPrice: 0,
     /** 优惠金额 */
-    reducedPrice: 0,
+    discountPrice: 0,
     reportCompilationPrice: 0,
     /** 其他费用 */
     otherPrice: 0,
@@ -309,7 +309,7 @@ export const getCalcluatorPriceInfo = ({
 
   /** 第二步，更新其他费用 */
   const { discountPercent,
-    travelPrice, expertReviewPrice, reducedPrice, wellDrillingPrice, reportCompilationPrice,
+    travelPrice, expertReviewPrice, discountPrice, wellDiggingPrice, reportCompilationPrice,
     vat,
     otherPrice
   } = otherFormData;
@@ -319,11 +319,11 @@ export const getCalcluatorPriceInfo = ({
     detectPrice,
     epibolyPrice
   });
-  const otherTotalPrice = discountsTestingCost + travelPrice + expertReviewPrice - reducedPrice + wellDrillingPrice + reportCompilationPrice;
+  const otherTotalPrice = discountsTestingCost + travelPrice + expertReviewPrice + wellDiggingPrice + reportCompilationPrice;
   const vatPrice = otherTotalPrice * vat * 0.01;
 
   /** 第三步，计算总价 */
-  const totalPrice = new Decimal(otherTotalPrice).add(new Decimal(vatPrice)).toFixed(2);
+  const totalPrice = new Decimal(otherTotalPrice).add(new Decimal(vatPrice)).minus(discountPrice).toFixed(2);
   const testingCost = new Decimal(discountsTestingCost).add(new Decimal(0)).toFixed(2);
 
   return {
@@ -381,7 +381,7 @@ export const buildFormDataByResponse = (resData: any) => {
       },
       ...pick(item, [
         'frequency', 'points', 'period', 'productPrice', 'totalPrice',
-        'productName', 'productId', 'productType'
+        'productName', 'productId', 'productType', 'originProductPrice'
       ]),
     }
 
@@ -416,7 +416,7 @@ export const buildFormDataByResponse = (resData: any) => {
     ...pick(resData, [
       'detectPrice', 'epibolyPrice', 'discountPercent', 
       'travelPrice', 'travelUnitPrice', 'travelNumbers', 'travelDays',
-      'expertReviewPrice', 'reducedPrice', 'wellDrillingPrice', 'reportCompilationPrice', 'otherPrice', 'vat',
+      'expertReviewPrice', 'discountPrice', 'wellDiggingPrice', 'reportCompilationPrice', 'otherPrice', 'vat',
       'remark'
     ]),
     discountsTestingCost: detectPrice * discountPercent * 0.01
@@ -448,7 +448,7 @@ export const buildFormDataForRequest = ({
     const nextPointId = pointId || generateUUID();
     list.forEach((listItem: any) => {
       products.unshift({
-        ...pick(formItem, ['categoryId', 'categoryName', 'pointName']),
+        ...pick(formItem, ['categoryId', 'categoryName', 'pointName', 'originProductPrice']),
         ...omit(listItem, ['factor', 'key']),
         pointId: nextPointId
       });

@@ -26,9 +26,9 @@
         />
       </el-form-item>
 
-      <el-form-item label="权重:" prop="weight">
+      <el-form-item label="权重:" prop="sort">
         <el-input-number 
-          v-model="formData.weight" 
+          v-model="formData.sort" 
           placeholder="请输入权重"
           controls-position="right" 
           :min="0"
@@ -95,7 +95,7 @@ watch(() => props.record, (record) => {
       //@ts-ignore
       formData.value = {
         ...pick(record, [
-          'name', 'remark', 'weight'
+          'name', 'remark', 'sort'
         ])
       };
     }

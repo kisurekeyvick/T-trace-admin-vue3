@@ -61,8 +61,8 @@
                     <el-tag class="elTag" type="primary" v-if="scope.row.productName">{{ scope.row.productName }}</el-tag>
                 </template>
             </el-table-column>
-            <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
-            <el-table-column align="left" min-width="300" label="备注" prop="description" />
+            <el-table-column align="left" min-width="150" label="价格(元)" prop="finalPrice" />
+            <el-table-column align="left" min-width="300" label="备注" prop="remark" />
             <el-table-column
                 label="创建时间"
                 prop="createTime"
@@ -162,14 +162,21 @@ const getList = async () => {
 
   const payload = {
     ...queryParams,
-  }
+  };
   const { list: dataList, total: totalValue } = await apis.getProductPackageList(payload).finally(() => {
     loading.value = false
   });
   list.value = dataList.map(item => {
+    const { productRespVO } = item;
+    const finalPrice = (productRespVO || []).reduce((pre, cur: any) => {
+      pre += (cur.price || 0);
+      return pre;
+    }, 0);
+
     return {
       ...item,
-    }
+      finalPrice
+    };
   });
   total.value = totalValue;
 }

@@ -10,6 +10,7 @@
                 :class="[
                   curSelectPoint && curSelectPoint.uuid === point.uuid ? 'select' : ''
                 ]"
+                v-if="point.label"
                 @click="toggleSelect(point)"
               >
                 {{ point.label }}

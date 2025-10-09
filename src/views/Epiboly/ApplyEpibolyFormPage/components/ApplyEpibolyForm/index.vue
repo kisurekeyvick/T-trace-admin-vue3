@@ -140,7 +140,7 @@
                           placeholder="请选择"
                         />
                       </span>
-                      <!-- 价格 price -->
+                      <!-- 总价格(元) price -->
                       <span class="formItemInputNumberBox">
                         <el-input-number
                           class="formItemInputNumber"
@@ -167,7 +167,7 @@
                           {{ tableFormItem?.empibolyProvider?.name }}
                         </template>
                         <template v-else>
-                          <template v-if="tableFormItem.empibolyProvider">
+                          <template v-if="tableFormItem?.empibolyProvider?.name">
                             <el-tag 
                               class="elTagTaskItem"
                               type="success"
@@ -637,6 +637,7 @@ const onInitFormData = async ({
   nextTick(() => {
     const { processInstanceId } = source;
     loadBpmnTasks(processInstanceId);
+    formItemPriceChange();
   });
 }
 

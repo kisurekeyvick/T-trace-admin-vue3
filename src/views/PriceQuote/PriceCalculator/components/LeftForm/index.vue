@@ -340,6 +340,7 @@
                           controls-position="right"
                           size="small"
                           :readonly="readable"
+                          @change="formItemPriceChange"
                         />
                       </span>
                       <span class="final-businessPrice">{{ factorItem.businessPrice }}</span>
@@ -613,10 +614,10 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="打井费:" prop="wellDrillingPrice">
+            <el-form-item label="打井费:" prop="wellDiggingPrice">
               <el-input-number
                 class="otheFormItemInputNumber"
-                v-model="otherFormData.wellDrillingPrice"
+                v-model="otherFormData.wellDiggingPrice"
                 :min="0"
                 :step="0.01"
                 controls-position="right"
@@ -675,10 +676,10 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="优惠金额:" prop="reducedPrice">
+            <el-form-item label="优惠金额:" prop="discountPrice">
               <el-input-number
                 class="otheFormItemInputNumber"
-                v-model="otherFormData.reducedPrice"
+                v-model="otherFormData.discountPrice"
                 :min="0"
                 :step="0.01"
                 controls-position="right"
@@ -822,9 +823,13 @@ const formSubmitPrevent = () => {}
 
 const limitProductPriceValue = (factorItem) => {
   if (factorItem.productName) {
-    const { productPrice, productType } = factorItem;
+    /**
+     * TODO:
+     */
+    const { productPrice, productType, originProductPrice } = factorItem;
     if (productType === productTypeEnum.self) {
-      return productPrice || 1;
+      /** 自营的价格不能低于初始数据库的价格 */
+      return originProductPrice || 1;
     } else {
       return 1;
     }
@@ -1102,7 +1107,8 @@ const onUpdateFactor = (payload: {
         'productId': id,
         'productName': name,
         'productType': productType || productTypeEnum.self,
-        'productPrice': price
+        'productPrice': price,
+        'originProductPrice': price
       }
     });
 

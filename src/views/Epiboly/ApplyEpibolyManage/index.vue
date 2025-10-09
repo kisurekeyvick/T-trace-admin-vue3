@@ -114,8 +114,8 @@
           </template>
         </template>
       </el-table-column>
-      <el-table-column align="left" fixed width="250" show-overflow-tooltip label="委托单位" prop="customerName" />
-      <el-table-column align="left" fixed width="150" show-overflow-tooltip label="申请人" prop="applyUserName" />
+      <el-table-column align="left" width="250" show-overflow-tooltip label="委托单位" prop="customerName" />
+      <el-table-column align="left" width="150" show-overflow-tooltip label="申请人" prop="applyUserName" />
       <el-table-column align="left" min-width="300" label="分包理由" prop="reason" />
       <el-table-column align="left" width="120" label="状态" prop="statusFormat">
         <template #default="scope">
