@@ -81,6 +81,31 @@
             </el-form-item>
           </template>
 
+          <el-form-item label="登记类型" prop="type">
+            <el-select
+              v-model="formData.type"
+              placeholder="请选择状态"
+              clearable
+              class="!w-240px"
+            >
+              <el-option
+                v-for="dict in getStrDictOptions(DICT_TYPE.Accounts_Payment_Register)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+
+          <el-form-item label="付款理由:" props="reason">
+            <el-input
+                type='textarea'
+                :rows="4"
+                placeholder="请输入付款理由"
+                v-model="formData.reason"
+              />
+          </el-form-item>
+
           <el-form-item label="登记金额(元):" prop="amount">
             <el-input-number
               class="formItemInputNumber"
@@ -101,11 +126,11 @@
               time-format="A hh:mm:ss"
             />
           </el-form-item> -->
-          <el-form-item label="登记理由:" props="remark">
+          <el-form-item label="备注:" props="remark">
             <el-input
                 type='textarea'
                 :rows="4"
-                placeholder="请输入登记理由"
+                placeholder="请输入备注"
                 v-model="formData.remark"
               />
           </el-form-item>
@@ -183,8 +208,10 @@ const chooseContractProps = ref<{
 
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  amount: [{  required: true, message: '请输入登记金额', trigger: 'blur' }], 
-  remark: [{  required: true, message: '请输入登记理由', trigger: 'blur' }],
+  type: [{  required: true, message: '请选择登记类型', trigger: 'blur' }],
+  amount: [{  required: true, message: '请输入登记金额', trigger: 'blur' }],
+  reason: [{  required: true, message: '请输入付款理由', trigger: 'blur' }], 
+  remark: [{  required: true, message: '请输入备注', trigger: 'blur' }],
   // date: [{  required: true, message: '请选择时间', trigger: 'blur' }], 
 });
 const formProps = ref<{ loading: boolean}>({ loading: false });

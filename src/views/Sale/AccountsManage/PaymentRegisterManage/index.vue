@@ -25,15 +25,15 @@
           />
         </el-form-item>
 
-        <el-form-item label="登记类型" prop="registerType">
+        <el-form-item label="登记类型" prop="type">
           <el-select
-            v-model="queryParams.registerType"
+            v-model="queryParams.type"
             placeholder="请选择状态"
             clearable
             class="!w-240px"
           >
             <el-option
-              v-for="dict in []"
+              v-for="dict in getStrDictOptions(DICT_TYPE.Accounts_Payment_Register)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
@@ -57,7 +57,7 @@
           </el-select>
         </el-form-item>
   
-        <el-form-item label="登记时间" prop="time">
+        <!-- <el-form-item label="登记时间" prop="time">
           <el-date-picker
             v-model="queryParams.time"
             value-format="YYYY-MM-DD HH:mm:ss"
@@ -67,7 +67,7 @@
             :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
             class="!w-240px"
           />
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item>
           <el-button type="primary" @click="handleQuery">
             <Icon class="mr-5px" icon="ep:search" />
@@ -104,10 +104,10 @@
           </template>
         </el-table-column>
         <el-table-column align="left" min-width="250" label="客户名称" prop="customerName" />
-        <el-table-column align="left" min-width="120" label="登记类型" prop="registerType">
-          <!-- <template #default="scope">
-            <dict-tag :type="DICT_TYPE.Custom_Bpmn_Audit_Status" :value="scope.row.registerType" />
-          </template> -->
+        <el-table-column align="left" min-width="120" label="登记类型" prop="type">
+          <template #default="scope">
+            <dict-tag :type="DICT_TYPE.Accounts_Payment_Register" :value="scope.row.type" />
+          </template>
         </el-table-column>
         <el-table-column align="left" width="180" label="登记时间" prop="dateFormat" />
         <el-table-column align="left" min-width="150" label="登记金额(元)" prop="amount" />
@@ -171,7 +171,7 @@
     contractName: '',
     customerName: '',
     time: [],
-    registerType: ''
+    type: ''
   });
   const queryFormRef = ref() // 搜索的表单
   

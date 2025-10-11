@@ -282,5 +282,7 @@ export enum DICT_TYPE {
   /** 【采样方案-数据状态】 */
   Sample_Plan_Data_Status = 'sample_plan_data_status',
   /** 【购销合同-合同类别】 */
-  Purchase_Content_Type = 'purchase_content_type'
+  Purchase_Content_Type = 'purchase_content_type',
+  /** 【账目管理-付款登记管理】 */
+  Accounts_Payment_Register = 'Accounts_Payment_Register'
 }
