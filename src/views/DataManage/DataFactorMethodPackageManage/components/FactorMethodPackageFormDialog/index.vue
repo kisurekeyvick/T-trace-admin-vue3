@@ -62,9 +62,10 @@
                                             border
                                             @selection-change="handleSelectionChange"
                                             ref="multipleTableRef"
+                                            height="450"
                                         >
                                             <el-table-column align="left" fixed type="selection" width="55" />
-                                            <el-table-column align="left" min-width="550" show-overflow-tooltip label="套餐名称" prop="name" />
+                                            <el-table-column align="left" min-width="450" show-overflow-tooltip label="方法因子名称" prop="name" />
                                             <el-table-column align="left" min-width="200" label="关联方法因子" show-overflow-tooltip prop="detectionName">
                                                 <template #default="scope">
                                                     <el-tag class="elTag" type="primary" v-if="scope.row.productName">{{ scope.row.productName }}</el-tag>
@@ -281,6 +282,7 @@ const factorAction = async (action: 'complete' | 'delete' | 'batchDelete' | 'add
         formProps.value.loading = true;
         apis.createPackageProductPackage({
             id: props.record.id,
+            packageId: props.record.id,
             productId: data.map(i => i.id)
         }).then((res) => {
             if (res) {
