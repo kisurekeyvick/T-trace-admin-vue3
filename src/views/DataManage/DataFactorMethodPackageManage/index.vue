@@ -55,12 +55,13 @@
             :data="list"
             :width="1400"
         >
-            <el-table-column align="left" fixed min-width="350" show-overflow-tooltip label="套餐名称" prop="name" />
-            <el-table-column align="left" fixed min-width="200" label="关联方法因子" show-overflow-tooltip prop="detectionName">
-                <template #default="scope">
-                    <el-tag class="elTag" type="primary" v-if="scope.row.productName">{{ scope.row.productName }}</el-tag>
-                </template>
+            <el-table-column align="left" fixed min-width="250" show-overflow-tooltip label="套餐名称" prop="name" />
+            <el-table-column align="left" fixed min-width="120" label="分类" prop="sampleTypeName">
+              <template #default="scope">
+                <el-tag class="elTag" type="primary" v-if="scope.row.sampleTypeName">{{ scope.row.sampleTypeName }}</el-tag>
+              </template>
             </el-table-column>
+            <el-table-column align="left" min-width="200" label="关联方法因子" show-overflow-tooltip prop="productsNameList" />
             <el-table-column align="left" min-width="150" label="价格(元)" prop="finalPrice" />
             <el-table-column align="left" min-width="300" label="备注" prop="remark" />
             <el-table-column
@@ -77,12 +78,12 @@
                 width="120px"
             >
                 <template #default="scope">
-                <el-button link type="primary" size="small" @click="handlePackageAction('edit', scope.row)">
-                    修改
-                </el-button>
-                <el-button link type="danger" size="small" @click="handlePackageAction('delete', scope.row)">
-                    删除
-                </el-button>
+                  <el-button link type="primary" size="small" @click="handlePackageAction('edit', scope.row)">
+                      修改
+                  </el-button>
+                  <el-button link type="danger" size="small" @click="handlePackageAction('delete', scope.row)">
+                      删除
+                  </el-button>
                 </template>
             </el-table-column>
         </el-table>
@@ -112,6 +113,7 @@ import * as apis from '@/api/data/dataFactorMethodPackage/index';
 import * as SampleTypeApis from '@/api/data/sampleType/index';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
 import { cloneDeep } from 'lodash-es';
+import { dateFormatter } from '@/utils/formatTime';
 import FactorMethodPackageFormDialog from './components/FactorMethodPackageFormDialog/index.vue';
 import type { IListItem } from './config';
 
@@ -167,15 +169,17 @@ const getList = async () => {
     loading.value = false
   });
   list.value = dataList.map(item => {
-    const { productRespVO } = item;
-    const finalPrice = (productRespVO || []).reduce((pre, cur: any) => {
+    const { products } = item;
+    const finalPrice = (products?.productRespVO || []).reduce((pre, cur: any) => {
       pre += (cur.price || 0);
       return pre;
     }, 0);
+    const productsNameList = (products?.productRespVO || []).map(i => i.name).join(';');
 
     return {
       ...item,
-      finalPrice
+      finalPrice,
+      productsNameList
     };
   });
   total.value = totalValue;

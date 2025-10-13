@@ -46,14 +46,24 @@
                                     :class="[choosedProductList.length === 0 ? 'noData' : '']"
                                 >
                                     <template v-if="choosedProductList.length > 0">
-                                        <el-button 
-                                            class="addFactorBtn" 
-                                            type="primary" @click="factorAction('add')">新增关联方法因子</el-button>
+                                        <div class="table-operation">
+                                            <el-button 
+                                                class="addFactorBtn" 
+                                                type="primary" @click="factorAction('add')">新增关联方法因子</el-button>
+
+                                            <el-button 
+                                                class="addFactorBtn" 
+                                                :disabled="multipleSelection.length === 0"
+                                                type="danger" @click="factorAction('batchDelete')">批量删除</el-button>
+                                        </div>
 
                                         <el-table 
                                             :data="choosedProductList"
                                             border
+                                            @selection-change="handleSelectionChange"
+                                            ref="multipleTableRef"
                                         >
+                                            <el-table-column align="left" fixed type="selection" width="55" />
                                             <el-table-column align="left" min-width="550" show-overflow-tooltip label="套餐名称" prop="name" />
                                             <el-table-column align="left" min-width="200" label="关联方法因子" show-overflow-tooltip prop="detectionName">
                                                 <template #default="scope">
@@ -79,7 +89,7 @@
                                     <template v-else>
                                         <el-empty image-size="80">
                                             <template #description>
-                                                暂无数据，点击<span class="link" @click="factorAction('add')">前往选择方法因子</span>。
+                                                暂无数据，<span class="warning">请预选分类</span>，再点击<span class="link" @click="factorAction('add')">选择方法因子</span>。
                                             </template>
                                         </el-empty>
                                     </template>
@@ -87,11 +97,22 @@
                             </el-form-item>
                         </el-col>
                         <el-col :span="24">
-                            <el-form-item label="备注:" prop="description">
+                            <el-form-item label="描述:" prop="description">
                                 <el-input 
-                                :rows="5"
+                                :rows="3"
                                 type="textarea"
                                 v-model="formData.description"
+                                placeholder="请输入描述"
+                                clearable
+                                />
+                            </el-form-item>
+                        </el-col>
+                        <el-col :span="24">
+                            <el-form-item label="备注:" prop="remark">
+                                <el-input 
+                                :rows="3"
+                                type="textarea"
+                                v-model="formData.remark"
                                 placeholder="请输入备注"
                                 clearable
                                 />
@@ -100,17 +121,20 @@
                     </el-row>
                 </el-form>
             </el-tab-pane>
-            <el-tab-pane label="从方法因子库中选择" name="factorMethodLib">
-                <template v-if="activeTab === 'factorMethodLib'">
-                    <ChooseFactorMethodList 
-                        :choosedFactor="[]"
-                        :disableIdList="disableIdList"
-                        :multiple="true"
-                        :range="{ min: 1, max: 1000 }"
-                        ref="ChooseFactorMethodListRef"
-                    />
-                </template>
-            </el-tab-pane>
+            <template v-if="formData.sampleTypeId">
+                <el-tab-pane label="从方法因子库中选择" name="factorMethodLib">
+                    <template v-if="activeTab === 'factorMethodLib'">
+                        <ChooseFactorMethodList 
+                            :choosedFactor="[]"
+                            :disableIdList="disableIdList"
+                            :multiple="true"
+                            :range="{ min: 1, max: 1000 }"
+                            :searchParams="{ sampleTypeId: formData.sampleTypeId }"
+                            ref="ChooseFactorMethodListRef"
+                        />
+                    </template>
+                </el-tab-pane>
+            </template>
         </el-tabs>
         
         <template #footer>
@@ -131,6 +155,7 @@ import * as apis from '@/api/data/dataFactorMethodPackage/index';
 import { generateUUID } from '@/utils';
 import type { FormInstance, FormRules } from 'element-plus';
 import { cloneDeep, omit, pick } from 'lodash-es';
+import { ElTable } from 'element-plus';
 import ChooseFactorMethodList from '@/views/DataManage/FactorMethodListManage/components/ChooseFactorMethodList/index.vue';
 import { getInitFormData } from './config';
 import type { IFormData } from './config';
@@ -155,6 +180,15 @@ const ChooseFactorMethodListRef = ref<any>(null);
 const activeTab = ref('baseDetail');
 /** emit事件 */
 const emit = defineEmits(['close', 'complete']);
+
+/**
+ * @desc table多选
+ */
+const multipleSelection = ref<any[]>([]);
+const multipleTableRef = ref<InstanceType<typeof ElTable>>();
+const handleSelectionChange = (val: any[]) => {
+  multipleSelection.value = val;
+};
 
 /** 表单变量 */
 const formRef = ref<FormInstance>();
@@ -188,10 +222,43 @@ const loadDetail = () => {
     if (res) {
       //@ts-ignore
       formData.value = {
-        
+        ...pick(res, [
+            'name', 'sampleTypeId', 'sampleTypeName', 'description', 'remark'
+        ])
       };
+
+      updatefactorMethod(res['products'] || []);
     }
   });
+}
+
+/**
+ * @function
+ * @desc 更新选择的方法因子
+ */
+const updatefactorMethod = (products?: any[]) => {
+    const updateChoosedProductList = (nextList: any[]) => {
+        choosedProductList.value = nextList.map(item => {
+            const { productRespVO, id } = item;
+            return {
+                ...productRespVO,
+                recordID: id,
+                factorMethodID: productRespVO.id
+            }
+        });
+    }
+
+    if (Array.isArray(products)) {
+        updateChoosedProductList(products);
+    } else {
+        /** 通过详情再次加载 */
+        const { id } = props.record;
+        apis.getProductPackageDetail({ id }).then(res => {
+            if (res) {
+                updateChoosedProductList(res['products'] || []);
+            }
+        });
+    }
 }
 
 /**
@@ -206,18 +273,53 @@ const cancel = () => {
  * @function
  * @desc 完成选择
  */
-const factorAction = (action: 'complete' | 'delete' | 'add', record: any) => {
+const factorAction = async (action: 'complete' | 'delete' | 'batchDelete' | 'add', record: any) => {
     if (action === 'complete') {
         const data = ChooseFactorMethodListRef.value.onSubmit();
-        choosedProductList.value.unshift(...data);
         activeTab.value = 'baseDetail';
-    } else if (action === 'delete') {
-        const index = choosedProductList.value.findIndex(i => i.id === record.id);
-        if (index > -1) {
-            choosedProductList.value.splice(index, 1);
-        }
-    } else if (action === 'add') {
 
+        formProps.value.loading = true;
+        apis.createPackageProductPackage({
+            id: props.record.id,
+            productId: data.map(i => i.id)
+        }).then((res) => {
+            if (res) {
+                message.success('添加成功');
+                updatefactorMethod();
+            }
+        }).finally(() => {
+            formProps.value.loading = false;
+        });
+    } else if (action === 'delete') {
+        await message.confirm(`是否确认删除?`, '提示');
+        formProps.value.loading = true;
+        apis.deletePackageProductPackage(record.recordID).then(res => {
+            if (res) {
+                message.success('删除成功');
+                updatefactorMethod();
+            }
+        }).finally(() => {
+            formProps.value.loading = false;
+        });
+    } else if (action === 'batchDelete') {
+        await message.confirm(`是否确认批量删除?`, '提示');
+        const deleteActionList = multipleSelection.value.map(i => i.recordID).map(recordID => {
+            return apis.deletePackageProductPackage(recordID);
+        });
+        formProps.value.loading = true;
+        Promise.all(deleteActionList).then(res => {
+            if (res) {
+                message.success('删除成功');
+                updatefactorMethod();
+            }
+        }).finally(() => {
+            formProps.value.loading = false;
+        });
+    } else if (action === 'add') {
+        if (!formData.value.sampleTypeId) {
+            message.warning('请预选分类，再关联方法因子！');
+            return;
+        }
         activeTab.value = 'factorMethodLib';
     }
 }
@@ -233,14 +335,17 @@ const submit = () => {
         }
 
         formProps.value.loading = true;
+        const sampleType = props.sampleTypeOptions.find(i => i.value === formData.value.sampleTypeId);
         const payload = {
-            ...formData.value
+            ...formData.value,
+            sampleTypeName: sampleType.label
         };
         const useApiFunc = props.action === 'edit' ? apis.updateProductPackage({
             id: props.record?.id,
             ...payload,
         }) : apis.createProductPackage({
             ...payload,
+            productIds: choosedProductList.value.map(i => i.id)
         });
         
         useApiFunc.then(res => {

@@ -8,8 +8,8 @@
             :inBpmnView="businessKey ? true : false"
             ref="formRef"
             >
-            <template #FinanceForm>
-                <!-- 【财务部】【付款登记】 -->
+            <!-- 【财务部】【付款登记】 -->
+            <!-- <template #FinanceForm>
                 <template v-if="financeFormProps.show">
                 <el-divider content-position="left">财务付款登记</el-divider>
                 <div class="FormBox">
@@ -20,7 +20,7 @@
                     />
                 </div>
                 </template>
-            </template>
+            </template> -->
         </PaymentRegisterFormPage>
 
             <!-- 非bpmn流程下，才能展示 -->
@@ -28,8 +28,8 @@
             <el-button @click="handleCancel" class="big-btn">{{ disable ? '返回' : '取消' }}</el-button>
             
             <template v-if="actionRef !== 'view'">
-                <!-- 普通编辑 -->
-                <el-button @click="handleSaveForm('audit')" class="big-btn" type="primary">保存并发起审批</el-button>
+                <!-- 普通编辑  保存并发起审批 -->
+                <el-button @click="handleSaveForm('audit')" class="big-btn" type="primary">保存</el-button>
             </template>
         </div>
     </div>
@@ -119,8 +119,10 @@ const handleSaveForm = async (status?: string) => {
     });
 
   useApi.then(res => {
-    if (res && status === 'audit') {
-      message.success('发起审核成功');
+    // if (res && status === 'audit') {
+    if (res) {
+      // message.success('发起审核成功');
+      message.success('保存成功');
       handleCancel();
     }
   }).finally(() => {

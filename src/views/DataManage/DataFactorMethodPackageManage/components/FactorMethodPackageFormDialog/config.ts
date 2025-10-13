@@ -1,5 +1,6 @@
 export interface IFormData {
     name: string
+    remark: string
     description: string
     sampleTypeId: string
     [key:string]: any
@@ -12,6 +13,7 @@ export interface IFormData {
 export const getInitFormData = (): IFormData => {
     return {
       name: '',
+      remark: '',
       description: '',
       sampleTypeId: '',
     }
