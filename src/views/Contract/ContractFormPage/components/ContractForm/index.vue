@@ -352,6 +352,7 @@
                   check-strictly
                   clearable
                   filterable
+                  multiple
                   :render-after-expand="false"
                   style="width: 350px"
                 />
@@ -373,7 +374,11 @@
                 </el-select> -->
               </el-form-item>
             </el-col>
-            <el-col :span="24" v-if="formData.sampleCategory === '其他'">
+            <!-- formData.sampleCategory === '其他' -->
+            <el-col :span="24" v-if="isSampleCategoryIncludeOther({
+              sampleCategory: formData.sampleCategory,
+              sampleCategoryOptions
+            })">
               <el-form-item label="样品类别(其他):" prop="sampleCategoryOther">
                 <el-input 
                   v-model="formData.sampleCategoryOther" 
@@ -741,7 +746,7 @@ import ChoosePriceQuoteDialog from '@/views/PriceQuote/PriceRecordList/component
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
 import { getInitFormData, formatResponeData, getCustomerInfo,
   getTestCategoryOptions, getFormRule,
-  formatRequestData, disableFormItemByAlteration
+  formatRequestData, disableFormItemByAlteration, isSampleCategoryIncludeOther
 } from './config';
 import { IFormData } from './config';
 
@@ -907,10 +912,11 @@ const onGetFormData = () => {
   return new Promise((resolve, reject) => {
     formRef.value?.validate().then(res => {
       const payload = formatRequestData({
-        formData: cloneDeep(formData),
+        formData: {...cloneDeep(formData)},
         businessInfo: businessInfo.value,
         customerInfo: customerInfo.value,
-        inspectedInfo: inspectedInfo.value
+        inspectedInfo: inspectedInfo.value,
+        sampleCategoryOptions: props.sampleCategoryOptions
       });
 
       resolve(payload);
@@ -932,7 +938,7 @@ const onInitFormData = async (resData: any) => {
   const { 
     formData: nextFormData, customer: nextCustomer,
     inspected: nextInspected, business: nextBusiness
- } = await formatResponeData(resData);
+ } = await formatResponeData({ resData });
   Object.assign(formData, {
     ...nextFormData
   });
@@ -949,6 +955,11 @@ const onInitFormData = async (resData: any) => {
 defineExpose({
   'onGetFormData': onGetFormData,
   'onInitFormData': onInitFormData
+})
+
+onMounted(() => {
+  console.log('OK')
+  console.log('sampleCategoryOptions', props.sampleCategoryOptions)
 })
 
 </script>

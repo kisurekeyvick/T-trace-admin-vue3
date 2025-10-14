@@ -191,52 +191,53 @@ export const getTestCategoryOptions = () => {
   }));
 }
 
-export const getSampleCategoryOptions = () => {
-  return [
-    // 水（含大气降水）和废水
-    '废水',
-    '地下水',
-    '地表水',
-    '工业循环冷却水及锅炉用水',
-    '城镇污水',
+// export const getSampleCategoryOptions = () => {
+//   return [
+//     // 水（含大气降水）和废水
+//     '废水',
+//     '地下水',
+//     '地表水',
+//     '工业循环冷却水及锅炉用水',
+//     '城镇污水',
   
-    // 土壤和水系沉积物
-    '农林土壤/森林土壤',
-    '土壤',
-    '水系沉积物',
+//     // 土壤和水系沉积物
+//     '农林土壤/森林土壤',
+//     '土壤',
+//     '水系沉积物',
   
-    // 环境空气和废气
-    '环境空气',
-    '无组织废气',
-    '有组织废气',
+//     // 环境空气和废气
+//     '环境空气',
+//     '无组织废气',
+//     '有组织废气',
   
-    '排风罩',
+//     '排风罩',
   
-    //固体废物
-    '污泥',
-    '污染土壤',
-    '脱硫石膏',
-    '飞灰',
-    '金属屑',
-    '废盐',
-    '其他废催化剂等',
+//     //固体废物
+//     '污泥',
+//     '污染土壤',
+//     '脱硫石膏',
+//     '飞灰',
+//     '金属屑',
+//     '废盐',
+//     '其他废催化剂等',
   
-    '城市污泥',
-    '电磁辐射',
-    '噪声',
-    '振动',
-    '生活饮用水和水源水',
-    '其他'
-  ].map(i => ({
-    label: i, value: i
-  }))
-}
+//     '城市污泥',
+//     '电磁辐射',
+//     '噪声',
+//     '振动',
+//     '生活饮用水和水源水',
+//     '其他'
+//   ].map(i => ({
+//     label: i, value: i
+//   }))
+// }
 
 export const formatRequestData = ({
   formData,
   businessInfo,
   customerInfo,
-  inspectedInfo
+  inspectedInfo,
+  sampleCategoryOptions
 }: any) => {
   /** 委托方 */
   const { 
@@ -285,13 +286,20 @@ export const formatRequestData = ({
   const { time } = formData;
   const [ start, end ] = time;
   
+  const exitSampleCategoryOther = isSampleCategoryIncludeOther({
+    sampleCategory, sampleCategoryOptions
+  });
+
   Object.assign(result, {
     ...omit(formData, [
       'testCategoryOther', 'sampleCategoryOther', 'time',
       'endTime', 'startTime', 'fileUrl', 'isInspectedSameCustomer',
       'no', 'processInstanceId', 'status', 'totalReceivablePrice'
     ]),
-    sampleCategory: sampleCategoryOther || sampleCategory,
+    sampleCategory: (sampleCategory || []).join(','),
+    ...exitSampleCategoryOther && {
+      sampleCategoryOther
+    },
     testCategory: testCategoryOther || testCategory,
     ...customer,
     ...inspected,
@@ -324,19 +332,65 @@ export const getTargetValue = ({
   }
 }
 
+export const getSampleCategoryOtherValue = ({
+  options, value, mapFieldList
+}: {
+  options: Array<{ label: string; value: string }>, value: string
+  mapFieldList: string[]
+}) => {
+  const idList = value.split(',').map(i => Number(i));
+  const target = options.find(item => idList.includes(Number(item.value)) && item.label === '其他');
+  const [targetField, targetOtherField] = mapFieldList;
+  debugger
+  if (!target) {
+    return {
+      [targetField]: (value || '').split(',').map(i => Number(i)),
+      [targetOtherField]: '',
+    }
+  } else {
+    return {
+      [targetField]: (value || '').split(',').map(i => Number(i)),
+    }
+  }
+  // if (!target) {
+  //   return {
+  //     [targetField]: '其他',
+  //     [targetOtherField]: value,
+  //   }
+  // } else {
+  //   return {
+  //     [targetField]: (value || '').split(',').map(i => Number(i)),
+  //     [targetOtherField]: '',
+  //   }
+  // }
+}
+
+/**
+ * @function
+ * @desc 判断样品类别是否存在其他
+ * @param param0 
+ * @returns 
+ */
+export const isSampleCategoryIncludeOther = ({
+  sampleCategory, sampleCategoryOptions
+}: {
+  sampleCategory: number[]
+  sampleCategoryOptions: Array<{ label: string; value: number }>
+}) => {
+ return sampleCategoryOptions.some(i => sampleCategory.includes(i.value) && i.label === '其他'); 
+}
+
 /**
  * @function
  * @desc format接口返回的数据
  * @param resData 
  */
-export const formatResponeData = async (resData: any) => {
+export const formatResponeData = async ({
+  resData }: { resData: any; }) => {
   const { sampleCategory, testCategory, startTime, endTime } = resData;
-  
   /** 表单数据 */
   const formData = {
-    ...omit(resData, [
-
-    ]),
+    ...omit(resData, []),
     /** 检测类别 */
     ...getTargetValue({
       options: getTestCategoryOptions(),
@@ -344,11 +398,13 @@ export const formatResponeData = async (resData: any) => {
       mapFieldList: ['testCategory', 'testCategoryOther']
     }),
     /** 样品类别 */
-    ...getTargetValue({
-      options: getSampleCategoryOptions(),
-      value: sampleCategory,
-      mapFieldList: ['sampleCategory', 'sampleCategoryOther']
-    }),
+    sampleCategory: sampleCategory.split(',').map(i => Number(i)),
+    // /** 样品类别 */
+    // ...getSampleCategoryOtherValue({
+    //   options: sampleCategoryOptions,
+    //   value: sampleCategory,
+    //   mapFieldList: ['sampleCategory', 'sampleCategoryOther']
+    // }),
     /** 受检方是否同委托方 */
     isInspectedSameCustomer: resData['customerId'] === resData['inspectedCompanyId'],
     time: [startTime, endTime]

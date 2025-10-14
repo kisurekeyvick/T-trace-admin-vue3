@@ -9,7 +9,7 @@
       ref="formRef"
       :model="formData"
       :rules="formRule"
-      label-width="60px"
+      label-width="80px"
       v-loading="formProps.loading"
     >
       <template v-if="parentInfo?.name">
@@ -26,13 +26,23 @@
         />
       </el-form-item>
 
+      <el-form-item label="默认频次:" prop="frequency">
+        <el-input-number 
+          v-model="formData.frequency" 
+          placeholder="请输入默认频次"
+          controls-position="right" 
+          :min="0"
+          class="!w-200px" 
+        />
+      </el-form-item>
+
       <el-form-item label="权重:" prop="sort">
         <el-input-number 
           v-model="formData.sort" 
           placeholder="请输入权重"
           controls-position="right" 
           :min="0"
-          class="!w-240px" 
+          class="!w-200px" 
         />
       </el-form-item>
 
@@ -95,7 +105,7 @@ watch(() => props.record, (record) => {
       //@ts-ignore
       formData.value = {
         ...pick(record, [
-          'name', 'remark', 'sort'
+          'name', 'remark', 'sort', 'frequency'
         ])
       };
     }
@@ -144,7 +154,7 @@ const submit = () => {
       }
     } else if (props.action === 'add') {
       /** 新增状态 */
-      if (props.parentInfo) {
+      if (props?.parentInfo?.id) {
         /** 增加的是子集分类（二级分类） */
         Object.assign(otherPayload, {
           /** 父级分类 */

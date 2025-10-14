@@ -47,9 +47,10 @@
       :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
     >
       <el-table-column prop="name" min-width="150" label="样品种类" />
-      <el-table-column prop="remark" min-width="200" show-overflow-tooltip label="备注" />
       <el-table-column prop="sort" min-width="100" label="权重"  />
+      <el-table-column prop="frequency" min-width="100" label="默认频次"  />
       <el-table-column prop="createTimeFormat" width="180" label="创建时间" />
+      <el-table-column prop="remark" min-width="250" show-overflow-tooltip label="备注" />
       <el-table-column 
         fixed="right" 
         label="操作" 
