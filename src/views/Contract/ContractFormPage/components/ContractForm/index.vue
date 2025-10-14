@@ -938,7 +938,10 @@ const onInitFormData = async (resData: any) => {
   const { 
     formData: nextFormData, customer: nextCustomer,
     inspected: nextInspected, business: nextBusiness
- } = await formatResponeData({ resData });
+ } = await formatResponeData({ 
+  resData,
+  sampleCategoryOptions: props.sampleCategoryOptions
+});
   Object.assign(formData, {
     ...nextFormData
   });

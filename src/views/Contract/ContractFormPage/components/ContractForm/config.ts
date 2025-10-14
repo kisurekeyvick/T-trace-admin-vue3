@@ -232,6 +232,66 @@ export const getTestCategoryOptions = () => {
 //   }))
 // }
 
+/**
+ * @function
+ * @desc 判断样品类别是否存在其他
+ * @param param0 
+ * @returns 
+ */
+export const isSampleCategoryIncludeOther = ({
+  sampleCategory, sampleCategoryOptions
+}: {
+  sampleCategory: number[]
+  sampleCategoryOptions: Array<{ label: string; value: number }>
+}) => {
+ return sampleCategoryOptions.some(i => sampleCategory.includes(i.value) && i.label === '其他'); 
+}
+
+const otherTagStart = 'OTHER_';
+const otherTagEnd = '_OTHER';
+/**
+ * @function
+ * @desc【接口请求更新/新增前】对SampleCategory字段进行【组合】
+ * @param param0 
+ * @returns 
+ */
+const enCodeSampleCategory = ({
+  sampleCategory, sampleCategoryOptions, sampleCategoryOther
+}: any) => {
+  const exitSampleCategoryOther = isSampleCategoryIncludeOther({
+    sampleCategory, sampleCategoryOptions
+  });
+  const sampleCategoryOtherStr = exitSampleCategoryOther ? `,${otherTagStart}${sampleCategoryOther}${otherTagEnd}` : '';
+  const result = `${(sampleCategory || []).filter(i => i !== '其他').join(',')}${sampleCategoryOtherStr}`;
+  return result;
+}
+
+/**
+ * @function
+ * @desc 【接口请求表单回显】对SampleCategory字段进行【拆解】
+ * @param param0 
+ * @returns 
+ */
+const decodeSampleCategory = ({
+  sampleCategoryOptions, sampleCategory
+}: any) => {
+  const optionsValueList = sampleCategoryOptions.map(i => i.value);
+  const list = (sampleCategory || '').split(',');
+  const noOtherList = list.filter(i => optionsValueList.includes(i)) as string[];
+  const otherItem = list.find(i => (!optionsValueList.includes(i)));
+  
+  if (otherItem) {
+    noOtherList.push('其他');
+  }
+
+  const regex = new RegExp(`${otherTagStart}|${otherTagEnd}`, 'g');
+
+  return {
+    sampleCategory: noOtherList,
+    sampleCategoryOther: otherItem ? (otherItem as string).replace(regex, '') : ''
+  };
+}
+
 export const formatRequestData = ({
   formData,
   businessInfo,
@@ -285,10 +345,6 @@ export const formatRequestData = ({
   
   const { time } = formData;
   const [ start, end ] = time;
-  
-  const exitSampleCategoryOther = isSampleCategoryIncludeOther({
-    sampleCategory, sampleCategoryOptions
-  });
 
   Object.assign(result, {
     ...omit(formData, [
@@ -296,10 +352,9 @@ export const formatRequestData = ({
       'endTime', 'startTime', 'fileUrl', 'isInspectedSameCustomer',
       'no', 'processInstanceId', 'status', 'totalReceivablePrice'
     ]),
-    sampleCategory: (sampleCategory || []).join(','),
-    ...exitSampleCategoryOther && {
-      sampleCategoryOther
-    },
+    sampleCategory: enCodeSampleCategory({
+      sampleCategory, sampleCategoryOptions, sampleCategoryOther
+    }),
     testCategory: testCategoryOther || testCategory,
     ...customer,
     ...inspected,
@@ -332,62 +387,15 @@ export const getTargetValue = ({
   }
 }
 
-export const getSampleCategoryOtherValue = ({
-  options, value, mapFieldList
-}: {
-  options: Array<{ label: string; value: string }>, value: string
-  mapFieldList: string[]
-}) => {
-  const idList = value.split(',').map(i => Number(i));
-  const target = options.find(item => idList.includes(Number(item.value)) && item.label === '其他');
-  const [targetField, targetOtherField] = mapFieldList;
-  debugger
-  if (!target) {
-    return {
-      [targetField]: (value || '').split(',').map(i => Number(i)),
-      [targetOtherField]: '',
-    }
-  } else {
-    return {
-      [targetField]: (value || '').split(',').map(i => Number(i)),
-    }
-  }
-  // if (!target) {
-  //   return {
-  //     [targetField]: '其他',
-  //     [targetOtherField]: value,
-  //   }
-  // } else {
-  //   return {
-  //     [targetField]: (value || '').split(',').map(i => Number(i)),
-  //     [targetOtherField]: '',
-  //   }
-  // }
-}
-
-/**
- * @function
- * @desc 判断样品类别是否存在其他
- * @param param0 
- * @returns 
- */
-export const isSampleCategoryIncludeOther = ({
-  sampleCategory, sampleCategoryOptions
-}: {
-  sampleCategory: number[]
-  sampleCategoryOptions: Array<{ label: string; value: number }>
-}) => {
- return sampleCategoryOptions.some(i => sampleCategory.includes(i.value) && i.label === '其他'); 
-}
-
 /**
  * @function
  * @desc format接口返回的数据
  * @param resData 
  */
 export const formatResponeData = async ({
-  resData }: { resData: any; }) => {
+  resData, sampleCategoryOptions }: { resData: any; sampleCategoryOptions: any[] }) => {
   const { sampleCategory, testCategory, startTime, endTime } = resData;
+
   /** 表单数据 */
   const formData = {
     ...omit(resData, []),
@@ -398,13 +406,9 @@ export const formatResponeData = async ({
       mapFieldList: ['testCategory', 'testCategoryOther']
     }),
     /** 样品类别 */
-    sampleCategory: sampleCategory.split(',').map(i => Number(i)),
-    // /** 样品类别 */
-    // ...getSampleCategoryOtherValue({
-    //   options: sampleCategoryOptions,
-    //   value: sampleCategory,
-    //   mapFieldList: ['sampleCategory', 'sampleCategoryOther']
-    // }),
+    ...decodeSampleCategory({
+      sampleCategoryOptions, sampleCategory
+    }),
     /** 受检方是否同委托方 */
     isInspectedSameCustomer: resData['customerId'] === resData['inspectedCompanyId'],
     time: [startTime, endTime]

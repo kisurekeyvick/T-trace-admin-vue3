@@ -83,7 +83,10 @@ const handleCancel = () => {
  */
 const laodDetail = () => {
   SampleTypeApis.getSampleTypeList({ pageNo: 1, pageSize: -1 }).then((res) => {
-    sampleCategoryOptions.value = formatSampleTypeTree(res.list);
+    sampleCategoryOptions.value = formatSampleTypeTree(res.list).map(i => ({
+      ...i,
+      value: i['label'],
+    }));
   });
 
   if (formIdRef.value) {
