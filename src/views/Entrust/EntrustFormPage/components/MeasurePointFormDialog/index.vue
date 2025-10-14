@@ -413,6 +413,8 @@ const initFormData = () => {
     return;
   }
 
+  preFactorOptionsRef.value = cloneDeep(props.detectionFactorOptions);
+
   const { 
     cycle, detectionFactorIds, detectionId, 
     detectionSampleCode, frequency,
@@ -426,6 +428,8 @@ const initFormData = () => {
       detectionFactorIds: detectionFactorIds.split(',').map(i => Number(i))
     }]
   });
+
+  console.log('formData', formData)
 }
 
 onMounted(() => {
