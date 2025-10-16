@@ -92,13 +92,13 @@
                     row-key="id"
                 >
                     <el-table-column align="left" fixed type="selection" :selectable="selecMultipleTable" width="55" />
-                    <el-table-column align="left" fixed min-width="350" show-overflow-tooltip label="套餐名称" prop="name" />
+                    <el-table-column align="left" fixed min-width="180" show-overflow-tooltip label="套餐名称" prop="name" />
                     <el-table-column align="left" fixed min-width="120" label="分类" prop="sampleTypeName">
                       <template #default="scope">
                         <el-tag class="elTag" type="primary" v-if="scope.row.sampleTypeName">{{ scope.row.sampleTypeName }}</el-tag>
                       </template>
                     </el-table-column>
-                    <el-table-column align="left" min-width="200" label="关联方法因子" show-overflow-tooltip prop="productsNameList" />
+                    <el-table-column align="left" min-width="300" label="关联方法因子" show-overflow-tooltip prop="productsNameListStr" />
                     <el-table-column align="left" min-width="150" label="价格(元)" prop="finalPrice" />
                     <el-table-column align="left" min-width="300" label="备注" prop="remark" />
                     <el-table-column
@@ -128,14 +128,15 @@
                             />
                         </template>
                     </el-table-column>
-                    <el-table-column align="left" fixed min-width="350" show-overflow-tooltip label="套餐名称" prop="name" />
-                    <el-table-column align="left" fixed min-width="200" label="关联方法因子" show-overflow-tooltip prop="detectionName">
-                        <template #default="scope">
-                            <el-tag class="elTag" type="primary" v-if="scope.row.productName">{{ scope.row.productName }}</el-tag>
-                        </template>
+                    <el-table-column align="left" fixed min-width="180" show-overflow-tooltip label="套餐名称" prop="name" />
+                    <el-table-column align="left" fixed min-width="120" label="分类" prop="sampleTypeName">
+                      <template #default="scope">
+                        <el-tag class="elTag" type="primary" v-if="scope.row.sampleTypeName">{{ scope.row.sampleTypeName }}</el-tag>
+                      </template>
                     </el-table-column>
-                    <el-table-column align="left" min-width="150" label="价格(元)" prop="price" />
-                    <el-table-column align="left" min-width="300" label="备注" prop="description" />
+                    <el-table-column align="left" min-width="300" label="关联方法因子" show-overflow-tooltip prop="productsNameListStr" />
+                    <el-table-column align="left" min-width="150" label="价格(元)" prop="finalPrice" />
+                    <el-table-column align="left" min-width="300" label="备注" prop="remark" />
                     <el-table-column
                         label="创建时间"
                         prop="createTime"
@@ -279,16 +280,22 @@ const getList = async () => {
     }
 
     const { products } = item;
-    const finalPrice = (products?.productRespVO || []).reduce((pre, cur: any) => {
-      pre += (cur.price || 0);
+    const finalPrice = (products || []).reduce((pre, cur: any) => {
+      pre += (cur?.productRespVO?.price || 0);
       return pre;
     }, 0);
-    const productsNameList = (products?.productRespVO || []).map(i => i.name).join(';');
+    const productsNameList = (products || []).map(i => {
+      return i?.productRespVO?.name || ''
+    }).filter(i => i);
+    let productsNameListStr = '';
+    if (productsNameList.length > 0) {
+      productsNameListStr = `共${productsNameList.length}项：${productsNameList.join(';')}`;
+    }
 
     return {
       ...item,
       finalPrice,
-      productsNameList
+      productsNameListStr
     }
   });
 

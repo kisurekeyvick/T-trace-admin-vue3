@@ -140,7 +140,18 @@ const getChoosedFactor = () => {
   } else if (activeTab.value === 'factorPackageLib') {
     /** 套餐因子库 */
     const data = ChooseFactorMethodPackageListRef?.value?.onSubmit();
-    debugger
+    const list = data.reduce((pre, cur) => {
+      const { products } = cur;
+      pre.push(...products);
+      return pre;
+    }, []).map(item => {
+      const { isSubContractFactor } = item;
+      return {
+        factorValue: item.productRespVO,
+        productType: isSubContractFactor === false ? productTypeEnum.self : productTypeEnum.epiboly
+      }
+    });
+    return list;
   }
   
   return null;
