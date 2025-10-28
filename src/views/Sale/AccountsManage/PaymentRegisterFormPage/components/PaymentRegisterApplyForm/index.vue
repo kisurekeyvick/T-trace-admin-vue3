@@ -329,7 +329,8 @@ const onInitFormData = async (resData: any) => {
   } = resData;
 
   formData.value = {
-    ...pick(resData, ['amount', 'date', 'remark'])
+    ...pick(resData, ['amount', 'date', 'remark']),
+    type:String(resData.type)
   };
 
   /** 更新选择的合同 */
