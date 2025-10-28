@@ -1,0 +1,14 @@
+.messageAlert {
+    margin-bottom: 24px;
+}
+
+.tableBox {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    grid-gap: 20px;
+}
+
+.tableItemContent {
+    display: flex;
+    align-items: center;
+}

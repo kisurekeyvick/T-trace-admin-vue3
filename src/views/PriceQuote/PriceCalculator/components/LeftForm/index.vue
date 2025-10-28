@@ -235,6 +235,11 @@
       <el-divider content-position="left">
         检测费用
       </el-divider>
+      <div class="tableListAction" v-if="!readable">
+        <el-button type="primary" plain
+          @click="handleTableDataAction('choose')"
+        >批量修改频次、点位</el-button>
+      </div>
       <div class="tableListBox">
         <div class="table-body">
           <div class="tableHead">
@@ -705,6 +710,15 @@
           </el-col>
         </el-row>
       </el-form>
+
+      <template v-if="tableDataFormProps.show">
+        <EditFactorTableFormDialog 
+          :title="tableDataFormProps.title"
+          :tableListData="tableDataFormProps.tableListData"
+          @close="handleTableDataAction('close')"
+          @complete="handleTableDataAction('complete', $event)"
+        />
+      </template>
   </div>
 </template>
 <script lang="ts" setup>
@@ -717,6 +731,7 @@ import { cloneDeep, debounce, pick } from 'lodash-es';
 import { ElNotification, ElMessageBox } from 'element-plus'
 import ChooseUserDialog from '@/views/system/user/components/ChooseUserDialog/index.vue';
 import ChooseCustomerDialog from '@/views/Custom/CustomListManage/components/ChooseCustomerDialog/index.vue';
+import EditFactorTableFormDialog from '../EditFactorTableFormDialog/index.vue';
 import type { IPositionFormData } from '@/views/PriceQuote/PriceCalculator/components/RightPanelPositionForm/config';
 import type { ISampleTreeItem } from '@/views/PriceQuote/PriceCalculator/components/RightPanelCategoryForm/config';
 import { getInitBaseFormData, getInitOtherFormData, panelNameEnum, 
@@ -835,6 +850,35 @@ const limitProductPriceValue = (factorItem) => {
     }
   }
   return 1;
+}
+
+const tableDataFormProps = ref<{
+  show: boolean
+  title: string
+  tableListData: any[]
+}>({
+  show: false, title: '', tableListData: []
+});
+const handleTableDataAction = (action: 'choose' | 'close' | 'complete', event: any) => {
+  if (action === 'choose') {
+    tableDataFormProps.value = {
+      show: true,
+      title: '批量修改频次、点位',
+      tableListData: cloneDeep(tableData.value.formList)
+    };
+  } else if (action === 'close') {
+    /** 关闭编辑table数据 */
+    tableDataFormProps.value.show = false;
+  } else if (action === 'complete') {
+    /** 完成编辑table数据 */
+    tableDataFormProps.value.show = false;
+    tableData.value.formList = event;
+    message.success('完成批量编辑');
+
+    nextTick(() => {
+      launchCalcluatorPrice();
+    });
+  }
 }
 
 /**
