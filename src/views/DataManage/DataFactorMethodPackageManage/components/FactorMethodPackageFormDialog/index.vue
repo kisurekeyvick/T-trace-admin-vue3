@@ -241,10 +241,19 @@ const updatefactorMethod = (products?: any[]) => {
     const updateChoosedProductList = (nextList: any[]) => {
         choosedProductList.value = nextList.map(item => {
             const { productRespVO, id } = item;
+
+            if (productRespVO) {
+                return {
+                    ...productRespVO,
+                    recordID: id,
+                    factorMethodID: id
+                };
+            }
+
             return {
-                ...productRespVO,
-                recordID: id,
-                factorMethodID: productRespVO.id
+                ...item,
+                recordID: item.id,
+                factorMethodID: item.id
             }
         });
     }
@@ -279,19 +288,23 @@ const factorAction = async (action: 'complete' | 'delete' | 'batchDelete' | 'add
         const data = ChooseFactorMethodListRef.value.onSubmit();
         activeTab.value = 'baseDetail';
 
-        formProps.value.loading = true;
-        apis.createPackageProductPackage({
-            id: props.record.id,
-            packageId: props.record.id,
-            productId: data.map(i => i.id)
-        }).then((res) => {
-            if (res) {
-                message.success('添加成功');
-                updatefactorMethod();
-            }
-        }).finally(() => {
-            formProps.value.loading = false;
-        });
+        if (props.action === 'edit') {
+            formProps.value.loading = true;
+            apis.createPackageProductPackage({
+                id: props?.record?.id,
+                packageId: props?.record?.id,
+                productId: data.map(i => i.id)
+            }).then((res) => {
+                if (res) {
+                    message.success('添加成功');
+                    updatefactorMethod();
+                }
+            }).finally(() => {
+                formProps.value.loading = false;
+            });
+        } else {
+            updatefactorMethod(data);
+        }
     } else if (action === 'delete') {
         await message.confirm(`是否确认删除?`, '提示');
         formProps.value.loading = true;
