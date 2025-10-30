@@ -208,7 +208,7 @@ const chooseContractProps = ref<{
 
 const formData = ref<IFormData>(getInitFormData());
 const formRule = reactive<FormRules<any>>({
-  type: [{  required: true, message: '请选择登记类型', trigger: 'blur' }],
+  type: [{  required: false, message: '请选择登记类型', trigger: 'blur' }],
   amount: [{  required: true, message: '请输入登记金额', trigger: 'blur' }],
   reason: [{  required: true, message: '请输入付款理由', trigger: 'blur' }], 
   remark: [{  required: true, message: '请输入备注', trigger: 'blur' }],
