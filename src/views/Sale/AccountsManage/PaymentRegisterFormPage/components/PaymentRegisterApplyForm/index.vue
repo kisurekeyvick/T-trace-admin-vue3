@@ -81,7 +81,7 @@
             </el-form-item>
           </template>
 
-          <el-form-item label="登记类型" prop="type">
+          <!-- <el-form-item label="登记类型" prop="type">
             <el-select
               v-model="formData.type"
               placeholder="请选择状态"
@@ -95,7 +95,7 @@
                 :value="dict.value"
               />
             </el-select>
-          </el-form-item>
+          </el-form-item> -->
 
           <el-form-item label="付款理由:" props="reason">
             <el-input

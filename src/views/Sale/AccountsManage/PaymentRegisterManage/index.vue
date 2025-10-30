@@ -25,7 +25,7 @@
           />
         </el-form-item>
 
-        <el-form-item label="登记类型" prop="type">
+        <!-- <el-form-item label="登记类型" prop="type">
           <el-select
             v-model="queryParams.type"
             placeholder="请选择状态"
@@ -39,7 +39,7 @@
               :value="dict.value"
             />
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
   
         <el-form-item label="状态" prop="status">
           <el-select
@@ -104,11 +104,11 @@
           </template>
         </el-table-column>
         <el-table-column align="left" min-width="250" label="客户名称" prop="customerName" />
-        <el-table-column align="left" min-width="120" label="登记类型" prop="type">
+        <!-- <el-table-column align="left" min-width="120" label="登记类型" prop="type">
           <template #default="scope">
             <dict-tag :type="DICT_TYPE.Accounts_Payment_Register" :value="scope.row.type" />
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <!-- <el-table-column align="left" width="180" label="登记时间" prop="dateFormat" /> -->
         <el-table-column align="left" min-width="150" label="登记金额(元)" prop="amount" />
         <el-table-column align="left" min-width="300" show-overflow-tooltip label="备注" prop="remark" />
