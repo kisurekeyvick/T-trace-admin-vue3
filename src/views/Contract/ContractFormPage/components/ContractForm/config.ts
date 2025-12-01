@@ -21,12 +21,12 @@ export interface IFormData {
   sampleNature: number | undefined
   sampleNatureOther: string
   testMethod: number | undefined
-  reportType: number | undefined
+  reportType: number[]
   reportTypeOther: string
-  reportStyle: number | undefined
+  reportStyle: number[]
   reportCopies: string
-  reportFormat: number | undefined
-  reportTimeType: number | undefined
+  reportFormat: number[]
+  reportTimeType: number[]
   reportTime: string
   acceptSubcontract: number | undefined
   subcontractDetail: string
@@ -82,17 +82,17 @@ export const getInitFormData = () => {
     /** 检测方法 */
     testMethod: 0,
     /** 报告类型 */
-    reportType: 0,
+    reportType: [0],
     /** 报告类型（其他） */
     reportTypeOther: '',
     /** 报告形式 */
-    reportStyle: 1,
+    reportStyle: [1],
     /** 报告形式(数量) */
     reportCopies: '2',
     /** 报告格式 */
-    reportFormat: 0,
+    reportFormat: [0],
     /** 报告时间 */
-    reportTimeType: 300,
+    reportTimeType: [],
     /** 报告具体时间 */
     reportTime: '采样完成后一个月',
     /** 是否接受检测项目分包 */

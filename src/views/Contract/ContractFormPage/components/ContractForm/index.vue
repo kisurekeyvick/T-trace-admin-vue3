@@ -486,20 +486,20 @@
           <el-row>
             <el-col :span="24">
               <el-form-item label="报告类型:" prop="reportType">
-                <el-radio-group 
+                <el-checkbox-group 
                   v-model="formData.reportType"
                   :disabled="readable"
                   @change="optionChangeMakeOtherRest('reportTypeOther')"
                 >
-                  <el-radio-button :value="0" label="CMA报告" />
-                  <el-radio-button :value="100" label="CNAS报告" />
-                  <el-radio-button :value="200" label="科研教学用" />
-                  <el-radio-button :value="201" label="内部质量控制用" />
-                  <el-radio-button :value="202" label="其他" />
-                </el-radio-group>
+                  <el-checkbox-button :value="0" label="CMA报告" />
+                  <el-checkbox-button :value="100" label="CNAS报告" />
+                  <el-checkbox-button :value="200" label="科研教学用" />
+                  <el-checkbox-button :value="201" label="内部质量控制用" />
+                  <el-checkbox-button :value="202" label="其他" />
+                </el-checkbox-group>
               </el-form-item>
             </el-col>
-            <el-col :span="24" v-if="formData.reportType === 202">
+            <el-col :span="24" v-if="formData?.reportType?.includes(202)">
               <el-form-item label="报告类型(其他):" prop="reportTypeOther">
                 <el-input 
                   v-model="formData.reportTypeOther" 
@@ -512,10 +512,10 @@
             
             <el-col :span="24">
               <el-form-item label="报告形式:" prop="reportStyle">
-                <el-radio-group v-model="formData.reportStyle" :disabled="readable">
-                  <el-radio-button :value="0" label="电子报告" />
-                  <el-radio-button :value="1" label="纸质报告" />
-                </el-radio-group>
+                <el-checkbox-group v-model="formData.reportStyle" :disabled="readable">
+                  <el-checkbox-button :value="0" label="电子报告" />
+                  <el-checkbox-button :value="1" label="纸质报告" />
+                </el-checkbox-group>
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -535,28 +535,36 @@
             
             <el-col :span="24">
               <el-form-item label="报告格式:" prop="reportFormat">
-                <el-radio-group v-model="formData.reportFormat" :disabled="readable">
-                  <el-radio-button :value="0" label="由检测方指定" />
-                  <el-radio-button :value="1" label="由委托方指定" />
-                </el-radio-group>
+                <el-checkbox-group v-model="formData.reportFormat" :disabled="readable">
+                  <el-checkbox-button :value="0" label="由检测方指定" />
+                  <el-checkbox-button :value="1" label="由委托方指定" />
+                </el-checkbox-group>
               </el-form-item>
             </el-col>
 
             
             <el-col :span="24">
               <el-form-item label="报告时间:" prop="reportTimeType">
-                <el-radio-group v-model="formData.reportTimeType" :disabled="readable">
-                  <el-radio-button :value="0" label="采样完成后" />
-                  <el-radio-button :value="100" label="送样确认后" />
-                  <el-radio-button :value="200" label="固定周期（月度、季度、年度）" />
-                  <el-radio-button :value="300" label="其他" />
-                </el-radio-group>
+                <el-checkbox-group v-model="formData.reportTimeType" :disabled="readable">
+                  <el-checkbox-button :value="0" label="采样完成后" />
+                  <el-checkbox-button :value="100" label="送样确认后" />
+                  <el-checkbox-button :value="200" label="固定周期（月度、季度、年度）" />
+                  <el-checkbox-button :value="300" label="其他" />
+                </el-checkbox-group>
               </el-form-item>
             </el-col>
 
             <el-col :span="24">
               <el-form-item label="报告具体时间:" prop="reportTime" class="inlineElFormItem">
-                <template v-if="[0, 100].includes(formData.reportTimeType)">
+                <el-input 
+                  v-model="formData.reportTime" 
+                  placeholder="请输入"
+                  clearable
+                  class="!w-250px marginInput"
+                  :disabled="readable"
+                />
+                <span style="margin-left: 8px;">个工作日</span>
+                <!-- <template v-if="formData.reportTimeType.includes(0) || formData.reportTimeType.includes(100)">
                   <el-input 
                     v-model="formData.reportTime" 
                     placeholder="请输入"
@@ -574,7 +582,7 @@
                     class="!w-550px"
                     :disabled="readable"
                   />
-                </template>
+                </template> -->
               </el-form-item>
             </el-col>
 
