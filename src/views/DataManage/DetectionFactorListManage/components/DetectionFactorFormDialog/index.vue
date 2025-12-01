@@ -67,6 +67,14 @@
           inactive-text="否"
         />
       </el-form-item>
+      <el-form-item label="是否有资质:" prop="qualification">
+        <el-switch
+          v-model="formData.qualification"
+          active-text="是"
+          inactive-text="否"
+        />
+      </el-form-item>
+      
       <template v-if="formData.compound">
         <el-form-item label="化合物关联因子:" required>
           <div>
@@ -183,7 +191,8 @@ watch(() => props.record, (record) => {
           'name', 'mediums', 'duration', 'remark', 'instrumentMiddleCategories',
           'sampleTypeId'
         ]),
-        compound: Number(record.compound) === 1
+        compound: Number(record.compound) === 1,
+        qualification: Number(record?.qualification) === 1
       };
 
       const { compoundDetectionFactors } = record;
@@ -249,22 +258,25 @@ const submit = () => {
     }
 
     formProps.value.loading = true;
-    const { instrumentMiddleCategories, compound } = formData.value;
+    const { instrumentMiddleCategories, compound, qualification } = formData.value;
     const compoundValue = compound ? '1' : '0';
+    const qualificationValue = qualification ? '1' : '0';
     const compoundDetectionFactorIds = detectionFactorListRef.value.map(i => i.id).join(',');
     const instrumentMiddleCategoriesStr = (instrumentMiddleCategories || []).join(',');
     const useApiFunc = props.action === 'edit' ? apis.updateDetectionFactor({
       id: props.record?.id,
-      ...omit(formData.value, ['formJson', 'instrumentMiddleCategories', 'compound']),
+      ...omit(formData.value, ['formJson', 'instrumentMiddleCategories', 'compound', 'qualification']),
       instrumentMiddleCategories: instrumentMiddleCategoriesStr,
       compoundDetectionFactorIds,
-      compound: compoundValue
+      compound: compoundValue,
+      qualification: qualificationValue
       // ...formData.value
     }) : apis.createDetectionFactor({
-      ...omit(formData.value, ['formJson', 'instrumentMiddleCategories', 'compound']),
+      ...omit(formData.value, ['formJson', 'instrumentMiddleCategories', 'compound', 'qualification']),
       instrumentMiddleCategories: instrumentMiddleCategoriesStr,
       compoundDetectionFactorIds,
-      compound: compoundValue
+      compound: compoundValue,
+      qualification: qualificationValue
       // ...formData.value
     });
 

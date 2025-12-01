@@ -16,3 +16,13 @@ export const getSamplePointList = () => ([
 ])
 
 export type IOptions = Array<{ label: string; value: any }>
+
+export const qualificationFormat = (val: number) => {
+  if (val === 1) {
+    return '是'
+  } else if (val === 0) {
+    return '否'
+  }
+  
+  return '-';
+}

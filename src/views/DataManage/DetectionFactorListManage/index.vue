@@ -79,6 +79,7 @@
         </template>
       </el-table-column> -->
       <el-table-column align="left" width="100" label="是否化合物" prop="compoundFormat" />
+      <el-table-column align="left" width="100" label="是否有资质" prop="qualificationFormat" />
       <!-- <el-table-column align="left" width="220" label="关联化合物" prop="compoundDetectionFactors">
         <template #default="scope">
           <template v-for="(item, index) in scope.row.compoundDetectionFactors" :key="index">
@@ -140,6 +141,7 @@ import DetectionFactorFormDialog from '@/views/DataManage/DetectionFactorListMan
 import dayjs from 'dayjs';
 import { cloneDeep, omit, pick } from 'lodash-es';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
+import { qualificationFormat } from './config';
 import type { IListItem } from './config';
 const message = useMessage();
 
@@ -205,10 +207,12 @@ const getList = async () => {
       ...otherPayload
     };
     const { list: dataList, total: totalValue } = await apis.getDetectionFactorList(payload);
+
+    
     list.value = dataList.map(item => {
       const { 
         // instrumentMiddleCategories, mediums, sampleTypeId
-        compound
+        compound, qualification
       } = item;
       // const instrumentMiddleCategoriesIdList = instrumentMiddleCategories.split(',');
       // const instrumentMiddleCategoriesList = instrumentTypeOptions.value.filter(i => instrumentMiddleCategoriesIdList.includes(i.value));
@@ -219,6 +223,7 @@ const getList = async () => {
         ...item,
         // sampleTypeFormat: sampleTypeTarget?.label || sampleTypeId,
         compoundFormat: Number(compound) === 1 ? '是' : '否',
+        qualificationFormat: qualificationFormat(Number(qualification)),
         // instrumentMiddleCategoriesList,
         createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',
         // mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums

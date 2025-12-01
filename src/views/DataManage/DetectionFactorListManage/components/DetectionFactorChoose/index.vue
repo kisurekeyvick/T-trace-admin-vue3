@@ -96,7 +96,7 @@
           <el-table-column align="left" type="selection" width="55" />
           <el-table-column align="left" fixed width="150" label="因子名称" prop="name" />
           <!-- <el-table-column align="left" label="分类" prop="sampleTypeFormat" /> -->
-          <el-table-column align="left" label="关联介质" prop="mediumsFormat" />
+          <!-- <el-table-column align="left" label="关联介质" prop="mediumsFormat" />
           <el-table-column align="left" min-width="220" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
             <template #default="scope">
               <template v-for="(item, index) in scope.row.instrumentMiddleCategoriesList" :key="index">
@@ -106,9 +106,10 @@
                 <span>无</span>
               </template>
             </template>
-          </el-table-column>
+          </el-table-column> -->
           <el-table-column align="left" width="100" label="是否化合物" prop="compoundFormat" />
-          <el-table-column align="left" width="220" label="关联化合物" prop="compoundDetectionFactors">
+          <el-table-column align="left" width="100" label="是否有资质" prop="qualificationFormat" />
+          <!-- <el-table-column align="left" width="220" label="关联化合物" prop="compoundDetectionFactors">
             <template #default="scope">
               <template v-for="(item, index) in scope.row.compoundDetectionFactors" :key="index">
                 <el-tag class="elTag" type="primary">{{ item.name }}</el-tag>
@@ -117,8 +118,8 @@
                 <span>无</span>
               </template>
             </template>
-          </el-table-column>
-          <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" />
+          </el-table-column> -->
+          <!-- <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" /> -->
           <el-table-column align="left" min-width="300" label="备注" prop="remark" />
           <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
         </el-table>
@@ -144,7 +145,7 @@
           </el-table-column>
           <el-table-column align="left" fixed width="150" label="因子名称" prop="name" />
           <!-- <el-table-column align="left" label="分类" prop="sampleTypeFormat" /> -->
-          <el-table-column align="left" label="关联介质" prop="mediumsFormat" />
+          <!-- <el-table-column align="left" label="关联介质" prop="mediumsFormat" />
           <el-table-column align="left" min-width="220" label="关联采样仪类型" prop="instrumentMiddleCategoriesList">
             <template #default="scope">
               <template v-for="(item, index) in scope.row.instrumentMiddleCategoriesList" :key="index">
@@ -154,9 +155,10 @@
                 <span>无</span>
               </template>
             </template>
-          </el-table-column>
+          </el-table-column> -->
           <el-table-column align="left" width="100" label="是否化合物" prop="compoundFormat" />
-          <el-table-column align="left" width="220" label="关联化合物" prop="compoundDetectionFactors">
+          <el-table-column align="left" width="100" label="是否有资质" prop="qualificationFormat" />
+          <!-- <el-table-column align="left" width="220" label="关联化合物" prop="compoundDetectionFactors">
             <template #default="scope">
               <template v-for="(item, index) in scope.row.compoundDetectionFactors" :key="index">
                 <el-tag class="elTag" type="primary">{{ item.name }}</el-tag>
@@ -166,7 +168,7 @@
               </template>
             </template>
           </el-table-column>
-          <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" />
+          <el-table-column align="left" width="120" label="采样时长(分钟)" prop="duration" /> -->
           <el-table-column align="left" min-width="300" label="备注" prop="remark" />
           <el-table-column align="left" width="150" label="创建时间" prop="createTimeFormat" />
         </el-table>
@@ -197,6 +199,7 @@ import dayjs from 'dayjs';
 import { cloneDeep, omit } from 'lodash-es';
 import { ElTable } from 'element-plus';
 import { formatSampleTypeTree, flatSampleTypeTree } from '@/views/DataManage/SampleTypeListManage/config';
+import { qualificationFormat } from '../../config';
 import type { IListItem } from '../../config';
 
 const message = useMessage();
@@ -298,7 +301,7 @@ const getList = () => {
 
         const { 
         // instrumentMiddleCategories, mediums, sampleTypeId
-          compound 
+          compound, qualification
         } = item;
         // const instrumentMiddleCategoriesIdList = instrumentMiddleCategories.split(',');
         // const instrumentMiddleCategoriesList = instrumentTypeOptions.value.filter(i => instrumentMiddleCategoriesIdList.includes(i.value));
@@ -309,6 +312,7 @@ const getList = () => {
           ...item,
           // sampleTypeFormat: sampleTypeTarget?.label || sampleTypeId,
           compoundFormat: Number(compound) === 1 ? '是' : '否',
+          qualificationFormat: qualificationFormat(Number(qualification)),
           // instrumentMiddleCategoriesList,
           createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',
           // mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums

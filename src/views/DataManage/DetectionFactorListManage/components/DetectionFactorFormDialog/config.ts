@@ -5,7 +5,8 @@ export interface IFormData {
   instrumentMiddleCategories: string[]
   duration: number | undefined
   remark: string
-  compound: boolean,
+  compound: boolean
+  qualification: boolean
   [key:string]: any
 }
 
@@ -21,6 +22,7 @@ export const getInitFormData = (): IFormData => {
     instrumentMiddleCategories: [],
     duration: undefined,
     remark: '',
-    compound: false
+    compound: false,
+    qualification: false
   }
 }

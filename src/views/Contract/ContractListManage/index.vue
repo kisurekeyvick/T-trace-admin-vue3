@@ -52,6 +52,14 @@
           placeholder="请输入业务员姓名"
         />
       </el-form-item>
+      <el-form-item label="跟单员" prop="followerName">
+        <el-input
+          v-model="queryParams.followerName"
+          class="!w-240px"
+          clearable
+          placeholder="请输入跟单员姓名"
+        />
+      </el-form-item>
       <el-form-item label="项目类别" prop="projectCategory">
         <el-select 
           v-model="queryParams.projectCategory" clearable class="!w-240px" placeholder="请选择项目类别">
@@ -120,6 +128,7 @@
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="合同编号" prop="no" />
       <el-table-column align="left" fixed width="200" show-overflow-tooltip label="项目名称" prop="name" />
       <el-table-column align="left" width="150" label="业务员" prop="ownerUserName" />
+      <el-table-column align="left" width="150" label="跟单员" prop="followerName" />
       <el-table-column align="left" width="150" label="签约日期" prop="orderDateTime" />
       <el-table-column align="left" width="150" label="履约截止日期" prop="endTimeFormat" />
       <el-table-column align="left" width="120" label="合同状态" prop="statusFormat">
