@@ -689,8 +689,26 @@
                 :step="0.01"
                 controls-position="right"
                 size="small"
-                :readonly="readable"
+                :readonly="true"
                 @change="formItemPriceChange"
+              >
+                <template #suffix>
+                  <span>元</span>
+                </template>
+              </el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="优惠后金额:" prop="totalPrice">
+               <el-input-number
+                class="otheFormItemInputNumber"
+                v-model="otherFormData.totalPrice"
+                :min="0"
+                :step="0.01"
+                controls-position="right"
+                size="small"
+                :readonly="readable"
+                @change="formItemFinalPriceChange"
               >
                 <template #suffix>
                   <span>元</span>
@@ -1219,11 +1237,32 @@ const formItemPriceChange = debounce(() => {
   launchCalcluatorPrice();
 }, 200);
 
+const formItemFinalPriceChange = debounce(() => {
+  const {  
+    totalPrice
+  } = getCalcluatorPriceInfo({
+    formList: tableData.value.formList,
+    otherFormData: otherFormData
+  });
+  
+  const discountPrice = Number(totalPrice) - otherFormData.totalPrice
+  otherFormData.discountPrice = Number(discountPrice.toFixed(2));
+
+  const payload: IChangePayload = {
+    action: payloadActionEnum.priceUpdate,
+    payload: {
+      panelName: null,
+      value: otherFormData.totalPrice
+    }
+  };
+  emit('change', payload);
+}, 200);
+
 /**
  * @function
  * @desc 发起价格计算
  */
-const launchCalcluatorPrice = () => {
+const launchCalcluatorPrice = (action?: string) => {
   const {  
     formList, totalPrice, discountsTestingCost
   } = getCalcluatorPriceInfo({
@@ -1233,6 +1272,15 @@ const launchCalcluatorPrice = () => {
 
   tableData.value.formList = formList;
   otherFormData.discountsTestingCost = discountsTestingCost;
+  otherFormData.totalPrice = Number(totalPrice);
+
+  /** 每一次触发价格改变，都会重置总价 */
+  if (action === 'init') {
+    const discountPrice = Number(totalPrice) - otherFormData.totalPrice
+    otherFormData.discountPrice = Number(discountPrice.toFixed(2));
+  } else {  
+    otherFormData.discountPrice = 0;
+  }
 
   const payload: IChangePayload = {
     action: payloadActionEnum.priceUpdate,
@@ -1268,7 +1316,7 @@ const onInitFormData = (resData) => {
   });
 
   nextTick(() => {
-    launchCalcluatorPrice();
+    launchCalcluatorPrice('init');
   });
 }
 

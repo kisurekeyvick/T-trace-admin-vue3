@@ -67,9 +67,9 @@
           inactive-text="否"
         />
       </el-form-item>
-      <el-form-item label="是否有资质:" prop="qualification">
+      <el-form-item label="是否有资质:" prop="qualified">
         <el-switch
-          v-model="formData.qualification"
+          v-model="formData.qualified"
           active-text="是"
           inactive-text="否"
         />
@@ -192,7 +192,7 @@ watch(() => props.record, (record) => {
           'sampleTypeId'
         ]),
         compound: Number(record.compound) === 1,
-        qualification: Number(record?.qualification) === 1
+        qualified: Number(record?.qualified) === 1
       };
 
       const { compoundDetectionFactors } = record;
@@ -258,25 +258,25 @@ const submit = () => {
     }
 
     formProps.value.loading = true;
-    const { instrumentMiddleCategories, compound, qualification } = formData.value;
+    const { instrumentMiddleCategories, compound, qualified } = formData.value;
     const compoundValue = compound ? '1' : '0';
-    const qualificationValue = qualification ? '1' : '0';
+    const qualifiedValue = qualified ? '1' : '0';
     const compoundDetectionFactorIds = detectionFactorListRef.value.map(i => i.id).join(',');
     const instrumentMiddleCategoriesStr = (instrumentMiddleCategories || []).join(',');
     const useApiFunc = props.action === 'edit' ? apis.updateDetectionFactor({
       id: props.record?.id,
-      ...omit(formData.value, ['formJson', 'instrumentMiddleCategories', 'compound', 'qualification']),
+      ...omit(formData.value, ['formJson', 'instrumentMiddleCategories', 'compound', 'qualified']),
       instrumentMiddleCategories: instrumentMiddleCategoriesStr,
       compoundDetectionFactorIds,
       compound: compoundValue,
-      qualification: qualificationValue
+      qualified: qualifiedValue
       // ...formData.value
     }) : apis.createDetectionFactor({
-      ...omit(formData.value, ['formJson', 'instrumentMiddleCategories', 'compound', 'qualification']),
+      ...omit(formData.value, ['formJson', 'instrumentMiddleCategories', 'compound', 'qualified']),
       instrumentMiddleCategories: instrumentMiddleCategoriesStr,
       compoundDetectionFactorIds,
       compound: compoundValue,
-      qualification: qualificationValue
+      qualified: qualifiedValue
       // ...formData.value
     });
 

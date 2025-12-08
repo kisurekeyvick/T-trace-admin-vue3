@@ -301,7 +301,7 @@ const getList = () => {
 
         const { 
         // instrumentMiddleCategories, mediums, sampleTypeId
-          compound, qualification
+          compound, qualified
         } = item;
         // const instrumentMiddleCategoriesIdList = instrumentMiddleCategories.split(',');
         // const instrumentMiddleCategoriesList = instrumentTypeOptions.value.filter(i => instrumentMiddleCategoriesIdList.includes(i.value));
@@ -312,7 +312,7 @@ const getList = () => {
           ...item,
           // sampleTypeFormat: sampleTypeTarget?.label || sampleTypeId,
           compoundFormat: Number(compound) === 1 ? '是' : '否',
-          qualificationFormat: qualificationFormat(Number(qualification)),
+          qualificationFormat: qualificationFormat(Number(qualified)),
           // instrumentMiddleCategoriesList,
           createTimeFormat: item.createTime ? dayjs(item.createTime).format('YYYY-MM-DD HH:mm') : '-',
           // mediumsFormat: mediumsTarget ? mediumsTarget.label : mediums

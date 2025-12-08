@@ -58,6 +58,7 @@ export interface IOtherFormData {
   otherPrice: number
   vat: number
   remark: string
+  totalPrice: number
   [key: string]: any
 }
 
@@ -77,12 +78,14 @@ export const getInitOtherFormData = (): IOtherFormData => {
     /** 打井费 */
     expertReviewPrice: 0,
     wellDiggingPrice: 0,
-    /** 优惠金额 */
+    /** 优惠后金额 */
     discountPrice: 0,
     reportCompilationPrice: 0,
     /** 其他费用 */
     otherPrice: 0,
     vat: 0,
+    /** 优惠后金额 */
+    totalPrice: 0,
     remark: '',
   }
 }
@@ -323,7 +326,7 @@ export const getCalcluatorPriceInfo = ({
   const vatPrice = otherTotalPrice * vat * 0.01;
 
   /** 第三步，计算总价 */
-  const totalPrice = new Decimal(otherTotalPrice).add(new Decimal(vatPrice)).minus(discountPrice).toFixed(2);
+  const totalPrice = new Decimal(otherTotalPrice).add(new Decimal(vatPrice)); //.minus(discountPrice).toFixed(2);
   const testingCost = new Decimal(discountsTestingCost).add(new Decimal(0)).toFixed(2);
 
   return {
