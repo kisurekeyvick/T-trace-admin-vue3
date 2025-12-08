@@ -241,10 +241,48 @@ const handleRadioChange = (index, row) => {
 /**
  * @desc table多选
  */
-const multipleSelection = ref<any[]>([])
-const multipleTableRef = ref<InstanceType<typeof ElTable>>()
+const recordPageSelection = ref<Array<{
+  pageNo: number
+  selection: any[]
+}>>([]);
+const lastPageNo = ref<number>(1);
+const multipleSelection = ref<any[]>([]);
+const multipleTableRef = ref<InstanceType<typeof ElTable>>();
 const handleSelectionChange = (val: any[]) => {
-  multipleSelection.value = val;
+  const target = recordPageSelection.value.find(i => i.pageNo === queryParams.pageNo);
+  if (target) {
+    /** 存在 */
+    if (lastPageNo.value === queryParams.pageNo) {
+      /** 前后2次改动，都是同一个分页操作 */
+      target.selection = val;
+    } else {
+      /** 切换到了其他分页上 */
+      lastPageNo.value = queryParams.pageNo;
+    }
+  } else {
+    /** 不存在 */
+    recordPageSelection.value.push({
+      pageNo: queryParams.pageNo,
+      selection: val
+    });
+
+    lastPageNo.value = queryParams.pageNo;
+  }
+  
+  multipleSelection.value = recordPageSelection.value.reduce((pre, cur: any) => {
+    pre.push(...(cur?.selection || []));
+    return pre;
+  }, []);
+
+  
+  nextTick(() => {
+    const choosedIdList = multipleSelection.value.map(item => item.id);
+    list.value.forEach((item: any) => {
+      if (choosedIdList.includes(item.id)) {
+        multipleTableRef.value?.toggleRowSelection(item, true);
+      }
+    });
+  });
 }
 const selecMultipleTable = (row: any) => !(props.disableIdList || []).includes(row.id)
 
