@@ -9,9 +9,9 @@
       label-width="100px"
       @submit.prevent
     >
-      <el-form-item label="方法因子" prop="name">
+      <el-form-item label="因子" prop="detectionName">
         <el-input
-          v-model="queryParams.name"
+          v-model="queryParams.detectionName"
           class="!w-240px"
           clearable
           placeholder="请输入"
